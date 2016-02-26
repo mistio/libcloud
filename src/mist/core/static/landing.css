@@ -434,6 +434,9 @@ footer.page-footer .footer-logo {
 .modal.modal-mini {
     max-width: 500px;
 }
+.modal.modal-medium {
+    max-width: 700px;
+}
 .modal.modal-large {
     width: 80%;
 }
@@ -541,18 +544,12 @@ footer.page-footer .footer-logo {
 .modal .modal-title a i {
     font-size: 1.5rem;
 }
-.modal #loginForm, .modal #registerForm, .modal .social-statement {
-    display: none;
-}
 .modal .social-statement a {
     text-decoration: underline;
 }
 .modal .terms {
     font-size: 1rem;
     margin-bottom: 0;
-}
-.modal .modal-title h5 {
-    padding-right: 30px;
 }
 .modal .terms a {
     text-decoration: underline;
@@ -595,6 +592,25 @@ footer.page-footer .footer-logo {
     .modal .modal-content .btn-large.social-btn, .modal .modal-content .email-btn {
         font-size: .95em;
     }
+}
+
+/* Steps */
+
+.step2,
+.step2 > *,
+.step3 {
+    display: none;
+}
+
+.step1 a {
+    display: block;
+}
+
+.step1 .row {
+    margin: 20px auto;
+}
+.step1 p {
+    margin: 20px auto 0;
 }
 
 /* Forms */
@@ -782,12 +798,10 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 
 /* Twitter Placeholder */
 
-.footer-tweet.center,
-.tumblr-badge-placeholder.center {
+.footer-tweet.center, .tumblr-badge-placeholder.center {
     text-align: center;
 }
-.footer-tweet .fa,
-.tumblr-badge-placeholder .fa {
+.footer-tweet .fa, .tumblr-badge-placeholder .fa {
     line-height: 300px;
     color: #fff;
 }

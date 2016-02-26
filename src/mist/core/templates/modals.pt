@@ -1,9 +1,9 @@
 <!-- Register Modal -->
-<div id="modalRegister" class="modal modal-mini">
+<div id="modalRegister" class="modal modal-medium">
     <div class="modal-title">
-        <h5 class="light">
-            <span class="modal-txt wide">Welcome to mist.io!</span>
-            <span class="modal-txt small">Welcome!</span>
+        <h5 class="light center">
+            <span class="modal-txt wide">Get Started for Free!</span>
+            <span class="modal-txt small">Get Started!</span>
         </h5>
         <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
 
@@ -13,48 +13,94 @@
     </div>
 
     <div class="modal-content">
-        <div class="social-statement center">
-            <p>Sign up with <a href="javascript:void(0)" class="signup-gl">Google</a> or <a
-                    href="javascript:void(0)" class="signup-gt">Github</a></p>
+        <div class="step1">
+            <div class="row">
+                <div class="col s12 m5 center">
+                    <a href="javascript:void(0)" data-path="account" class="btn-large waves-effect waves-light white-text blue">Sign Up</a>
+
+                    <p>Easy sign up with Gmail, Github or your email.</p>
+                </div>
+
+                <div class="col m2 center">OR</div>
+
+                <div class="col s12 m5 center">
+                    <a href="javascript:void(0)" data-path="demo" class="btn-large waves-effect waves-light white-text black">Request Demo</a>
+
+                    <p>Schedule a demo with a Mist.io engineer</p>
+                </div>
+            </div>
         </div>
 
-        <div class="social-buttons">
-            <a href="javascript:void(0)" class="btn-large btn-block social-btn gl signup-gl">
-                <span class="modal-txt wide">Sign up with Google</span>
-                <span class="modal-txt small">Google sign up</span>
-            </a>
-            <a href="javascript:void(0)" class="btn-large btn-block social-btn gt signup-gt">
-                <span class="modal-txt wide">Sign up with Github</span>
-                <span class="modal-txt small">Github sign up</span>
-            </a>
+        <div class="step2">
+            <div class="demo">
+                <form id="demoForm" novalidate>
+                    <div class="error-msg">
+                        <p class="center"></p>
+                        <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                    </div>
+                    <div class="input-field">
+                        <label for="demo-name">Name</label>
+                        <input type="text" id="demo-name" name="name">
+                    </div>
+                    <div class="input-field">
+                        <label for="demo-email">Email</label>
+                        <input type="email" id="demo-email" name="email">
+                    </div>
+                    <div class="input-field right-align">
+                        <button type="submit" class="btn-large black white-text">Request Demo</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="account">
+                <div class="social-buttons">
+                    <a href="javascript:void(0)" class="btn-large btn-block social-btn gl signup-gl">
+                        <span class="modal-txt wide">Sign up with Google</span>
+                        <span class="modal-txt small">Google sign up</span>
+                    </a>
+                    <a href="javascript:void(0)" class="btn-large btn-block social-btn gt signup-gt">
+                        <span class="modal-txt wide">Sign up with Github</span>
+                        <span class="modal-txt small">Github sign up</span>
+                    </a>
+                </div>
+
+                <p class="or center">OR</p>
+
+                <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                    <span class="modal-txt wide">Sign up with your Email</span>
+                    <span class="modal-txt small">Use your Email</span>
+                </a>
+
+                <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
+            </div>
         </div>
 
-        <p class="or center">OR</p>
+        <div class="step3">
+            <div class="social-statement center">
+                <p>Sign up with <a href="javascript:void(0)" class="signup-gl">Google</a> or <a
+                        href="javascript:void(0)" class="signup-gt">Github</a></p>
+            </div>
 
-        <a href="javascript:void(0)" class="btn-large btn-block email-btn">
-            <span class="modal-txt wide">Sign up with your Email</span>
-            <span class="modal-txt small">Use your Email</span>
-        </a>
+            <form id="registerForm" novalidate>
+                <div class="error-msg">
+                    <p class="center"></p>
+                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                </div>
+                <div class="input-field">
+                    <label for="signup-name">Name</label>
+                    <input type="text" id="signup-name" name="name">
+                </div>
+                <div class="input-field">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" name="email">
+                </div>
+                <div class="input-field right-align">
+                    <button type="submit" class="btn-large black white-text">Sign Up</button>
+                </div>
+            </form>
 
-        <form id="registerForm" novalidate>
-            <div class="error-msg">
-                <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
-            </div>
-            <div class="input-field">
-                <label for="signup-name">Name</label>
-                <input type="text" id="signup-name" name="name">
-            </div>
-            <div class="input-field">
-                <label for="signup-email">Email</label>
-                <input type="email" id="signup-email" name="email">
-            </div>
-            <div class="input-field right-align">
-                <button type="submit" class="btn-large black white-text">Sign Up</button>
-            </div>
-        </form>
-
-        <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
+            <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
+        </div>
     </div>
 </div>
 
