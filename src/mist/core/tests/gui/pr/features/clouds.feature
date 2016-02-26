@@ -25,8 +25,8 @@ Feature: Add second-tier clouds
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | NephoScale            | NEPHOSCALE   |
-    | Linode                | LINODE       |
-    | Packet.net            | PACKET       |
+#    | Linode                | LINODE       |
+#    | Packet.net            | PACKET       |
 #    | EC2                   | EC2          |
 #    | VMware vCloud         | VMWARE       |
 #    | Indonesian Cloud      | INDONESIAN   |
