@@ -14,6 +14,7 @@ var Mist = {
     pw_set: null,
     login: null,
     signup: null,
+    path: null,
 
     // methods
     init: function() {
@@ -176,10 +177,12 @@ var Mist = {
     modalFormsToggle: function() {
         // Manipulate Step 1 options
         $('.step1').on('click', 'a', function(e) {
+            var path = $(this).data('path');
+            Mist.path = path;
             $('.step1').hide(0);
             $('.step2')
                 .find('> div').hide(0).end()
-                .find('.' + $(this).data('path')).show(0).end()
+                .find('.' + path).show(0).end()
                 .show(0).end()
                 .find('input').first().focus();
         });
@@ -309,7 +312,8 @@ var Mist = {
                     email = myform.find('input[name="email"]').val().trim(),
                     inputs = myform.find('input, button'),
                     token = Mist.promoUrlToken,
-                    selected_plan = sessionStorage.getItem('selectedPlan');
+                    selected_plan = sessionStorage.getItem('selectedPlan'),
+                    request_demo = Mist.path == 'demo';
 
                 Mist.hideErrors(myform);
 
@@ -324,7 +328,8 @@ var Mist = {
                         name: name,
                         email: email,
                         token: token,
-                        selected_plan: selected_plan
+                        selected_plan: selected_plan,
+                        request_demo: request_demo
                     }),
                     success: function() {
                         // Close signup popup
@@ -370,12 +375,10 @@ var Mist = {
                         }
                     },
                     beforeSend: function() {
-                        console.log('beforeSend');
                         myform.closest('.modal').find('.progress').show();
                         inputs.prop("disabled", true);
                     },
                     complete: function() {
-                        console.log('complete');
                         myform.closest('.modal').find('.progress').hide();
                         inputs.prop("disabled", false);
                     }
@@ -432,12 +435,13 @@ var Mist = {
                 var myform = $(form),
                     name = myform.find('input[name="name"]').val().trim(),
                     email = myform.find('input[name="email"]').val().trim(),
-                    inputs = myform.find('input, button');
+                    inputs = myform.find('input, button'),
+                    request_demo = Mist.path == 'demo';
 
                 Mist.hideErrors(myform);
 
                 $.ajax({
-                    url: '/request_demo',
+                    url: '/register',
                     type: 'POST',
                     headers: {
                         'Csrf-Token': CSRF_TOKEN
@@ -445,7 +449,8 @@ var Mist = {
                     cache: false,
                     data: JSON.stringify({
                         name: name,
-                        email: email
+                        email: email,
+                        request_demo: request_demo
                     }),
                     success: function() {
                         // Close signup popup
@@ -491,12 +496,10 @@ var Mist = {
                         }
                     },
                     beforeSend: function() {
-                        console.log('beforeSend');
                         myform.closest('.modal').find('.progress').show();
                         inputs.prop("disabled", true);
                     },
                     complete: function() {
-                        console.log('complete');
                         myform.closest('.modal').find('.progress').hide();
                         inputs.prop("disabled", false);
                     }

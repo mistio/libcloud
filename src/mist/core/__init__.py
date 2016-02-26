@@ -59,7 +59,6 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
-    config.add_route('request_demo', '/request_demo')
     config.add_route('ping', '/ping')
     config.add_route('tokens', '/tokens')
     config.add_route('sessions', '/sessions')

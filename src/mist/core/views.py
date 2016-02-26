@@ -873,27 +873,6 @@ def logout(request):
     return HTTPFound('/')
 
 
-@view_config(route_name='request_demo', request_method='POST', renderer='json')
-def request_demo(request):
-    """User requests a demo"""
-    params = params_from_request(request)
-    email = params.get('email')
-    name = params.get('name').encode('utf-8')
-
-    if not email or not email.strip():
-        raise RequiredParameterMissingError('email')
-    if not name or not name.strip():
-        raise RequiredParameterMissingError('name')
-
-    name = name.strip().split(" ", 1)
-    email = email.strip().lower()
-
-    return {
-        'name': name,
-        'email': email
-    }
-
-
 @view_config(route_name='register', request_method='POST', renderer='json')
 def register(request):
     """New user signs up."""
@@ -903,6 +882,7 @@ def register(request):
     name = params.get('name').encode('utf-8')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
+    request_demo = params.get('request_demo')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
@@ -940,6 +920,9 @@ def register(request):
         # assign promo if applicable
         if promo_code or token:
             mist.core.methods.assign_promo(user, promo_code, token)
+
+        # if request_demo:
+            # Do sth here since a demo request is made
 
     if user.status != 'pending':
         raise ConflictError("User already registered and confirmed email.")
