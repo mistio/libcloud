@@ -68,8 +68,10 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install -e /mist.core/src/mist.io && \
     /core.env/bin/pip install -e /mist.core ipdb
 
+RUN pip install pytz
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
+ADD uwsgi-debug.sh /uwsgi-debug.sh
 ADD entry.sh /entry.sh
 
 EXPOSE 80

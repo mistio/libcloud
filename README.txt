@@ -102,6 +102,7 @@ Start by installing gcloud, which you'll use to authenticate to the Google
 Container Registry using your mist.io email.
 
     curl https://sdk.cloud.google.com | bash && exec -l $SHELL
+    gcloud config set project mist-ops
     gcloud auth login
 
 Next step is to install Docker. If you're running OS X, the following command

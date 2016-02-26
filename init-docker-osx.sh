@@ -13,6 +13,7 @@ sudo mv exports /etc/exports && sudo nfsd restart
 docker-machine ssh default sudo /usr/local/etc/init.d/nfs-client restart
 docker-machine ssh default sudo mkdir -p /mist.core /mnt/sda1/data/mongodb /mnt/sda1/data/whisper
 docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
+docker-machine ssh default sudo ntpclient -s -h pool.ntp.org
 eval $(docker-machine env default)
 gcloud docker -a
 docker pull gcr.io/mist-ops/fullstack
