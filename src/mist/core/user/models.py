@@ -7,7 +7,6 @@ from passlib.context import CryptContext
 from bson.dbref import DBRef
 
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
-import mist.io.model
 
 import mist.core.helpers
 # from mist.core.model import OldScript, User2UUID
@@ -16,6 +15,7 @@ from mist.core.script.models import Script
 from mist.core.cloud.models import Cloud, Machine, get_rand_token
 from mist.core.keypair.models import Keypair
 from mist.core.rule.models import Rule
+
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
@@ -66,7 +66,7 @@ class Metric(me.Document):
 
     name = me.StringField()
     unit = me.StringField()
-
+    owner = me.ReferenceField(Owner)
     def format_value(self, value):
         if self.unit in ('B', 'B/s'):
             if value < 1024:
@@ -206,13 +206,10 @@ class User(me.Document):
         'ordering': ['-activation_date']
     }
     id = me.StringField(primary_key=True, default=get_rand_token(128))
-    keypairs = me.MapField(field=me.ReferenceField(Keypair)) # make_field(Keypairs)()
-    clouds = me.ListField(me.ReferenceField(Cloud)) # make_field(Clouds)()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
     plans = me.EmbeddedDocumentListField(Plan)
-    rules = me.MapField(field=me.ReferenceField(Rule)) # make_field(Rules)()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
+
 
     activation_date = me.FloatField()
     activation_key = me.StringField()
@@ -250,12 +247,6 @@ class User(me.Document):
 
     script_ids = me.ListField()
 
-    @property
-    def clouds_dict(self):
-        clouds = {}
-        for cloud in self.clouds:
-            clouds[cloud.id] = cloud
-        return clouds
 
     def count_mon_machines(self):
         count = Machine.objects(owner_id=self.id, hasMonitoring=True).count()
