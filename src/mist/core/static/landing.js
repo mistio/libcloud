@@ -215,7 +215,7 @@ var Mist = {
                     .find('.input-field').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
                     .find('.help-block').remove();
-                console.log('i run');
+
                 // Reset Sign Up steps
                 $('#modalRegister')
                     .find('.step2, .step3').hide(0).end()
@@ -321,7 +321,7 @@ var Mist = {
                     }),
                     success: function() {
                         // Close signup popup
-                        $('#modalRegister').closeModal();
+                        $('#modalRegister').find('.modal-close').trigger('click');
 
                         // Set Mist user data
                         Mist.setUserData(name, email);
@@ -363,10 +363,12 @@ var Mist = {
                         }
                     },
                     beforeSend: function() {
+                        console.log('beforeSend');
                         myform.closest('.modal').find('.progress').show();
                         inputs.prop("disabled", true);
                     },
                     complete: function() {
+                        console.log('complete');
                         myform.closest('.modal').find('.progress').hide();
                         inputs.prop("disabled", false);
                     }
@@ -440,7 +442,7 @@ var Mist = {
                     }),
                     success: function() {
                         // Close signup popup
-                        $('#modalRegister').closeModal();
+                        $('#modalRegister').find('.modal-close').trigger('click');
 
                         // Set Mist user data
                         Mist.setUserData(name, email);
@@ -482,10 +484,12 @@ var Mist = {
                         }
                     },
                     beforeSend: function() {
+                        console.log('beforeSend');
                         myform.closest('.modal').find('.progress').show();
                         inputs.prop("disabled", true);
                     },
                     complete: function() {
+                        console.log('complete');
                         myform.closest('.modal').find('.progress').hide();
                         inputs.prop("disabled", false);
                     }
