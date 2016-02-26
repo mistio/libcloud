@@ -753,7 +753,7 @@ def login(request):
         # check if rate limiting in place
         incidents = get_log_events(email=user.email, event_type='incident',
                                    action='login_rate_limiting',
-                                   start=time()-max_logins_period)
+                                   start=time() - max_logins_period)
         incidents = [inc for inc in incidents
                      if inc.get('ip') == ip_from_request(request)]
         if len(incidents):
@@ -871,6 +871,27 @@ def logout(request):
     if user.is_ibm_user and ibm_marketplace_redirect:
         raise RedirectError(config.IBM_MARKETPLACE_URL)
     return HTTPFound('/')
+
+
+@view_config(route_name='request_demo', request_method='POST', renderer='json')
+def request_demo(request):
+    """User requests a demo"""
+    params = params_from_request(request)
+    email = params.get('email')
+    name = params.get('name').encode('utf-8')
+
+    if not email or not email.strip():
+        raise RequiredParameterMissingError('email')
+    if not name or not name.strip():
+        raise RequiredParameterMissingError('name')
+
+    name = name.strip().split(" ", 1)
+    email = email.strip().lower()
+
+    return {
+        'name': name,
+        'email': email
+    }
 
 
 @view_config(route_name='register', request_method='POST', renderer='json')
@@ -1613,8 +1634,8 @@ def set_machine_tags(request):
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
-
+    tags = mist.core.methods.set_tags(
+        user, tags, resource_type='machine', **kwargs)
 
     return tags
 
@@ -1635,12 +1656,12 @@ def set_machine_tag(request):
     if type(tag_value) not in [str, unicode]:
         raise BadRequestError('value should be a string')
 
-
     kwargs = {}
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.methods.set_tag(user, tag, tag_value, resource_type='machine', **kwargs)
+    response = mist.core.methods.set_tag(
+        user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
@@ -1659,7 +1680,8 @@ def delete_machine_tag(request):
     kwargs['machine_id'] = machine_id
 
     try:
-        response = mist.core.methods.delete_tag(user, tag, resource_type='machine', **kwargs)
+        response = mist.core.methods.delete_tag(
+            user, tag, resource_type='machine', **kwargs)
     except:
         response = True
         pass
@@ -1695,7 +1717,8 @@ def list_machines(request):
         kwargs = {}
         kwargs['cloud_id'] = cloud_id
         kwargs['machine_id'] = machine.get('id')
-        mistio_tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
+        mistio_tags = mist.core.methods.list_tags(
+            user, resource_type='machine', **kwargs)
         mistio_tags = [json.dumps(tag) for tag in mistio_tags]
         for tag in mistio_tags:
             machine['tags'].append(tag)
@@ -1969,7 +1992,8 @@ def open_id_login(request):
             # OpenIDAuthentication class
             return post_response_for_redirection
         except DiscoveryFailure:
-            raise InternalServerError('Could not discover open id identity server')
+            raise InternalServerError(
+                'Could not discover open id identity server')
     else:
         raise ValueError("No open id url value given")
 

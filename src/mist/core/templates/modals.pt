@@ -21,7 +21,13 @@
                     <p>Easy sign up with Gmail, Github or your email.</p>
                 </div>
 
-                <div class="col m2 center">OR</div>
+                <div class="col m2 center hide-on-small-only">
+                    <span class="vr-or">OR</span>
+                </div>
+
+                <div class="col s12 center hide-on-med-and-up">
+                    <p class="hr-or center">OR</p>
+                </div>
 
                 <div class="col s12 m5 center">
                     <a href="javascript:void(0)" data-path="demo" class="btn-large waves-effect waves-light white-text black">Request Demo</a>
@@ -64,7 +70,7 @@
                     </a>
                 </div>
 
-                <p class="or center">OR</p>
+                <p class="hr-or center">OR</p>
 
                 <a href="javascript:void(0)" class="btn-large btn-block email-btn">
                     <span class="modal-txt wide">Sign up with your Email</span>

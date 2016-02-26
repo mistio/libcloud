@@ -29,6 +29,9 @@ p a {
 h5 {
     line-height: 140%;
 }
+.blue {
+    background-color: #0099cc !important;
+}
 .black {
     background-color: #444 !important;
 }
@@ -450,12 +453,12 @@ footer.page-footer .footer-logo {
     height: calc(100% - 82px);
     overflow-y: auto;
 }
-.modal .or {
+.modal .hr-or {
     font-size: .9rem;
     position: relative;
     margin: 30px auto 20px;
 }
-.modal .or:before, .modal .or:after {
+.modal .hr-or:before, .modal .hr-or:after {
     content: '';
     position: absolute;
     height: 1px;
@@ -464,14 +467,36 @@ footer.page-footer .footer-logo {
     bottom: 10px;
     width: 45%;
 }
-.modal .or:before {
+.modal .hr-or:before {
     left: 0;
 }
-.modal .or:after {
+.modal .hr-or:after {
     right: 0;
 }
 .modal .social-btn {
     position: relative;
+}
+.modal .vr-or {
+    font-size: .9rem;
+    position: relative;
+    top: 50px;
+}
+.modal .vr-or:before, .modal .vr-or:after {
+    content: '';
+    position: absolute;
+    height: 1px;
+    display: inline-block;
+    background-color: #d4d4d4;
+    left: -16px;
+    width: 50px;
+    -webkit-transform: rotate(90deg);
+    transform: rotate(90deg);
+}
+.modal .vr-or:before {
+    top: -30px;
+}
+.modal .vr-or:after {
+    top: 45px;
 }
 .modal .social-btn + .social-btn {
     margin-top: 20px;
@@ -561,6 +586,9 @@ footer.page-footer .footer-logo {
 .modal-txt.small {
     display: none;
 }
+#modalSuccess p {
+    margin: 0;
+}
 @media only screen and (max-width: 400px) {
     .modal-txt.small {
         display: inline-block;
@@ -568,7 +596,7 @@ footer.page-footer .footer-logo {
     .modal-txt.wide {
         display: none;
     }
-    .modal .or {
+    .modal .hr-or {
         margin: 15px auto 15px
     }
     .modal .social-btn + .social-btn {
@@ -596,21 +624,22 @@ footer.page-footer .footer-logo {
 
 /* Steps */
 
-.step2,
-.step2 > *,
-.step3 {
+.step2, .step2 > *, .step3 {
     display: none;
 }
-
 .step1 a {
     display: block;
 }
-
 .step1 .row {
-    margin: 20px auto;
+    margin: 10px auto;
 }
 .step1 p {
     margin: 20px auto 0;
+}
+@media only screen and (max-width: 600px) {
+    .step1 p {
+        margin: 10px auto 0;
+    }
 }
 
 /* Forms */

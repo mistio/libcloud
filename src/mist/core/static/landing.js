@@ -412,7 +412,7 @@ var Mist = {
                 Mist.hideErrors(myform);
 
                 $.ajax({
-                    url: '/register',
+                    url: '/request_demo',
                     type: 'POST',
                     headers: {
                         'Csrf-Token': CSRF_TOKEN
