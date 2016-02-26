@@ -3,9 +3,9 @@ import mongoengine as me
 
 from Crypto.PublicKey import RSA
 import random, string
+from mist.core.user.models import Owner
 
 from mist.core import config
-
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:

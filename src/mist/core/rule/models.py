@@ -1,6 +1,7 @@
 """Rule entity model."""
 import mongoengine as me
 
+from mist.core.cloud.models import Machine
 from mist.core import config
 
 try:

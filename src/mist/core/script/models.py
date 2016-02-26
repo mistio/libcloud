@@ -1,9 +1,9 @@
 """Script entity model."""
 import mongoengine as me
 
+from mist.core.user.models import Owner
 from mist.core import config
 import random, string
-# from pymongo import MongoClient
 
 
 try:
@@ -39,6 +39,7 @@ class Script(me.Document):
     extra = me.DictField()
 
     deleted = me.BooleanField(default=False)
+
     owner = me.ReferenceField(Owner, required=True)
 
     # def get_jobs(self):

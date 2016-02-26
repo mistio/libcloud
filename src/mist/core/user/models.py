@@ -9,13 +9,14 @@ from bson.dbref import DBRef
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 
 import mist.core.helpers
-# from mist.core.model import OldScript, User2UUID
 
-from mist.core.script.models import Script
-from mist.core.cloud.models import Cloud, Machine, get_rand_token
-from mist.core.keypair.models import Keypair
-from mist.core.rule.models import Rule
-
+import mist.core.script.models
+import mist.core.rule.models
+import mist.core.keypair.models
+# from mist.core.script.models import Script
+# from mist.core.cloud.models import Cloud, Machine, helpers.get_rand_token
+# import mist.core.keypair.models.Keypair as Keypair
+# from mist.core.rule.models import Rule
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
@@ -47,6 +48,7 @@ except:
     pass
 
 
+
 class HtmlSafeStrField(me.StringField):
     """Escapes < and > when reading field."""
 
@@ -57,8 +59,6 @@ class HtmlSafeStrField(me.StringField):
         value = value.replace("<", "&lt;")
         value = value.replace(">", "&gt;")
         return value
-
-
 
 
 class Metric(me.Document):
@@ -107,7 +107,6 @@ class Feedback(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-
 class Plan(me.EmbeddedDocument):
     title = me.StringField()
     isTrial = me.BooleanField()
@@ -137,10 +136,9 @@ class Plan(me.EmbeddedDocument):
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
             "machine_limit: %s" % self.machine_limit,
-            "started: %s" % mist.core.helpers.ts_to_str(self.started),
-            "expires: %s" % mist.core.helpers.ts_to_str(self.expiration),
+            "started: %s" % helpers.ts_to_str(self.started),
+            "expires: %s" % helpers.ts_to_str(self.expiration),
         ])
-
 
 
 class SocialAuthUser(me.Document):
@@ -191,27 +189,68 @@ class SocialAuthUser(me.Document):
         return json.loads(self.to_json())
 
 
+class Owner(me.Document):
+
+    id = me.StringField(primary_key=True, default=helpers.get_rand_token(128))
+
+    activation_date = me.FloatField()  # TODO: Use datetime object
+    rule_counter = me.IntField()
+    total_machine_count = me.IntField()
 
 
-class User(me.Document):
-    """The basic model class is User. It contains all the methods
-    necessary to find and save users in memcache and in mongo.
-    It transforms the user dict into an object with consistent
-    attributes instead of inconsistent dict with missing keys.
-
-    """
-
-    mist_api_token = me.StringField()
     meta = {
-        'ordering': ['-activation_date']
+        'allow_inheritance': True,
+        'ordering': ['-activation_date'],
     }
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback)
     plans = me.EmbeddedDocumentListField(Plan)
 
 
-    activation_date = me.FloatField()
+    def get_keypair(self, name):
+        keypair_ids = self.to_mongo()["keypairs"]
+        try:
+            keypair = Keypair.objects.get(id__in=keypair_ids, name=name)
+            return keypair
+        except:
+            return False
+
+
+    def get_default_keypair(self):
+        keypair_ids = self.to_mongo()["keypairs"]
+        try:
+            keypair = Keypair.objects.get(id__in=keypair_ids, default=True)
+            return keypair
+        except:
+            return False
+
+
+
+    def get_id(self):
+        # TODO: This must be deprecated
+        if not self.id:
+            self.id = helpers.get_rand_token(128)
+        return self.id
+
+    def get_external_id(self, service):
+        return helpers.encrypt2(self.id, key_salt=service,
+                                          no_iv=True)
+
+    def as_dict(self):
+        # FIXME: Now, this is just silly
+        return json.loads(self.to_json())
+
+
+class Organization(Owner):
+    name = me.StringField()
+
+
+class User(Owner):
+    mist_api_token = me.StringField()
+    last_name = HtmlSafeStrField()
+    feedback = me.EmbeddedDocumentField(Feedback)
+    plans = me.EmbeddedDocumentListField(Plan)
+
     activation_key = me.StringField()
     customerId = me.StringField()
     email = HtmlSafeStrField()
@@ -225,9 +264,7 @@ class User(me.Document):
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
     role = me.StringField()
-    rule_counter = me.IntField()
     status = me.StringField()
-    total_machine_count = me.IntField()
     card = me.StringField()
     selected_plan = me.StringField()
     promo_codes = me.ListField()
@@ -245,11 +282,10 @@ class User(me.Document):
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
 
-    script_ids = me.ListField()
 
 
     def count_mon_machines(self):
-        count = Machine.objects(owner_id=self.id, hasMonitoring=True).count()
+        count = Machine.objects(owner=self, hasMonitoring=True).count()
         return count
 
     def set_password(self, password):
@@ -295,7 +331,7 @@ class User(me.Document):
         user_id = self.get_id()
         query = {}
         query["user_id"] = user_id
-        res_type , properties = mist.core.helpers.transform_resource_properties(kwargs)
+        res_type , properties = helpers.transform_resource_properties(kwargs)
         if res_type:
             properties["resource_type"] = res_type
             query["resources__exact"] = Resource(**resource_kwargs)
@@ -343,18 +379,6 @@ class User(me.Document):
         tags_cursor = db.tags.remove(query_dict)
 
         return True
-
-
-    def get_id(self):
-        if not self.id:
-            self.id = get_rand_token(128)
-        return self.id
-
-    def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.id, key_salt=service,
-                                          no_iv=True)
-    def as_dict(self):
-        return json.loads(self.to_json())
 
     def cascade_save(self, *args, **kwargs):
         """Recursively saves any references /

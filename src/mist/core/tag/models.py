@@ -1,7 +1,7 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.model import User
+from mist.core.model import Owner
 from mist.core.exceptions import UserNotFoundError
 
 try:
@@ -23,7 +23,7 @@ class Tag(me.Document):
     key = me.StringField(required=True)
     value = me.StringField()
     resources = me.EmbeddedDocumentListField(Resource)
-    user_id = me.StringField(required=True)
+    owner = me.ReferenceField(Owner, required=True)
 
     def add_resource(self, resource_type, **kwargs):
         try:

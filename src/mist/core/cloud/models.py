@@ -3,8 +3,7 @@ import mongoengine as me
 from hashlib import sha1
 import random, string
 from mist.core import config
-import mist.core.user
-
+from mist.core.user.models import Owner
 
 def get_rand_token(num_of_chars=32):
     token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
@@ -71,36 +70,6 @@ class MonitorServer(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-class Machine(me.Document):
-    """The basic Machine Model.
-    A saved machine in the machines list of some cloud.
-    For the time being, only bare metal machines are saved, for API clouds
-    we get the machine list from the provider.
-    """
-
-    ## hasMonitoring = BoolField()
-    uuid = me.StringField()
-    ## monitor_server = make_field(MonitorServer)()
-    dns_name = me.StringField()
-    public_ips = me.ListField()
-    ## collectd_password = StrField()
-    name = me.StringField(required=True, unique_with="cloud")
-    ssh_port = me.IntField(default=22)
-    os_type = me.StringField(default='unix')
-    remote_desktop_port = me.IntField(default=3389)
-    machine_id = me.StringField()
-    hasMonitoring = me.BooleanField()
-
-    monitor_server = me.EmbeddedDocumentField(MonitorServer)
-    collectd_password = me.StringField()
-    metrics = me.ListField()  # list of metric_id's
-    installation_status = me.EmbeddedDocumentField(InstallationStatus)
-    cloud = me.ReferenceField(Cloud)
-
-
-
-    def as_dict(self):
-        return json.loads(self.to_json())
 
 
 class Cloud(me.Document):
@@ -130,18 +99,43 @@ class Cloud(me.Document):
     images_location = me.StringField()
 
 
-    @property
-    def machines_dict(self):
-        machines = {}
-        for machine in self.machines:
-            machines[machine.machine_id] = machine
-        return machines
-
 
     def get_id(self):
         if not self.id:
             self.id = get_rand_token(128)
         return self.id
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
+class Machine(me.Document):
+    """The basic Machine Model.
+    A saved machine in the machines list of some cloud.
+    For the time being, only bare metal machines are saved, for API clouds
+    we get the machine list from the provider.
+    """
+
+    ## hasMonitoring = BoolField()
+    uuid = me.StringField()
+    ## monitor_server = make_field(MonitorServer)()
+    dns_name = me.StringField()
+    public_ips = me.ListField()
+    ## collectd_password = StrField()
+    name = me.StringField(required=True, unique_with="cloud")
+    ssh_port = me.IntField(default=22)
+    os_type = me.StringField(default='unix')
+    remote_desktop_port = me.IntField(default=3389)
+    machine_id = me.StringField()
+    hasMonitoring = me.BooleanField()
+
+    monitor_server = me.EmbeddedDocumentField(MonitorServer)
+    collectd_password = me.StringField()
+    metrics = me.ListField()  # list of metric_id's
+    installation_status = me.EmbeddedDocumentField(InstallationStatus)
+    cloud = me.ReferenceField(Cloud)
+
+
 
     def as_dict(self):
         return json.loads(self.to_json())

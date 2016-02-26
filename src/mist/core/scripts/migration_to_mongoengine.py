@@ -58,7 +58,7 @@ def migrate_users():
             new_keypair = Keypair(**keypair)
             new_keypair.name = keypair_id
             new_keypair.save()
-            new_user.keypairs[keypair_id] = new_keypair
+            new_user.keypairs.append(new_keypair)
 
         for metric_id in user.metrics:
             metric = user.metrics[metric_id].as_dict()
