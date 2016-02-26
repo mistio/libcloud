@@ -56,6 +56,8 @@
                         <button type="submit" class="btn-large black white-text">Request Demo</button>
                     </div>
                 </form>
+
+                <p class="center terms">By requesting a demo, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
             </div>
 
             <div class="account">

@@ -176,10 +176,12 @@ var Mist = {
     modalFormsToggle: function() {
         // Manipulate Step 1 options
         $('.step1').on('click', 'a', function(e) {
-            $('.step2 > div').hide(0);
-            $('.step2').find('.' + $(this).data('path')).show(0);
             $('.step1').hide(0);
-            $('.step2').show(0);
+            $('.step2')
+                .find('> div').hide(0).end()
+                .find('.' + $(this).data('path')).show(0).end()
+                .show(0).end()
+                .find('input').first().focus();
         });
 
         // Manipulate Step 2 options
@@ -187,22 +189,26 @@ var Mist = {
         $('#modalRegister').on('click', '.email-btn', function(e) {
             $(this).closest('.modal-content')
                 .find('.step2').hide(0).end()
-                .find('.step3').show(0);
+                .find('.step3').show(0).end()
+                .find('.step3 input').first().focus();
         });
 
         // Manipulate Sign In with Email Btn
         $('#modalLogin').on('click', '.email-btn', function(e) {
             $(this).closest('.modal-content')
                 .find('.step1').hide(0).end()
-                .find('.step2').show(0);
+                .find('.step2').show(0).end()
+                .find('.step2 input').first().focus();
         });
 
         // Manipulate forms according to modals lifecycle
         $('.modal-trigger').leanModal({
             // Force focus on first input before modal opens
             ready: function() {
-                $('.modal form').each(function() {
-                    $(this).find('input').first().focus();
+                $('.modal').each(function() {
+                    if ($(this).is(':visible')) {
+                        $(this).find('input').first().focus();
+                    };
                 });
             },
 

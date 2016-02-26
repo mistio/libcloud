@@ -438,7 +438,7 @@ footer.page-footer .footer-logo {
     max-width: 500px;
 }
 .modal.modal-medium {
-    max-width: 700px;
+    max-width: 600px;
 }
 .modal.modal-large {
     width: 80%;
@@ -635,6 +635,9 @@ footer.page-footer .footer-logo {
 }
 .step1 p {
     margin: 20px auto 0;
+}
+#modalRegister .step1 a {
+    padding: 0 10px;
 }
 @media only screen and (max-width: 600px) {
     .step1 p {
