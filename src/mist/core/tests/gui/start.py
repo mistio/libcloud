@@ -313,6 +313,9 @@ if __name__ == '__main__':
                              "request tests, stress for stress tests")
     parser.add_argument('--reruns', required=False, default=0, type=int,
                         help="number of times to rerun failed tests")
+    parser.add_argument('--timeout', required=False, default=-1, type=int,
+                        help="Seconds after which if tests haven't started a"
+                             "container is killed")
 
     params = parser.parse_known_args(sys.argv[1:])[0]
 
@@ -386,9 +389,10 @@ if __name__ == '__main__':
 
     executors = int(params.executors) if params.executors else -1
     if executors == 0 or executors < -1:
-        raise Exception("Can not proceed. Wrong number of executors "
+        raise Exception("Can not proceed. Wrong number of executors(%s) "
                         "provided" % executors)
     reruns = int(params.reruns) if params.reruns else 0
+    timeout = int(params.timeout) if params.timeout else -1
 
     if len(users.keys()) <= 1:
         kwargs = {
