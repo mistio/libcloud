@@ -2,6 +2,7 @@ import re
 import os
 import sys
 import json
+import uuid
 import shutil
 import argparse
 import subprocess
@@ -13,12 +14,16 @@ from threading import Thread, Lock
 
 def get_process_dict():
     return {
+        'uuid': None,
         'command': '',
         'fps': [],
         'runs': 0,
         'reruns': 0,
         'close_streams': True,
         'identifier': None,
+        'process': None,
+        'thread_handler_start_time': -1,
+        'started': False,
         'return_value': 0,
         'features': {
             'passed': 0,
@@ -42,6 +47,7 @@ def get_process_dict():
 def handle_proc_output(thread_sync_dict,
                        process_dict,
                        tail_output=True):
+    process_dict['thread_handler_start_time'] = time()
     command = process_dict['command']
     identifier = process_dict['identifier']
     thread_sync_dict['lock'].acquire()
@@ -55,12 +61,14 @@ def handle_proc_output(thread_sync_dict,
                             bufsize=0)
 
     thread_sync_dict['lock'].acquire()
-    thread_sync_dict['process_list'].append(proc)
+    process_dict['process'] = proc
     thread_sync_dict['lock'].release()
 
     while True:
         output = proc.stdout.readline()
         if output:
+            if re.search(".*Finished with before_all hook.*", output):
+                process_dict['started'] = True
             match = re.search("(?P<passed>\d+) features? passed, "
                               "(?P<failed>\d+) failed, "
                               "(?P<skipped>\d+) skipped", output)
@@ -116,6 +124,10 @@ def handle_proc_output(thread_sync_dict,
     proc.stdout.close()
 
     thread_sync_dict['lock'].acquire()
+    for i in range(len(thread_sync_dict['process_list'])):
+        if thread_sync_dict['process_list'][i]['uuid'] == process_dict['uuid']:
+            thread_sync_dict['process_list'].pop(i)
+            break
     thread_sync_dict['finished_tests'].append(process_dict)
     thread_sync_dict['active_threads'] -= 1
     thread_sync_dict['lock'].release()
@@ -176,7 +188,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
 
     if xvfb:
         prepare_environment += '--xvfb-display %s ' % xvfb
-        command += '-e XVFB_NUM=%s ' % xvfb
+        command += '-e XVFB_NUM=%s ' % 'bla'
 
     if test_output_log:
         command += '-e OUTFILE=\"-o %s\" ' % os.path.join('/mnt/mist.core',
@@ -345,14 +357,12 @@ if __name__ == '__main__':
 
     print "\nDocker image %s is ready!" % params.docker_img
 
-    process_list = list()
-
     # This dictionary will pe passed around to the threads in order to help them
     # synchronize and provide them with important information about their
     # function
     thread_sync_dict = {
         'finished_tests': list(),
-        'process_list': process_list,
+        'process_list': list(),
         'active_threads': 0,
         'last_thread_print': '',
         'lock': Lock()
@@ -365,7 +375,6 @@ if __name__ == '__main__':
     work_overview_dict = {
         'work_queue': list(),
         'finalized_tests': list(),
-        'process_list': process_list,
         'threads': list(),
     }
 
@@ -478,29 +487,23 @@ if __name__ == '__main__':
             if len(thread_sync_dict['finished_tests']) > 0:
                 for i in range(len(thread_sync_dict['finished_tests'])):
                     finished_test = thread_sync_dict['finished_tests'].pop()
-                    if finished_test['return_value'] != 0 and \
+                    if finished_test['reruns'] > 0 and \
+                            finished_test['return_value'] != 0 and \
                             finished_test['features']['passed'] == 0 and \
                             finished_test['features']['failed'] == 0 and \
                             finished_test['features']['skipped'] == 0:
-                        # this container failed badly. check if it should be
-                        # run again
-                        if finished_test['reruns'] > 0:
-                            process_dict = get_process_dict()
-                            process_dict['reruns'] = finished_test['reruns'] - 1
-                            process_dict['command'] = finished_test['command']
-                            process_dict['close_streams'] = finished_test['close_streams']
-                            process_dict['identifier'] = finished_test['identifier']
-                            process_dict['fps'] = finished_test['fps']
-                            print "Readding container for command\n%s\n back " \
-                                  "to work queue" % process_dict['command']
-                            work_overview_dict['work_queue'].append(
-                                finished_test)
-                        else:
-                            if finished_test['close_streams']:
-                                for fp in finished_test['fps']:
-                                    fp.close()
-                            work_overview_dict[
-                                'finalized_tests'].append(finished_test)
+                        process_dict = get_process_dict()
+                        process_dict['reruns'] = finished_test['reruns'] - 1
+                        process_dict['command'] = finished_test['command']
+                        process_dict['close_streams'] = finished_test['close_streams']
+                        process_dict['identifier'] = finished_test['identifier']
+                        process_dict['fps'] = finished_test['fps']
+                        print "Readding container for command\n%s\n back " \
+                              "to work queue. Reruns left:" \
+                              " %s" % (process_dict['command'],
+                                       process_dict['reruns'])
+                        work_overview_dict['work_queue'].append(
+                            process_dict)
                     else:
                         if finished_test['close_streams']:
                             for fp in finished_test['fps']:
@@ -512,6 +515,7 @@ if __name__ == '__main__':
                     thread_sync_dict['active_threads'] < executors:
                 process_dict = work_overview_dict['work_queue'].pop(0)
                 process_dict['runs'] += 1
+                process_dict['uuid'] = uuid.uuid4()
                 print "Starting a new thread for identifier %s and " \
                       "command:\n%s" % (process_dict['identifier'],
                                         process_dict['command'])
@@ -520,6 +524,7 @@ if __name__ == '__main__':
                 thr.daemon = True
                 thr.start()
                 thread_sync_dict['active_threads'] += 1
+                thread_sync_dict['process_list'].append(process_dict)
 
         if thread_sync_dict['active_threads'] == 0 and \
                 len(work_overview_dict['work_queue']) == 0:
