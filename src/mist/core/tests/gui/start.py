@@ -55,14 +55,10 @@ def handle_proc_output(thread_sync_dict,
     print "\nExecuting :\n%s" % command
     thread_sync_dict['lock'].release()
 
-    proc = subprocess.Popen(split(command),
-                            stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT,
-                            bufsize=0)
-
-    thread_sync_dict['lock'].acquire()
-    process_dict['process'] = proc
-    thread_sync_dict['lock'].release()
+    process_dict['process'] = proc = subprocess.Popen(split(command),
+                                                      stdout=subprocess.PIPE,
+                                                      stderr=subprocess.STDOUT,
+                                                      bufsize=0)
 
     while True:
         output = proc.stdout.readline()
@@ -481,58 +477,75 @@ if __name__ == '__main__':
         executors = len(work_overview_dict['work_queue'])
     while True:
         thread_sync_dict['lock'].acquire()
-        if thread_sync_dict['active_threads'] < executors:
-            # if there is a test that has finished check if it crashed or
-            # if it finished normally
-            if len(thread_sync_dict['finished_tests']) > 0:
-                for i in range(len(thread_sync_dict['finished_tests'])):
-                    finished_test = thread_sync_dict['finished_tests'].pop()
-                    # check if a finished test must be restarted or should
-                    # be added to the list of finalized tests
-                    if finished_test['reruns'] > 0 and \
-                            finished_test['return_value'] != 0 and \
-                            finished_test['features']['passed'] == 0 and \
-                            finished_test['features']['failed'] == 0 and \
-                            finished_test['features']['skipped'] == 0:
-                        process_dict = get_process_dict()
-                        process_dict['reruns'] = finished_test['reruns'] - 1
-                        process_dict['command'] = finished_test['command']
-                        process_dict['close_streams'] = finished_test['close_streams']
-                        process_dict['identifier'] = finished_test['identifier']
-                        process_dict['fps'] = finished_test['fps']
-                        print "Readding container for command\n%s\n back " \
-                              "to work queue. Reruns left:" \
-                              " %s" % (process_dict['command'],
-                                       process_dict['reruns'])
-                        work_overview_dict['work_queue'].append(
-                            process_dict)
-                    else:
-                        if finished_test['close_streams']:
-                            for fp in finished_test['fps']:
-                                fp.close()
-                        work_overview_dict[
-                            'finalized_tests'].append(finished_test)
 
-            while len(work_overview_dict['work_queue']) > 0 and \
-                    thread_sync_dict['active_threads'] < executors:
-                process_dict = work_overview_dict['work_queue'].pop(0)
-                process_dict['runs'] += 1
-                process_dict['uuid'] = uuid.uuid4()
-                print "Starting a new thread for identifier %s and " \
-                      "command:\n%s" % (process_dict['identifier'],
-                                        process_dict['command'])
-                thr = Thread(target=handle_proc_output,
-                             args=[thread_sync_dict, process_dict])
-                thr.daemon = True
-                thr.start()
-                thread_sync_dict['active_threads'] += 1
-                thread_sync_dict['process_list'].append(process_dict)
+        # If a timeout has been given by the user then check if a container
+        # has exceeded the timeout
+        if timeout > 0:
+            for process_dict in thread_sync_dict['process_list']:
+                started = process_dict['started']
+                boot_time = time() - process_dict['thread_handler_start_time']
+                thread_sync_dict['last_thread_print'] = "master"
+                if not started and boot_time >= timeout:
+                    thread_sync_dict['last_thread_print'] = "master"
+                    print "Killing process started with command " \
+                          "%s" % process_dict['command']
+                    process_dict['process'].kill()
+
+        # if there is a test that has finished check if it crashed or
+        # if it finished normally
+        for i in range(len(thread_sync_dict['finished_tests'])):
+            finished_test = thread_sync_dict['finished_tests'].pop()
+            # check if a finished test must be restarted or should
+            # be added to the list of finalized tests
+            if finished_test['reruns'] > 0 and \
+                    finished_test['return_value'] != 0 and \
+                    finished_test['features']['passed'] == 0 and \
+                    finished_test['features']['failed'] == 0 and \
+                    finished_test['features']['skipped'] == 0:
+                process_dict = get_process_dict()
+                process_dict['reruns'] = finished_test['reruns'] - 1
+                process_dict['command'] = finished_test['command']
+                process_dict['close_streams'] = finished_test['close_streams']
+                process_dict['identifier'] = finished_test['identifier']
+                process_dict['fps'] = finished_test['fps']
+                thread_sync_dict['last_thread_print'] = "master"
+                print "Readding container for command\n%s\n back " \
+                      "to work queue. Reruns left:" \
+                      " %s" % (process_dict['command'],
+                               process_dict['reruns'])
+                work_overview_dict['work_queue'].append(
+                    process_dict)
+            else:
+                if finished_test['close_streams']:
+                    for fp in finished_test['fps']:
+                        fp.close()
+                work_overview_dict[
+                    'finalized_tests'].append(finished_test)
+
+        # if there are available executors and work to be done then start
+        # more work
+        while len(work_overview_dict['work_queue']) > 0 and \
+                thread_sync_dict['active_threads'] < executors:
+            process_dict = work_overview_dict['work_queue'].pop(0)
+            process_dict['runs'] += 1
+            process_dict['uuid'] = uuid.uuid4()
+            thread_sync_dict['last_thread_print'] = "master"
+            print "Starting a new thread for identifier %s and " \
+                  "command:\n%s" % (process_dict['identifier'],
+                                    process_dict['command'])
+            thr = Thread(target=handle_proc_output,
+                         args=[thread_sync_dict, process_dict])
+            thr.daemon = True
+            thr.start()
+            thread_sync_dict['active_threads'] += 1
+            thread_sync_dict['process_list'].append(process_dict)
 
         if thread_sync_dict['active_threads'] == 0 and \
                 len(work_overview_dict['work_queue']) == 0:
             thread_sync_dict['lock'].release()
             print "Finished work"
             break
+
         thread_sync_dict['lock'].release()
         sleep(2)
 
