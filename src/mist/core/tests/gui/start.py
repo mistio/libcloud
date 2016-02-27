@@ -499,7 +499,7 @@ if __name__ == '__main__':
 
             while len(work_overview_dict['work_queue']) > 0 and \
                     thread_sync_dict['active_threads'] < executors:
-                process_dict = work_overview_dict['work_queue'].pop()
+                process_dict = work_overview_dict['work_queue'].pop(0)
                 process_dict['runs'] += 1
                 print "Starting a new thread for identifier %s and " \
                       "command:\n%s" % (process_dict['identifier'],
@@ -518,14 +518,6 @@ if __name__ == '__main__':
         thread_sync_dict['lock'].release()
         sleep(2)
 
-    # print "Waiting for processes to exit"
-    # for p in syncing_stuff['processes']:
-    #     p.wait()
-    #
-    # print "Waiting for threads to join"
-    # for t in syncing_stuff['threads']:
-    #     t.join()
-    #
     # final_results = get_result_dict()
     # categories = ['passed', 'skipped', 'failed']
     # for thingie1 in ['features', 'scenarios', 'steps']:
