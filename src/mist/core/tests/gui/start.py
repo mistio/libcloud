@@ -341,12 +341,8 @@ if __name__ == '__main__':
 
     print "\nDocker image %s is ready!" % params.docker_img
 
-    # import ipdb
-    # ipdb.set_trace()
-
     finished_tests = list()
     process_list = list()
-    active_threads = 0
 
     # This dictionary will pe passed around to the threads in order to help them
     # synchronize and provide them with important information about their
@@ -354,7 +350,7 @@ if __name__ == '__main__':
     thread_sync_dict = {
         'finished_tests': finished_tests,
         'process_list': process_list,
-        'active_threads': active_threads,
+        'active_threads': 0,
         'last_thread_print': '',
         'lock': Lock()
     }
@@ -367,7 +363,6 @@ if __name__ == '__main__':
         'work_queue': list(),
         'finished_tests': finished_tests,
         'finalized_tests': list(),
-        'active_threads': active_threads,
         'process_list': process_list,
         'threads': list(),
     }
@@ -448,6 +443,7 @@ if __name__ == '__main__':
             for tag in tags:
                 identifier = tag
                 kwargs.update({
+                    'tag': tag,
                     'js_console_log': os.path.join(params.log_dir,
                                                    'js.console.%s.log' % identifier),
                     'webdriver_log': os.path.join(params.log_dir,
@@ -467,13 +463,11 @@ if __name__ == '__main__':
                 work_overview_dict['work_queue'].append(process_dict)
 
     print "Starting threads"
-    # import ipdb
-    # ipdb.set_trace()
     if executors == -1:
         executors = len(work_overview_dict['work_queue'])
     while True:
         thread_sync_dict['lock'].acquire()
-        if work_overview_dict['active_threads'] < executors:
+        if thread_sync_dict['active_threads'] < executors:
             process_dict = None
             # if there is a test that has finished check if it crashed or
             # if it finished normally
@@ -492,16 +486,13 @@ if __name__ == '__main__':
                                 finished_test)
                         else:
                             work_overview_dict[
-                                'finalized_tests'].appendfinished_test()
+                                'finalized_tests'].append(finished_test())
                     else:
                         work_overview_dict[
-                            'finalized_tests'].appendfinished_test()
+                            'finalized_tests'].append(finished_test())
 
-            available_executors = executors != -1 and \
-                work_overview_dict['active_threads'] < executors
-
-            if len(work_overview_dict['work_queue']) > 0 and \
-                    available_executors:
+            while len(work_overview_dict['work_queue']) > 0 and \
+                    thread_sync_dict['active_threads'] < executors:
                 process_dict = work_overview_dict['work_queue'].pop()
                 print "Starting a new thread for identifier %s and " \
                       "command:\n%s" % (process_dict['identifier'],
@@ -512,9 +503,9 @@ if __name__ == '__main__':
                 thr.start()
                 thread_sync_dict['active_threads'] += 1
 
-        if work_overview_dict['active_threads'] == 0 and \
-                        len(work_overview_dict['work_queue']) == 0 and \
-                        len(work_overview_dict['finished_tests']) == 0:
+        if thread_sync_dict['active_threads'] == 0 and \
+                len(work_overview_dict['work_queue']) == 0 and \
+                len(work_overview_dict['finished_tests']) == 0:
             thread_sync_dict['lock'].release()
             print "Finished work"
             break
