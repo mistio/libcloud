@@ -134,7 +134,10 @@ def prepare_docker_command(docker_image_name, mist_dir,
               '--net="%s" ' % (mist_dir, network_type)
 
     if tags:
-        command += '-e TAGS=\"--tags=%s\" ' % tags
+        if type(tags) == list:
+            command += '-e TAGS=\"--tags=%s\" ' % ','.join(tags)
+        else:
+            command += '-e TAGS=\"--tags=%s\" ' % tags
 
     sed_dir = mist_dir.replace('/', '\/').replace('.', '\.').replace(' ', '\ ')
     command += "-e SED_REGEX=\"%s\" " % sed_dir
@@ -443,7 +446,7 @@ if __name__ == '__main__':
             for tag in tags:
                 identifier = tag
                 kwargs.update({
-                    'tag': tag,
+                    'tags': tag,
                     'js_console_log': os.path.join(params.log_dir,
                                                    'js.console.%s.log' % identifier),
                     'webdriver_log': os.path.join(params.log_dir,
@@ -486,10 +489,10 @@ if __name__ == '__main__':
                                 finished_test)
                         else:
                             work_overview_dict[
-                                'finalized_tests'].append(finished_test())
+                                'finalized_tests'].append(finished_test)
                     else:
                         work_overview_dict[
-                            'finalized_tests'].append(finished_test())
+                            'finalized_tests'].append(finished_test)
 
             while len(work_overview_dict['work_queue']) > 0 and \
                     thread_sync_dict['active_threads'] < executors:
