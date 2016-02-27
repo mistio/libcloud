@@ -487,6 +487,8 @@ if __name__ == '__main__':
             if len(thread_sync_dict['finished_tests']) > 0:
                 for i in range(len(thread_sync_dict['finished_tests'])):
                     finished_test = thread_sync_dict['finished_tests'].pop()
+                    # check if a finished test must be restarted or should
+                    # be added to the list of finalized tests
                     if finished_test['reruns'] > 0 and \
                             finished_test['return_value'] != 0 and \
                             finished_test['features']['passed'] == 0 and \
