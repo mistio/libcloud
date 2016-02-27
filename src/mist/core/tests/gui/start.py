@@ -178,7 +178,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
 
     if xvfb:
         prepare_environment += '--xvfb-display %s ' % xvfb
-        command += '-e XVFB_NUM=%s ' % 'bla'
+        command += '-e XVFB_NUM=%s ' % xvfb
 
     if test_output_log:
         command += '-e OUTFILE=\"-o %s\" ' % os.path.join('/mnt/mist.core',
