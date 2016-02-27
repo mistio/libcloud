@@ -184,7 +184,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
 
     if xvfb:
         prepare_environment += '--xvfb-display %s ' % xvfb
-        command += '-e XVFB_NUM=%s ' % 'bla'
+        command += '-e XVFB_NUM=%s ' % xvfb
 
     if test_output_log:
         command += '-e OUTFILE=\"-o %s\" ' % os.path.join('/mnt/mist.core',
@@ -459,7 +459,8 @@ if __name__ == '__main__':
                                                   'webdriver.%s.log' % identifier),
                     'screenshot_path': os.path.join(params.log_dir,
                                                     'error.%s' % identifier),
-                    'test_type': params.test_type
+                    'test_type': params.test_type,
+                    'xvfb': xvfb
                 })
                 process_dict = get_process_dict()
                 process_dict['command'] = prepare_docker_command(
@@ -471,6 +472,7 @@ if __name__ == '__main__':
                 process_dict['identifier'] = identifier
                 process_dict['reruns'] = reruns
                 work_overview_dict['work_queue'].append(process_dict)
+                xvfb += 1
 
     print "Starting threads"
     if executors == -1:
@@ -484,7 +486,6 @@ if __name__ == '__main__':
             for process_dict in thread_sync_dict['process_list']:
                 started = process_dict['started']
                 boot_time = time() - process_dict['thread_handler_start_time']
-                thread_sync_dict['last_thread_print'] = "master"
                 if not started and boot_time >= timeout:
                     thread_sync_dict['last_thread_print'] = "master"
                     print "Killing process started with command " \
