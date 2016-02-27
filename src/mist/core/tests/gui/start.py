@@ -114,9 +114,7 @@ def handle_proc_output(thread_sync_dict,
             thread_sync_dict['lock'].release()
             break
     proc.stdout.close()
-    if process_dict['close_streams']:
-        for fp in process_dict['fps']:
-            fp.close()
+
     thread_sync_dict['lock'].acquire()
     thread_sync_dict['finished_tests'].append(process_dict)
     thread_sync_dict['active_threads'] -= 1
@@ -435,6 +433,7 @@ if __name__ == '__main__':
             process_dict['fps'].append(
                 open(os.path.join(params.log_dir, 'docker_test.log'), 'a'))
             process_dict['identifier'] = identifier
+            process_dict['reruns'] = reruns
             work_overview_dict['work_queue'].append(process_dict)
         else:
             # One user has been given and he will be used to execute all the
@@ -461,6 +460,7 @@ if __name__ == '__main__':
                 process_dict['fps'].append(
                     open(os.path.join(params.log_dir, 'docker_test.log'), 'a'))
                 process_dict['identifier'] = identifier
+                process_dict['reruns'] = reruns
                 work_overview_dict['work_queue'].append(process_dict)
 
     print "Starting threads"
@@ -486,14 +486,21 @@ if __name__ == '__main__':
                             process_dict['command'] = finished_test['command']
                             process_dict['close_streams'] = finished_test['close_streams']
                             process_dict['identifier'] = finished_test['identifier']
+                            process_dict['fps'] = finished_test['fps']
                             print "Readding container for command\n%s\n back " \
                                   "to work queue" % process_dict['command']
                             work_overview_dict['work_queue'].append(
                                 finished_test)
                         else:
+                            if finished_test['close_streams']:
+                                for fp in finished_test['fps']:
+                                    fp.close()
                             work_overview_dict[
                                 'finalized_tests'].append(finished_test)
                     else:
+                        if finished_test['close_streams']:
+                            for fp in finished_test['fps']:
+                                fp.close()
                         work_overview_dict[
                             'finalized_tests'].append(finished_test)
 
