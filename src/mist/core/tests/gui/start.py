@@ -22,7 +22,7 @@ def get_process_dict():
         'close_streams': True,
         'identifier': None,
         'process': None,
-        'thread_handler_start_time': -1,
+        'thread_handler_start_time': 0,
         'started': False,
         'return_value': 0,
         'features': {
@@ -490,7 +490,8 @@ if __name__ == '__main__':
                     thread_sync_dict['last_thread_print'] = "master"
                     print "Killing process started with command " \
                           "%s" % process_dict['command']
-                    process_dict['process'].kill()
+                    if process_dict.get('process', None) is not None:
+                        process_dict['process'].kill()
 
         # if there is a test that has finished check if it crashed or
         # if it finished normally
@@ -550,44 +551,52 @@ if __name__ == '__main__':
         thread_sync_dict['lock'].release()
         sleep(2)
 
-    # final_results = get_result_dict()
-    # categories = ['passed', 'skipped', 'failed']
-    # for thingie1 in ['features', 'scenarios', 'steps']:
-    #     if thingie1 == 'steps':
-    #         categories.append('undefined')
-    #     for thingie2 in categories:
-    #         final_results[thingie1][thingie2] = reduce(lambda x, y: x + y.get(thingie1, {}).get(thingie2, 0),
-    #                                                    syncing_stuff['results'], 0)
-    # final_results['return_value'] = reduce(lambda x, y: x + y.get('return_value', 0),
-    #                                        syncing_stuff['results'], 0)
-    #
-    # print """Final results are:
-    # {0} features passed, {1} failed, {2} skipped
-    # {3} scenarios passed, {4} failed, {5} skipped
-    # {6} steps passed, {7} failed, {8} skipped, {9} undefined
-    # {10} containers failed
-    # """.format(final_results['features']['passed'],
-    #            final_results['features']['failed'],
-    #            final_results['features']['skipped'],
-    #            final_results['scenarios']['passed'],
-    #            final_results['scenarios']['failed'],
-    #            final_results['scenarios']['skipped'],
-    #            final_results['steps']['passed'],
-    #            final_results['steps']['failed'],
-    #            final_results['steps']['skipped'],
-    #            final_results['steps']['undefined'],
-    #            len(filter(lambda x: x['return_value'] != 0 and
-    #                                 x['features']['passed'] == 0 and
-    #                                 x['features']['failed'] == 0 and
-    #                                 x['features']['skipped'] == 0,
-    #                       syncing_stuff['results'])))
-    #
-    # print "Exit codes of the containers are: %s" % str(map(lambda x: x['return_value'], syncing_stuff['results']))
-    #
-    # if final_results['return_value'] != 0:
-    #     sys.exit(final_results['return_value'])
-    #
-    # sys.exit(final_results['features']['failed'] +
-    #          final_results['scenarios']['failed'] +
-    #          final_results['steps']['failed'] +
-    #          final_results['steps']['undefined'])
+    container_results = work_overview_dict['finalized_tests']
+
+    final_results = get_process_dict()
+    categories = ['passed', 'skipped', 'failed']
+    for thingie1 in ['features', 'scenarios', 'steps']:
+        if thingie1 == 'steps':
+            categories.append('undefined')
+        for thingie2 in categories:
+            final_results[thingie1][thingie2] = reduce(
+                lambda x, y: x + y.get(thingie1, {}).get(thingie2, 0),
+                container_results, 0)
+
+    final_results['return_value'] = reduce(
+        lambda x, y: x + y.get('return_value', 0),
+        container_results, 0)
+
+    failed_containers = len(filter(lambda x: x['return_value'] != 0 and
+                                             x['features']['passed'] == 0 and
+                                             x['features']['failed'] == 0 and
+                                             x['features']['skipped'] == 0,
+                                   container_results))
+
+    print """Final results are:
+    {0} features passed, {1} failed, {2} skipped
+    {3} scenarios passed, {4} failed, {5} skipped
+    {6} steps passed, {7} failed, {8} skipped, {9} undefined
+    {10} containers failed
+    """.format(final_results['features']['passed'],
+               final_results['features']['failed'],
+               final_results['features']['skipped'],
+               final_results['scenarios']['passed'],
+               final_results['scenarios']['failed'],
+               final_results['scenarios']['skipped'],
+               final_results['steps']['passed'],
+               final_results['steps']['failed'],
+               final_results['steps']['skipped'],
+               final_results['steps']['undefined'],
+               failed_containers)
+
+    print "Exit codes of the containers are: %s" % str(
+        map(lambda x: x['return_value'], container_results))
+
+    if final_results['return_value'] != 0:
+        sys.exit(final_results['return_value'])
+
+    sys.exit(final_results['features']['failed'] +
+             final_results['scenarios']['failed'] +
+             final_results['steps']['failed'] +
+             final_results['steps']['undefined'])
