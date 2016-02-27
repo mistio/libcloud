@@ -178,7 +178,7 @@ def prepare_docker_command(docker_image_name, mist_dir,
 
     if xvfb:
         prepare_environment += '--xvfb-display %s ' % xvfb
-        command += '-e XVFB_NUM=%s ' % xvfb
+        command += '-e XVFB_NUM=%s ' % 'bla'
 
     if test_output_log:
         command += '-e OUTFILE=\"-o %s\" ' % os.path.join('/mnt/mist.core',
@@ -344,14 +344,13 @@ if __name__ == '__main__':
 
     print "\nDocker image %s is ready!" % params.docker_img
 
-    finished_tests = list()
     process_list = list()
 
     # This dictionary will pe passed around to the threads in order to help them
     # synchronize and provide them with important information about their
     # function
     thread_sync_dict = {
-        'finished_tests': finished_tests,
+        'finished_tests': list(),
         'process_list': process_list,
         'active_threads': 0,
         'last_thread_print': '',
@@ -364,7 +363,6 @@ if __name__ == '__main__':
     # fail.
     work_overview_dict = {
         'work_queue': list(),
-        'finished_tests': finished_tests,
         'finalized_tests': list(),
         'process_list': process_list,
         'threads': list(),
@@ -471,12 +469,11 @@ if __name__ == '__main__':
     while True:
         thread_sync_dict['lock'].acquire()
         if thread_sync_dict['active_threads'] < executors:
-            process_dict = None
             # if there is a test that has finished check if it crashed or
             # if it finished normally
-            if len(work_overview_dict['finished_tests']) > 0:
-                for i in range(len(work_overview_dict['finished_tests'])):
-                    finished_test = work_overview_dict['finished_tests'].pop()
+            if len(thread_sync_dict['finished_tests']) > 0:
+                for i in range(len(thread_sync_dict['finished_tests'])):
+                    finished_test = thread_sync_dict['finished_tests'].pop()
                     if finished_test['return_value'] != 0 and \
                             finished_test['features']['passed'] == 0 and \
                             finished_test['features']['failed'] == 0 and \
@@ -484,7 +481,13 @@ if __name__ == '__main__':
                         # this container failed badly. check if it should be
                         # run again
                         if finished_test['reruns'] > 0:
-                            finished_test['reruns'] -= 1
+                            process_dict = get_process_dict()
+                            process_dict['reruns'] = finished_test['reruns'] - 1
+                            process_dict['command'] = finished_test['command']
+                            process_dict['close_streams'] = finished_test['close_streams']
+                            process_dict['identifier'] = finished_test['identifier']
+                            print "Readding container for command\n%s\n back " \
+                                  "to work queue" % process_dict['command']
                             work_overview_dict['work_queue'].append(
                                 finished_test)
                         else:
@@ -497,6 +500,7 @@ if __name__ == '__main__':
             while len(work_overview_dict['work_queue']) > 0 and \
                     thread_sync_dict['active_threads'] < executors:
                 process_dict = work_overview_dict['work_queue'].pop()
+                process_dict['runs'] += 1
                 print "Starting a new thread for identifier %s and " \
                       "command:\n%s" % (process_dict['identifier'],
                                         process_dict['command'])
@@ -507,8 +511,7 @@ if __name__ == '__main__':
                 thread_sync_dict['active_threads'] += 1
 
         if thread_sync_dict['active_threads'] == 0 and \
-                len(work_overview_dict['work_queue']) == 0 and \
-                len(work_overview_dict['finished_tests']) == 0:
+                len(work_overview_dict['work_queue']) == 0:
             thread_sync_dict['lock'].release()
             print "Finished work"
             break
