@@ -50,14 +50,15 @@ class UserPeriodicTask(PeriodicTask):
     user = me.StringField(required=True)
     script_id = me.StringField()
     action = me.StringField()
-    name = me.StringField(required=True, unique_with='user')
+    name = me.StringField(required=True, unique_with='user') # empty string pass
     expires = me.DateTimeField()
     enabled = me.BooleanField(default=False)
     description = me.StringField()
     run_immediately = me.BooleanField()
 
     excluded_fields = ['task', 'args', 'kwargs', '_cls', 'queue',
-                       'exchange', 'routing_key']
+                       'exchange', 'routing_key', 'date_changed',
+                       'total_run_count', 'last_run_at']
     api_fields = ['name', 'script_id', 'action', 'machines_per_cloud',
                   'enabled', 'expires', 'description', 'run_immediately']
 
@@ -66,6 +67,10 @@ class UserPeriodicTask(PeriodicTask):
            Returns only the fields that refer to our api"""
         return dict((k, getattr(self, k)) for k, v
                 in self._fields.iteritems() if k not in self.excluded_fields)
+        # api_view={}
+        # for field in self.api_fields:
+        #     api_view[field] = getattr(self, field)
+        # return api_view
 
     def clean(self):
         """Validation to ensure that user gives future date"""
@@ -82,3 +87,8 @@ class UserPeriodicTask(PeriodicTask):
             if key in self._fields:
                 setattr(self, key, value_dict[key])
         self.save()
+
+    def to_JSON(self):
+        return json.dumps(dict((k, getattr(self, k)) for k, v
+                               in self._fields.iteritems() if k not in
+                               self.excluded_fields))
