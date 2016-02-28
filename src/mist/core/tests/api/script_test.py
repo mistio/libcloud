@@ -136,7 +136,7 @@ def test_007_add_bash_script_no_shebang(pretty_print, cache, mist_core,
     print "Success!!!"
 
 
-def test_008_add_bash_script_with_absolute_antrypoint(pretty_print, cache,
+def test_008_add_bash_script_with_absolute_entrypoint(pretty_print, cache,
                                                       mist_core,
                                                       valid_api_token):
     response = mist_core.add_script(api_token=valid_api_token,
