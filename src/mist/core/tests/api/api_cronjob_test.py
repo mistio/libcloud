@@ -14,6 +14,8 @@ from mist.core.tests.api.script_test import get_scripts_with_name
 
 #  TODO attention! this works for EC2 Tokyo
 #  TODO for more extensive test we must delete machines, cronjobs and scripts
+#  TODO change script_id, machine_per_clouds_hard_coded
+
 def test_0001_create_machine_with_cronjob(pretty_print, mist_core, expires,
                                                    cache, valid_api_token):
     print "\n>>>  setting/ environment variables for cronjob testing"
