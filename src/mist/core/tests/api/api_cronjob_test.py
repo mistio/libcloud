@@ -30,7 +30,6 @@ def test_0001_create_machine_with_cronjob(pretty_print, mist_core, expires,
                                  api_token=valid_api_token).put()
     assert response.status_code == requests.codes.ok, response.content
 
-
     response = mist_core.list_keys(api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
 
