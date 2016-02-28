@@ -462,10 +462,11 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should have at least one number'));
+        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function (value, element, params) {
-            var regex1 = /([a-zA-Z])/, regex2 = /([!,%,&,@,#,$,^,*,?,_,~])/;
+            var regex1 = /([A-Za-z])/,
+            regex2 = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex1.test(value) && regex2.test(value);
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
@@ -582,10 +583,11 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should have at least one number'));
+        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function (value, element, params) {
-            var regex1 = /([a-zA-Z])/, regex2 = /([!,%,&,@,#,$,^,*,?,_,~])/;
+            var regex1 = /([A-Za-z])/,
+            regex2 = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex1.test(value) && regex2.test(value);
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
