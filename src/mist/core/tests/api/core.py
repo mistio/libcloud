@@ -82,7 +82,8 @@ class MistCoreApi(MistIoApi):
         return req
 
     def add_cronjob_entry(self, user, name, machines_per_cloud, enabled,
-                          cronjob_type, cronjob_entry, api_token, expires='', script_id='', action=''):
+                          cronjob_type, cronjob_entry, api_token,
+                          expires='', script_id='', action=''):
         data = {
             'user': user,
             'name': name,
@@ -94,18 +95,16 @@ class MistCoreApi(MistIoApi):
             'cronjob_type': cronjob_type,
             'cronjob_entry': cronjob_entry
         }
-        req = MistRequests(uri=self.uri + '/cronjobs', data=json.dumps(data), api_token=api_token)
+        req = MistRequests(uri=self.uri + '/cronjobs',
+                           data=json.dumps(data), api_token=api_token)
         req.get = req.unavailable_api_call
-
-    def list_scripts(self, api_token):
-        req = MistRequests(uri=self.uri + '/scripts', api_token=api_token)
-        req.post = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.put = req.unavailable_api_call
         return req
 
-    def edit_cronjob_entry(self, user, name, machines_per_cloud, enabled, cronjob_type,
-                           cronjob_entry, cronjob_id, api_token, expires='', script_id='', action=''):
+    def edit_cronjob_entry(self, user, name, machines_per_cloud, enabled,
+                           cronjob_type, cronjob_entry, cronjob_id, api_token,
+                           expires='', script_id='', action=''):
         data = {
             'user': user,
             'name': name,
@@ -118,7 +117,8 @@ class MistCoreApi(MistIoApi):
             'cronjob_entry': cronjob_entry
         }
 
-        req = MistRequests(uri=self.uri + '/cronjobs/'+cronjob_id, data=json.dumps(data), api_token=api_token)
+        req = MistRequests(uri=self.uri + '/cronjobs/'+cronjob_id,
+                           data=json.dumps(data), api_token=api_token)
         req.get = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.post = req.unavailable_api_call
@@ -126,6 +126,34 @@ class MistCoreApi(MistIoApi):
 
     def list_cronjobs_entries(self,api_token):
         req = MistRequests(uri=self.uri + '/cronjobs', api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_cronjobs_entry(self, cronjob_id, api_token):
+        req = MistRequests(uri=self.uri+'/cronjobs/'+cronjob_id,
+                           api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def delete_cronjob(self, cronjob_id, api_token):
+        req = MistRequests(uri=self.uri+'/cronjobs/'+cronjob_id,
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_job(self, api_token, job_id):
+        req = MistRequests(uri=self.uri + '/jobs/%s' % job_id,
+                           api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
 
     def add_script(self, api_token, name, exec_type, location_type, script=None,
                    entrypoint=None, description=None):
@@ -155,15 +183,12 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def show_cronjobs_entry(self, cronjob_id, api_token):
-        req = MistRequests(uri=self.uri+'/cronjobs/'+cronjob_id, api_token=api_token)
+    def list_scripts(self, api_token):
+        req = MistRequests(uri=self.uri + '/scripts', api_token=api_token)
         req.post = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         req.put = req.unavailable_api_call
         return req
-
-    def delete_cronjob(self, cronjob_id, api_token):
-        req = MistRequests(uri=self.uri+'/cronjobs/'+cronjob_id,  api_token=api_token)
 
     def edit_script(self, api_token, script_id, new_name, new_description=''):
         data = {'new_name': new_name}
