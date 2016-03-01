@@ -267,8 +267,6 @@ class User(Owner):
             self.save()
         return True
 
-
-
     def get_tags_for_resource_type(self, resource_type, **kwargs):
         user_id = self.get_id()
         query = {}
