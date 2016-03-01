@@ -1,3 +1,4 @@
+import os
 import re
 import json
 import yaml
@@ -11,6 +12,7 @@ import stripe
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
+from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
 from stripe.error import StripeError
@@ -57,9 +59,9 @@ from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
-from mist.core.swagger.models import Swagger
 
 import logging
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -2780,41 +2782,11 @@ def revoke_session(request):
     return OK
 
 
-@view_config(route_name='swagger', request_method='GET', renderer='json')
-def swagger(request):
-    protocol, host = config.CORE_URI.split('://')
-    swag = Swagger.objects.get(version="latest")
-    spec = {
-        "produces": ["application/json"],
-        "schemes": [protocol],
-        "swagger": "2.0",
-        "basePath": "/",
-        "host": host,
-        "info": {
-            "description": "Manage your clouds",
-            "title": "Mist.io",
-            "version": "1.0"
-        },
-        "security": [{
-            "api_token": []
-        }],
-        "securityDefinitions": {
-            "api_token": {
-                "type": "apiKey",
-                "name": "Authorization",
-                "in": "header"
-            }
-        },
-        "externalDocs": {
-            "description": "Find out more about Mist.io",
-            "url": "http://docs.mist.io"
-        }
-    }
-    spec["paths"] = swag.paths()
-    if request.params.get("type") == "yaml":
-        return yaml.safe_dump(spec,  allow_unicode=True,
-                              default_flow_style=False)
-    return spec
+@view_config(route_name="swagger")
+def swagger_view(request):
+    here = os.path.dirname(__file__)
+    spec = os.path.join(here, "../../../", "api_spec.yaml")
+    return FileResponse(spec, request=request)
 
 
 @view_config(route_name='swaggerui', request_method='GET', renderer='templates/swaggerui.pt')
