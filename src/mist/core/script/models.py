@@ -1,7 +1,7 @@
 """Script entity model."""
 import mongoengine as me
 
-from mist.core.user.models import Owner
+from mist.core.tag.models import Owner
 from mist.core import config
 import random, string
 

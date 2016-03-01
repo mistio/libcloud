@@ -1,8 +1,7 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.user.models import Owner
-from mist.core.cloud.models import Cloud, Machine
+from mist.core.cloud.models import Cloud, Machine, Owner
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
 # from mist.core.stack.models import Stack
@@ -23,15 +22,21 @@ except:
 #     secondary_id = me.StringField()
 
 
+class Image(me.Document):
+    image_id = me.StringField(unique_with="cloud", required=True)
+    cloud = me.ReferenceField(Cloud)
+
+
+class Network(me.Document):
+    network_id = me.StringField(unique_with="cloud", required=True)
+    cloud = me.ReferenceField(Cloud)
+
+
 class Tag(me.Document):
     owner = me.ReferenceField(Owner, required=True)
     meta = {
         'allow_inheritance': True,
     }
-
-
-
-
 
 class ScriptTag(Tag):
     key = me.StringField(unique_with="resource", required=True)

@@ -4,8 +4,9 @@ import mongoengine as me
 from hashlib import sha1
 import random, string
 from mist.core import config
-from mist.core.keypair.models import Keypair
-from mist.core.user.models import Owner
+import mist.core.user.models
+import mist.core.keypair.models
+# , Keypair
 import json
 
 def get_rand_token(num_of_chars=32):
@@ -73,7 +74,7 @@ class MonitorServer(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-
+Owner = getattr(mist.core.user.models, "Owner")
 
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
@@ -104,6 +105,7 @@ class Cloud(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
+Keypair = getattr(mist.core.keypair.models, "Keypair")
 
 class KeyAssociation(me.EmbeddedDocument):
     keypair = me.ReferenceField(Keypair)

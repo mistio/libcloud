@@ -33,10 +33,10 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric, User
-from mist.core.cloud.models import Machine, Cloud, InstallationStatus
-from mist.core.script.models import Script
-from mist.core.tag.models import Tag, Resource
+# from mist.core.user.models import Rule, Plan, Promo, Metric, User
+# from mist.core.cloud.models import Machine, Cloud, InstallationStatus
+# from mist.core.script.models import Script
+# from mist.core.tag.models import Tag, Resource
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -1244,7 +1244,7 @@ def migrate_tags(user):
 
 def list_tags(user, key=None, resource_type=None):
     "List tags"
-    # check deprecated tagging system
+    query = {}
     if key:
         query["key"] = key
     if resource_type:
@@ -1253,26 +1253,23 @@ def list_tags(user, key=None, resource_type=None):
     tags = Tag.objects(owner=user, **query).only("key", "value")
     tags = tags.as_pymongo()
 
-<<<<<<< HEAD
-    return tags
+def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
+    "List tag resources"
+    # check deprecated tagging system
+    query = {}
+    query["key"] = key
+    if value:
+        query["value"] = value
+    if resource_type:
+        query["resource_type__exact"] = resource_type
+    onlyprops = ["name", "id"]
+    if resource_property:
+        onlyprops.append(resource_property)
+    resources = Tag.objects(owner=user, **query).only("resource")
+    resources = resources.only(*onlyprops).as_pymongo()
 
-=======
-def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
-    user_id = user.get_id()
-    resource = {
-        "resource_type": resource_type,
-        "primary_id": primary_id
-    }
-    if secondary_id:
-        resource["secondary_id"] = secondary_id
-    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
-    clean_tags = []
-    for tag in resource_tags:
-        clean_tags.append({
-            tag.key: tag.value
-        })
-    return clean_tags
->>>>>>> 27ed77718c35c0821c082170f83af3b414b33f6e
+    return resources
+
 
 def get_cloud_tags(user, cloud_id):
     cloud_tags = CloudTag.objects(owner=user, resource=cloud_id).only("key", "value")
@@ -1492,9 +1489,6 @@ def delete_resource_tag(user, key, value, resource_type, primary_id,
 
 
 def untag_resources(user, key, value, resources):
-    user_id = user.get_id()
-    tag = Tag.objects(user_id=user_id, key=key, value=value)
-    tag.modify(pull_all__resources=resources)
     resource_func = {
         "cloud": delete_cloud_tag,
         "keypair": delete_keypair_tag,
@@ -1591,7 +1585,7 @@ def add_script(user, name, script, location_type,
         except (YamlParserError, YamlScannerError):
             raise ScriptFormatError
 
-    script_obj = Script(user_id=user_id)
+    script_obj = Script(owner=user)
     script_obj.name = name
     script_obj.description = description
     script_obj.exec_type = exec_type
@@ -1615,7 +1609,8 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 
 def delete_script(user, script_id):
-    script = user.get_script(script_id)
+    script = Script.objects.get(owner=user, id=script_id)
+    # script = user.get_script(script_id)
     script.deleted = True
     script.save()
 
@@ -1628,12 +1623,6 @@ def edit_script(user, script_id, new_name, new_description):
         raise RequiredParameterMissingError("new_name")
     # script = user.get_script(script_id)
     script = Script.objects.get(owner=user, id=script_id)
-    if not script:
-        raise ScriptNotFoundError(script_id)
-    for s in user.get_scripts():
-        if s.name == new_name and script.name != new_name:
-            raise ScriptNameExistsError(new_name)
-
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
@@ -1642,7 +1631,7 @@ def edit_script(user, script_id, new_name, new_description):
 
 def run_script(user, script_id, cloud_id, machine_id, params=None):
     # script = user.get_script(script_id)
-    script = Script.objects(owner=script_id,id=script_id)
+    Script.objects.get(owner=script_id, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(user.email, script_id,
                                      cloud_id, machine_id, params=params,
@@ -1653,7 +1642,7 @@ def run_script(user, script_id, cloud_id, machine_id, params=None):
 def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
                                                script_id, host):
     # script = user.get_script(script_id)
-    script = Script.objects(id=script_id)
+    script = Script.objects.get(owner=user, id=script_id)
     if script.exec_type != 'collectd_python_plugin':
         raise BadRequestError("Script should have exec_type of "
                               "'collectd_python_plugin'.")
