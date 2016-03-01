@@ -79,7 +79,11 @@ if ETCD_EXISTS:
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
     NO_VERIFY_HOSTS = etcd_get(client, 'NO_VERIFY_HOSTS', [], type='list')
 else:
-    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://%s" % get_ip_address('eth0')))
+    try:
+        DEFAULT_CORE_URI = get_ip_address('eth0')
+    except:
+        DEFAULT_CORE_URI = 'http://localhost:8000'
+    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://%s" % DEFAULT_CORE_URI))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
     # SSL_VERIFY mainly affects the io app. The only time (currently) that also
