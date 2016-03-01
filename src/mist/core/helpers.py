@@ -31,6 +31,11 @@ import mist.core.model
 from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
+from mist.core.swagger.models import Swagger, Operation, Parameter
+
+import re
+import inspect
+import yaml
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -38,6 +43,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 
 log = logging.getLogger(__name__)
 
+all_routes = {}
 
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
@@ -62,11 +68,11 @@ def logging_view_decorator(func):
 
         # send request to view and get response
         response = func(context, request)
-
         # check if exception occured
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
+
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests
@@ -103,6 +109,8 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
+        #if user.email == "tester.mist.io@gmail.com":
+        #    swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
@@ -229,9 +237,9 @@ def logging_view_decorator(func):
 
     return logging_view
 
-
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
+
     return pyramid_view_config(*args, decorator=logging_view_decorator,
                                **kwargs)
 
@@ -838,13 +846,18 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
+    starttls = mail_settings.get('mail.starttls')
 
     # try 3 times to circumvent network issues
     for attempt in range(attempts):
         try:
-            server = smtplib.SMTP(host, port)
-            if tls:
+            if tls and not starttls:
+                server = smtplib.SMTP_SSL(host, port)
+            else:
+                server = smtplib.SMTP(host, port)
+            if tls and starttls:
                 server.starttls()
+            if username:
                 server.login(username, password)
             ret = server.sendmail(sender, recipients, message)
             server.quit()
@@ -1033,3 +1046,116 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
+
+
+def method_from_view_fun(fun):
+    view_conf_args = inspect.getsource(fun).split("def")[0]
+    method_regx = re.compile("route_name='api_v.*request_method='(.*)',")
+    method = method_regx.findall(view_conf_args)
+    if method:
+        return method[0]
+    return None
+
+
+
+def mongo_view(swag,view,path,methods):
+    if view.__doc__ and view.__doc__.find("---") == -1:
+        return swag
+    if isinstance(methods, basestring):
+        methods = [methods]
+    if methods and len(methods):
+        swagmethod = methods[0].lower()
+    else:
+        swagmethod = "get"
+    operation = Operation(operationId=view.__name__)
+    operation.path = path
+    operation.method = swagmethod
+    if view.__doc__:
+        if view.__doc__.find("---") != -1:
+            docstring = view.__doc__.split("---")
+            info = docstring[0].splitlines()
+            operation.summary = info[1].strip()
+            del info[1]
+            desc ="\n".join(info)
+            desc= desc.strip()
+            operation.description = desc
+            if len(docstring) > 1:
+                details = docstring[1]
+                try:
+                    details = yaml.load(details)
+                except:
+                    details = {}
+                    print "Not a yaml string on path {0} {1}".format(swagmethod, path)
+        else:
+            try:
+                details = yaml.load(view.__doc__)
+            except:
+                details = {}
+                print "Not a yaml string on path {0} {1}".format(swagmethod, path)
+        path_regex = re.compile(r'{(.*?)}')
+        path_params = path_regex.findall(path)
+        if type(details) == dict:
+            for param in details:
+                required = details[param].get("required",False)
+                x_in = details[param].get("in", "body")
+                x_type = details[param].get("type", "string")
+                if param in path_params:
+                    p = Parameter(name=param,x_in="path",x_type="string",required=True)
+                elif x_in == "query":
+                    p = Parameter(name=param,x_in="query",x_type=x_type,required=required)
+                elif x_in == "body":
+                    p = Parameter(name=param,x_in="body",x_type=x_type,required=required)
+                elif x_in == "header":
+                    p = Parameter(name=param,x_in="header",x_type=x_type,required=required)
+                # p.save()
+                operation.parameters.append(p)
+            # operation.save()
+        swag.operations.append(operation)
+        return swag
+
+def types(p):
+    if p in ["true", "false"]:
+        p = json.loads(p)
+    return {
+        str: "string",
+        bool: "boolean",
+        list: "array",
+        dict: "object",
+        unicode: "string",
+        type(None): "null",
+        int: "integer",
+        float: "float"
+    }[type(p)]
+
+def swagIt(request,response,func):
+    swag = Swagger.objects.get(version = "latest")
+    try:
+        path = request.current_route_path()
+        for p in request.matchdict:
+            path = path.replace(request.matchdict[p],"{"+p+"}")
+        op = swag.operations.get(path=path,method=request.method.lower())
+        valid = True
+    except Exception, e:
+        valid = False
+    try:
+        for p in request.json_body:
+            param = op.parameters.get(name=p)
+            if param.x_type == types(request.json_body[p]):
+                try:
+                    param.example = str(request.json_body[p])
+                except:
+                    pass
+            param.save()
+    except:
+        pass
+    try:
+        for p in request.matchdict:
+            param = op.parameters.get(name=p)
+            if param.x_type == types(request.matchdict[p]):
+                param.example = request.matchdict[p]
+            param.save()
+    except:
+        pass
+    if valid:
+        op.add_response(response.status_code,response.body)
+        op.save()
