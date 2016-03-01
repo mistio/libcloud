@@ -148,7 +148,7 @@ class OpenIdAuthentication(object):
 
             session = request.environ['session']
             session.set_user(user)
-            session.save()
+            session.save()                       # todo vasilis
             with user.lock_n_load():
                 user.last_login = time()
                 user.user_agent = request.user_agent
