@@ -14,7 +14,7 @@ Feature: Add second-tier clouds
     And I wait for 1 seconds
     When I use my "<credentials>" credentials
     And I click the button "Add"
-    Then the "<provider>" cloud should be added within 100 seconds
+    Then the "<provider>" cloud should be added within 120 seconds
 
     
     Examples: Providers
@@ -25,8 +25,8 @@ Feature: Add second-tier clouds
     | Rackspace             | RACKSPACE    |
     | SoftLayer             | SOFTLAYER    |
     | NephoScale            | NEPHOSCALE   |
-    | Linode                | LINODE       |
-    | Packet.net            | PACKET       |
+#    | Linode                | LINODE       |
+#    | Packet.net            | PACKET       |
 #    | EC2                   | EC2          |
 #    | VMware vCloud         | VMWARE       |
 #    | Indonesian Cloud      | INDONESIAN   |
