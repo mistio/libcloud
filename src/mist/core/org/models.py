@@ -3,10 +3,11 @@ import mongoengine as me
 
 from mist.core import config
 
-from mist.core.exceptions import ConflictError, NotFoundError
-
 import mist.core.user
 import mist.core.rbac
+
+User = mist.core.user.models.User
+Policy = mist.core.rbac.models.Policy
 
 
 try:
@@ -18,68 +19,22 @@ except:
 class Team(me.EmbeddedDocument):
     name = me.StringField(required=True)
     description = me.StringField()
-    members = me.ListField(me.ReferenceField(mist.core.user.models.User))
-    policy = me.EmbeddedDocumentField(mist.core.rbac.Policy)
+    members = me.ListField(me.ReferenceField(User))
+    policy = me.EmbeddedDocumentField(Policy, default=Policy(operator='DENY'),
+                                      required=True)
 
 
 class Organization(mist.core.user.models.Owner):
-    name = me.StringField(required=True)
+    name = me.StringField(required=True, unique=True)
+    members = me.ListField(me.ReferenceField(User), required=True)
+    teams = me.EmbeddedDocumentListField(Team)
 
-    owners = me.ListField(me.ReferenceField(mist.core.user.models.User))
-    members = me.ListField(me.ReferenceField(mist.core.user.models.User))
+    def clean(self):
+        used = set()
+        for team in self.teams:
+            if team.name in used:
+                raise me.ValidationError()
+            used.add(team.name)
 
-    teams = me.ListField(me.ReferenceField(Team))
-
-    def _find_team(self, team):
-        name = team.name if isinstance(team, Team) else str(team)
-        for i, team in enumerate(self.teams):
-            if team.name == name:
-                return i, team
-        raise NotFoundError("Team with name '%s' doesn't exist." % name)
-
-    def find_team(self, team):
-        return self._find_team(team)[1]
-
-    def add_team(self, team):
-        team = team if isinstance(team, Team) else Team(name=team)
-        try:
-            self.find_team(self, team)
-        except NotFoundError:
-            self.teams.append(team)
-        else:
-            raise ConflictError("Team named '%s' already exists." % team.name)
-        return team
-
-    def remove_team(self, team):
-        return self.teams.pop(self._find_team(team)[0])
-
-    def make_member(self, user):
-        if user not in self.members:
-            self.members.append(user)
-        if user in self.owners:
-            self.owners.pop(self.owners.index(user))
-
-    def make_owner(self, user):
-        if user not in self.owners:
-            self.owners.append(user)
-        if user in self.members:
-            self.members.pop(self.members.index(user))
-
-    def remove_member(self, user):
-        if user in self.owners:
-            self.owners.pop(self.owners.index(user))
-        if user in self.members:
-            self.members.pop(self.members.index(user))
-
-    def add_member_to_team(self, user, team):
-        team = self.find_team(team)
-        if user not in team.members:
-            team.members.append(user)
-        if user not in self.members and user not in self.owners:
-            self.members.append(user)
-
-    def remove_member_from_team(self, user, team):
-        team = self.find_team(team)
-        if user not in team.members:
-            raise NotFoundError("User %s is not in team %s."
-                                % (user, team.name))
+    def find_team(self, team_name):
+        return self.teams.find(name=team_name)

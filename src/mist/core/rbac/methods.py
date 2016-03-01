@@ -1,0 +1,73 @@
+from mist.core.exceptions import UserUnauthorizedError
+import mist.core.user
+import mist.core.org
+import mist.core.auth
+
+User = mist.core.user.models.User
+Organization = mist.core.org.models.Organization
+AuthToken = mist.core.auth.models.AuthToken
+ApiToken = mist.core.auth.models.ApiToken
+
+
+class AuthContext(object):
+    def __init__(self, user, org=None, token=None):
+
+        assert isinstance(user, User)
+        self.user = user
+
+        if org is not None:
+            assert isinstance(org, Organization)
+            if user not in org.owners and user not in org.members:
+                raise UserUnauthorizedError()
+        self.org = org
+
+        if token is not None:
+            assert isinstance(token, AuthToken)
+
+        self.owner = org if org is not None else user
+
+    def has_perm(self, rtype, action, rid='', rtags=None):
+        if self.org is None:
+            # private context
+            return True
+        allowed = False
+        # org context: allow if any team allows
+        for team in self.org.teams:
+            if self.user in team.members:
+                if team.policy.has_perm(rtype, action, rid, rtags):
+                    allowed = True
+                    break
+        if isinstance(self.token, ApiToken):
+            # an optional api token policy can further restrict permissions
+            if not self.token.policy.has_perm(rtype, action, rid, rtags):
+                allowed = False
+        return allowed
+
+    def serialize(self):
+        """This returns the basic context info in a dict of strings and can
+        safely be passed to celery tasks etc. To recreate the context, just
+        feed it to AuthContext.deserialize"""
+        return {
+            'user_id': self.user.id,
+            'org_id': self.org.id if self.org is not None else None,
+            'token_id': self.token.id if self.token is not None else None,
+        }
+
+    @staticmethod
+    def deserialize(self, serialized):
+        if not isinstance(serialized, dict):
+            raise TypeError("Expected serialized AuthContext as dict, "
+                            "got %r instead." % serialized)
+        user_id = serialized.get('user_id')
+        org_id = serialized.get('org_id')
+        token_id = serialized.get('token_id')
+        user = User.objects.get(id=user_id)
+        if org_id:
+            org = Organization.objects.get(id=org_id)
+        else:
+            org = None
+        if token_id:
+            token = AuthToken.objects.get(id=token_id)
+        else:
+            token = None
+        return AuthContext(user, org, token)

@@ -25,18 +25,22 @@ class Rule(me.EmbeddedDocument):
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time.")
 
-    def match(self, rtype, action, rid='', rtags=None):
+    def match_partial(self, rtype, action):
         if self.rtype and self.rtype != rtype:
-            return
+            return False
         if self.action and self.action != action:
-            return
+            return False
+
+    def match(self, rtype, action, rid='', rtags=None):
+        if not self.match_partial(rtype, action):
+            return False
         if self.rid and self.rid != rid:
-            return
+            return False
         if self.rtags:
             for key, value in self.rtags.items():
                 if key not in rtags or rtags[key] != value:
-                    return
-        return self.operator
+                    return False
+        return True
 
     def __str__(self):
         """Return human readable representation of rule"""
@@ -51,33 +55,20 @@ class Rule(me.EmbeddedDocument):
 
 
 class Policy(me.EmbeddedDocument):
-    rules = me.ListField(me.EmbeddedDocumentField(Rule))
-    operator = me.StringField(max_length=5, required=True,
+    rules = me.EmbeddedDocumentListField(Rule)
+    operator = me.StringField(max_length=5, required=True, default='DENY',
                               choices=('ALLOW', 'DENY'))
 
-    meta = {'collection': 'policies'}
+    def get_matches(self, rtype, action):
+        return [rule for rule in self.rules
+                if rule.match(rtype, action)] + Rule(operator=self.operator)]
 
-    def match(self, rtype, action, rid='', rtags=None):
+    def has_perm(self, rtype, action, rid='', rtags=None):
         for rule in self.rules:
-            match = rule.match(rtype, action, rid, rtags)
-            if match:
-                return match
-        return self.operator
+            if rule.match(rtype, action, rid, rtags):
+                return rule.operator == 'ALLOW':
+        return self.operator == 'ALLOW'
 
     def __str__(self):
         """Return human readable representation of policy"""
         return '\n'.join(map(str, self.rules) + ['%s * ON *' % self.operator])
-
-
-def join_match(policies, rtype, action, rid='', rtags=None):
-    for policy in policies:
-        if policy.match() == 'ALLOW':
-            return 'ALLOW'
-    return 'DENY'
-
-
-def intersect_match(policies, rtype, action, rid='', rtags=None):
-    for policy in policies:
-        if policy.match() == 'DENY':
-            return 'DENY'
-    return 'ALLOW'

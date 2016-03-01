@@ -6,6 +6,7 @@ from mist.core import config
 from mist.core.helpers import user_from_email, get_secure_rand_token
 from mist.core.user.models import User
 from mist.core.exceptions import UserNotFoundError
+import mist.core.rbac
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -118,6 +119,7 @@ class AuthToken(me.Document):
 
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
+    policy = me.EmbeddedDocument(mist.core.rbac.Policy)
 
     def get_public_view(self):
         return {
@@ -128,7 +130,8 @@ class ApiToken(AuthToken):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'ttl': self.ttl,
-            'token': self.token[:4] + "..."
+            'token': self.token[:4] + "...",
+            'policy': str(self.policy),
         }
 
 
