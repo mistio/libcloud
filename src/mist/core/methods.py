@@ -32,9 +32,9 @@ from mist.core.helpers import send_email, log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
-from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric
-from mist.core.cloud.models import Machine, InstallationStatus
+# from mist.core.model import Machine, Rule, Plan, Promo, Metric
+from mist.core.user.models import Rule, Plan, Promo, Metric, User
+from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.tag.models import Tag, Resource
 
@@ -282,7 +282,7 @@ def check_monitoring(user):
     monitored_machines = []
     monitored_machines_2 = {}
     clouds = Cloud.objects(owner=user)
-    machines = Machine.objects(cloud__in=cloud, hasMonitoring=True)
+    machines = Machine.objects(cloud__in=clouds, hasMonitoring=True)
     for machine in machines:
         if machine.hasMonitoring:
             monitored_machines.append([machine.cloud.id, machine.machine_id])
@@ -1068,7 +1068,7 @@ def _push_rule(user, rule_id):
     This is called whenever updating or adding a new rule.
     """
     rule = user.rules[rule_id]
-    machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
+    # machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
     cloud = Cloud.objects.get(owner=user, id=rule.cloud)
     machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     payload = {
@@ -1157,14 +1157,14 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         log.error('stripe create coupon %s', ret)
         # TODO: check all went well
 
-    promo.create()
+    promo.create()    # TODO vasilis
     return promo
 
 
 def assign_promo(user, promo_code='', promo_token='', force=False):
     """Assign a promo to some user.
 
-    If user has already been assigned the promo, it won't be readded, unless
+    If user has already been assigned the promo, it won't be read, unless
     force is true.
 
     """
@@ -1267,7 +1267,6 @@ def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
     return clean_tags
 
 
-
 def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
     user_id = user.get_id()
     resource = {
@@ -1340,7 +1339,6 @@ def delete_resource_tag(user, key, value, resource_type, primary_id,
     return {"ok": True}
 
 
-
 def untag_resources(user, key, value, resources):
     user_id = user.get_id()
     tag = Tag.objects(user_id=user_id, key=key, value=value)
@@ -1357,11 +1355,11 @@ def tag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-
 def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):
-    user_id = user.get_id()
+    # user_id = user.get_id()
+    user_id = user.id
     if not name:
         raise RequiredParameterMissingError('name')
     if Script.objects(user_id=user_id, name=name, deleted=False):
@@ -1450,7 +1448,8 @@ def edit_script(user, script_id, new_name, new_description):
         raise RequiredParameterMissingError("script_id")
     if not new_name:
         raise RequiredParameterMissingError("new_name")
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects.get(owner=user, id=script_id)
     if not script:
         raise ScriptNotFoundError(script_id)
     for s in user.get_scripts():
@@ -1464,7 +1463,8 @@ def edit_script(user, script_id, new_name, new_description):
 
 
 def run_script(user, script_id, cloud_id, machine_id, params=None):
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects(owner=script_id,id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(user.email, script_id,
                                      cloud_id, machine_id, params=params,
@@ -1474,7 +1474,8 @@ def run_script(user, script_id, cloud_id, machine_id, params=None):
 
 def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
                                                script_id, host):
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects(id=script_id)
     if script.exec_type != 'collectd_python_plugin':
         raise BadRequestError("Script should have exec_type of "
                               "'collectd_python_plugin'.")
