@@ -42,7 +42,8 @@ from mist.core.helpers import transform_resource_properties
 
 
 from mist.core.user.models import User
-from mist.core.cloud.models import Cloud, Machine, KeyAssociation
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
 
 from mist.core.user.models import User, Promo, Plan
@@ -174,15 +175,12 @@ def account(request):
 
     monitored_machines = []
     clouds = Cloud.objects(owner=user)
+    machines = Machine.objects(cloud__in=clouds, hasMonitoring=True)
     # for cloud_id, cloud in user.clouds_dict.iteritems():
-    for cloud in clouds:
-        cloud_id = cloud.id
-        machines = Machine.objects(cloud=cloud)
-        for machine_id, machine in machines:
+    for machine in machines:
         # for machine_id, machine in cloud.machines.iteritems():
-            machine = user.clouds.objects(cloud=cloud,id=machine_id)
-            if machine.hasMonitoring:
-                monitored_machines.append([cloud_id, machine_id])
+        if machine.hasMonitoring:
+            monitored_machines.append([machine.cloud.id, machine.machine_id])
 
     curr_plan, promos = get_all_user_plan_info(user)
 
@@ -1220,7 +1218,7 @@ def update_monitoring(request):
             no_ssh=no_ssh,
             dry=dry,
         )
-        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+
         return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, cloud %s, machine %s",
@@ -1323,7 +1321,7 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(id=uuid)
+    machine = Machine.objects.get(uuid=uuid)
     cloud = machine.cloud
     user = cloud.owner
     # cloud = machine.get_cloud()
@@ -1364,7 +1362,7 @@ def deploy_plugin(request):
     host = params.get('host')
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     cloud =Cloud.objects(owner=user, id =cloud_id)
-    machine = Machine.objects(cloud=cloud,id=machine_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -1527,9 +1525,9 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-    machine = Machine.objects.get(id=machine_uuid)
-    # cloud = machine.cloud
-    # user = cloud.owner
+    machine = Machine.objects.get(uuid=machine_uuid)
+    cloud = machine.cloud
+    user = cloud.owner
     # cloud = machine.get_cloud()
     # user = cloud.get_owner()
     # machine = user.clouds_dict[machine.cloud_id].machines_dict[machine.machine_id]
@@ -1633,7 +1631,9 @@ def list_scripts(request):
     """List user scripts"""
     user = user_from_request(request)
     scripts = []
-    for script in user.get_scripts():
+    scripts_list=Script.objects(owner=user)
+    # for script in user.get_scripts():
+    for script in scripts_list:
         sdict = script.as_dict()
         scripts.append(sdict)
     return scripts
@@ -1657,7 +1657,8 @@ def show_script(request):
     """Show script details and job history"""
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects(owner=user,id=script_id)
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
         'job', user.email, script_id=script_id
