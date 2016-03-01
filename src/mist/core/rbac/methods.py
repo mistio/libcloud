@@ -3,26 +3,21 @@ import mist.core.user
 import mist.core.org
 import mist.core.auth
 
-User = mist.core.user.models.User
-Organization = mist.core.org.models.Organization
-AuthToken = mist.core.auth.models.AuthToken
-ApiToken = mist.core.auth.models.ApiToken
-
 
 class AuthContext(object):
     def __init__(self, user, org=None, token=None):
 
-        assert isinstance(user, User)
+        assert isinstance(user, mist.core.user.models.User)
         self.user = user
 
         if org is not None:
-            assert isinstance(org, Organization)
+            assert isinstance(org, mist.core.org.models.Organization)
             if user not in org.owners and user not in org.members:
                 raise UserUnauthorizedError()
         self.org = org
 
         if token is not None:
-            assert isinstance(token, AuthToken)
+            assert isinstance(token, mist.core.auth.models.AuthToken)
 
         self.owner = org if org is not None else user
 
@@ -37,7 +32,7 @@ class AuthContext(object):
                 if team.policy.has_perm(rtype, action, rid, rtags):
                     allowed = True
                     break
-        if isinstance(self.token, ApiToken):
+        if isinstance(self.token, mist.core.auth.models.ApiToken):
             # an optional api token policy can further restrict permissions
             if not self.token.policy.has_perm(rtype, action, rid, rtags):
                 allowed = False
@@ -61,13 +56,13 @@ class AuthContext(object):
         user_id = serialized.get('user_id')
         org_id = serialized.get('org_id')
         token_id = serialized.get('token_id')
-        user = User.objects.get(id=user_id)
+        user = mist.core.user.models.User.objects.get(id=user_id)
         if org_id:
-            org = Organization.objects.get(id=org_id)
+            org = mist.core.org.models.Organization.objects.get(id=org_id)
         else:
             org = None
         if token_id:
-            token = AuthToken.objects.get(id=token_id)
+            token = mist.core.auth.models.AuthToken.objects.get(id=token_id)
         else:
             token = None
         return AuthContext(user, org, token)

@@ -3,8 +3,8 @@ import mongoengine as me
 
 from mist.core import config
 
-import mist.core.user
-import mist.core.rbac
+import mist.core.user.models
+import mist.core.rbac.models
 
 User = mist.core.user.models.User
 Policy = mist.core.rbac.models.Policy
