@@ -231,41 +231,39 @@ def fix_dir(d):
     return d.replace('.', '\.').replace(' ', '\ ')
 
 
-def subprocess_pipeline(commands, print_pipeline_steps=False):
+def subprocess_pipeline(commands,
+                        print_pipeline_steps=False,
+                        ignore_non_zero_return_code=False):
     output = None
     prev_input = None
+    prev_exit_code = None
 
     for command in commands:
         kwargs = {
             'stdout': subprocess.PIPE,
             'stderr': subprocess.STDOUT
         }
-        if prev_input:
+        if prev_exit_code is not None:
             kwargs.update({'stdin': subprocess.PIPE})
         proc = subprocess.Popen(split(command), **kwargs)
-        if prev_input:
+        if prev_exit_code is not None:
             output, _ = proc.communicate(prev_input)
             return_code = proc.poll()
         else:
             output = proc.stdout.read()
             return_code = poll_until_timeout(command, proc)
         if return_code != 0:
-            if prev_input:
-                print('return code of %s was %s and '
-                      'output:\n %s\nfor input:\n %s' % (command,
-                                                         return_code,
-                                                         output,
-                                                         prev_input))
-            else:
-                print('return code of %s was %s '
-                      'and output:\n %s' % (command,
-                                            return_code,
-                                            output))
-            sys.exit(return_code)
+            print('return code of %s was %s and ' % (command,
+                                                     return_code))
         if print_pipeline_steps:
             print("For command %s input is:\n%s\noutput is:\n %s" % (command,
                                                                      prev_input,
                                                                      output))
+        if not ignore_non_zero_return_code:
+            sys.exit(return_code)
+        elif not output:
+            break
+        prev_exit_code = return_code
         prev_input = output
 
     return output
@@ -285,7 +283,7 @@ if __name__ == '__main__':
                         help="Scenario and feature tags that will be executed. "
                              "If it is empty then all the tests in the "
                              "directory will be executed")
-    parser.add_argument('--docker-img', default='docker-behave', required=False,
+    parser.add_argument('--docker-img', default='mist_behave', required=False,
                         help="Tag of the docker image to be executed")
     parser.add_argument('--mount-dir', default=os.getcwd(), required=False,
                         help="The directory with the mist.core code that will "
@@ -332,7 +330,9 @@ if __name__ == '__main__':
 
     dkr_images = subprocess_pipeline(['docker images',
                                       'grep "%s"' % params.docker_img,
-                                      "awk '{print $1}'"]).strip()
+                                      "awk '{print $1}'"],
+                                     print_pipeline_steps=False,
+                                     ignore_non_zero_return_code=True).strip()
     if not dkr_images.strip() or params.force_bld_img:
         dkr_com = "docker build -t %s %s" % (params.docker_img,
                                              params.docker_image_path)
@@ -345,7 +345,8 @@ if __name__ == '__main__':
 
         dkr_images = subprocess_pipeline(['docker images',
                                           'grep "%s"' % params.docker_img,
-                                          "awk '{print $1}'"]).strip()
+                                          "awk '{print $1}'"],
+                                         print_pipeline_steps=True).strip()
 
         if not dkr_images.strip():
             print "Failed to build Docker image. Exiting"
