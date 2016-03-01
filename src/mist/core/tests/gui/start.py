@@ -259,7 +259,7 @@ def subprocess_pipeline(commands,
             print("For command %s input is:\n%s\noutput is:\n %s" % (command,
                                                                      prev_input,
                                                                      output))
-        if not ignore_non_zero_return_code:
+        if not ignore_non_zero_return_code and return_code != 0:
             sys.exit(return_code)
         elif not output:
             break
@@ -345,8 +345,7 @@ if __name__ == '__main__':
 
         dkr_images = subprocess_pipeline(['docker images',
                                           'grep "%s"' % params.docker_img,
-                                          "awk '{print $1}'"],
-                                         print_pipeline_steps=True).strip()
+                                          "awk '{print $1}'"]).strip()
 
         if not dkr_images.strip():
             print "Failed to build Docker image. Exiting"
