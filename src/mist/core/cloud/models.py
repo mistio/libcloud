@@ -1,4 +1,5 @@
 """Cloud entity model."""
+import json
 import mongoengine as me
 from hashlib import sha1
 import random, string
