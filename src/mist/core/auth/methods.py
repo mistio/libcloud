@@ -11,6 +11,8 @@ from mist.core.exceptions import RedirectError, UserNotFoundError
 from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
 from mist.core.exceptions import InternalServerError
 
+import mist.core.org.models
+import mist.core.rbac.methods
 from .models import SessionToken, ApiToken
 
 
@@ -154,6 +156,33 @@ def user_from_session_id(session_id):
     except DoesNotExist:
         pass
     raise UserUnauthorizedError()
+
+
+def auth_context_from_auth_token(token):
+    user = token.get_user()
+    if user is None:
+        raise UserUnauthorizedError()
+    # TODO: Currently we only allow one organization and in that case only
+    # organizational context. We must allow user to switch between multiple
+    # organizational and a personal context.
+    try:
+        org = mist.core.org.models.Organization.objects.get(members=user)
+    except DoesNotExist:
+        org = None
+    return mist.core.auth.methods.AuthContext(user, org, token)
+
+
+def auth_context_from_request(request):
+    return auth_context_from_auth_token(session_from_request(request))
+
+
+def auth_context_from_session_id(session_id):
+    """Returns auth_context associated with given cookie session id"""
+    try:
+        session = SessionToken.objects.get(token=session_id)
+    except DoesNotExist:
+        raise UserUnauthorizedError()
+    return auth_context_from_auth_token(session)
 
 
 def reissue_cookie_session(request, user_id='', su='', **kwargs):
