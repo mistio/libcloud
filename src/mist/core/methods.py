@@ -1423,7 +1423,7 @@ def delete_keypair_tag(user, key, value, keypair_id):
     return {"ok": True}
 
 
-def delete_network_tag(user, key, value, cloud_id network_id):
+def delete_network_tag(user, key, value, cloud_id, network_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     NetworkTag.objects(owner=user, key=key, value=value, resource=network).delete()
@@ -1431,7 +1431,7 @@ def delete_network_tag(user, key, value, cloud_id network_id):
     return {"ok": True}
 
 
-def delete_image_tag(user, key, value, cloud_id image_id):
+def delete_image_tag(user, key, value, cloud_id, image_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     ImageTag.objects(owner=user, key=key, value=value, resource=image).delete()
@@ -1439,7 +1439,7 @@ def delete_image_tag(user, key, value, cloud_id image_id):
     return {"ok": True}
 
 
-def delete_machine_tag(user, key, value, cloud_id machine_id):
+def delete_machine_tag(user, key, value, cloud_id, machine_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     MachineTag.objects(owner=user, key=key, value=value, resource=machine).delete()
@@ -1478,7 +1478,23 @@ def untag_resources(user, key, value, resources):
     user_id = user.get_id()
     tag = Tag.objects(user_id=user_id, key=key, value=value)
     tag.modify(pull_all__resources=resources)
+    resource_func = {
+        "cloud": delete_cloud_tag,
+        "keypair": delete_keypair_tag,
+        "script": delete_script_tag,
+        "template": delete_template_tag,
+        "stack": delete_stack_tag,
+        "machine": delete_machine_tag,
+        "network": delete_network_tag,
+        "image": delete_image_tag
+    }
+    for resource in resources:
+        resource_type = resource[0]
+        del resource[0]
+        resource_func[resource_type](user, key, value, *resource)
+
     return {"ok": True}
+
 
 
 def tag_resources(user, key, value, resources):
@@ -1493,12 +1509,10 @@ def tag_resources(user, key, value, resources):
         "image": set_image_tags
     }
     for resource in resources:
-        if resource["resource_type"]
-    user_id = user.get_id()
-    tag = Tag.objects(user_id=user_id, key=key, resources__in=resources)
-    tag.modify(pull_all__resources=resources)
-    tag = Tag.objects(user_id=user_id, key=key, value=value)
-    tag.modify(push_all__resources=resources)
+        resource_type = resource[0]
+        del resource[0]
+        resource_func[resource_type](user, [{key, value}], *resource)
+
     return {"ok": True}
 
 
