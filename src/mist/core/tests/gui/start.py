@@ -487,6 +487,9 @@ if __name__ == '__main__':
                 started = process_dict['started']
                 boot_time = time() - process_dict['thread_handler_start_time']
                 if not started and boot_time >= timeout:
+                    if not started:
+                        print "Process for command %s has not booted " \
+                              "yet(%s, %s)" % (started, boot_time)
                     thread_sync_dict['last_thread_print'] = "master"
                     print "Killing process started with command " \
                           "%s" % process_dict['command']
