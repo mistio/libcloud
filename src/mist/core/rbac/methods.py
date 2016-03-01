@@ -12,12 +12,13 @@ class AuthContext(object):
 
         if org is not None:
             assert isinstance(org, mist.core.org.models.Organization)
-            if user not in org.owners and user not in org.members:
+            if user not in org.members:
                 raise UserUnauthorizedError()
         self.org = org
 
         if token is not None:
             assert isinstance(token, mist.core.auth.models.AuthToken)
+        self.token = token
 
         self.owner = org if org is not None else user
 
@@ -34,8 +35,9 @@ class AuthContext(object):
                     break
         if isinstance(self.token, mist.core.auth.models.ApiToken):
             # an optional api token policy can further restrict permissions
-            if not self.token.policy.has_perm(rtype, action, rid, rtags):
-                allowed = False
+            if self.token.policy is not None:
+                if not self.token.policy.has_perm(rtype, action, rid, rtags):
+                    allowed = False
         return allowed
 
     def serialize(self):
@@ -49,7 +51,7 @@ class AuthContext(object):
         }
 
     @staticmethod
-    def deserialize(self, serialized):
+    def deserialize(serialized):
         if not isinstance(serialized, dict):
             raise TypeError("Expected serialized AuthContext as dict, "
                             "got %r instead." % serialized)
