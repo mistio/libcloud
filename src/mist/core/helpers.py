@@ -1029,16 +1029,16 @@ def tarball_from_files(files):
 
 def transform_resource_properties(params):
     resource_type_params = {
-        "script": ["script_id"],
         "image": ["cloud_id", "image_id"],
         "network": ["cloud_id", "network_id"],
-        "key": ["key_id"],
         "machine": ["cloud_id", "machine_id"],
+        "script": ["script_id"],
+        "key": ["key_id"],
         "cloud": ["cloud_id"],
         "template": ["template_id"],
         "stack": ["stack_id"]
     }
-    kwargs = {}
+    args = []
     for resource_type in resource_type_params:
         valid = True
         for param in resource_type_params[resource_type]:
@@ -1047,9 +1047,8 @@ def transform_resource_properties(params):
         if valid:
             break
     if valid:
-        ids = ["secondary_id", "primary_id"]
         for param in resource_type_params[resource_type]:
-            kwargs[ids.pop()] = params.get(param)
+            args.append(params.get(param))
     else:
-        return "", {}
-    return resource_type, kwargs
+        return "", []
+    return resource_type, args

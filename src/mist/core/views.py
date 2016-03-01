@@ -1178,7 +1178,7 @@ def update_monitoring(request):
             region=params.get('cloud_region', ''),
             remove_on_error=False,
         )
-        log.info("Recieved cloud's information from standalone io.")
+        log.info("Received cloud's information from standalone io.")
         if b_id != cloud_id:
             mist.io.methods.delete_cloud(user, b_id)
             raise BadRequestError("cloud id %s is invalid." % cloud_id)
@@ -2152,9 +2152,9 @@ def untag_resources(request):
         raise RequiredParameterMissingError("resources")
     normalized_resources = []
     for resource in resources:
-        resource_type, kwargs = transform_resource_properties(resource)
-        kwargs["resource_type"] = resource_type
-        normalized_resources.append(kwargs)
+        resource_type, args = transform_resource_properties(resource)
+        args.insert(0, resource_type)
+        normalized_resources.append(args)
     return mist.core.methods.untag_resources(user, key, value,
                                              normalized_resources)
 

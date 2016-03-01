@@ -1,7 +1,7 @@
 """User entity model."""
 import mongoengine as me
 from mongoengine import DoesNotExist
-
+from datetime import date
 from pymongo import MongoClient
 from passlib.context import CryptContext
 from bson.dbref import DBRef
@@ -247,7 +247,7 @@ class User(Owner):
     id = me.StringField(primary_key=True, default=get_rand_token(128))
     mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
-    feedback = me.EmbeddedDocumentField(Feedback)
+    feedback = me.EmbeddedDocumentField(Feedback, default=Feedback())
     plans = me.EmbeddedDocumentListField(Plan)
 
     activation_key = me.StringField()
@@ -458,5 +458,4 @@ class Promo(me.Document):
             'stripeCouponId': self.stripe_coupon_id,
             'sendToPurchase': self.send_to_purchase
         }
-
 

@@ -1242,74 +1242,207 @@ def migrate_tags(user):
         user.remove_tags("machine")
 
 
-def list_tags(user, key=None, value=None, resource_types=[], resources=[]):
+def list_tags(user, key=None, resource_type=None):
     "List tags"
     # check deprecated tagging system
-    user_id = user.get_id()
-    if isinstance(resource_types, basestring):
-        resource_types = [resource_types]
-    query = {}
     if key:
         query["key"] = key
-    if value:
-        query["value"] = value
-    if resource_types:
-        query["resources__resource_type__in"] = resource_types
-    query["user_id"] = user_id
-    tags = Tag.objects(**query)
-    clean_tags = []
-    for tag in tags:
-        if not tag.resources:
-            tag.delete()
-        else:
-            tag = tag.to_json()
-            clean_tags.append(tag)
-    return clean_tags
+    if resource_type:
+        query["resource_type__exact"] = resource_type
+
+    tags = Tag.objects(owner=user, **query).only("key", "value")
+    tags = tags.as_pymongo()
+
+    return tags
 
 
-
-def get_resource_tags(user, resource_type, primary_id, secondary_id=None):
-    user_id = user.get_id()
-    resource = {
-        "resource_type": resource_type,
-        "primary_id": primary_id
-    }
-    if secondary_id:
-        resource["secondary_id"] = secondary_id
-    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
-    clean_tags = []
-    for tag in resource_tags:
-        clean_tags.append({
-            tag.key: tag.value
-        })
-    return clean_tags
+def get_cloud_tags(user, cloud_id):
+    cloud_tags = CloudTag.objects(owner=user, resource=cloud_id).only("key", "value")
+    cloud_tags = cloud_tags.as_pymongo()
+    return cloud_tags
 
 
-def set_resource_tags(user, tags, resource_type, primary_id, secondary_id=None):
-    "Set tags on a resource"
-    user_id = user.get_id()
-    resource = {
-        "resource_type": resource_type,
-        "primary_id": primary_id,
-    }
-    if secondary_id:
-        resource["secondary_id"] = secondary_id
+def get_script_tags(user, script_id):
+    script_tags = ScriptTag.objects(owner=user, resource=script_id).only("key", "value")
+    script_tags = script_tags.as_pymongo()
+    return script_tags
 
-    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
+
+def get_keypair_tags(user, keypair_id):
+    keypair_tags = KeypairTag.objects(owner=user, resource=keypair_id).only("key", "value")
+    keypair_tags = keypair_tags.as_pymongo()
+    return keypair_tags
+
+
+def get_stack_tags(user, stack_id):
+    stack_tags = StackTag.objects(owner=user, resource=stack_id).only("key", "value")
+    stack_tags = stack_tags.as_pymongo()
+    return stack_tags
+
+
+def get_template_tags(user, template_id):
+    template_tags = TemplateTag.objects(owner=user, resource=template_id).only("key", "value")
+    template_tags = template_tags.as_pymongo()
+    return template_tags
+
+
+def get_image_tags(user, cloud_id, image_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    image_tags = ImageTag.objects(owner=user, resource=image).only("key", "value")
+    image_tags = image_tags.as_pymongo()
+    return image_tags
+
+
+def get_machine_tags(user, cloud_id, machine_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    machine_tags = MachineTag.objects(owner=user, resource=machine).only("key", "value")
+    machine_tags = machine_tags.as_pymongo()
+    return machine_tags
+
+
+def get_network_tags(user, cloud_id, network_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    network = Network.objects.get(cloud=cloud, network_id=network_id)
+    network_tags = NetworkTag.objects(owner=user, resource=network).only("key", "value")
+    network_tags = network_tags.as_pymongo()
+    return network_tags
+
+
+def set_network_tags(user, tags, cloud_id, network_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    network = Network.objects.get(cloud=cloud, network_id=network_id)
+    for key in tags:
+        value = tags[key]
+        tag = NetworkTag.objects(owner=user, key=key, resource=network)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_image_tags(user, tags, cloud_id, image_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    for key in tags:
+        value = tags[key]
+        tag = ImageTag.objects(owner=user, key=key, resource=image)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_machine_tags(user, tags, cloud_id, machine_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    for key in tags:
+        value = tags[key]
+        tag = MachineTag.objects(owner=user, key=key, resource=machine)
+        tag.modify(upsert=True, new=True, value=value)
+
+    if config.SAVE_TAGS_ON_PROVIDER:
         try:
             # try to set tag in the providers
-            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+            mist.io.methods.set_machine_tags(user, cloud_id, machine_id,
                                              tags)
         except:
             pass
-    resource_tags = Tag.objects(user_id=user_id, resources__exact=resource)
-    while resource_tags.modify(pull__resources=resource):
-        pass
+    return {"ok": True}
 
+
+def set_cloud_tags(user, tags, cloud_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     for key in tags:
         value = tags[key]
-        tag = Tag.objects(user_id=user_id, key=key, value=value)
-        tag.modify(upsert=True, new=True, add_to_set__resources=resource)
+        tag = CloudTag.objects(owner=user, key=key, resource=cloud)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_script_tags(user, tags, script_id):
+    script = Script.objects.get(owner=user, id=script_id)
+    for key in tags:
+        value = tags[key]
+        tag = ScriptTag.objects(owner=user, key=key, resource=script)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_template_tags(user, tags, template_id):
+    template = Template.objects.get(owner=user, id=template_id)
+    for key in tags:
+        value = tags[key]
+        tag = TemplateTag.objects(owner=user, key=key, resource=template)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_stack_tags(user, tags, stack_id):
+    stack = Stack.objects.get(owner=user, id=stack_id)
+    for key in tags:
+        value = tags[key]
+        tag = StackTag.objects(owner=user, key=key, resource=stack)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+def set_keypair_tags(user, tags, keypair_id):
+    keypair = Keypair.objects.get(owner=user, id=keypair_id)
+    for key in tags:
+        value = tags[key]
+        tag = KeypairTag.objects(owner=user, key=key, resource=keypair)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+
+
+def delete_cloud_tag(user, key, value, cloud_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    CloudTag.objects(owner=user, resource=cloud, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_script_tag(user, key, value, script_id):
+    script = Script.objects(owner=user, id=script_id)
+    ScriptTag.objects(owner=user, resource=script, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_template_tag(user, key, value, template_id):
+    template = Template.objects(owner=user, id=template_id)
+    TemplateTag.objects(owner=user, resource=template, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_stack_tag(user, key, value, stack_id):
+    stack = Stack.objects(owner=user, id=stack_id)
+    StackTag.objects(owner=user, resource=stack, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_keypair_tag(user, key, value, keypair_id):
+    keypair = Keypair.objects(owner=user, id=keypair_id)
+    KeypairTag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_network_tag(user, key, value, cloud_id network_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    network = Network.objects.get(cloud=cloud, network_id=network_id)
+    NetworkTag.objects(owner=user, key=key, value=value, resource=network).delete()
+
+    return {"ok": True}
+
+
+def delete_image_tag(user, key, value, cloud_id image_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    ImageTag.objects(owner=user, key=key, value=value, resource=image).delete()
+
+    return {"ok": True}
+
+
+def delete_machine_tag(user, key, value, cloud_id machine_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    MachineTag.objects(owner=user, key=key, value=value, resource=machine).delete()
 
     return {"ok": True}
 
@@ -1349,6 +1482,18 @@ def untag_resources(user, key, value, resources):
 
 
 def tag_resources(user, key, value, resources):
+    resource_func = {
+        "cloud": set_cloud_tags,
+        "keypair": set_keypair_tags,
+        "script": set_script_tags,
+        "template": set_template_tags,
+        "stack": set_stack_tags,
+        "machine": set_machine_tags,
+        "network": set_network_tags,
+        "image": set_image_tags
+    }
+    for resource in resources:
+        if resource["resource_type"]
     user_id = user.get_id()
     tag = Tag.objects(user_id=user_id, key=key, resources__in=resources)
     tag.modify(pull_all__resources=resources)
