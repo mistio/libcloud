@@ -8,16 +8,8 @@ from pyramid.renderers import JSON
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 # from mist.io import add_routes as add_routes_io
-from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
+from mist.core.config import SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
-from mist.core.helpers import log_event, ip_from_request, params_from_request
-from mist.core.helpers import user_from_email
-
-from mist.core.exceptions import UserUnauthorizedError
-from mist.core.exceptions import UserNotFoundError
-
-from mist.core.auth.middleware import AuthMiddleware
-from mist.core.auth.models import SessionToken
 
 
 log = logging.getLogger(__name__)
@@ -33,6 +25,8 @@ def main(global_config, **settings):
     # no effect. However in Mountain Lion works
     # import libcloud.security
     # libcloud.security.VERIFY_SSL_CERT = False
+
+    import mist.core.auth.middleware
 
     config = Configurator(settings=settings)
 
@@ -164,9 +158,9 @@ def main(global_config, **settings):
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
 
-    app = CsrfMiddleware(app)
+    app = mist.core.auth.middleware.CsrfMiddleware(app)
 
-    app = AuthMiddleware(app)
+    app = mist.core.auth.middleware.AuthMiddleware(app)
 
     return app
 
@@ -184,45 +178,3 @@ class MistMiddleware(object):
             if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
         return target(environ, start_response)
-
-
-class CsrfMiddleware(object):
-    """Middleware that performs CSRF token validation."""
-
-    exempt = ('/auth', '/new_metrics', '/rule_triggered', '/stripe')
-
-    def __init__(self, app):
-        self.app = app
-
-    def __call__(self, environ, start_response):
-        request = Request(environ)
-        session = environ['session']
-        # when someone is POSTing to /auth (check_auth) then he is trying
-        # to authenticate and does not have a csrf token in the SessionToken
-        # which has been produced by default
-        if request.path not in self.exempt:
-            if isinstance(session, SessionToken):
-                if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
-                    csrf_token = request.headers.get('Csrf-Token', '').lower()
-                    if csrf_token != session.csrf_token:
-                        log.error("Bad CSRF token '%s'", csrf_token)
-                        user = session.get_user()
-                        if user is not None:
-                            email = user.email
-                        else:
-                            email = params_from_request(request).get('email',
-                                                                     '')
-                        log_event(email=email,
-                                  request_method=request.method,
-                                  request_path=request.path,
-                                  request_ip=ip_from_request(request),
-                                  user_agent=request.user_agent,
-                                  csrf_token=csrf_token,
-                                  session_csrf=session.csrf_token,
-                                  event_type='request',
-                                  action='csrf_validation',
-                                  error=True)
-                        start_response('403 Forbidden',
-                                       [('Content-Type', 'text/plain')])
-                        return ["Invalid csrf token\n"]
-        return self.app(environ, start_response)
