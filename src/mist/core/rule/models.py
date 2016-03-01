@@ -23,7 +23,7 @@ class Rule(me.Document):
     aggregate = me.StringField(default='all')  # must be in ('all', 'avg', 'any')
     reminder_offset = me.IntField()  # seconds to wait
     # before sending notifications
-    machine = me.ReferenceField(Machine, required=True)  # should be machine_id
+    machine = me.ReferenceField(Machine, required=True)  # should be machine object
 
     def as_dict(self):
         return json.loads(self.to_json())
