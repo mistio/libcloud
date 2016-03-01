@@ -123,7 +123,8 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
     machine = user.clouds_dict.get
     """
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     # reset installation status field
     machine.installation_status = InstallationStatus()
     machine.installation_status.started_at = time()
@@ -131,30 +132,26 @@ def enable_monitoring(user, cloud_id, machine_id,
     machine.installation_status.manual = no_ssh
     machine.hasMonitoring = True
     machine.save()
-    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
         _enable_monitoring_monitor(user, cloud_id, machine_id)
     except Exception as exc:
-        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+
         machine.installation_status.state = 'failed'
         machine.installation_status.error_msg = repr(exc)
         machine.installation_status.finished_at = time()
         machine.hasMonitoring = False
         machine.save()
-        user.save()
         trigger_session_update(user.email, ['monitoring'])
         raise
 
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if no_ssh:
         machine.installation_status.state = 'installing'
     else:
         machine.installation_status.state = 'pending'
     machine.save()
-    user.save()
     trigger_session_update(user.email, ['monitoring'])
 
     if not no_ssh:
@@ -182,10 +179,10 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
              user.email, machine_id, cloud_id)
 
     # check if monitoring already enabled
-    if machine_id in user.clouds_dict[cloud_id].machines_dict:
-        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-        if machine.hasMonitoring:
-            raise BadRequestError("Machine already has monitoring enabled.")
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+    if machine and machine.hasMonitoring:
+        raise BadRequestError("Machine already has monitoring enabled.")
 
     # check if plan allows to enable monitoring
     plan = user.plans.get_curr_plan()
@@ -206,17 +203,14 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         # TODO: redirect to plans page?
 
     # if machine has an entry, just update it
-    if machine_id in user.clouds_dict[cloud_id].machines_dict:
-        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    else:  # else create the machine object
+    # else create the machine object
+    if not machine:
         machine = Machine()
 
-    machine.owner_id = user.get_id()
+    machine.owner = user
 
     if not machine.monitor_server:
         machine.monitor_server = choose_monitor_server()
-    if not machine.uuid:
-        machine.uuid = get_rand_token(128)
     if not machine.collectd_password:
         machine.collectd_password = get_rand_token(64)
     if dns_name:
@@ -236,10 +230,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
                 "address specified."
             )
     machine.hasMonitoring = False
-
-    # save to db and create an entry in user2uuid
-    user.clouds_dict[cloud_id].machines.append(machine)
-    user.save()
+    machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.email)
     return {
         'uuid': machine.uuid,
@@ -254,7 +245,9 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
     have already taken place.
 
     """
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
@@ -288,20 +281,21 @@ def check_monitoring(user):
         custom_metrics[metric_id] = metric_dict
     monitored_machines = []
     monitored_machines_2 = {}
-    for cloud in user.clouds:
-        for machine in cloud.machines:
-            if machine.hasMonitoring:
-                monitored_machines.append([cloud.id, machine.machine_id])
-                monitored_machines_2[machine.id] = {
-                    'cloud_id': cloud.id,
-                    'machine_id': machine.machine_id,
-                    'installation_status':
-                        machine.installation_status.as_dict(),
-                }
-                for metric_id in machine.metrics:
-                    if metric_id in custom_metrics:
-                        machines = custom_metrics[metric_id]['machines']
-                        machines.append((cloud_id, machine_id))
+    clouds = Cloud.objects(owner=user)
+    machines = Machine.objects(cloud__in=cloud, hasMonitoring=True)
+    for machine in machines:
+        if machine.hasMonitoring:
+            monitored_machines.append([machine.cloud.id, machine.machine_id])
+            monitored_machines_2[machine.uuid] = {
+                'cloud_id': machine.cloud.id,
+                'machine_id': machine.machine_id,
+                'installation_status':
+                    machine.installation_status.as_dict(),
+            }
+            for metric_id in machine.metrics:
+                if metric_id in custom_metrics:
+                    machines = custom_metrics[metric_id]['machines']
+                    machines.append((machine.cloud.id, machine.machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
     ret = {
         'current_plan': curr_plan_as_dict(user),
@@ -324,6 +318,7 @@ def check_monitoring(user):
     return ret
 
 
+
 def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """Disable monitoring for a machine.
 
@@ -340,7 +335,8 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
              user.email, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
@@ -372,30 +368,30 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
             user.rules[rule_id].delete()
             del user.rules[rule_id]
     # update monitoring information
-    user.clouds_dict[cloud_id].machines_dict[machine_id].hasMonitoring = False
-    user.clouds_dict[cloud_id].machines_dict[machine_id].save()
-    user.save()
+    machine.hasMonitoring = False
+    machine.save()
 
     trigger_session_update(user.email, ['monitoring'])
 
 
 def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
     """Disable monitoring for all machines of specified cloud."""
-    cloud = user.clouds_dict[cloud_id]
-    for machine_id, machine in cloud.machines.items():
-        if machine.hasMonitoring:
-            try:
-                disable_monitoring(user, cloud_id, machine_id,
-                                   no_ssh=no_ssh)
-            except Exception as exc:
-                log.error("While disabling all monitoring for %s, we got "
-                          "error %r. Will continue.", user.email, exc)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machines = Machine.objects(cloud=cloud, hasMonitoring=True).only("id")
+    for machine in machines:
+        try:
+            disable_monitoring(user, cloud_id, machine.uuid,
+                               no_ssh=no_ssh)
+        except Exception as exc:
+            log.error("While disabling all monitoring for %s, we got "
+                      "error %r. Will continue.", user.email, exc)
 
 
 def disable_monitoring_all(user, no_ssh=False):
     """Disable monitoring for all machines of all clouds."""
-    for cloud_id in user.clouds_dict:
-        disable_monitoring_cloud(user, cloud_id, no_ssh=no_ssh)
+    clouds = Cloud.objects(owner=user).only("id")
+    for cloud in clouds:
+        disable_monitoring_cloud(user, cloud.id, no_ssh=no_ssh)
 
 
 def cancel_plan(user):
@@ -548,7 +544,8 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -579,13 +576,11 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
                     for point in item['datapoints']
                     if point[1] >= machine.installation_status.started_at):
             if val is not None:
-                machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
                 if not machine.installation_status.finished_at:
                     machine.installation_status.finished_at = time()
                 machine.installation_status.activated_at = time()
                 machine.installation_status.state = 'succeeded'
                 machine.save()
-                user.save()
 
                 trigger_session_update(user.email, ['monitoring'])
                 break
@@ -617,7 +612,8 @@ def update_metric(user, metric_id, name="", unit=""):
 
 
 def find_metrics(user, cloud_id, machine_id):
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -655,21 +651,22 @@ def find_metrics(user, cloud_id, machine_id):
 
 
 def assoc_metric(user, cloud_id, machine_id, metric_id):
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     if metric_id in machine.metrics:
         return
     if metric_id not in user.metrics:
         update_metric(user, metric_id)
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     machine.metrics.append(metric_id)
     machine.save()
     trigger_session_update(user.email, ['monitoring'])
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     if metric_id not in user.metrics:
@@ -709,7 +706,8 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         rule = user.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
 
     if value is None:
         # no data alert
@@ -836,8 +834,8 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
         rule = user.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
     # construct email
@@ -896,7 +894,8 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
 def rule_triggered(user, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
@@ -989,6 +988,8 @@ def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
     machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
+    cloud = Cloud.objects.get(owner=user, id=rule.cloud)
+    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
@@ -1006,7 +1007,8 @@ def delete_rule(user, rule_id):
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     # update rule locally
     rule = Rule()
     rule.cloud = cloud_id
@@ -1067,6 +1069,8 @@ def _push_rule(user, rule_id):
     """
     rule = user.rules[rule_id]
     machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
+    cloud = Cloud.objects.get(owner=user, id=rule.cloud)
+    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     payload = {
         'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,

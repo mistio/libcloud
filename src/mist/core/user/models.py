@@ -196,6 +196,53 @@ class Organization(Owner):
     name = me.StringField()
 
 
+
+class Metric(me.Document):
+    """A custom metric"""
+
+    name = me.StringField()
+    unit = me.StringField()
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+    def as_dict(self):
+        return {
+            "name": self.name,
+            "unit": self.unit
+        }
+
+
+class Rule(me.Document):
+    """The basic Rule Model."""
+
+    rule_action = me.StringField()
+    metric = me.StringField()  # metric_id for builtin or custom metric
+    value = me.StringField()
+    ## machine_password = StrField()
+    operator = me.StringField()
+    command = me.StringField()
+    action = me.StringField()
+    aggregate = me.StringField(default='all')  # must be in ('all', 'avg', 'any')
+    reminder_offset = me.IntField()  # seconds to wait
+    # before sending notifications
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
+
 class User(Owner):
     id = me.StringField(primary_key=True, default=get_rand_token(128))
     mist_api_token = me.StringField()
@@ -233,11 +280,13 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+    rules = me.MapField(field=me.ReferenceField(Rule))
 
 
     def count_mon_machines(self):
-        count = Machine.objects(owner=self, hasMonitoring=True).count()
+        clouds = Cloud.objects(owner=self)
+        count = Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
         return count
 
     def set_password(self, password):
@@ -411,29 +460,3 @@ class Promo(me.Document):
         }
 
 
-class Metric(me.Document):
-    """A custom metric"""
-
-    name = me.StringField()
-    unit = me.StringField()
-    owner = me.ReferenceField(Owner)
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }

@@ -5,7 +5,7 @@ import random, string
 from mist.core import config
 from mist.core.keypair.models import Keypair
 from mist.core.user.models import Owner
-
+import json
 
 def get_rand_token(num_of_chars=32):
     token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
@@ -100,23 +100,17 @@ class Cloud(me.Document):
     unstarred = me.ListField()
     images_location = me.StringField()
 
-
-
-    def get_id(self):
-        if not self.id:
-            self.id = get_rand_token(128)
-        return self.id
-
     def as_dict(self):
         return json.loads(self.to_json())
 
 
 class KeyAssociation(me.EmbeddedDocument):
     keypair = me.ReferenceField(Keypair)
-    last_used = me.IntField()
+    last_used = me.IntField(default=0)
     ssh_user = me.StringField()
     sudo = me.BooleanField()
-    port = me.IntField()
+    port = me.IntField(default=22)
+
 
 class Machine(me.Document):
     """The basic Machine Model.
@@ -125,6 +119,7 @@ class Machine(me.Document):
     we get the machine list from the provider.
     """
 
+    id = me.StringField(primary_key=True, default=get_rand_token(128))
     uuid = me.StringField()
     dns_name = me.StringField()
     public_ips = me.ListField()
@@ -140,9 +135,8 @@ class Machine(me.Document):
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
+    metrics = me.ListField()
     cloud = me.ReferenceField(Cloud, required=True)
-
-
 
     def as_dict(self):
         return json.loads(self.to_json())
