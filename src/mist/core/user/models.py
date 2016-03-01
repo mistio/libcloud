@@ -9,6 +9,7 @@ from bson.dbref import DBRef
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 
 from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
+from mist.core.cloud.models import Cloud, Machine
 
 from mist.core.exceptions import UserNotFoundError
 
