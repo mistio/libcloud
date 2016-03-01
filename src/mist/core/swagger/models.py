@@ -4,7 +4,10 @@ import mongoengine as me
 
 from mist.core import config
 
-me.connect(db='mist2', host=config.MONGO_URI)
+try:
+    me.connect(db='mist2', host=config.MONGO_URI)
+except:
+    pass
 
 def types(p):
     if p in ["true", "false"]:
@@ -99,7 +102,7 @@ class Swagger(me.Document):
     def paths(self):
         paths = {}
         for op in self.operations:
-            schema = {"properties":{}, "type":"object"}
+            schema = {"properties": {}, "type": "object"}
             parameters = []
             body = False
             params = False
@@ -138,6 +141,12 @@ class Swagger(me.Document):
                 path[op.method]["summary"] = op.summary
             if op.description:
                 path[op.method]["description"] = op.description
+            for t in ["images", "networks", "keys", "machines", "clouds"]:
+                if t in op.path:
+                    path[op.method]["tags"] = [t]
+                    break
+            if not path[op.method].get("tags"):
+                path[op.method]["tags"] = ["other"]
             path[op.method]["operationId"] = op.operationId
             if params:
                 if body:
