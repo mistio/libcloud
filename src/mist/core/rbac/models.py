@@ -9,6 +9,51 @@ except:
     pass
 
 
+PERMISSIONS = {
+    'cloud': [
+        'add',
+        'read',
+        'edit',
+        'remove',
+        'create_resources',  # refers to creating resource
+    ],
+    'machine': [
+        'read',
+        'edit',
+        'create',
+        'edit_tags',
+        'edit_rules',
+        'edit_graphs',
+        'edit_custom_metrics',
+        'start',
+        'stop',
+        'reboot',
+        'destroy',
+        'run_script',
+        'open_shell',
+        'associate_key',
+        'disassociate_key',
+    ],
+    'script': [
+        'add',
+        'read',
+        'edit',
+        'run',
+        'remove',
+    ],
+    'key': [
+        'add',
+        'read',
+        'read_private',
+        'edit',
+        'remove',
+    ],
+}
+
+ALL_ACTIONS = set()
+map(ALL_ACTIONS.extend, PERMISSIONS.values())
+
+
 class Rule(me.EmbeddedDocument):
     operator = me.StringField(max_length=5, required=True,
                               choices=('ALLOW', 'DENY'))
@@ -24,6 +69,14 @@ class Rule(me.EmbeddedDocument):
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time.")
+        if self.rtype:
+            if self.rtype not in PERMISSIONS:
+                raise me.ValidationError("Unknown rtype '%s'." % self.rtype)
+            if self.action and self.action not in PERMISSIONS[self.rtype]:
+                raise me.ValidationError("Unknown action '%s' for rtype '%s'."
+                                         % (self.action, self.rtype))
+        elif self.action and self.action not in ALL_ACTIONS:
+            raise me.ValidationError("Unknown action '%s'." % self.action)
 
     def match_partial(self, rtype, action):
         if self.rtype and self.rtype != rtype:

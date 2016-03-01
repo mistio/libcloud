@@ -16,7 +16,7 @@ class AuthMiddleware(object):
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        mist.core.methods.session_from_request(request)
+        mist.core.auth.methods.session_from_request(request)
 
         def session_start_response(status, headers, exc_info=None):
             session = environ['session']  # reload in case it was reissued
