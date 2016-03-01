@@ -2,3 +2,4 @@ django==1.5.12
 django-tagging==0.3.6
 Twisted==15.5.0
 cairocffi==0.7.2
+pytz==2015.7

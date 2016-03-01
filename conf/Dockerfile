@@ -66,9 +66,8 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install -r /mist.core/requirements.txt && \
     /core.env/bin/pip install -e /mist.core/src/libcloud && \
     /core.env/bin/pip install -e /mist.core/src/mist.io && \
-    /core.env/bin/pip install -e /mist.core ipdb
+    /core.env/bin/pip install -e /mist.core
 
-RUN pip install pytz
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
 ADD uwsgi-debug.sh /uwsgi-debug.sh
