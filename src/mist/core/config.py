@@ -5,9 +5,6 @@ import logging
 import urlparse
 import etcd
 import ast
-import socket
-import fcntl
-import struct
 
 # import constants from io
 from mist.io.config import EC2_IMAGES
@@ -18,15 +15,6 @@ from mist.io.config import STATES
 from mist.io.config import SUPPORTED_PROVIDERS, SUPPORTED_PROVIDERS_V_2
 from mist.io.config import DOCKER_IMAGES
 from mist.io.config import GCE_IMAGES
-
-
-def get_ip_address(ifname):
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    return socket.inet_ntoa(fcntl.ioctl(
-        s.fileno(),
-        0x8915,  # SIOCGIFADDR
-        struct.pack('256s', ifname[:15])
-    )[20:24])
 
 
 # Parse user defined settings from settings.py in the top level project dir
@@ -79,11 +67,7 @@ if ETCD_EXISTS:
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
     NO_VERIFY_HOSTS = etcd_get(client, 'NO_VERIFY_HOSTS', [], type='list')
 else:
-    try:
-        DEFAULT_CORE_URI = get_ip_address('eth0')
-    except:
-        DEFAULT_CORE_URI = 'http://localhost:8000'
-    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", "http://%s" % DEFAULT_CORE_URI))
+    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
     # SSL_VERIFY mainly affects the io app. The only time (currently) that also
