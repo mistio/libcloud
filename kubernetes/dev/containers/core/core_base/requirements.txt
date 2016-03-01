@@ -1,5 +1,5 @@
 alabaster==0.7.6
-amqp==1.4.6
+amqp==1.4.7
 ansible==1.9.3
 anyjson==0.3.3
 argh==0.26.1
