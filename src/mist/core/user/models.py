@@ -192,7 +192,7 @@ class SocialAuthUser(me.Document):
 
 
 class Owner(me.Document):
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=get_rand_token)
 
     keypairs = me.MapField(field=me.ReferenceField(Keypair))
     clouds = me.ListField(me.ReferenceField(Cloud))
