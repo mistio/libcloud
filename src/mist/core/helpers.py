@@ -259,12 +259,12 @@ def user_from_email(email):
     and find user by email.
 
     """
-    user = mist.core.user.models.User.objects.get(email=email)
+    user = mist.core.user.models.User.objects.get(email=email)    # todo vasilis
     return user
 
 
 def user_from_field(key, value):
-    user = mist.core.user.models.User.objects.get(**{key:value})
+    user = mist.core.user.models.User.objects.get(**{key:value})  # todo vasilis
     return user
 
 
@@ -642,7 +642,7 @@ def log_story(event, _mongo_conn=None):
 
 
 def close_story(story_id):
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)    # todo vasilief
     conn['mist'].stories.remove({'story_id': story_id})
     conn.close()
 
@@ -671,7 +671,7 @@ def get_stories(story_type='', email='', cloud_id='', machine_id='',
     if error:
         query['error'] = {'$nin': [None, False]}
 
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)   # todo vasil
     coll = conn['mist'].stories
     stories = list(coll.find(query or {}).sort(sort, sort_order).limit(limit))
     log_ids = [ObjectId(log_id)
@@ -759,7 +759,7 @@ def get_log_events(email='', event_type='', action='', error=None,
                    start=0, stop=0, limit=0, newest=True, **kwargs):
     """Get logging events"""
 
-    connection = MongoClient(config.MONGO_URI)
+    connection = MongoClient(config.MONGO_URI)   # todo vasilis
     logging = connection['mist'].logging
     query = kwargs
     if email:

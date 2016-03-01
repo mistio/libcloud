@@ -9,6 +9,7 @@ from bson.dbref import DBRef
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 
 from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
+from mist.core.cloud.models import Cloud, Machine
 
 from mist.core.exceptions import UserNotFoundError
 
@@ -315,8 +316,6 @@ class User(Owner):
             self.password = new_hash
             self.save()
         return True
-
-
 
     def get_tags_for_resource_type(self, resource_type, **kwargs):
         user_id = self.get_id()

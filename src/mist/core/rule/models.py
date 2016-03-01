@@ -1,4 +1,5 @@
 """Rule entity model."""
+import json
 import mongoengine as me
 
 from mist.core.cloud.models import Machine

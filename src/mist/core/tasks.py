@@ -7,6 +7,8 @@ import StringIO
 from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.script.models import Script
 from mist.core import config
 
 import mist.core.methods
@@ -36,10 +38,13 @@ def send_email(self, subject, body, recipients, sender=None, bcc=None):
 def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
     user = mist.core.helpers.user_from_email(email)
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    machine =Machine.obects(cloud=cloud,machine_id=machine_id)
     machine.installation_status.state = 'installing'
-    user.clouds_dict[cloud_id].save()
-    user.save()
+    machine.save()
+    # user.clouds_dict[cloud_id].save()
+    # user.save()
 
     mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
 
@@ -79,7 +84,7 @@ def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
 
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if ret_dict['success']:
         machine.installation_status.state = 'succeeded'
     else:
@@ -136,8 +141,10 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
     machine_name = ''
     try:
         user = mist.core.helpers.user_from_email(email)
-        script = user.get_script(script_id)
-        cloud = user.clouds_dict[cloud_id]
+        script = Script.objects(owner=user, id=script_id)
+        cloud = Cloud.objects(owner=user, id=cloud_id)
+        # script = user.get_script(script_id)
+        # cloud = user.clouds_dict[cloud_id]
         if not host:
             for machine in mist.io.methods.list_machines(user, cloud_id):
                 if machine['id'] == machine_id:

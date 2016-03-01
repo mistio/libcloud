@@ -41,7 +41,12 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 
 
-from mist.core.user.models import User, Promo, Plan, Cloud
+from mist.core.user.models import User
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.script.models import Script
+from mist.core.keypair.models import Keypair
+
+from mist.core.user.models import User, Promo, Plan
 from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
@@ -144,7 +149,8 @@ def get_all_user_plan_info(user):
             'send_to_purchase': promo.send_to_purchase
         }
     promos = []
-    promo_objects = Promo.objects(code__in=user.promo_codes, expitation__gt=time())
+    promo_objects = Promo.objects(code__in=user.promo_codes,
+                                  expiration__gt=time())   #was expitation
     for promo in promo_objects:
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
@@ -168,10 +174,13 @@ def account(request):
         return HTTPFound('/account#/feedback')
 
     monitored_machines = []
-    for cloud_id, cloud in user.clouds_dict.iteritems():
-        for machine_id, machine in cloud.machines.iteritems():
-            if machine.hasMonitoring:
-                monitored_machines.append([cloud_id, machine_id])
+    clouds = Cloud.objects(owner=user)
+    machines = Machine.objects(cloud__in=clouds, hasMonitoring=True)
+    # for cloud_id, cloud in user.clouds_dict.iteritems():
+    for machine in machines:
+        # for machine_id, machine in cloud.machines.iteritems():
+        if machine.hasMonitoring:
+            monitored_machines.append([machine.cloud.id, machine.machine_id])
 
     curr_plan, promos = get_all_user_plan_info(user)
 
@@ -402,8 +411,11 @@ def users(request):
     ret = []
     for user in get_all_users():
         clouds_ret = []
-        for cloud_id in user.clouds_dict:
-            cloud = user.clouds_dict[cloud_id]
+        clouds = Cloud.objects(owner=user).only("id")
+        # for cloud_id in user.clouds_dict:
+        for cloud_id in clouds:
+            # cloud = user.clouds_dict[cloud_id]
+            cloud = Cloud.objects(owner=user, id=cloud_id)
             clouds_ret.append({
                 'id': cloud_id,
                 'title': cloud.title,
@@ -907,7 +919,7 @@ def register(request):
         user.status = 'pending'
         user.activation_key = get_secure_rand_token()
         user.selected_plan = selected_plan
-        user.create()
+        user.create()    # TODO vasilis
 
         # assign promo if applicable
         if promo_code or token:
@@ -942,7 +954,8 @@ def confirm(request):
         raise RequiredParameterMissingError('key')
 
     try:
-        user = user_from_field('activation_key', key)
+        # user = user_from_field('activation_key', key)
+        user = User.objects.get(activation_key=key)
     except UserNotFoundError:
         return HTTPFound('/#badkey')
     if not user.status == 'pending' or user.password:
@@ -1160,7 +1173,9 @@ def update_monitoring(request):
     # cloud not found, perhaps standalone io is trying to enable monitoring
     # for a machine using the hosted service. in that case, we should have
     # cloud's info in params.
-    if cloud_id not in user.clouds_dict:
+    clouds = Cloud.objects(owner=user).only("id")
+    # if cloud_id not in user.clouds_dict:
+    if cloud_id not in clouds.as_pymongo():
         cloud = Cloud()
         for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
                     'cloud_apisecret'):
@@ -1203,7 +1218,7 @@ def update_monitoring(request):
             no_ssh=no_ssh,
             dry=dry,
         )
-        machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+
         return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, cloud %s, machine %s",
@@ -1306,9 +1321,11 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(id=uuid)
-    cloud = machine.get_cloud()
-    user = cloud.get_owner()
+    machine = Machine.objects.get(uuid=uuid)
+    cloud = machine.cloud
+    user = cloud.owner
+    # cloud = machine.get_cloud()
+    # user = cloud.get_owner()
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
     # Making sure we get triggered by mist.monitor.
@@ -1318,7 +1335,8 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, machine.cloud_id, machine.machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, machine.cloud_id,
+                                       machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
@@ -1342,7 +1360,9 @@ def deploy_plugin(request):
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud =Cloud.objects(owner=user, id =cloud_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -1377,7 +1397,9 @@ def undeploy_plugin(request):
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    machine = Machine.objects(machine_id=machine_id, cloud=cloud)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -1503,10 +1525,12 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-    machine = Machine.objects.get(id=uuid)
-    cloud = machine.get_cloud()
-    user = cloud.get_owner()
-    machine = user.clouds_dict[machine.cloud_id].machines_dict[machine.machine_id]
+    machine = Machine.objects.get(uuid=machine_uuid)
+    cloud = machine.cloud
+    user = cloud.owner
+    # cloud = machine.get_cloud()
+    # user = cloud.get_owner()
+    # machine = user.clouds_dict[machine.cloud_id].machines_dict[machine.machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -1575,7 +1599,9 @@ def list_machines(request):
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machines = mist.io.methods.list_machines(user, cloud_id)
-    if user.clouds_dict[cloud_id].machine_count != len(machines):
+    cloud =Cloud.objects(owner=user, id=cloud_id)
+    # if user.clouds_dict[cloud_id].machine_count != len(machines):
+    if cloud.machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
             update_machine_count.delay(user.email, cloud_id, len(machines))
@@ -1605,7 +1631,9 @@ def list_scripts(request):
     """List user scripts"""
     user = user_from_request(request)
     scripts = []
-    for script in user.get_scripts():
+    scripts_list=Script.objects(owner=user)
+    # for script in user.get_scripts():
+    for script in scripts_list:
         sdict = script.as_dict()
         scripts.append(sdict)
     return scripts
@@ -1629,7 +1657,8 @@ def show_script(request):
     """Show script details and job history"""
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects(owner=user,id=script_id)
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
         'job', user.email, script_id=script_id
@@ -1821,10 +1850,12 @@ def open_id_login(request):
             session = session_from_request(request)
             user = user_from_field('open_id_url', open_id_url)
 
-            if session.get_user() and user.get_id() != session.get_user().get_id():
+            if session.get_user() \
+                    and user.get_id() != session.get_user().get_id():
                 log.error("Logged in user %s is different than the user with "
                           "open id url %s(%s). Aborting!"
-                          % (session.get_user().email, user.open_id_url, user.email))
+                          % (session.get_user().email, user.open_id_url,
+                             user.email))
                 raise BadRequestError('You are logged in with email %s but '
                                       'the open id belongs to another account.'
                                       'Please logout and retry!'
@@ -1847,7 +1878,8 @@ def open_id_login(request):
             immediate=False
         )
         try:
-            post_response_for_redirection = open_id_handler.normalize_and_discover()
+            post_response_for_redirection = \
+                open_id_handler.normalize_and_discover()
             if post_response_for_redirection is None:
                 raise InternalServerError('Open id provider did not respond')
             # if execution reaches this point then the provider wants a POST
@@ -1855,7 +1887,8 @@ def open_id_login(request):
             # OpenIDAuthentication class
             return post_response_for_redirection
         except DiscoveryFailure:
-            raise InternalServerError('Could not discover open id identity server')
+            raise InternalServerError('Could not discover open id '
+                                      'identity server')
     else:
         raise ValueError("No open id url value given")
 
@@ -1933,7 +1966,7 @@ def complete(request, *args, **kwargs):
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
     user = user_from_request(request)
-    api_tokens = ApiToken.objects(user_id=user.get_id(), revoked=False)
+    api_tokens = ApiToken.objects(user_id=user.id, revoked=False)
     tokens_list = []
     for token in api_tokens:
         if token.is_valid():
@@ -2007,7 +2040,8 @@ def create_token(request):
         except UserNotFoundError:
             raise UserUnauthorizedError(email)
 
-    if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
+    if requesting_user.status != 'confirmed' \
+            or concerned_user.status != 'confirmed':
         raise UserUnauthorizedError()
 
     if requesting_user.password is None or requesting_user.password == '':
@@ -2060,7 +2094,7 @@ def ping(request):
 def list_sessions(request):
     user = user_from_request(request)
     session = request.environ['session']
-    session_tokens = SessionToken.objects(user_id=user.get_id(), revoked=False)
+    session_tokens = SessionToken.objects(user_id=user.id, revoked=False)
     sessions_list = []
     for token in session_tokens:
         if token.is_valid():
@@ -2120,8 +2154,8 @@ def delete_tags(request):
     resource_type = params.get("resource_type", "").split(",")
     key = params.get("key")
     if not key:
-        raise RequiredParameterMissingError("Mass deleting needs at least\
-                                             a key")
+        raise RequiredParameterMissingError("Mass deleting needs "
+                                            "at least a key")
     value = params.get("value")
     resources = params.get("resources")
     return mist.core.methods.delete_tags(user, key, value, resource_type,
@@ -2145,9 +2179,10 @@ def untag_resources(request):
     key = request.matchdict("tag_key")
     value = params.get("value")
     resources = params.get("resources")
-    if not key or not resource_type:
-        raise RequiredParameterMissingError("key and resource_type are required\
-                                             fields")
+    # if not key or not resource_type:
+    if not key or not resources:
+        raise RequiredParameterMissingError("key and resource_type are "
+                                            "required fields")
     if not resources:
         raise RequiredParameterMissingError("resources")
     normalized_resources = []
@@ -2385,7 +2420,8 @@ def delete_cloud_tag(request):
                                                  "cloud", cloud_id)
 
 
-@view_config(route_name='template_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='template_tag', request_method='DELETE',
+             renderer='json')
 def delete_template_tag(request):
     user = user_from_request(request)
     params = params_from_request(request)
@@ -2408,7 +2444,8 @@ def delete_image_tag(request):
                                                  "image", cloud_id, image_id)
 
 
-@view_config(route_name='location_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='location_tag', request_method='DELETE',
+             renderer='json')
 def delete_location_tag(request):
     user = user_from_request(request)
     params = params_from_request(request)

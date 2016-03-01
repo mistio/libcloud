@@ -1,4 +1,5 @@
 """Scrip entity model."""
+import json
 import mongoengine as me
 
 from Crypto.PublicKey import RSA
