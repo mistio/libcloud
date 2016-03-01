@@ -61,12 +61,12 @@ class Policy(me.EmbeddedDocument):
 
     def get_matches(self, rtype, action):
         return [rule for rule in self.rules
-                if rule.match(rtype, action)] + Rule(operator=self.operator)]
+                if rule.match(rtype, action)] + Rule(operator=self.operator)
 
     def has_perm(self, rtype, action, rid='', rtags=None):
         for rule in self.rules:
             if rule.match(rtype, action, rid, rtags):
-                return rule.operator == 'ALLOW':
+                return rule.operator == 'ALLOW'
         return self.operator == 'ALLOW'
 
     def __str__(self):

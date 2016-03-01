@@ -119,7 +119,7 @@ class AuthToken(me.Document):
 
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
-    policy = me.EmbeddedDocument(mist.core.rbac.Policy)
+    policy = me.EmbeddedDocument(mist.core.rbac.models.Policy)
 
     def get_public_view(self):
         return {
