@@ -23,7 +23,7 @@ gevent-subprocess==0.1.1
 greenlet==0.4.9
 httpagentparser==1.7.8
 httplib2==0.9.1
-ipython==4.1.1
+ipython==4.1.2
 Jinja2==2.7.3
 kombu==3.0.24
 MarkupSafe==0.23
