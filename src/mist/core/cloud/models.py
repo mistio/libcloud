@@ -3,7 +3,8 @@ import json
 import mongoengine as me
 from hashlib import sha1
 import random, string
-from mist.core import config
+# from mist.core import config
+import mist.core.config
 import mist.core.user.models
 import mist.core.keypair.models
 # , Keypair
@@ -15,7 +16,7 @@ Keypair = getattr(mist.core.keypair.models, "Keypair")
 
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=mist.core.config.MONGO_URI)
 except:
     pass
 
@@ -141,3 +142,17 @@ class Machine(me.Document):
 
     def as_dict(self):
         return json.loads(self.to_json())
+
+
+class ShellCapture(me.Document):
+    email = me.StringField()
+    capture_id = me.StringField()
+    cloud_id = me.StringField()
+    machine_id = me.StringField()
+    key_id = me.StringField()
+    host = me.StringField()
+    ssh_user = me.StringField()
+    started_at = me.FloatField()
+    finished_at = me.FloatField()
+    columns = me.IntField()
+    rows = me.IntField()

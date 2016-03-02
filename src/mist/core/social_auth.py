@@ -13,8 +13,8 @@ from social.storage.base import UserMixin, BaseStorage
 from social.strategies.utils import get_current_strategy
 from social.strategies.pyramid_strategy import PyramidStrategy
 from mist.core.exceptions import UserUnauthorizedError, RedirectError
-from mist.core.model import User, UserNotFoundError, SocialAuthUser, Plan, \
-    get_users_count
+from mist.core.user.models import User, UserNotFoundError, SocialAuthUser, Plan
+from mist.core.user.methods import get_users_count
 from mist.core.helpers import user_from_field, \
     user_from_email, log_event, ip_from_request, send_email
 from social.exceptions import AuthAlreadyAssociated, AuthException, \
@@ -308,7 +308,7 @@ class MistUserMixin(UserMixin):
         plan.isTrial = True
         user.plans = []
         user.plans.append(plan)
-        user.create()
+        user.save()
 
         log_event_kwargs = {
             'email': user.email,

@@ -14,8 +14,7 @@ from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
 
-from mist.core.auth.middleware import AuthMiddleware
-from mist.core.auth.models import SessionToken
+import mist.core.auth
 
 
 log = logging.getLogger(__name__)
@@ -164,7 +163,7 @@ def main(global_config, **settings):
 
     app = CsrfMiddleware(app)
 
-    app = AuthMiddleware(app)
+    app = mist.core.auth.middleware.AuthMiddleware(app)
 
     return app
 
@@ -201,7 +200,7 @@ class CsrfMiddleware(object):
         from mist.core.helpers import log_event, ip_from_request, params_from_request
         from mist.core.helpers import user_from_email
         if request.path not in self.exempt:
-            if isinstance(session, SessionToken):
+            if isinstance(session, mist.core.auth.models.SessionToken):
                 if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
                     csrf_token = request.headers.get('Csrf-Token', '').lower()
                     if csrf_token != session.csrf_token:

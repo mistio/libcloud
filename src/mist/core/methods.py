@@ -33,10 +33,11 @@ from mist.core.helpers import get_rand_token, curr_plan_as_dict
 from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import tarball_from_files
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-# from mist.core.user.models import Rule, Plan, Promo, Metric, User
-# from mist.core.cloud.models import Machine, Cloud, InstallationStatus
-# from mist.core.script.models import Script
-# from mist.core.tag.models import Tag, Resource
+from mist.core.user.models import Rule, Plan, Promo, Metric, User
+from mist.core.cloud.models import Machine, Cloud, InstallationStatus
+from mist.core.script.models import Script
+from mist.core.keypair.models import Keypair
+from mist.core.tag.models import Tag, MachineTag
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -1224,22 +1225,22 @@ def remove_enterprise_plan(user):
     user.save()
 
 
-def migrate_tags(user):
-    tags = user.get_tags_for_resource_type(resource_type="machine")
-    if tags:
-        for tag in tags:
-            resource = {
-                "resource_type": "machine",
-                "primary_id": tag["cloud_id"],
-                "secondary_id": tag["machine_id"]
-            }
-            if not tag["value"]:
-                tag["value"] = None
-            tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
-                              value=tag["value"])
-            tag.modify(upsert=True, new=True,
-                       add_to_set__resources=resource)
-        user.remove_tags("machine")
+# def migrate_tags(user):
+#     tags = user.get_tags_for_resource_type(resource_type="machine")
+#     if tags:
+#         for tag in tags:
+#             resource = {
+#                 "resource_type": "machine",
+#                 "primary_id": tag["cloud_id"],
+#                 "secondary_id": tag["machine_id"]
+#             }
+#             if not tag["value"]:
+#                 tag["value"] = None
+#             tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
+#                               value=tag["value"])
+#             tag.modify(upsert=True, new=True,
+#                        add_to_set__resources=resource)
+#         user.remove_tags("machine")
 
 
 def list_tags(user, key=None, resource_type=None):
@@ -1314,10 +1315,13 @@ def get_image_tags(user, cloud_id, image_id):
 
 def get_machine_tags(user, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    machine_tags = MachineTag.objects(owner=user, resource=machine).only("key", "value")
-    machine_tags = machine_tags.as_pymongo()
-    return machine_tags
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+    if machine:
+        machine_tags = MachineTag.objects(owner=user, resource=machine).only("key", "value")
+        machine_tags = machine_tags.as_pymongo()
+        return machine_tags
+    else:
+        return []
 
 
 def get_network_tags(user, cloud_id, network_id):
@@ -1348,7 +1352,8 @@ def set_image_tags(user, tags, cloud_id, image_id):
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
+    machine.modify(upsert=True, new=True, machine_id=machine_id)
     for key in tags:
         value = tags[key]
         tag = MachineTag.objects(owner=user, key=key, resource=machine)
@@ -1465,30 +1470,30 @@ def delete_machine_tag(user, key, value, cloud_id, machine_id):
     return {"ok": True}
 
 
-def delete_resource_tag(user, key, value, resource_type, primary_id,
-                         secondary_id=None):
-    "Delete tag on a resource"
-    user_id = user.get_id()
-    resource = {
-        "resource_type": resource_type,
-        "primary_id": primary_id,
-    }
-    if secondary_id:
-        resource["secondary_id"] = secondary_id
-    resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
-                                resources__exact=resource)
-    while resource_tags.modify(pull__resources=resource):
-        pass
-    if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
-        try:
-            # try to set tag in the providers
-            tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
-            mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
-                                             tags)
-        except:
-            pass
+# def delete_resource_tag(user, key, value, resource_type, primary_id,
+#                          secondary_id=None):
+#     "Delete tag on a resource"
+#     user_id = user.get_id()
+#     resource = {
+#         "resource_type": resource_type,
+#         "primary_id": primary_id,
+#     }
+#     if secondary_id:
+#         resource["secondary_id"] = secondary_id
+#     resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
+#                                 resources__exact=resource)
+#     while resource_tags.modify(pull__resources=resource):
+#         pass
+#     if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
+#         try:
+#             # try to set tag in the providers
+#             tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
+#             mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+#                                              tags)
+#         except:
+#             pass
 
-    return {"ok": True}
+#     return {"ok": True}
 
 
 def untag_resources(user, key, value, resources):
@@ -1534,10 +1539,9 @@ def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):
     # user_id = user.get_id()
-    user_id = user.id
     if not name:
         raise RequiredParameterMissingError('name')
-    if Script.objects(user_id=user_id, name=name, deleted=False):
+    if Script.objects(owner=user, name=name, deleted=False):
         raise ConflictError("Script with same name '%s' exists" % name)
 
     # if name in [script_obj.name for script_obj in user.get_scripts()]:

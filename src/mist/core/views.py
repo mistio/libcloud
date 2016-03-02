@@ -1562,7 +1562,7 @@ def su(request):
     if not email:
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
-    reissue_cookie_session(request, real_email, su=user.get_id())
+    reissue_cookie_session(request, real_email, su=user.id)
 
     # alert admins
     subject = "Some admin used su"
@@ -1643,7 +1643,9 @@ def add_script(request):
                 'description'):
         kwargs[key] = params.get(key)
     script_id = mist.core.methods.add_script(user, **kwargs)
-    return user.get_script(script_id).as_dict()
+    script = Script.objects.get(owner=user, id=script_id).as_pymongo()
+
+    return script.as_dict()
 
 
 @view_config(route_name='script', request_method='GET', renderer='json')

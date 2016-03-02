@@ -8,8 +8,8 @@ from bson.dbref import DBRef
 
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
 
-from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
-
+# from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
+import mist.core.helpers
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
@@ -105,8 +105,8 @@ class Plan(me.EmbeddedDocument):
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
             "machine_limit: %s" % self.machine_limit,
-            "started: %s" % ts_to_str(self.started),
-            "expires: %s" % ts_to_str(self.expiration),
+            "started: %s" % mist.core.helpers.ts_to_str(self.started),
+            "expires: %s" % mist.core.helpers.ts_to_str(self.expiration),
         ])
 
 
@@ -185,7 +185,7 @@ class Owner(me.Document):
         return self.id
 
     def get_external_id(self, service):
-        return encrypt2(self.id, key_salt=service,
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
                                           no_iv=True)
 
     def as_dict(self):

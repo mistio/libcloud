@@ -35,12 +35,15 @@ def send_email(self, subject, body, recipients, sender=None, bcc=None):
 
 
 @app.task
-def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
+def deploy_collectd(owner, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
-    user = mist.core.helpers.user_from_email(email)
+    if owner.find("@"):
+        user = mist.core.helpers.user_from_email(owner)
+    else:
+        user = Owner.objects.get(id=owner)
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    cloud = Cloud.objects(owner=user, id=cloud_id)
-    machine =Machine.obects(cloud=cloud,machine_id=machine_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine.installation_status.state = 'installing'
     machine.save()
     # user.clouds_dict[cloud_id].save()
@@ -97,8 +100,11 @@ def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
 
 
 @app.task
-def undeploy_collectd(email, cloud_id, machine_id):
-    user = mist.core.helpers.user_from_email(email)
+def undeploy_collectd(owner, cloud_id, machine_id):
+    if owner.find("@"):
+        user = mist.core.helpers.user_from_email(owner)
+    else:
+        user = Owner.objects.get(id=owner)
     log_dict = {
         'email': email,
         'event_type': 'job',
@@ -116,12 +122,16 @@ def undeploy_collectd(email, cloud_id, machine_id):
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_script(email, script_id, cloud_id, machine_id, params='', host='',
+def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
                action_prefix=''):
+    if owner.find("@"):
+        user = mist.core.helpers.user_from_email(owner)
+    else:
+        user = Owner.objects.get(id=owner)
     ret = {
         'job_id': job_id or uuid.uuid4().hex,
-        'email': email,
+        'email': user.email or user.id,
         'script_id': script_id,
         'cloud_id': cloud_id,
         'machine_id': machine_id,
@@ -141,8 +151,8 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
     machine_name = ''
     try:
         user = mist.core.helpers.user_from_email(email)
-        script = Script.objects(owner=user, id=script_id)
-        cloud = Cloud.objects(owner=user, id=cloud_id)
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        script = Script.objects.get(owner=user, id=script_id)
         # script = user.get_script(script_id)
         # cloud = user.clouds_dict[cloud_id]
         if not host:
