@@ -5,80 +5,18 @@ import pprint
 from time import sleep
 import requests
 
-from mist.io.tests.api.keys_test import private_key, public_key, \
-    get_random_key_id, get_keys_with_id
-
-from mist.core.tests.api.script_test import bash_script
-from mist.core.tests.api.script_test import get_random_script_name
-from mist.core.tests.api.script_test import get_scripts_with_name
-
 
 #  TODO attention! this works for EC2 Tokyo
 #  TODO for more extensive test we must delete machines, cronjobs and scripts
 #  TODO change script_id, machine_per_clouds_hard_coded
 
 
-def test_0001_create_machine_with_cronjob(pretty_print, mist_core, expires,
-                                          cache, valid_api_token,
-                                          random_ssh_key):
-    print "\n>>>  setting/ environment variables for cronjob testing"
-
-    print "\n>>> setting/ a random key from owner keys list"
-    response = mist_core.list_keys(api_token=valid_api_token).get()
-    assert response.status_code == requests.codes.ok, response.content
-    keys_list = json.loads(response.content)
-    cache.set('api_cronjob_test/key_id', get_random_key_id(keys_list))
-    response = mist_core.add_key(id=cache.get('api_cronjob_test/key_id', ''),
-                                 private=private_key,
-                                 api_token=valid_api_token).put()
-    assert response.status_code == requests.codes.ok, response.content
-
-    response = mist_core.list_keys(api_token=valid_api_token).get()
-    assert response.status_code == requests.codes.ok, response.content
-
-    script = get_keys_with_id(cache.get('api_cronjob_test/key_id', ''),
-                              json.loads(response.content))
-    print script
-    assert len(script) > 0, "Key was added through the api but is not " \
-                            "visible in the list of keys"
-    print "Success!!!"
+def test_001_create_machine_with_cronjob(pretty_print, mist_core, expires,
+                                         cache, valid_api_token,
+                                         random_ssh_key,
+                                         random_bash_script):
 
     print "\n>>>  setting/ script_id from list_scripts"
-    response = mist_core.list_scripts(api_token=valid_api_token).get()
-    print response
-    assert response.status_code == requests.codes.ok, response.content
-
-    script_list = json.loads(response.content)
-    cache.set('api_cronjob_test/bash_script_name',
-              get_random_script_name(script_list))
-
-    cache.get('api_cronjob_test/bash_script_name',
-              get_random_script_name(script_list))
-
-    response = mist_core.add_script(api_token=valid_api_token,
-                                    name=cache.get(
-                                        'api_cronjob_test/bash_script_name',
-                                        ''),
-                                    location_type='inline',
-                                    exec_type='executable',
-                                    script=bash_script).post()
-
-    assert response.status_code == requests.codes.ok, response.content
-
-    response = mist_core.list_scripts(api_token=valid_api_token).get()
-    assert response.status_code == requests.codes.ok, response.content
-
-    script = get_scripts_with_name(
-        cache.get('api_cronjob_test/bash_script_name', ''),
-        json.loads(response.content))
-    assert len(script) > 0, \
-        "Script was added but is not visible in the list of scripts"
-    script = script[0]
-
-    print "script id"
-    print script['script_id']
-    cache.set('api_cronjob_test/script_id', script['script_id'])
-    print "Success!!!"
 
     print "\n>>>  setting/ cloud_id from list_clouds"
     response = mist_core.list_clouds(api_token=valid_api_token).get()
@@ -87,7 +25,7 @@ def test_0001_create_machine_with_cronjob(pretty_print, mist_core, expires,
 
     cloud_list = json.loads(response.content)
     for cloud in cloud_list:
-        if cloud['title'] == 'EC2 Tokyo':
+        if cloud['title'] == 'EC2':
             cache.set('api_cronjob_test/cloud_id', cloud['id'])
             break
 
@@ -109,9 +47,9 @@ def test_0001_create_machine_with_cronjob(pretty_print, mist_core, expires,
                                         location='0', cron_enable=True,
                                         cron_type='one_off',
                                         cron_entry=expires,
-                                        cron_script=cache.get(
-                                            'api_cronjob_test/script_id',
-                                            script['script_id']),
+                                        # cron_script=cache.get(
+                                        #     'api_cronjob_test/script_id',
+                                        #     script['script_id']),
                                         cron_name=cronjob_name,
                                         async=False).post()
     assert response.status_code == 200, response.content
@@ -567,10 +505,10 @@ def test_013_check_show_cronjob_entry(pretty_print, mist_core,
                                       cache, valid_api_token):
     print "\n>>>  GETing /cronjobs to show a cronjob with correct id"
     response = mist_core.show_cronjobs_entry(cronjob_id=
-                                             cache.get(
-                                                 'api_cronjob_test/cronjob_id_interval',
-                                                 ''),
-                                             api_token=valid_api_token).get()
+    cache.get(
+        'api_cronjob_test/cronjob_id_interval',
+        ''),
+        api_token=valid_api_token).get()
     assert response.status_code == requests.codes.ok, response.content
     print('Response body')
     print(response.json())
@@ -581,32 +519,32 @@ def test_014_check_delete_cronjob_entry(pretty_print, mist_core,
                                         cache, valid_api_token):
     print "\n>>>  DELETEing /clouds to delete a cloud with correct _id"
     response = mist_core.delete_cronjob(cronjob_id=
-                                        cache.get(
-                                            'api_cronjob_test/cronjob_id_interval',
-                                            ''),
-                                        api_token=valid_api_token).delete()
+    cache.get(
+        'api_cronjob_test/cronjob_id_interval',
+        ''),
+        api_token=valid_api_token).delete()
     assert response.status_code == requests.codes.ok, response.content
 
     response = mist_core.delete_cronjob(cronjob_id=
-                                        cache.get(
-                                            'api_cronjob_test/cronjob_id_crontab',
-                                            ''),
-                                        api_token=valid_api_token).delete()
+    cache.get(
+        'api_cronjob_test/cronjob_id_crontab',
+        ''),
+        api_token=valid_api_token).delete()
 
     assert response.status_code == requests.codes.ok, response.content
     response = mist_core.delete_cronjob(cronjob_id=
-                                        cache.get(
-                                            'api_cronjob_test/cronjob_id_one_off',
-                                            ''),
-                                        api_token=valid_api_token).delete()
+    cache.get(
+        'api_cronjob_test/cronjob_id_one_off',
+        ''),
+        api_token=valid_api_token).delete()
 
     assert response.status_code == requests.codes.ok, response.content
 
     response = mist_core.delete_cronjob(cronjob_id=
-                                        cache.get(
-                                            'api_cronjob_test/cronjob_id_action',
-                                            ''),
-                                        api_token=valid_api_token).delete()
+    cache.get(
+        'api_cronjob_test/cronjob_id_action',
+        ''),
+        api_token=valid_api_token).delete()
 
     assert response.status_code == requests.codes.ok, response.content
     print "Success!!!!"
