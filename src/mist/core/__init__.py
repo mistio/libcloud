@@ -4,14 +4,13 @@ from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.renderers import JSON
 
-
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
 # from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
-from mist.core.helpers import user_from_email
+
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import UserNotFoundError
@@ -59,38 +58,66 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
-    config.add_route('ping', '/ping')
-    config.add_route('tokens', '/tokens')
-    config.add_route('sessions', '/sessions')
     config.add_route('confirm', '/confirm')
-    config.add_route('update_monitoring',
-                     '/clouds/{cloud}/machines/{machine}/monitoring')
+
+    config.add_route('ping', '/ping')
+
+    config.add_route('api_v1_tokens', '/api/v1/tokens')
+    config.add_route('tokens', '/tokens')
+    config.add_route('api_v1_sessions', '/api/v1/sessions')
+    config.add_route('sessions', '/sessions')
+    config.add_route('api_v1_update_monitoring', '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('update_monitoring', '/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('api_v1_stats', '/api/v1/clouds/{cloud}/machines/{machine}/stats')
     config.add_route('stats', '/clouds/{cloud}/machines/{machine}/stats')
-    config.add_route('metrics',
-                     '/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('api_v1_metrics', '/api/v1/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('metrics', '/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('api_v1_metric', '/api/v1/metrics/{metric}')
     config.add_route('metric', '/metrics/{metric}')
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
+    config.add_route('api_v1_monitoring', '/api/v1/monitoring')
     config.add_route('monitoring', '/monitoring')
-    config.add_route('deploy_plugin',
-                     '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('api_v1_deploy_plugin', '/api/v1/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('deploy_plugin', '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
+    config.add_route('api_v1_machines', '/api/v1/clouds/{cloud}/machines')
     config.add_route('machines', '/clouds/{cloud}/machines')
+    config.add_route('api_v1_image', '/api/v1/clouds/{cloud}/images/{image}')
     config.add_route('image', '/clouds/{cloud}/images/{image}')
-    config.add_route('machine_rdp',
-                     '/clouds/{cloud}/machines/{machine}/rdp')
+    config.add_route('api_v1_machine_rdp', '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
+    config.add_route('machine_rdp', '/clouds/{cloud}/machines/{machine}/rdp')
 
-    config.add_route('machine_tags',
-                     '/clouds/{cloud}/machines/{machine}/tags')
+    config.add_route('api_v1_machine_tags', '/api/v1/clouds/{cloud}/machines/{machine}/tags')
+    config.add_route('machine_tags', '/clouds/{cloud}/machines/{machine}/tags')
 
-    config.add_route('machine_tag',
-                     '/clouds/{cloud}/machines/{machine}/tags/{tag}')
+    config.add_route('api_v1_machine_tag', '/api/v1/clouds/{cloud}/machines/{machine}/tags/{tag}')
+    config.add_route('machine_tag', '/clouds/{cloud}/machines/{machine}/tags/{tag}')
 
+    config.add_route('api_v1_rules', '/api/v1/rules')
     config.add_route('rules', '/rules')
+    config.add_route('api_v1_rule', '/api/v1/rules/{rule}')
     config.add_route('rule', '/rules/{rule}')
     config.add_route('rule_triggered', '/rule_triggered')
 
+    config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
+
+    config.add_route('api_v1_scripts', '/api/v1/scripts')
+    config.add_route('scripts', '/scripts')
+    config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
+    config.add_route('script', '/scripts/{script_id}')
+
+    config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
+    config.add_route('cronjobs', '/cronjobs')
+    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{job_id}')
+    config.add_route('cronjob', '/cronjobs/{cronjob_id}')
+
+    config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
+    config.add_route('job', '/jobs/{job_id}')
+
+    config.add_route('api_v1_story', '/api/v1/stories/{story_id}')
+    config.add_route('story', '/stories/{story_id}')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
@@ -110,15 +137,6 @@ def main(global_config, **settings):
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 
-    config.add_route('scripts', '/scripts')
-    config.add_route('script', '/scripts/{script_id}')
-
-    config.add_route('cronjobs', '/cronjobs')
-    config.add_route('cronjob', '/cronjobs/{cronjob_id}')
-
-    config.add_route('job', '/jobs/{job_id}')
-    config.add_route('story', '/stories/{story_id}')
-
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
@@ -131,6 +149,9 @@ def main(global_config, **settings):
 
     config.add_route('open_id_login_success', '/open_id_login/success')
 
+    config.add_route('swagger', '/swagger')
+    config.add_route('swaggerui', '/swagger/ui')
+
     config.scan()
 
     # Set logging level
@@ -138,9 +159,10 @@ def main(global_config, **settings):
 
     # make the core app
     app_core = config.make_wsgi_app()
+    app_io = iomain(global_config)
 
     # mist.io app should be wrapped by CacheMiddleware
-    app_io = CacheMiddleware(iomain(global_config))
+    app_io = CacheMiddleware(app_io)
 
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
