@@ -51,7 +51,7 @@ PERMISSIONS = {
 }
 
 ALL_ACTIONS = set()
-map(ALL_ACTIONS.extend, PERMISSIONS.values())
+map(ALL_ACTIONS.update, PERMISSIONS.values())
 
 
 class Rule(me.EmbeddedDocument):

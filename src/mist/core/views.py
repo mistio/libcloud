@@ -733,7 +733,7 @@ def login(request):
     email = email.lower()
     try:
         user = user_from_email(email)
-    except UserNotFoundError:
+    except (UserNotFoundError, DoesNotExist):
         raise UserUnauthorizedError()
     if not user.status == 'confirmed':
         raise UserUnauthorizedError("User account has not been confirmed.")
@@ -889,7 +889,7 @@ def register(request):
 
     try:
         user = user_from_email(email)
-    except UserNotFoundError:
+    except (UserNotFoundError, DoesNotExist):
         user = None
     if user and user.status != 'pending':
         raise ConflictError("User already registered.")
@@ -907,7 +907,7 @@ def register(request):
         user.status = 'pending'
         user.activation_key = get_secure_rand_token()
         user.selected_plan = selected_plan
-        user.create()
+        user.save()
 
         # assign promo if applicable
         if promo_code or token:
