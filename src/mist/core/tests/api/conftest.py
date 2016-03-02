@@ -90,3 +90,8 @@ def valid_api_token(request):
 
     request.addfinalizer(fin)
     return api_token
+
+
+@pytest.fixture(scope='module')
+def random_ssh_key(request):
+    pass
