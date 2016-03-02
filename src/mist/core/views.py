@@ -1,22 +1,19 @@
 import os
-import re
 import json
-import yaml
+import copy
 import urllib
 import traceback
-import copy
+
 from time import time
 from datetime import date, timedelta, datetime
 
 import stripe
-from mongoengine import ValidationError, NotUniqueError, OperationError
+from stripe.error import StripeError
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
-
-from stripe.error import StripeError
 
 from social.actions import do_complete
 from social.apps.pyramid_app.utils import psa
@@ -33,7 +30,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
