@@ -2,8 +2,8 @@ import mongoengine as me
 
 from mist.core import config
 from mist.core.cloud.models import Cloud, Machine, Owner
-from mist.core.script.models import Script
-from mist.core.keypair.models import Keypair
+import mist.core.script.models
+import mist.core.keypair.models
 # from mist.core.stack.models import Stack
 from mist.core.exceptions import UserNotFoundError
 
@@ -13,6 +13,8 @@ except:
     pass
 
 
+Script = getattr(mist.core.script.models, "Script")
+Keypair = getattr(mist.core.keypair.models, "Keypair")
 # class Resource(me.EmbeddedDocument):
 #     resource_type = me.StringField(choices=["script", "image", "network",
 #                                             "key", "machine", "cloud",

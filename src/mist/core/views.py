@@ -44,7 +44,7 @@ from mist.core.helpers import transform_resource_properties
 from mist.core.user.models import User
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
-from mist.core.keypair.models import Keypair
+# from mist.core.keypair.models import Keypair
 
 from mist.core.user.models import User, Promo, Plan
 from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
@@ -62,7 +62,7 @@ from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
-from mist.core.tag.models import Tag, Resource
+# from mist.core.tag.models import Tag
 
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -2363,7 +2363,7 @@ def set_network_tags(request):
                                                cloud_id, network_id)
 
 
-@view_config(route_name='key_tags', request_method='POST', renderer='json')
+@view_config(route_name='keypair_tags', request_method='POST', renderer='json')
 def set_keypair_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
@@ -2472,7 +2472,7 @@ def delete_network_tag(request):
                                                  network_id)
 
 
-@view_config(route_name='key_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
 def delete_keypair_tag(request):
     user = user_from_request(request)
     params = params_from_request(request)

@@ -3,26 +3,22 @@ import json
 import mongoengine as me
 
 from Crypto.PublicKey import RSA
-import random, string
+import uuid
 from mist.core.user.models import Owner
 
 from mist.core import config
+
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
     pass
 
 
-def get_rand_token(num_of_chars=32):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
-
 
 
 class Keypair(me.Document):
     """An ssh keypair."""
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
 
     name = me.StringField(required=True, unique_with="owner")
     public = me.StringField(required=True)

@@ -1,7 +1,7 @@
 import operator
 from pprint import pformat
 
-from mist.core.model import User
+from mist.core.user.models import User
 
 
 # This are autopopulated by the decorators

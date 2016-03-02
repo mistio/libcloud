@@ -6,7 +6,7 @@ from mist.core.carbonclient import bulkupdate
 
 from mist.core import config
 from mist.core.helpers import user_from_email
-from mist.core.model import get_all_users
+from mist.core.user.methods import get_all_users
 
 
 def dbinit():

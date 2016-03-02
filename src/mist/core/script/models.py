@@ -1,11 +1,11 @@
 """Script entity model."""
 import mongoengine as me
 
-from mist.core.tag.models import Owner
 from mist.core import config
 import random, string
+import mist.core.user.models
 
-
+Owner = getattr(mist.core.user.models, "Owner")
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:

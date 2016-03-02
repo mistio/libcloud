@@ -7,12 +7,12 @@ from mist.core import config
 import mist.core.user.models
 import mist.core.keypair.models
 # , Keypair
-import json
+import uuid
 
-def get_rand_token(num_of_chars=32):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
+
+Owner = getattr(mist.core.user.models, "Owner")
+Keypair = getattr(mist.core.keypair.models, "Keypair")
+
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -74,11 +74,10 @@ class MonitorServer(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-Owner = getattr(mist.core.user.models, "Owner")
 
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
     title = me.StringField(required=True, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
@@ -105,7 +104,7 @@ class Cloud(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
-Keypair = getattr(mist.core.keypair.models, "Keypair")
+
 
 class KeyAssociation(me.EmbeddedDocument):
     keypair = me.ReferenceField(Keypair)
@@ -122,11 +121,10 @@ class Machine(me.Document):
     we get the machine list from the provider.
     """
 
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
-    uuid = me.StringField()
+    uuid = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
     dns_name = me.StringField()
     public_ips = me.ListField()
-    name = me.StringField(required=True)
+    name = me.StringField()
     ssh_port = me.IntField(default=22)
     os_type = me.StringField(default='unix')
     remote_desktop_port = me.IntField(default=3389)

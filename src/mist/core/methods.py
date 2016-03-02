@@ -1271,6 +1271,9 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
     return resources
 
 
+
+
+
 def get_cloud_tags(user, cloud_id):
     cloud_tags = CloudTag.objects(owner=user, resource=cloud_id).only("key", "value")
     cloud_tags = cloud_tags.as_pymongo()

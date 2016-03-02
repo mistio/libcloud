@@ -15,6 +15,7 @@ from mist.core.exceptions import UserNotFoundError
 from mist.core import config
 import logging
 import json
+import uuid
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -159,7 +160,7 @@ class SocialAuthUser(me.Document):
 
 class Owner(me.Document):
 
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
     rule_counter = me.IntField()
@@ -180,7 +181,7 @@ class Owner(me.Document):
     def get_id(self):
         # TODO: This must be deprecated
         if not self.id:
-            self.id = get_rand_token(128)
+            self.id = lambda:uuid.uuid4().hex
         return self.id
 
     def get_external_id(self, service):
@@ -244,15 +245,14 @@ class Rule(me.Document):
 
 
 class User(Owner):
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
+    email = HtmlSafeStrField()
     mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
     feedback = me.EmbeddedDocumentField(Feedback, default=Feedback())
-    plans = me.EmbeddedDocumentListField(Plan)
 
     activation_key = me.StringField()
     customerId = me.StringField()
-    email = HtmlSafeStrField()
     first_name = HtmlSafeStrField()
     invitation_accepted = me.FloatField()
     invitation_date = me.FloatField()
@@ -282,6 +282,7 @@ class User(Owner):
     username = me.StringField()
     metrics = me.MapField(field=me.ReferenceField(Metric))
     rules = me.MapField(field=me.ReferenceField(Rule))
+    plans = me.EmbeddedDocumentListField(Plan)
 
 
     def count_mon_machines(self):
