@@ -218,6 +218,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            swagger: {
+                target: '../bower_components/swagger-ui/dist',
+                link: 'dist/swagger',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             imagesloaded: {
                 target: '../bower_components/imagesloaded/',
                 link: 'dist/imagesloaded',
@@ -418,6 +426,7 @@ module.exports = function(grunt) {
         'symlink:multiplex',
         'symlink:yamljs',
         'symlink:datetimepicker',
+        'symlink:swagger',
         'cssmin',
         'uglify:dist',
         'concat:js',

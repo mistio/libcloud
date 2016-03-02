@@ -32,12 +32,14 @@ from mist.core import config
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 
 log = logging.getLogger(__name__)
 
+all_routes = {}
 
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
@@ -62,11 +64,11 @@ def logging_view_decorator(func):
 
         # send request to view and get response
         response = func(context, request)
-
         # check if exception occured
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
+
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests
@@ -103,6 +105,8 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
+        #if user.email == "tester.mist.io@gmail.com":
+        #    swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
@@ -229,9 +233,9 @@ def logging_view_decorator(func):
 
     return logging_view
 
-
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
+
     return pyramid_view_config(*args, decorator=logging_view_decorator,
                                **kwargs)
 
@@ -838,13 +842,18 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
+    starttls = mail_settings.get('mail.starttls')
 
     # try 3 times to circumvent network issues
     for attempt in range(attempts):
         try:
-            server = smtplib.SMTP(host, port)
-            if tls:
+            if tls and not starttls:
+                server = smtplib.SMTP_SSL(host, port)
+            else:
+                server = smtplib.SMTP(host, port)
+            if tls and starttls:
                 server.starttls()
+            if username:
                 server.login(username, password)
             ret = server.sendmail(sender, recipients, message)
             server.quit()
@@ -1033,3 +1042,5 @@ def tarball_from_files(files):
     tarball.close()
     fobj.seek(0)
     return fobj.read()
+
+
