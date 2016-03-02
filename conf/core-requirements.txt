@@ -80,3 +80,4 @@ rpdb==0.1.5
 names==0.3.0
 python-etcd==0.4.3
 pytest==2.8.7
+celerybeat-mongo==0.0.10

@@ -426,6 +426,7 @@ module.exports = function(grunt) {
         'symlink:multiplex',
         'symlink:yamljs',
         'symlink:datetimepicker',
+        'symlink:swagger',
         'cssmin',
         'uglify:dist',
         'concat:js',

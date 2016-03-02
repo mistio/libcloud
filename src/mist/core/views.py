@@ -2363,6 +2363,7 @@ def run_script(request):
     return {'job_id': job_id}
 
 
+@view_config(route_name='api_v1_cronjobs', request_method='POST', renderer='json')
 @view_config(route_name='cronjobs', request_method='POST', renderer='json')
 def add_cronjob_entry(request):
     """
@@ -2411,6 +2412,7 @@ def add_cronjob_entry(request):
     return ptask
 
 
+@view_config(route_name='api_v1_cronjobs', request_method='GET', renderer='json')
 @view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_cronjobs_entries(request):
     """
@@ -2427,6 +2429,7 @@ def list_cronjobs_entries(request):
     return [ptask for ptask in users_ptasks_sorted]
 
 
+@view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
 @view_config(route_name='cronjob', request_method='GET', renderer='json')
 def show_cronjobs_entry(request):
     """
@@ -2455,6 +2458,7 @@ def show_cronjobs_entry(request):
         raise PeriodicTaskAuthorizationFailure
 
 
+@view_config(route_name='api_v1_cronjob', request_method='DELETE', renderer='json')
 @view_config(route_name='cronjob',request_method='DELETE', renderer='json')
 def delete_cronjob(request):
     """Delete a cronjob entry of a user
@@ -2486,6 +2490,7 @@ def delete_cronjob(request):
         return e
 
 
+@view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
 @view_config(route_name='cronjob', request_method='PUT', renderer='json')
 def edit_cronjob_entry(request):
     """Edit a cronjob entry
