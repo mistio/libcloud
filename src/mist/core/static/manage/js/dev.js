@@ -93,7 +93,7 @@ var LOADER_STEPS = {
         }
     },
     'init connections': {
-        before: ['load socket', 'load ember', 'init app'],
+        before: ['load multiplex', 'load ember', 'init app'],
         exec: function () {
             Mist.set('logs', new Socket({
                 namespace: 'manage_logs',

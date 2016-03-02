@@ -218,6 +218,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            swagger: {
+                target: '../bower_components/swagger-ui/dist',
+                link: 'dist/swagger',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             imagesloaded: {
                 target: '../bower_components/imagesloaded/',
                 link: 'dist/imagesloaded',
