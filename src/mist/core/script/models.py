@@ -3,9 +3,9 @@ import mongoengine as me
 
 from mist.core import config
 import random, string
-# from pymongo import MongoClient
+import mist.core.user.models
 
-
+Owner = getattr(mist.core.user.models, "Owner")
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
@@ -21,10 +21,8 @@ class Script(me.Document):
     """The basic Script Model."""
     id = me.StringField(primary_key=True, default=get_rand_token(128))
 
-    name = me.StringField(required=True)
+    name = me.StringField(required=True, unique_with="owner")
     description = me.StringField()
-
-    user_id = me.StringField(required=True)   # TODO
 
     # exec_type must be in ('executable', 'ansible', 'collectd_python_plugin')
     exec_type = me.StringField(required=True,
@@ -41,6 +39,8 @@ class Script(me.Document):
     extra = me.DictField()
 
     deleted = me.BooleanField(default=False)
+
+    owner = me.ReferenceField(Owner, required=True)
 
     # def get_jobs(self):
     #     """Get jobs related to script."""

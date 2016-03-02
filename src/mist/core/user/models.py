@@ -1,4 +1,5 @@
 """User entity model."""
+import uuid
 import mongoengine as me
 from mongoengine import DoesNotExist
 
@@ -192,7 +193,7 @@ class SocialAuthUser(me.Document):
 
 
 class Owner(me.Document):
-    id = me.StringField(primary_key=True, default=get_rand_token)
+    id = me.StringField(primary_key=True, default=lambda:uuid4.uuid().hex)
 
     keypairs = me.MapField(field=me.ReferenceField(Keypair))
     clouds = me.ListField(me.ReferenceField(Cloud))

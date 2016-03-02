@@ -1,7 +1,10 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.model import User
+from mist.core.cloud.models import Cloud, Machine, Owner
+import mist.core.script.models
+import mist.core.keypair.models
+# from mist.core.stack.models import Stack
 from mist.core.exceptions import UserNotFoundError
 
 try:
@@ -10,83 +13,94 @@ except:
     pass
 
 
-class Resource(me.EmbeddedDocument):
-    resource_type = me.StringField(choices=["script", "image", "network",
-                                            "key", "machine", "cloud",
-                                            "template", "stack"],
-                                   required=True)
-    primary_id = me.StringField(required=True)
-    secondary_id = me.StringField()
+Script = getattr(mist.core.script.models, "Script")
+Keypair = getattr(mist.core.keypair.models, "Keypair")
+# class Resource(me.EmbeddedDocument):
+#     resource_type = me.StringField(choices=["script", "image", "network",
+#                                             "key", "machine", "cloud",
+#                                             "template", "stack"],
+#                                    required=True)
+#     primary_id = me.StringField(required=True)
+#     secondary_id = me.StringField()
+
+
+class Image(me.Document):
+    image_id = me.StringField(unique_with="cloud", required=True)
+    cloud = me.ReferenceField(Cloud)
+
+
+class Network(me.Document):
+    network_id = me.StringField(unique_with="cloud", required=True)
+    cloud = me.ReferenceField(Cloud)
 
 
 class Tag(me.Document):
-    key = me.StringField(required=True)
+    owner = me.ReferenceField(Owner, required=True)
+    meta = {
+        'allow_inheritance': True,
+    }
+
+class ScriptTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
     value = me.StringField()
-    resources = me.EmbeddedDocumentListField(Resource)
-    user_id = me.StringField(required=True)
+    resource_type = me.StringField(default="script", regex="script")
+    resource = me.ReferenceField(Script)
 
-    def add_resource(self, resource_type, **kwargs):
-        try:
-            resource = self.resources.get(resource_type=resource_type,
-                                          **kwargs)
-        except:
-            resource = Resource(resource_type=resource_type, **kwargs)
-            self.resources.append(resource)
+class ImageTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
+    value = me.StringField()
+    resource_type = me.StringField(default="image", regex="image")
+    resource = me.ReferenceField(Image)
 
-    def remove_resource(self, resource_type, **kwargs):
-        try:
-            resource = self.resources.get(resource_type=resource_type,
-                                          **kwargs)
-            self.resources.remove(resource)
-        except:
-            pass
+class NetworkTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
+    value = me.StringField()
+    resource_type = me.StringField(default="network", regex="network")
+    resource = me.ReferenceField(Network)
 
-    def get_user(self, effective=True):
-        """Return `su` user, if `effective` else `user`"""
-        if self.user_id:
-            user = User()
-            try:
-                if effective and self.su:
-                    user.get_from_id(self.su)
-                else:
-                    user.get_from_id(self.user_id)
-                return user
-            except UserNotFoundError:
-                pass
-        return None
+class KeypairTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
+    value = me.StringField()
+    resource_type = me.StringField(default="keypair", regex="keypair")
+    resource = me.ReferenceField(Keypair)
 
-    def to_json(self):
-        resources = []
-        for resource in self.resources:
-            if resource.resource_type == "script":
-                resources.append({
-                    "script_id": resource.primary_id
-                })
-            elif resource.resource_type == "image":
-                resources.append({
-                    "cloud_id": resource.primary_id,
-                    "image_id": resource.secondary_id
-                })
-            elif resource.resource_type == "cloud":
-                resources.append({
-                    "cloud_id": resource.primary_id
-                })
-            elif resource.resource_type == "machine":
-                resources.append({
-                    "cloud_id": resource.primary_id,
-                    "machine_id": resource.secondary_id
-                })
-            elif resource.resource_type == "network":
-                resources.append({
-                    "cloud_id": resource.primary_id,
-                    "network_id": resource.secondary_id
-                })
-            elif resource.resource_type == "key":
-                resources.append({
-                    "key_id": resource.primary_id,
-                })
-        return {
-            "key": self.key,
-            "value": self.value,
-            "resources": resources
-        }
+class MachineTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
+    value = me.StringField()
+    resource_type = me.StringField(default="machine", regex="machine")
+    resource = me.ReferenceField(Machine)
+
+class CloudTag(Tag):
+    key = me.StringField(unique_with="resource", required=True)
+    value = me.StringField()
+    resource_type = me.StringField(default="cloud", regex="cloud")
+    resource = me.ReferenceField(Cloud)
+
+# class TemplateTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="template", regex="template")
+#     resource = me.ReferenceField(Template)
+
+# class StackTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="stack", regex="stack")
+#     resource = me.ReferenceField(Stack)
+
+
+## code generator
+# tag = """
+# class <>Tag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="<s>", regex="<s>")
+#     resource = me.ReferenceField(<>)
+# """
+# tags = ""
+# for ent in ["script", "image", "network",
+#             "key", "machine", "cloud",
+#             "template", "stack"]:
+#     tags+= tag.replace("<>",ent.title()).replace("<s>",ent)
+
+# print tags

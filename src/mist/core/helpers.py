@@ -28,6 +28,7 @@ from base64 import urlsafe_b64encode
 from pyramid.view import view_config as pyramid_view_config
 
 from mist.core import config
+
 from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
 import mist.core.user.models
@@ -255,18 +256,15 @@ def params_from_request(request):
 
 
 def user_from_email(email):
-    """Given request and email, initiate User from request settings
+    """Given request and email, initiate User model from request settings
     and find user by email.
 
     """
-    user = mist.core.user.models.User.objects.get(email=email)
-    return user
+    return mist.core.user.models.User.objects.get(email=email)  #TODO vasilis
 
 
 def user_from_field(key, value):
-    user = mist.core.user.models.User.objects.get(**{key:value})
-    return user
-
+    return mist.core.user.models.User.objects.get(**{key:value})  #TODO vasilis
 
 
 class CheckSumError(Exception):
@@ -642,7 +640,7 @@ def log_story(event, _mongo_conn=None):
 
 
 def close_story(story_id):
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)    # todo vasilief
     conn['mist'].stories.remove({'story_id': story_id})
     conn.close()
 
@@ -671,7 +669,7 @@ def get_stories(story_type='', email='', cloud_id='', machine_id='',
     if error:
         query['error'] = {'$nin': [None, False]}
 
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)   # todo vasil
     coll = conn['mist'].stories
     stories = list(coll.find(query or {}).sort(sort, sort_order).limit(limit))
     log_ids = [ObjectId(log_id)
@@ -759,7 +757,7 @@ def get_log_events(email='', event_type='', action='', error=None,
                    start=0, stop=0, limit=0, newest=True, **kwargs):
     """Get logging events"""
 
-    connection = MongoClient(config.MONGO_URI)
+    connection = MongoClient(config.MONGO_URI)   # todo vasilis
     logging = connection['mist'].logging
     query = kwargs
     if email:
@@ -1029,16 +1027,16 @@ def tarball_from_files(files):
 
 def transform_resource_properties(params):
     resource_type_params = {
-        "script": ["script_id"],
         "image": ["cloud_id", "image_id"],
         "network": ["cloud_id", "network_id"],
-        "key": ["key_id"],
         "machine": ["cloud_id", "machine_id"],
+        "script": ["script_id"],
+        "key": ["key_id"],
         "cloud": ["cloud_id"],
         "template": ["template_id"],
         "stack": ["stack_id"]
     }
-    kwargs = {}
+    args = []
     for resource_type in resource_type_params:
         valid = True
         for param in resource_type_params[resource_type]:
@@ -1047,9 +1045,8 @@ def transform_resource_properties(params):
         if valid:
             break
     if valid:
-        ids = ["secondary_id", "primary_id"]
         for param in resource_type_params[resource_type]:
-            kwargs[ids.pop()] = params.get(param)
+            args.append(params.get(param))
     else:
-        return "", {}
-    return resource_type, kwargs
+        return "", []
+    return resource_type, args

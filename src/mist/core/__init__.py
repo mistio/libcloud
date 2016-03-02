@@ -112,7 +112,7 @@ def main(global_config, **settings):
                      '/clouds/{cloud}/locations/{location_id}/tags')
     config.add_route('network_tags',
                      '/clouds/{cloud}/networks/{network_id}/tags')
-    config.add_route('key_tags', '/keys/{key_id}/tags')
+    config.add_route('keypair_tags', '/keys/{key_id}/tags')
     config.add_route('stack_tags', '/stacks/{stack_id}/tags')
     config.add_route('cloud_tags', '/clouds/{cloud_id}/tags')
     config.add_route('machine_tags',
@@ -126,7 +126,7 @@ def main(global_config, **settings):
                      '/clouds/{cloud}/locations/{location_id}/tag/{tag_key}')
     config.add_route('network_tag',
                      '/clouds/{cloud}/networks/{network_id}/tag/{tag_key}')
-    config.add_route('key_tag', '/keys/{key_id}/tag/{tag_key}')
+    config.add_route('keypair_tag', '/keys/{key_id}/tag/{tag_key}')
     config.add_route('stack_tag', '/stacks/{stack_id}/tag/{tag_key}')
     config.add_route('cloud_tag', '/clouds/{cloud_id}/tag/{tag_key}')
     config.add_route('machine_tag',

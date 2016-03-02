@@ -4,9 +4,10 @@ import mongoengine as me
 
 from mist.core import config
 from mist.core.helpers import user_from_email, get_secure_rand_token
-from mist.core.user.models import User
+import mist.core.user.models
 from mist.core.exceptions import UserNotFoundError
 import mist.core.rbac.models
+
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -70,9 +71,9 @@ class AuthToken(me.Document):
         if self.user_id:
             try:
                 if effective and self.su:
-                    user = User.objects.get(id=self.su)
+                    user = mist.core.user.models.User.objects.get(id=self.su)
                 else:
-                    user = User.objects.get(id=self.user_id)
+                    user = mist.core.user.models.User.objects.get(id=self.user_id)
                 return user
             except me.DoesNotExist:
                 pass
@@ -84,13 +85,13 @@ class AuthToken(me.Document):
         Param `user` can be an instance of `User`, an email or a `user_id`.
 
         """
-        if isinstance(user, User):
+        if isinstance(user, mist.core.user.models.User):
             _user = user
         elif isinstance(user, basestring):
             if '@' in user:
                 _user = user_from_email(user)
             else:
-                _user = User.objects.get(id=user)
+                _user = mist.core.user.models.User.objects.get(id=user)
         else:
             raise UserNotFoundError()
         user_id = _user.get_id()

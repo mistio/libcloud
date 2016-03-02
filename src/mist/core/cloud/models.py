@@ -1,18 +1,22 @@
 """Cloud entity model."""
+import json
 import mongoengine as me
 from hashlib import sha1
 import random, string
-from mist.core import config
-import mist.core.user
+# from mist.core import config
+import mist.core.config
+import mist.core.user.models
+import mist.core.keypair.models
+# , Keypair
+import uuid
 
 
-def get_rand_token(num_of_chars=32):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
+Owner = getattr(mist.core.user.models, "Owner")
+Keypair = getattr(mist.core.keypair.models, "Keypair")
+
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=mist.core.config.MONGO_URI)
 except:
     pass
 
@@ -71,54 +75,18 @@ class MonitorServer(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-class Machine(me.EmbeddedDocument):
-    """The basic Machine Model.
-    A saved machine in the machines list of some cloud.
-    For the time being, only bare metal machines are saved, for API clouds
-    we get the machine list from the provider.
-    """
-    provider_id = me.StringField()
-
-    ## hasMonitoring = BoolField()
-    uuid = me.StringField()
-    ## monitor_server = make_field(MonitorServer)()
-    dns_name = me.StringField()
-    public_ips = me.ListField()
-    ## collectd_password = StrField()
-    name = me.StringField()
-    ssh_port = me.IntField(default=22)
-    os_type = me.StringField(default='unix')
-    remote_desktop_port = me.IntField(default=3389)
-    cloud_id = me.StringField()
-    machine_id = me.StringField()
-    hasMonitoring = me.BooleanField()
-
-    monitor_server = me.EmbeddedDocumentField(MonitorServer)
-    collectd_password = me.StringField()
-    metrics = me.ListField()  # list of metric_id's
-    installation_status = me.EmbeddedDocumentField(InstallationStatus)
-    owner_id = me.StringField()
-
-    def get_owner(self):
-        import mist.core.user.models.User
-        return mist.core.user.models.User.objects.get(id=self.owner_id)
-
-    def get_cloud(self):
-        return mist.core.cloud.models.Cloud.objects.get(id=self.cloud_id)
-
-    def as_dict(self):
-        return json.loads(self.to_json())
-
 
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
+    title = me.StringField(required=True, unique_with="owner")
+    owner = me.ReferenceField(Owner, required=True)
+
     enabled = me.BooleanField()
     machine_count = me.IntField()
     apiurl = me.StringField()
     apikey = HtmlSafeStrField()
     apisecret = me.StringField()
-    title = HtmlSafeStrField()
     tenant_name = HtmlSafeStrField()
     auth_version = HtmlSafeStrField()
     region = HtmlSafeStrField()
@@ -130,27 +98,61 @@ class Cloud(me.Document):
     ca_cert_file = me.StringField()
     ssh_port = me.IntField(default=22)
     docker_port = me.IntField(default=4243)
-    machines = me.EmbeddedDocumentListField(Machine)
     starred = me.ListField()
     unstarred = me.ListField()
     images_location = me.StringField()
-    owner_id = me.StringField()
-
-    @property
-    def machines_dict(self):
-        machines = {}
-        for machine in self.machines:
-            machines[machine.machine_id] = machine
-        return machines
-
-    def get_owner(self):
-
-        return mist.core.user.models.User.objects.get(id=self.owner_id)
-
-    def get_id(self):
-        if not self.id:
-            self.id = get_rand_token(128)
-        return self.id
 
     def as_dict(self):
         return json.loads(self.to_json())
+
+
+
+class KeyAssociation(me.EmbeddedDocument):
+    keypair = me.ReferenceField(Keypair)
+    last_used = me.IntField(default=0)
+    ssh_user = me.StringField()
+    sudo = me.BooleanField()
+    port = me.IntField(default=22)
+
+
+class Machine(me.Document):
+    """The basic Machine Model.
+    A saved machine in the machines list of some cloud.
+    For the time being, only bare metal machines are saved, for API clouds
+    we get the machine list from the provider.
+    """
+
+    uuid = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
+    dns_name = me.StringField()
+    public_ips = me.ListField()
+    name = me.StringField()
+    ssh_port = me.IntField(default=22)
+    os_type = me.StringField(default='unix')
+    remote_desktop_port = me.IntField(default=3389)
+    machine_id = me.StringField(required=True, unique_with="cloud")
+    hasMonitoring = me.BooleanField()
+
+    monitor_server = me.EmbeddedDocumentField(MonitorServer)
+    collectd_password = me.StringField()
+    metrics = me.ListField()  # list of metric_id's
+    installation_status = me.EmbeddedDocumentField(InstallationStatus)
+    key_associations = me.EmbeddedDocumentListField(KeyAssociation)
+    metrics = me.ListField()
+    cloud = me.ReferenceField(Cloud, required=True)
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
+class ShellCapture(me.Document):
+    email = me.StringField()
+    capture_id = me.StringField()
+    cloud_id = me.StringField()
+    machine_id = me.StringField()
+    key_id = me.StringField()
+    host = me.StringField()
+    ssh_user = me.StringField()
+    started_at = me.FloatField()
+    finished_at = me.FloatField()
+    columns = me.IntField()
+    rows = me.IntField()

@@ -1,8 +1,10 @@
 """Scrip entity model."""
+import json
 import mongoengine as me
 
 from Crypto.PublicKey import RSA
-import random, string
+import uuid
+from mist.core.user.models import Owner
 
 from mist.core import config
 
@@ -12,22 +14,17 @@ except:
     pass
 
 
-def get_rand_token(num_of_chars=32):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
-
 
 
 class Keypair(me.Document):
     """An ssh keypair."""
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
 
-    name = me.StringField()
-    public = me.StringField()
-    private = me.StringField()
-    default = me.BooleanField()
-    machines = me.ListField()
+    name = me.StringField(required=True, unique_with="owner")
+    public = me.StringField(required=True)
+    private = me.StringField(required=True)
+    default = me.BooleanField(default=False)
+    owner = me.ReferenceField(Owner)
 
     def generate(self):
         """Generates a new RSA keypair and assignes to self."""
