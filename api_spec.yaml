@@ -1,0 +1,934 @@
+basePath: /
+externalDocs:
+  description: Find out more about Mist.io
+  url: http://docs.mist.io
+host: localhost:8000
+info:
+  description: Manage your clouds
+  title: Mist.io
+  version: '1.0'
+paths:
+  /api/v1/clouds:
+    get:
+      operationId: list_clouds
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Request a list of all added clouds.
+      tags:
+      - clouds
+    post:
+      description: Adds a new cloud to the user and returns the cloud_id
+      operationId: add_cloud
+      parameters:
+      - in: body
+        name: body
+        schema:
+          properties:
+            api_key:
+              type: string
+            api_secret:
+              type: string
+            apiurl:
+              type: string
+            docker_port:
+              type: string
+            machine_key:
+              type: string
+            machine_port:
+              type: string
+            machine_user:
+              type: string
+            provider:
+              type: string
+            remove_on_error:
+              type: string
+            tenant_name:
+              type: string
+            title:
+              type: string
+          required:
+          - title
+          - provider
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Add a new cloud
+      tags:
+      - clouds
+  /api/v1/clouds/{cloud}/images:
+    get:
+      description: "List images from each cloud. Furthermore if a search_term is provided,\
+        \ we\n    loop through each cloud and search for that term in the ids and\
+        \ the names\n     of the community images"
+      operationId: list_images
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            search_term:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List images of specified cloud
+      tags:
+      - images
+  /api/v1/clouds/{cloud}/locations:
+    get:
+      description: "List locations from each cloud. Locations mean different things\
+        \ in each cl-\n    oud. e.g. EC2 uses it as a datacenter in a given availability\
+        \ zone, where-\n    as Linode lists availability zones. However all responses\
+        \ share id, name\n    and country eventhough in some cases might be empty,\
+        \ e.g. Openstack. In E-\n    C2 all locations by a provider have the same\
+        \ name, so the availability zo-\n    nes are listed instead of name."
+      operationId: list_locations
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List locations of cloud
+      tags:
+      - clouds
+  /api/v1/clouds/{cloud}/machines:
+    get:
+      description: Gets machines and their metadata from a cloud
+      operationId: list_machines
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List machines on cloud
+      tags:
+      - machines
+    post:
+      description: "Creates a new virtual machine on the specified cloud. If the cloud\
+        \ is Rack-\n    space it attempts to deploy the node with an ssh key provided\
+        \ in config.\n    the method used is the only one working in the old Rackspace\
+        \ cloud. creat-\n    e_node(), from libcloud.compute.base, with 'auth' kwarg\
+        \ doesn't do the tr-\n    ick. Didn't test if you can upload some ssh related\
+        \ files using the 'ex_f-\n    iles' kwarg from openstack 1.0 driver. In Linode\
+        \ creation is a bit differ-\n    ent. There you can pass the key file directly\
+        \ during creation. The Linode\n     API also requires to set a disk size and\
+        \ doesn't get it from size.id. So-\n    , send size.disk from the client and\
+        \ use it in all cases just to avoid pr-\n    ovider checking. Finally, Linode\
+        \ API does not support association between\n     a machine and the image it\
+        \ came from. We could set this, at least for ma-\n    chines created through\
+        \ mist.io in ex_comment, lroot or lconfig. lroot see-\n    ms more appropriate.\
+        \ However, liblcoud doesn't support linode.config.list\n     at the moment,\
+        \ so no way to get them. Also, it will create inconsistenci-\n    es for machines\
+        \ created through mist.io and those from the Linode interfa-\n    ce."
+      operationId: create_machine
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            azure_port_bindings:
+              type: string
+            cloud_id:
+              type: string
+            disk:
+              type: string
+            docker_command:
+              type: string
+            docker_env:
+              items:
+                type: string
+              type: array
+            docker_exposed_ports:
+              type: object
+            docker_port_bindings:
+              type: object
+            hostname:
+              type: string
+            image_extra:
+              type: string
+            image_id:
+              type: string
+            image_name:
+              type: string
+            ips:
+              type: string
+            job_id:
+              type: string
+            key_id:
+              type: string
+            location_id:
+              type: string
+            location_name:
+              type: string
+            machine_name:
+              type: string
+            monitoring:
+              type: string
+            networks:
+              items:
+                type: string
+              type: array
+            plugins:
+              items:
+                type: string
+              type: array
+            post_script_id:
+              type: string
+            post_script_params:
+              type: string
+            script:
+              type: string
+            script_id:
+              type: string
+            script_params:
+              type: string
+            size_id:
+              type: string
+            size_name:
+              type: string
+            ssh_port:
+              type: integer
+          required:
+          - machine_name
+          - location_id
+          - cloud_id
+          - size_id
+          - image_id
+          - key_id
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Create a machine on cloud
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}:
+    post:
+      description: Calls a machine action on clouds that support it
+      operationId: machine_actions
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            action:
+              type: string
+            name:
+              type: string
+            size:
+              type: string
+          required:
+          - action
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Call an action on machine
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/keys/{key}:
+    delete:
+      description: "Disassociates a key from a machine. If host is set it will also\
+        \ attempt to\n     actually remove it from the machine."
+      operationId: disassociate_key
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: key
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            host:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Disassociate a key from a machine
+      tags:
+      - keys
+    put:
+      description: "Associates a key with a machine. If host is set it will also attempt\
+        \ to ac-\n    tually deploy it to the machine. To do that it requires another\
+        \ keypair (-\n    existing_key) that can connect to the machine."
+      operationId: associate_key
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: key
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            host:
+              type: string
+            port:
+              type: integer
+            ssh_user:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Associate a key to a machine
+      tags:
+      - keys
+  /api/v1/clouds/{cloud}/machines/{machine}/metrics:
+    delete:
+      description: Disassociate metric from specific machine
+      operationId: disassoc_metric
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            metric_id:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Disassociate metric from machine
+      tags:
+      - machines
+    get:
+      description: Get all metrics associated with specific machine
+      operationId: find_metrics
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Get metrics of a machine
+      tags:
+      - machines
+    put:
+      description: Associate metric with specific machine
+      operationId: assoc_metric
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            metric_id:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Associate metric with machine
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/monitoring:
+    post:
+      description: Enable monitoring for a machine.
+      operationId: update_monitoring
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            action:
+              type: string
+            dns_name:
+              type: string
+            dry:
+              type: boolean
+            name:
+              type: string
+            no_ssh:
+              type: boolean
+            public_ips:
+              items:
+                type: string
+              type: array
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Enable monitoring
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/plugins/{plugin}:
+    delete:
+      description: Undeploy a plugin on the specific machine.
+      operationId: undeploy_plugin
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: plugin
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            host:
+              type: string
+            plugin_type:
+              type: string
+          required:
+          - host
+          - plugin_type
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Undeploy a plugin on a machine.
+      tags:
+      - machines
+    post:
+      description: Deploy a plugin on the specific machine.
+      operationId: deploy_plugin
+      parameters:
+      - in: path
+        name: plugin
+        required: true
+        type: string
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            host:
+              type: string
+            name:
+              type: string
+            plugin_type:
+              type: string
+            read_function:
+              type: string
+            unit:
+              type: string
+            value_type:
+              type: string
+          required:
+          - name
+          - host
+          - read_function
+          - plugin_type
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Deploy a plugin on a machine.
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/probe:
+    post:
+      description: Ping and SSH to machine and collect various metrics.
+      operationId: probe
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: query
+        name: ssh_user
+        required: false
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            host:
+              type: string
+            key:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Probe a machine
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/rdp:
+    get:
+      description: Generate and return an rdp file for windows machines
+      operationId: machine_rdp
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: query
+        name: rdp_port
+        required: true
+        type: integer
+      - in: query
+        name: host
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Rdp file for windows machines
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/stats:
+    get:
+      description: Get all monitor data for this machine
+      operationId: get_stats
+      parameters:
+      - in: query
+        name: metrics
+        required: false
+        type: string
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: query
+        name: step
+        required: false
+        type: string
+      - in: query
+        name: start
+        required: false
+        type: string
+      - in: query
+        name: request_id
+        required: false
+        type: string
+      - in: query
+        name: stop
+        required: false
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Get monitor data for a machine
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/tags:
+    post:
+      description: Set tags for a machine, given the cloud and machine id.
+      operationId: set_machine_tags
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            tags:
+              items:
+                type: string
+              type: array
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Set tags on a machine
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/machines/{machine}/tags/{tag}:
+    delete:
+      description: Delete tag in the db for specified resource_type
+      operationId: delete_machine_tag
+      parameters:
+      - in: path
+        name: machine
+        required: true
+        type: string
+      - in: path
+        name: tag
+        required: true
+        type: string
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Delete a tag
+      tags:
+      - machines
+  /api/v1/clouds/{cloud}/networks:
+    get:
+      description: "List networks from each cloud.\n    Currently NephoScale and Openstack\
+        \ networks\n     are supported. For other providers this returns an empty\
+        \ list."
+      operationId: list_networks
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List networks of a cloud
+      tags:
+      - networks
+    post:
+      description: "Creates a new network. If subnet dict is specified, after creating\
+        \ the net-\n    work it will use the new network's id to create a subnet"
+      operationId: create_network
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            cloud_id:
+              type: string
+            network:
+              type: string
+            router:
+              type: string
+            subnet:
+              type: string
+          required:
+          - network
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Create network on a cloud
+      tags:
+      - networks
+  /api/v1/clouds/{cloud}/sizes:
+    get:
+      description: List sizes (aka flavors) from each cloud.
+      operationId: list_sizes
+      parameters:
+      - in: path
+        name: cloud
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List sizes of a cloud
+      tags:
+      - clouds
+  /api/v1/keys:
+    delete:
+      description: "Provide a list of key ids to be deleted. The method will try to\
+        \ delete\n    all of them and then return a json that describes for each key\
+        \ id\n    whether or not it was deleted or not_found if the key id could not\n\
+        \    be located. If no key id was found then a 404(Not Found) response will\n\
+        \    be returned."
+      operationId: delete_keys
+      parameters:
+      - in: body
+        name: body
+        schema:
+          properties:
+            key_ids:
+              items:
+                type: string
+              type: array
+          required:
+          - key_ids
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Delete multiple keys.
+      tags:
+      - keys
+    get:
+      description: Retrieves a list of all added Keys
+      operationId: list_keys
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List keys
+      tags:
+      - keys
+    post:
+      description: Generate key pair
+      operationId: generate_keypair
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Generate key
+      tags:
+      - keys
+    put:
+      description: Add key with specific id
+      operationId: add_key
+      parameters:
+      - in: body
+        name: body
+        schema:
+          properties:
+            id:
+              type: string
+            priv:
+              type: string
+          required:
+          - id
+          - priv
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Add key
+      tags:
+      - keys
+  /api/v1/keys/{key}:
+    delete:
+      description: "Delete key. When a keypair gets deleted, it takes its asociations\
+        \ with it\n    so just need to remove from the server too. If the default\
+        \ key gets delet-\n    ed, it sets the next one as default, provided that\
+        \ at least another key e-\n    xists. It returns the list of all keys after\
+        \ the deletion, excluding the\n    private keys (check also list_keys)."
+      operationId: delete_key
+      parameters:
+      - in: path
+        name: key
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Delete key
+      tags:
+      - keys
+    put:
+      description: Edits a given key's name from old_key -> new_key
+      operationId: edit_key
+      parameters:
+      - in: path
+        name: key
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            new_id:
+              type: string
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Edit a key
+      tags:
+      - keys
+  /api/v1/keys/{key}/private:
+    get:
+      description: "It is used in single key view when the user clicks the display\
+        \ private key\n    button."
+      operationId: get_private_key
+      parameters:
+      - in: path
+        name: key
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Gets private key from keypair name.
+      tags:
+      - keys
+  /api/v1/keys/{key}/public:
+    get:
+      description: Gets public key from keypair name.
+      operationId: get_public_key
+      parameters:
+      - in: path
+        name: key
+        required: true
+        type: string
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Get public key
+      tags:
+      - keys
+  /api/v1/metrics/{metric}:
+    put:
+      description: Update a metric configuration
+      operationId: update_metric
+      parameters:
+      - in: path
+        name: metric
+        required: true
+        type: string
+      - in: body
+        name: body
+        schema:
+          properties:
+            cloud_id:
+              type: string
+            host:
+              type: string
+            machine_id:
+              type: string
+            name:
+              type: string
+            plugin_type:
+              type: string
+            unit:
+              type: string
+          required:
+          - cloud_id
+          - machine_id
+          type: object
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Update a metric configuration
+      tags:
+      - other
+  /api/v1/monitoring:
+    get:
+      description: Ask the mist.io service if monitoring is enabled for this machine.
+      operationId: check_monitoring
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Check monitoring
+      tags:
+      - other
+  /api/v1/providers:
+    get:
+      description: Return all of our SUPPORTED PROVIDERS
+      operationId: list_supported_providers
+      parameters:
+      - in: header
+        name: api_version
+        required: false
+        type: integer
+      responses:
+        default:
+          description: Successfull Operation
+      summary: List supported providers
+      tags:
+      - other
+  /api/v1/rules:
+    post:
+      operationId: update_rule
+      responses:
+        default:
+          description: Successfull Operation
+      summary: Creates or updates a rule.
+      tags:
+      - other
+produces:
+- application/json
+schemes:
+- http
+security:
+- api_token: []
+securityDefinitions:
+  api_token:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: '2.0'

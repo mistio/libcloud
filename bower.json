@@ -43,7 +43,8 @@
     "font-awesome": "~4.4.0",
     "masonry": "~3.3.2",
     "imagesloaded": "~3.1.8",
-    "iron-routes": "*"
+    "iron-routes": "*",
+    "swagger-ui": "~2.1.4"
   },
   "resolutions": {
     "jquery": "~2.1.4",
