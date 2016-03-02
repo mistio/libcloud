@@ -188,7 +188,14 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
         wparams += " %s" % path
         with open('src/run_script/run.py') as fobj:
             wscript = fobj.read()
-        command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
+
+        # check whether python exists
+        exit_code, wstdout = shell.command("command -v python")
+
+        if exit_code > 0:
+            command = "/bin/bash %s %s" % (path, params)
+        else:
+            command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
         ret['command'] = command
     except Exception as exc:
         ret['error'] = str(exc)
