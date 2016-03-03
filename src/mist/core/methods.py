@@ -1706,3 +1706,29 @@ def fetch_xml_field(route, xml_fragment):
             for element in elements:
                 texts += fetch_xml_field(next_route, element)
         return texts
+
+
+def filter_list_clouds(auth_context, clouds=None):
+    from mist.core.tag.models import CloudTag
+    if clouds is None:
+        clouds = mist.io.methods.list_clouds(auth_context.owner)
+    for i in reversed(range(len(clouds))):
+        cloud_id = clouds[i]['id']
+        tags = {tag.key: tag.value
+                for tag in CloudTag.objects(resource=cloud_id)}
+        if not auth_context.has_perm('clouds', 'read', cloud_id, tags):
+            clouds.pop(i)
+    return clouds
+
+
+def filter_list_keys(auth_context, keypairs=None):
+    from mist.core.tag.models import KeypairTag
+    if keypairs is None:
+        keypairs = mist.io.methods.list_keys(auth_context.owner)
+    for i in reversed(range(len(keypairs))):
+        keypair_id = keypair[i]['id']
+        tags = {tag.key: tag.value
+                for tag in KeypairTag.objects(resource=keypair_id)}
+        if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
+            keypairs.pop(i)
+    return keypairs

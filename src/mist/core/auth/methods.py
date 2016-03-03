@@ -169,7 +169,7 @@ def auth_context_from_auth_token(token):
         org = mist.core.org.models.Organization.objects.get(members=user)
     except DoesNotExist:
         org = None
-    return mist.core.auth.methods.AuthContext(user, org, token)
+    return mist.core.rbac.methods.AuthContext(user, org, token)
 
 
 def auth_context_from_request(request):
