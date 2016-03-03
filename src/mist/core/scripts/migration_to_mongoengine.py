@@ -4,6 +4,8 @@ from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus, MonitorServer
 from mist.core.cloud.models import Cloud, KeyAssociation
 from mist.core.tag.models import MachineTag, Tag
+from mist.core.script.models import Script
+from mist.core.user.models import Rule
 
 from mist.core.helpers import get_rand_token
 
@@ -14,6 +16,8 @@ def migrate_users():
     Machine.drop_collection()
     Keypair.drop_collection()
     Tag.drop_collection()
+    Script.drop_collection()
+    Rule.drop_collection()
     users = get_all_users()
     unique_cloud_ids = {}
     for user in users:
@@ -67,6 +71,7 @@ def migrate_users():
             script_dict = script.as_dict()
             script_id = script_dict["script_id"]
             del script_dict["script_id"]
+            del script_dict["user"]
             new_script = Script(**script_dict)
             new_script.id = script_id
             new_script.owner = new_user
@@ -135,7 +140,7 @@ def migrate_users():
                     tag["value"] = None
                 c = Cloud.objects.get(owner=new_user, id=tag["cloud_id"])
                 m = Machine.objects(cloud=c, machine_id=tag["machine_id"])
-                m.modify(upsert=True, new=True)
+                m = m.modify(upsert=True, new=True, machine_id=tag["machine_id"])
                 tag = MachineTag.objects(owner=new_user, key=tag["tag_id"],
                                          value=tag["value"])
                 tag.modify(upsert=True, new=True,
