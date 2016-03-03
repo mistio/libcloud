@@ -1,7 +1,6 @@
 import json
+import random
 import requests
-
-from random import choice
 
 from mist.io.tests.api.conftest import *
 from mist.core.tests.api.core import MistCoreApi
@@ -123,7 +122,7 @@ def random_ssh_key(request):
                               "visible in the list of keys"
         return
 
-    return choice(keys_list)
+    return random.choice(keys_list)
 
 
 @pytest.fixture(scope='module')
@@ -150,7 +149,5 @@ def random_bash_script(request):
         assert len(script) > 0, \
             "Script was added but is not visible in the list of scripts"
         return script[0]
-        print "script id"
-        print script['script_id']
-        cache.set('api_cronjob_test/script_id', script['script_id'])
-        print "Success!!!"
+
+    return random.choice(script_list)
