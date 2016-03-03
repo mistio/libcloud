@@ -1,7 +1,7 @@
 import logging
 from pyramid.request import Request
 
-from mist.core.helpers import log_event, ip_from_request, params_from_request
+import mist.core.helpers
 
 import mist.core.auth.models
 import mist.core.auth.methods
@@ -52,29 +52,31 @@ class CsrfMiddleware(object):
         # when someone is POSTing to /auth (check_auth) then he is trying
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default
-        if request.path not in self.exempt:
-            if isinstance(session, mist.core.auth.models.SessionToken):
-                if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
-                    csrf_token = request.headers.get('Csrf-Token', '').lower()
-                    if csrf_token != session.csrf_token:
-                        log.error("Bad CSRF token '%s'", csrf_token)
-                        user = session.get_user()
-                        if user is not None:
-                            email = user.email
-                        else:
-                            email = params_from_request(request).get('email',
-                                                                     '')
-                        log_event(email=email,
-                                  request_method=request.method,
-                                  request_path=request.path,
-                                  request_ip=ip_from_request(request),
-                                  user_agent=request.user_agent,
-                                  csrf_token=csrf_token,
-                                  session_csrf=session.csrf_token,
-                                  event_type='request',
-                                  action='csrf_validation',
-                                  error=True)
-                        start_response('403 Forbidden',
-                                       [('Content-Type', 'text/plain')])
-                        return ["Invalid csrf token\n"]
+        if request.path not in self.exempt and \
+           isinstance(session, mist.core.auth.models.SessionToken) and \
+           request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+            csrf_token = request.headers.get('Csrf-Token', '').lower()
+            if csrf_token != session.csrf_token:
+                log.error("Bad CSRF token '%s'", csrf_token)
+                user = session.get_user()
+                if user is not None:
+                    email = user.email
+                else:
+                    params = mist.core.helpers.params_from_request(request)
+                    email = params.get('email', '')
+                mist.core.helpers.log_event(
+                    email=email,
+                    request_method=request.method,
+                    request_path=request.path,
+                    request_ip=mist.core.helpers.ip_from_request(request),
+                    user_agent=request.user_agent,
+                    csrf_token=csrf_token,
+                    session_csrf=session.csrf_token,
+                    event_type='request',
+                    action='csrf_validation',
+                    error=True,
+                )
+                start_response('403 Forbidden',
+                               [('Content-Type', 'text/plain')])
+                return ["Invalid csrf token\n"]
         return self.app(environ, start_response)

@@ -1,27 +1,21 @@
 """User entity model."""
-import uuid
 import mongoengine as me
-from mongoengine import DoesNotExist
-
+from datetime import date
+from time import time
 from pymongo import MongoClient
 from passlib.context import CryptContext
 from bson.dbref import DBRef
 
 from mist.io.exceptions import MachineNotFoundError, NotFoundError
-import mist.io.model
 
+# from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
 import mist.core.helpers
-# from mist.core.model import OldScript, User2UUID
-
-from mist.core.script.models import Script
-from mist.core.cloud.models import Cloud, Machine, get_rand_token
-from mist.core.keypair.models import Keypair
-from mist.core.rule.models import Rule
 from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
 import logging
 import json
+import uuid
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -60,36 +54,6 @@ class HtmlSafeStrField(me.StringField):
         return value
 
 
-
-
-class Metric(me.Document):
-    """A custom metric"""
-
-    name = me.StringField()
-    unit = me.StringField()
-
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }
-
-
 class Feedback(me.EmbeddedDocument):
     company_name = me.StringField()
     country = me.StringField()
@@ -106,7 +70,6 @@ class Feedback(me.EmbeddedDocument):
 
     def as_dict(self):
         return json.loads(self.to_json())
-
 
 
 class Plan(me.EmbeddedDocument):
@@ -136,18 +99,19 @@ class Plan(me.EmbeddedDocument):
 
     def __str__(self):
         return "\n".join([
-            "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial, self.promo_code),
+            "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial,
+                                                self.promo_code),
             "machine_limit: %s" % self.machine_limit,
             "started: %s" % mist.core.helpers.ts_to_str(self.started),
             "expires: %s" % mist.core.helpers.ts_to_str(self.expiration),
         ])
 
 
-
 class SocialAuthUser(me.Document):
     """
     This class is used instead of the UserMixin so that there is better control
-    of what is changed and what not. Eventually all the changes are pushed to Memcached
+    of what is changed and what not. Eventually all the changes are pushed to
+    Memcached
     """
 
     secondary_id = me.StringField()
@@ -193,40 +157,22 @@ class SocialAuthUser(me.Document):
 
 
 class Owner(me.Document):
-    id = me.StringField(primary_key=True, default=lambda:uuid4.uuid().hex)
 
-    keypairs = me.MapField(field=me.ReferenceField(Keypair))
-    clouds = me.ListField(me.ReferenceField(Cloud))
-    rules = me.MapField(field=me.ReferenceField(Rule))
-    metrics = me.MapField(field=me.ReferenceField(Metric))
+    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
     rule_counter = me.IntField()
     total_machine_count = me.IntField()
-
-    script_ids = me.ListField()  # FIXME: This should be a list of RefFields
 
     meta = {
         'allow_inheritance': True,
         'ordering': ['-activation_date'],
     }
 
-    @property
-    def clouds_dict(self):
-        # TODO: This must be deprecated
-        clouds = {}
-        for cloud in self.clouds:
-            clouds[cloud.id] = cloud
-        return clouds
-
-    def count_mon_machines(self):
-        # TODO: This must be deprecated
-        return Machine.objects(owner_id=self.id, hasMonitoring=True).count()
-
     def get_id(self):
         # TODO: This must be deprecated
         if not self.id:
-            self.id = get_rand_token(128)
+            self.id = lambda:uuid.uuid4().hex
         return self.id
 
     def get_external_id(self, service):
@@ -238,15 +184,61 @@ class Owner(me.Document):
         return json.loads(self.to_json())
 
 
+class Metric(me.Document):
+    """A custom metric"""
+
+    name = me.StringField()
+    unit = me.StringField()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+    def as_dict(self):
+        return {
+            "name": self.name,
+            "unit": self.unit
+        }
+
+
+class Rule(me.Document):
+    """The basic Rule Model."""
+
+    rule_action = me.StringField()
+    metric = me.StringField()  # metric_id for builtin or custom metric
+    value = me.StringField()
+    ## machine_password = StrField()
+    operator = me.StringField()
+    command = me.StringField()
+    action = me.StringField()
+    aggregate = me.StringField(default='all')  # must be in ('all','avg','any')
+    reminder_offset = me.IntField()  # seconds to wait
+    # before sending notifications
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
 class User(Owner):
+    email = HtmlSafeStrField()
     mist_api_token = me.StringField()
     last_name = HtmlSafeStrField()
-    feedback = me.EmbeddedDocumentField(Feedback)
-    plans = me.EmbeddedDocumentListField(Plan)
+    feedback = me.EmbeddedDocumentField(Feedback, default=Feedback())
 
     activation_key = me.StringField()
     customerId = me.StringField()
-    email = HtmlSafeStrField()
     first_name = HtmlSafeStrField()
     invitation_accepted = me.FloatField()
     invitation_date = me.FloatField()
@@ -274,6 +266,15 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+    rules = me.MapField(field=me.ReferenceField(Rule))
+    plans = me.EmbeddedDocumentListField(Plan)
+
+
+    def count_mon_machines(self):
+        clouds = Cloud.objects(owner=self)
+        count = Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -302,23 +303,11 @@ class User(Owner):
             self.save()
         return True
 
-
-    def get_script(self, script_id):
-        try:
-            script = Script.objects.get(id=script_id, user_id=self.id)
-        except DoesNotExist:
-            raise NotFoundError("Script: '%s'" % script_id)
-        return script
-
-    def get_scripts(self, deleted=False):
-        scripts = Script.objects(user_id=self.id, deleted=deleted)
-        return scripts
-
     def get_tags_for_resource_type(self, resource_type, **kwargs):
         user_id = self.get_id()
         query = {}
         query["user_id"] = user_id
-        res_type , properties = mist.core.helpers.transform_resource_properties(kwargs)
+        res_type, properties = mist.core.helpers.transform_resource_properties(kwargs)
         if res_type:
             properties["resource_type"] = res_type
             query["resources__exact"] = Resource(**resource_kwargs)
@@ -418,7 +407,6 @@ class Promo(me.Document):
     stripe_coupon_id = me.StringField()
     send_to_purchase = me.BooleanField()
 
-
     def describe(self):
         """Automatically creates a human readable description for promo."""
         discount = self.discount
@@ -438,7 +426,6 @@ class Promo(me.Document):
 
     def as_dict(self):
         return json.loads(self.to_json())
-
 
     def api_view(self):
         return {

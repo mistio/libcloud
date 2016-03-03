@@ -5,7 +5,6 @@ from mist.core import config
 import random, string
 import mist.core.user.models
 
-Owner = getattr(mist.core.user.models, "Owner")
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
@@ -40,7 +39,7 @@ class Script(me.Document):
 
     deleted = me.BooleanField(default=False)
 
-    owner = me.ReferenceField(Owner, required=True)
+    owner = me.ReferenceField(mist.core.user.models.Owner, required=True)
 
     # def get_jobs(self):
     #     """Get jobs related to script."""
