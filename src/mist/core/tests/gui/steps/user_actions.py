@@ -492,7 +492,6 @@ def switch_active_browser(context):
 def revoke_all_api_tokens(context):
     token_items = context.browser.find_elements_by_class_name('token-record')
     for token_item in token_items:
-        token_name = token_item.browser.find_element_by_class_name('token-name')
         revoke_btn = token_item.find_element_by_class_name('ui-btn')
         focus_on_element(context, revoke_btn)
         clicketi_click(context, revoke_btn)

@@ -1,8 +1,10 @@
+"""Parses user defined settings from settings.py in top level dir."""
+
+import os
 import logging
 import urlparse
 import etcd
 import ast
-
 
 # import constants from io
 from mist.io.config import EC2_IMAGES
@@ -13,6 +15,7 @@ from mist.io.config import STATES
 from mist.io.config import SUPPORTED_PROVIDERS, SUPPORTED_PROVIDERS_V_2
 from mist.io.config import DOCKER_IMAGES
 from mist.io.config import GCE_IMAGES
+
 
 # Parse user defined settings from settings.py in the top level project dir
 log = logging.getLogger(__name__)
@@ -62,26 +65,37 @@ if ETCD_EXISTS:
     MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
     CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
-
+    NO_VERIFY_HOSTS = etcd_get(client, 'NO_VERIFY_HOSTS', [], type='list')
 else:
-    CORE_URI = settings.get("CORE_URI", "http://localhost:8000")
+    CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
     # SSL_VERIFY mainly affects the io app. The only time (currently) that also
     # affects core is to pass the --no-check-certificate to the wget command
     # to deploy collectd (in io code but used from core)
     SSL_VERIFY = settings.get("SSL_VERIFY", True)
-    MONGO_URI = settings.get("MONGO_URI", "localhost:27017")
-    MONITOR_URI = settings.get("MONITOR_URI", "http://monitor.mist.io:6545")
+    MONGO_URI = settings.get("MONGO_URI", os.environ.get("MONGO_URI", "localhost:27017"))
+    MONITOR_URI = settings.get("MONITOR_URI", os.environ.get("MONITOR_URI", ""))
     COLLECTD_HOST = settings.get("COLLECTD_HOST",
-                                 urlparse.urlparse(MONITOR_URI).hostname)
+                        os.environ.get("COLLECTD_HOST",
+                                    urlparse.urlparse(MONITOR_URI).hostname))
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
+    NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [])
+    if os.environ.get("DOCKERHOST"):
+        NO_VERIFY_HOSTS.append(os.environ.get("DOCKERHOST"))
 
+if NO_VERIFY_HOSTS:
+    def _new_verify_hostname(self, hostname, cert,
+                             no_verify_hosts=NO_VERIFY_HOSTS):
+        if hostname in no_verify_hosts:
+            return True
+        return self._real_verify_hostname(hostname, cert)
+    from libcloud import httplib_ssl
+    httplib_ssl.LibcloudHTTPSConnection._real_verify_hostname = httplib_ssl.LibcloudHTTPSConnection._verify_hostname
+    httplib_ssl.LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
 
-DOCKERHOST_URL = settings.get("DOCKERHOST_URL", "")
-DOCKERHOST_AUTH_TOKEN = settings.get("DOCKERHOST_AUTH_TOKEN", "")
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)

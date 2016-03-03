@@ -96,14 +96,13 @@ def enable_monitoring(user, cloud_id, machine_id,
     )
 
     unix_command = mist.io.methods.get_deploy_collectd_command_unix(
-        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+        **extra_vars
     )
     windows_command = mist.io.methods.get_deploy_collectd_command_windows(
-        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+        **extra_vars
     )
-
     coreos_command = mist.io.methods.get_deploy_collectd_command_coreos(
-        extra_vars['uuid'], extra_vars['password'], extra_vars['monitor']
+        **extra_vars
     )
 
     ret_dict = {'extra_vars': extra_vars,
@@ -240,6 +239,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         'uuid': machine.uuid,
         'password': machine.collectd_password,
         'monitor': config.COLLECTD_HOST,
+        'port': config.COLLECTD_PORT,
     }
 
 
