@@ -3,7 +3,7 @@ import time
 
 import mist.core
 import mist.io.hub.shell
-import mist.core.model
+import mist.core.cloud.models
 import mist.core.helpers
 
 
@@ -34,7 +34,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
             # but shell_open has happened
             if self.capture:
                 # save captured data
-                capture = mist.core.model.ShellCapture()
+                capture = mist.core.cloud.models.ShellCapture()
                 capture.email = self.user.email
                 capture.capture_id = self.uuid
                 capture.cloud_id = self.params['cloud_id']

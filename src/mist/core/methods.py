@@ -1253,6 +1253,7 @@ def list_tags(user, key=None, resource_type=None):
 
     tags = Tag.objects(owner=user, **query).only("key", "value")
     tags = tags.as_pymongo()
+    return tags
 
 def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
     "List tag resources"
@@ -1272,69 +1273,69 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
     return resources
 
 
-
-
-
 def get_cloud_tags(user, cloud_id):
-    cloud_tags = CloudTag.objects(owner=user, resource=cloud_id).only("key", "value")
-    cloud_tags = cloud_tags.as_pymongo()
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
+    cloud_tags = [{tag.key:tag.value} for tag in cloud_tags]
     return cloud_tags
 
 
 def get_script_tags(user, script_id):
-    script_tags = ScriptTag.objects(owner=user, resource=script_id).only("key", "value")
-    script_tags = script_tags.as_pymongo()
+    script = Script.objects.get(owner=user, id=script_id)
+    script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
+    script_tags = [{tag.key:tag.value} for tag in script_tags]
     return script_tags
 
 
-def get_keypair_tags(user, keypair_id):
-    keypair_tags = KeypairTag.objects(owner=user, resource=keypair_id).only("key", "value")
-    keypair_tags = keypair_tags.as_pymongo()
-    return keypair_tags
-
-
-def get_stack_tags(user, stack_id):
-    stack_tags = StackTag.objects(owner=user, resource=stack_id).only("key", "value")
-    stack_tags = stack_tags.as_pymongo()
-    return stack_tags
-
-
 def get_template_tags(user, template_id):
-    template_tags = TemplateTag.objects(owner=user, resource=template_id).only("key", "value")
-    template_tags = template_tags.as_pymongo()
+    template = Template.objects.get(owner=user, id=template_id)
+    template_tags = Tag.objects(owner=user, resource=template).only("key", "value")
+    template_tags = [{tag.key:tag.value} for tag in template_tags]
     return template_tags
 
 
-def get_image_tags(user, cloud_id, image_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    image = Image.objects.get(cloud=cloud, image_id=image_id)
-    image_tags = ImageTag.objects(owner=user, resource=image).only("key", "value")
-    image_tags = image_tags.as_pymongo()
-    return image_tags
+def get_stack_tags(user, stack_id):
+    stack = Stack.objects.get(owner=user, id=stack_id)
+    stack_tags = Tag.objects(owner=user, resource=stack).only("key", "value")
+    stack_tags = [{tag.key:tag.value} for tag in stack_tags]
+    return stack_tags
 
 
-def get_machine_tags(user, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
-    if machine:
-        machine_tags = MachineTag.objects(owner=user, resource=machine).only("key", "value")
-        machine_tags = machine_tags.as_pymongo()
-        return machine_tags
-    else:
-        return []
+def get_keypair_tags(user, keypair_id):
+    keypair = Keypair.objects.get(owner=user, id=keypair_id)
+    keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
+    keypair_tags = [{tag.key:tag.value} for tag in keypair_tags]
+    return keypair_tags
 
 
 def get_network_tags(user, cloud_id, network_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     network = Network.objects.get(cloud=cloud, network_id=network_id)
-    network_tags = NetworkTag.objects(owner=user, resource=network).only("key", "value")
-    network_tags = network_tags.as_pymongo()
+    network_tags = Tag.objects(owner=user, resource=network).only("key", "value")
+    network_tags = [{tag.key:tag.value} for tag in network_tags]
     return network_tags
+
+
+def get_image_tags(user, cloud_id, image_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    image_tags = Tag.objects(owner=user, resource=image).only("key", "value")
+    image_tags = [{tag.key:tag.value} for tag in image_tags]
+    return image_tags
+
+
+def get_machine_tags(user, cloud_id, machine_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
+    machine_tags = [{tag.key:tag.value} for tag in machine_tags]
+    return machine_tags
 
 
 def set_network_tags(user, tags, cloud_id, network_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     network = Network.objects.get(cloud=cloud, network_id=network_id)
+    network = network.modify(upsert=True, new=True, network_id=network_id)
     for key in tags:
         value = tags[key]
         tag = NetworkTag.objects(owner=user, key=key, resource=network)
@@ -1343,7 +1344,8 @@ def set_network_tags(user, tags, cloud_id, network_id):
 
 def set_image_tags(user, tags, cloud_id, image_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
-    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    image = Image.objects(cloud=cloud, image_id=image_id)
+    image = image.modify(upsert=True, new=True, image_id=image_id)
     for key in tags:
         value = tags[key]
         tag = ImageTag.objects(owner=user, key=key, resource=image)
@@ -1351,18 +1353,19 @@ def set_image_tags(user, tags, cloud_id, image_id):
     return {"ok": True}
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects(cloud=cloud, machine_id=machine_id)
-    machine.modify(upsert=True, new=True, machine_id=machine_id)
+    machine = machine.modify(upsert=True, new=True, machine_id=machine_id)
     for key in tags:
         value = tags[key]
-        tag = MachineTag.objects(owner=user, key=key, resource=machine)
+        tag = Tag.objects(owner=user, key=key, resource=machine)
         tag.modify(upsert=True, new=True, value=value)
 
     if config.SAVE_TAGS_ON_PROVIDER:
+        tags = get_machine_tags(user, cloud.id, machine.machine_id)
         try:
             # try to set tag in the providers
-            mist.io.methods.set_machine_tags(user, cloud_id, machine_id,
+            mist.io.methods.set_machine_tags(user, cloud.id, machine.machine_id,
                                              tags)
         except:
             pass
@@ -1373,7 +1376,7 @@ def set_cloud_tags(user, tags, cloud_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     for key in tags:
         value = tags[key]
-        tag = CloudTag.objects(owner=user, key=key, resource=cloud)
+        tag = Tag.objects(owner=user, key=key, resource=cloud)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1381,7 +1384,7 @@ def set_script_tags(user, tags, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     for key in tags:
         value = tags[key]
-        tag = ScriptTag.objects(owner=user, key=key, resource=script)
+        tag = Tag.objects(owner=user, key=key, resource=script)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1389,7 +1392,7 @@ def set_template_tags(user, tags, template_id):
     template = Template.objects.get(owner=user, id=template_id)
     for key in tags:
         value = tags[key]
-        tag = TemplateTag.objects(owner=user, key=key, resource=template)
+        tag = Tag.objects(owner=user, key=key, resource=template)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1397,7 +1400,7 @@ def set_stack_tags(user, tags, stack_id):
     stack = Stack.objects.get(owner=user, id=stack_id)
     for key in tags:
         value = tags[key]
-        tag = StackTag.objects(owner=user, key=key, resource=stack)
+        tag = Tag.objects(owner=user, key=key, resource=stack)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1405,7 +1408,7 @@ def set_keypair_tags(user, tags, keypair_id):
     keypair = Keypair.objects.get(owner=user, id=keypair_id)
     for key in tags:
         value = tags[key]
-        tag = KeypairTag.objects(owner=user, key=key, resource=keypair)
+        tag = Tag.objects(owner=user, key=key, resource=keypair)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1413,35 +1416,35 @@ def set_keypair_tags(user, tags, keypair_id):
 
 def delete_cloud_tag(user, key, value, cloud_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
-    CloudTag.objects(owner=user, resource=cloud, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_script_tag(user, key, value, script_id):
     script = Script.objects(owner=user, id=script_id)
-    ScriptTag.objects(owner=user, resource=script, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=script, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_template_tag(user, key, value, template_id):
     template = Template.objects(owner=user, id=template_id)
-    TemplateTag.objects(owner=user, resource=template, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=template, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_stack_tag(user, key, value, stack_id):
     stack = Stack.objects(owner=user, id=stack_id)
-    StackTag.objects(owner=user, resource=stack, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=stack, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_keypair_tag(user, key, value, keypair_id):
     keypair = Keypair.objects(owner=user, id=keypair_id)
-    KeypairTag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
 
     return {"ok": True}
 
@@ -1449,7 +1452,7 @@ def delete_keypair_tag(user, key, value, keypair_id):
 def delete_network_tag(user, key, value, cloud_id, network_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     network = Network.objects.get(cloud=cloud, network_id=network_id)
-    NetworkTag.objects(owner=user, key=key, value=value, resource=network).delete()
+    Tag.objects(owner=user, key=key, value=value, resource=network).delete()
 
     return {"ok": True}
 
@@ -1457,7 +1460,7 @@ def delete_network_tag(user, key, value, cloud_id, network_id):
 def delete_image_tag(user, key, value, cloud_id, image_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     image = Image.objects.get(cloud=cloud, image_id=image_id)
-    ImageTag.objects(owner=user, key=key, value=value, resource=image).delete()
+    Tag.objects(owner=user, key=key, value=value, resource=image).delete()
 
     return {"ok": True}
 
@@ -1465,7 +1468,7 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
 def delete_machine_tag(user, key, value, cloud_id, machine_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    MachineTag.objects(owner=user, key=key, value=value, resource=machine).delete()
+    Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
 
     return {"ok": True}
 
