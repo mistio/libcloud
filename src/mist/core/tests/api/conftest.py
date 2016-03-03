@@ -14,7 +14,7 @@ def mist_core():
 
 @pytest.fixture
 def fresh_api_token():
-    print "\n>>> Producing new api token"
+    print "\n>>> Producing new api token!"
     return get_secure_rand_token()
 
 
