@@ -120,7 +120,14 @@ def random_ssh_key(request):
                                 json.loads(response.content))
         assert len(keys) > 0, "Key was added through the api but is not " \
                               "visible in the list of keys"
-        return
+
+        def fin():
+            _response = _mist_core.delete_key(api_token=_valid_api_token,
+                                              key_id=keys[0]['key_id']).delete()
+            assert _response.status_code == requests.codes.ok, _response.content
+
+        request.addfinalizer(fin)
+        return keys[0]
 
     return random.choice(keys_list)
 
@@ -148,6 +155,13 @@ def random_bash_script(request):
             json.loads(response.content))
         assert len(script) > 0, \
             "Script was added but is not visible in the list of scripts"
+
+        def fin():
+            _response = _mist_core.delete_script(api_token=_valid_api_token,
+                                                 script_id=script[0]['script_id']).delete()
+            assert _response.status_code == requests.codes.ok, _response.content
+
+        request.addfinalizer(fin)
         return script[0]
 
     return random.choice(script_list)
