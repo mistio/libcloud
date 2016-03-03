@@ -110,7 +110,7 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
     config.add_route('cronjobs', '/cronjobs')
-    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{job_id}')
+    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
     config.add_route('cronjob', '/cronjobs/{cronjob_id}')
 
     config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
@@ -136,20 +136,6 @@ def main(global_config, **settings):
     config.add_route('check_auth', '/auth')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
-
-    config.add_route('api_v1_scripts', '/api/v1/scripts')
-    config.add_route('scripts', '/scripts')
-    config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
-    config.add_route('script', '/scripts/{script_id}')
-
-    config.add_route('cronjobs', '/cronjobs')
-    config.add_route('cronjob', '/cronjobs/{cronjob_id}')
-
-    config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
-
-    config.add_route('job', '/jobs/{job_id}')
-    config.add_route('story', '/stories/{story_id}')
-
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
