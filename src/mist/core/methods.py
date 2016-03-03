@@ -1351,9 +1351,9 @@ def set_image_tags(user, tags, cloud_id, image_id):
     return {"ok": True}
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects(cloud=cloud, machine_id=machine_id)
-    machine.modify(upsert=True, new=True, machine_id=machine_id)
+    machine = machine.modify(upsert=True, new=True, machine_id=machine_id)
     for key in tags:
         value = tags[key]
         tag = MachineTag.objects(owner=user, key=key, resource=machine)
