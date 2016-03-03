@@ -169,14 +169,6 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
-            datetimepicker: {
-                target: '../bower_components/datetimepicker/',
-                link: 'dist/datetimepicker',
-                options: {
-                    overwrite: true,
-                    force: true
-                }
-            },
             animate: {
                 target: '../bower_components/animate.css/',
                 link: 'dist/animate.css',
@@ -425,7 +417,6 @@ module.exports = function(grunt) {
         'symlink:common',
         'symlink:multiplex',
         'symlink:yamljs',
-        'symlink:datetimepicker',
         'symlink:swagger',
         'cssmin',
         'uglify:dist',
