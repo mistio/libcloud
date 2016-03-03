@@ -40,6 +40,15 @@ class Tag(me.Document):
         'allow_inheritance': True,
     }
 
+class Tagged(me.Document):
+    owner = me.ReferenceField(Owner, required=True)
+    key = me.StringField(unique_with="resource", required=True)
+    resource_type = me.StringField()
+    value = me.StringField()
+    resource = me.GenericReferenceField()
+    def clean(self):
+        self.resource_type = self.resource._meta["collection"]
+
 class ScriptTag(Tag):
     key = me.StringField(unique_with="resource", required=True)
     value = me.StringField()
