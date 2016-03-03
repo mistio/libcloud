@@ -41,6 +41,7 @@ log = logging.getLogger(__name__)
 
 all_routes = {}
 
+
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
 
@@ -64,11 +65,10 @@ def logging_view_decorator(func):
 
         # send request to view and get response
         response = func(context, request)
-        # check if exception occured
+        # check if exception occurred
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
-
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests

@@ -13,6 +13,7 @@ from mist.core import config
 
 import mist.core.methods
 import mist.core.helpers
+import mist.core.cronjobs.models
 import mist.io.methods
 import mist.io.tasks
 import mist.io.shell
@@ -113,34 +114,106 @@ def undeploy_collectd(email, cloud_id, machine_id):
 
 
 @app.task
-def group_machines_actions(user_email, action, machines_per_cloud):
+def group_machines_actions(user_email, action, name, machines_per_cloud):
+    """
+    Accepts a list of lists in form  cloud_id,machine_id and pass them
+    to run_machine_action like a group
+
+    :param user_email:
+    :param action:
+    :param name:
+    :param machines_per_cloud:
+    :return: glist
+    """
     glist = []
 
     for cloud_id, machine_id in machines_per_cloud:
-        glist.append(run_machine_action.s(user_email, action, cloud_id, machine_id))
+        glist.append(run_machine_action.s(user_email, action, name,
+                                          cloud_id, machine_id))
     return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_machine_action(email, action, cloud_id, machine_id):
+def run_machine_action(email, action, name, cloud_id, machine_id):
+    """
+    Calls specific action for a machine and log the info
+    :param email:
+    :param action:
+    :param name:
+    :param cloud_id:
+    :param machine_id:
+    :return:
+    """
     user = mist.core.helpers.user_from_email(email)
+    cronjob_id = mist.core.cronjobs.models.\
+        UserPeriodicTask.objects.get(user=email, name=name).id
+
+    log_dict = {
+        'email': email,
+        'event_type': 'cronjob',
+        'cloud_id': cloud_id,
+        'machine_id': machine_id,
+        'cronjob_id': str(cronjob_id),
+    }
 
     if action in ('start', 'stop', 'reboot', 'destroy'):
         if action == 'start':
-            mist.io.methods.start_machine(user, cloud_id, machine_id)
+            mist.core.helpers.log_event(action='Start', **log_dict)
+            try:
+                mist.io.methods.start_machine(user, cloud_id, machine_id)
+            except Exception as exc:
+                mist.core.helpers.log_event(action='Start failed',
+                                            error=str(exc), **log_dict)
+            else:
+                mist.core.helpers.log_event(action='Start finished'
+                                        , **log_dict)
         elif action == 'stop':
-            mist.io.methods.stop_machine(user, cloud_id, machine_id)
+            mist.core.helpers.log_event(action='Stop', **log_dict)
+            try:
+                mist.io.methods.stop_machine(user, cloud_id, machine_id)
+            except Exception as exc:
+                mist.core.helpers.log_event(action='Stop failed', error=str(exc),
+                                            **log_dict)
+            else:
+                mist.core.helpers.log_event(action='Stop finished', **log_dict)
         elif action == 'reboot':
-            mist.io.methods.reboot_machine(user, cloud_id, machine_id)
+            mist.core.helpers.log_event(action='Reboot', **log_dict)
+            try:
+                mist.io.methods.reboot_machine(user, cloud_id, machine_id)
+            except Exception as exc:
+                mist.core.helpers.log_event(action='Reboot failed',
+                                            error=str(exc), **log_dict)
+            else:
+                mist.core.helpers.log_event(action='Reboot finished',
+                                        **log_dict)
         elif action == 'destroy':
-            mist.io.methods.destroy_machine(user, cloud_id, machine_id)
+            mist.core.helpers.log_event(action='Destroy', **log_dict)
+            try:
+                mist.io.methods.destroy_machine(user, cloud_id, machine_id)
+            except Exception as exc:
+                mist.core.helpers.log_event(action='Destroy failed',
+                                            error=str(exc),
+                                            **log_dict)
+            else:
+                mist.core.helpers.log_event(action='Destroy finished',
+                                            **log_dict)
 
 
 @app.task
 def group_run_script(user_email, script_id, machines_per_cloud):
+    """
+    Accepts a list of lists in form  cloud_id,machine_id and pass them
+    to run_machine_action like a group
+
+    :param user_email:
+    :param script_id:
+    :param machines_per_cloud:
+    :return:
+    """
     glist = []
     for cloud_id, machine_id in machines_per_cloud:
-            glist.append(run_script.s(user_email, script_id, cloud_id, machine_id))
+            glist.append(run_script.s(user_email, script_id,
+                                      cloud_id, machine_id))
     return group(glist)()
 
 
