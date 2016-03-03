@@ -1499,7 +1499,7 @@ def add_cronjob_entry(user, params):
     if params.get('action'):
         pt_args.update({
             'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, params.get('action'),
+            'args': [user.email, params.get('action'), params.get('name'),
                      params.get('machines_per_cloud')],
         })
     else:
