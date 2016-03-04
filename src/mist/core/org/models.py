@@ -31,6 +31,8 @@ class Organization(mist.core.user.models.Owner):
 
     def clean(self):
         used = set()
+        if not self.teams:
+            self.teams.append(Team(name="owners", members=[self.members[0]]))
         for team in self.teams:
             if team.name in used:
                 raise me.ValidationError()
