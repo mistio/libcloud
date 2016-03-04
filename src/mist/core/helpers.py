@@ -868,6 +868,7 @@ def request_demo(user):
 
     with user.lock_n_load():
         user.requested_demo = True
+        user.demo_request_date = time()
         user.save()
 
 
