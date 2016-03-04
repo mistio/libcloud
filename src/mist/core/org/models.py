@@ -20,23 +20,47 @@ class Team(me.EmbeddedDocument):
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
-    policy = me.EmbeddedDocumentField(Policy, default=Policy(operator='DENY'),
+    policy = me.EmbeddedDocumentField(Policy,
+                                      default=lambda: Policy(operator='DENY'),
                                       required=True)
 
 
 class Organization(mist.core.user.models.Owner):
     name = me.StringField(required=True, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
-    teams = me.EmbeddedDocumentListField(Team)
+    teams = me.EmbeddedDocumentListField(
+        Team,
+        default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
+    )
 
     def clean(self):
+        # make sure that each team's name is unique
         used = set()
-        if not self.teams.filter(name="owners"):
-            self.teams.append(Team(name="owners", members=[self.members[0]]))
         for team in self.teams:
             if team.name in used:
                 raise me.ValidationError()
             used.add(team.name)
 
-    def find_team(self, team_name):
-        return self.teams.find(name=team_name)
+        # make sure that all team members are also org members
+        for team in self.teams:
+            for i, member in enumerate(list(team.members)):
+                if member not in self.members:
+                    team.members.pop(i)
+
+        # make sure that owners team is present
+        try:
+            owners = self.teams.get(name='Owners')
+        except me.DoesNotExist:
+            raise me.ValidationError("Owners team can't be removed.")
+
+        # make sure that owners team is not empty
+        if not owners.members:
+            raise me.ValidationError("Owners team can't be empty.")
+
+        # make sure owners policy allows all permissions
+        if owners.policy.operator != 'ALLOW':
+            raise me.ValidationError("Owners policy must be set to ALLOW.")
+
+        # make sure owners policy doesn't contain specific rules
+        if owners.policy.rules:
+            raise me.ValidationError("Can't set policy rules for Owners team.")
