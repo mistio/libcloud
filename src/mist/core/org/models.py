@@ -33,6 +33,23 @@ class Organization(mist.core.user.models.Owner):
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
 
+    def get_team(self, team_name):
+        return self.teams.get(name=team_name)
+
+    def add_member_to_team(self, team_name, user):
+        team = self.get_team(team_name)
+        if user not in team.members:
+            team.members.append(user)
+        if user not in self.members:
+            self.members.append(user)
+
+    def remove_member_from_team(self, team_name, user):
+        team = self.get_team(team_name)
+        for i, member in enumerate(team.members):
+            if user == member:
+                team.members.pop(i)
+                break
+
     def clean(self):
         # make sure that each team's name is unique
         used = set()
