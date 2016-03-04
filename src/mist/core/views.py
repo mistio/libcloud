@@ -888,6 +888,8 @@ def register(request):
         raise RequiredParameterMissingError('email')
     if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+    if type(request_demo) != bool:
+        raise BadRequestError('Request demo must be a boolean value')
 
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
@@ -935,6 +937,10 @@ def register(request):
                                              config.CORE_URI)
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
+    if request_demo:
+        subject = "Demo request"
+        body = "User %s has requested a demo" % email
+        send_email(subject, body, config.NOTIFICATION_EMAIL['demo'])
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
