@@ -307,6 +307,8 @@ class User(mist.io.model.User):
     enterprise_plan = DictField()
     script_ids = ListField()
     is_ibm_user = BoolField()
+    requested_demo = BoolField()
+    demo_request_date = FloatField()
 
     open_id_url = HtmlSafeStrField()
     g_plus_url = HtmlSafeStrField()

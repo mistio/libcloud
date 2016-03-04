@@ -860,6 +860,17 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 sleep(5)
 
 
+def request_demo(user):
+    subject = "Demo request"
+    body = "User %s has requested a demo\n" % user.email
+    if not send_email(subject, body, config.NOTIFICATION_EMAIL['demo']):
+        return False
+
+    with user.lock_n_load():
+        user.requested_demo = True
+        user.save()
+
+
 def ip_from_request(request):
     """Extract IP address from HTTP Request headers."""
     return (request.get('HTTP_X_REAL_IP') or
