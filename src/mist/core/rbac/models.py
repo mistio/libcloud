@@ -83,6 +83,7 @@ class Rule(me.EmbeddedDocument):
             return False
         if self.action and self.action != action:
             return False
+        return True
 
     def match(self, rtype, action, rid='', rtags=None):
         if not self.match_partial(rtype, action):
@@ -113,8 +114,13 @@ class Policy(me.EmbeddedDocument):
                               choices=('ALLOW', 'DENY'))
 
     def get_matches(self, rtype, action):
-        return [rule for rule in self.rules
-                if rule.match(rtype, action)] + Rule(operator=self.operator)
+        matches = [rule for rule in self.rules
+                   if rule.match_partial(rtype, action)]
+        return matches + [Rule(operator=self.operator)]
+
+    def get_allow_matches(self, rtype, action):
+        return [rule for rule in self.get_matches(rtype, action)
+                if rule.operator == 'ALLOW']
 
     def has_perm(self, rtype, action, rid='', rtags=None):
         for rule in self.rules:

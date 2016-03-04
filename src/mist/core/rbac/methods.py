@@ -1,7 +1,7 @@
 from mist.core.exceptions import UserUnauthorizedError
-import mist.core.user
-import mist.core.org
-import mist.core.auth
+import mist.core.user.models
+import mist.core.org.models
+import mist.core.auth.models
 
 
 class AuthContext(object):
@@ -39,6 +39,14 @@ class AuthContext(object):
                 if not self.token.policy.has_perm(rtype, action, rid, rtags):
                     allowed = False
         return allowed
+
+    def get_tags(self, rtype, action):
+        if self.org:
+            for team in self.org.teams:
+                if self.user in team.members:
+                    matches = team.policy.get_allow_matches(rtype, action)
+                    if matches:
+                        return matches[0].rtags or {}
 
     def serialize(self):
         """This returns the basic context info in a dict of strings and can
