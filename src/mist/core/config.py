@@ -130,6 +130,7 @@ NOTIFICATION_EMAIL = {
     'dev': settings.get("NOTIFICATION_EMAIL_DEV", "dev@mist.io"),
     'ops': settings.get("NOTIFICATION_EMAIL_OPS", "ops@mist.io"),
     'sales': settings.get("NOTIFICATION_EMAIL_SALES", "sales@mist.io"),
+    'demo': settings.get("NOTIFICATION_EMAIL_DEMO", "demo@mist.io"),
     'support':  settings.get("NOTIFICATION_EMAIL_SUPPORT", "support@mist.io"),
     }
 
