@@ -30,7 +30,7 @@ from pyramid.view import view_config as pyramid_view_config
 from mist.core import config
 
 from mist.core.exceptions import *
-from mist.io.helpers import amqp_subscribe, amqp_publish
+import mist.io.helpers
 import mist.core.user.models
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -437,8 +437,8 @@ def log_event(email, event_type, action, error=None, story_id='',
     routing_key = '.'.join(keys)
     _event = event.copy()
     _event['_stories'] = stories
-    amqp_publish('events', routing_key, _event, ex_type='topic',
-                 ex_declare=True)
+    mist.io.helpers.amqp_publish('events', routing_key, _event,
+                                 ex_type='topic', ex_declare=True)
     event.pop('extra')
     event.update(kwargs)
     return event
@@ -741,8 +741,8 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
         callback = echo
     callback = preparse_event_dec(callback)
     log.info('Subscribing to log events with routing keys %s', routing_keys)
-    amqp_subscribe('events', callback, ex_type='topic',
-                   routing_keys=routing_keys)
+    mist.io.helpers.amqp_subscribe('events', callback, ex_type='topic',
+                                   routing_keys=routing_keys)
 
 
 def subscribe_log_events(callback=None, email='*', event_type='*', action='*',

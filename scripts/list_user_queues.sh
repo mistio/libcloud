@@ -7,7 +7,7 @@ echo " * one exchange per user, one queue per session"
 echo " * command must be run as the user rabbitmq is running"
 echo
 
-output=`$rabbitmqctl list_bindings | sed -n 's/^mist-user_\([^:]*\):\([^ \t]*\).*mist-socket-\([0-9]*\).*/\1@\2\t\3/p' | sort`
+output=`$rabbitmqctl list_bindings | sed -n 's/^owner_\([0-9a-f]*\).*mist-socket-\([0-9]*\).*/\1\t\2/p' | sort`
 echo "$output"
 echo
 echo -n "Number of exchanges (users): "
