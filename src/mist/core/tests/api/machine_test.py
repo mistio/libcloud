@@ -1,7 +1,7 @@
 import json
 import random
 
-from time import sleep
+from time import sleep, time
 
 from mist.io.tests.api.utils import *
 
@@ -23,15 +23,14 @@ def test_machine_async_lifecycle_with_cronjob(pretty_print, mist_core,
             test_cloud = cloud
             break
     assert_is_not_none(test_cloud)
-    cache.set('cronjob/cloud_id', test_cloud['id'])
-    print "\n>>> POSTing /create machine with async=True and cronjob"
+    cloud_id = test_cloud['id']
+    print "\n>>> POSTing /create machine with async=True and cronjob\n"
     machine_name = "testlikeapro" + \
                    str(random.randint(1, 10000)) + \
                    "_async_cron"
     cronjob_name = "cronjob" + str(random.randint(1, 10000))
     response = mist_core.create_machine(api_token=valid_api_token,
-                                        cloud_id=cache.get('cronjob/cloud_id',
-                                                           ''),
+                                        cloud_id=cloud_id,
                                         name=machine_name,
                                         provider='ec2_ap_northeast',
                                         image='ami-27f90e27',
@@ -46,23 +45,53 @@ def test_machine_async_lifecycle_with_cronjob(pretty_print, mist_core,
                                             'script_id'],
                                         cron_name=cronjob_name).post()
     assert_response_ok(response)
-    print "Machine creation command has been successful. Now polling!"
-    cache.set('cronjob/job_id', json.loads(response.content)['job_id'])
-    timer = 0
-    while True:
-        response = mist_core.show_job(job_id=cache.get('cronjob/job_id', ''),
+    print "\nMachine creation command has been submitted successfully. " \
+          "Now polling!\n"
+    job_id = json.loads(response.content)['job_id']
+
+    # waiting for the creation of the machine to finish
+    machine_id = None
+    timeout = time() + 120
+    while time() < timeout:
+        response = mist_core.show_job(job_id=job_id,
                                       api_token=valid_api_token).get()
         assert_response_ok(response)
-        print "Response while polling was: \n%s" % response.content
-        job = json.loads(response.content)
-        if filter(lambda item: item['action'] == 'post_deploy_finished',
-                  job['logs']):
-            print "success"
+        rjson = json.loads(response.content)
+        log = filter(lambda log: log.get('action', '') == 'machine_creation_finished',
+                     rjson.get('logs', []))
+        if len(log) > 0:
+            assert not log[0]['error'], "There was an error during machine " \
+                                        "creation:\n%s" % response.content
+            machine_id = log[0]['machine_id']
             break
-
-        timer += 1
-        if timer >= 100:
-            print "timeout. not able to create machine"
-            break
-
         sleep(5)
+
+    assert_is_not_none(machine_id, "Machine creation has not finished")
+    print "\nMachine creation has finished for machine with name %s and id " \
+          "%s\n" % (machine_name, machine_id)
+
+    # waiting for the machine post deployment steps to finish
+    timeout = time() + 240
+    while time() < timeout:
+        response = mist_core.show_job(job_id=job_id,
+                                      api_token=valid_api_token).get()
+        assert_response_ok(response)
+        rjson = json.loads(response.content)
+        log = filter(lambda log: log.get('action', '') == 'post_deploy_finished',
+                     rjson.get('logs', []))
+        if len(log) > 0:
+            break
+        sleep(5)
+
+    assert time() < timeout, "Waited for too long for post deployment steps " \
+                             "to finish"
+    print "\nPost deployment steps have finished after %s seconds. Destroying" \
+          " the machine\n" % (time() - timeout + 200)
+
+    response = mist_core.destroy_machine(api_token=valid_api_token,
+                                         cloud_id=cloud_id,
+                                         machine_id=machine_id).post()
+
+    assert_response_ok(response)
+    print "\nMachine destruction command has been submitted successfully"
+    print "Success!!!!"
