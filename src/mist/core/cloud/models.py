@@ -82,7 +82,7 @@ class Cloud(me.Document):
     title = me.StringField(required=True, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
-    enabled = me.BooleanField()
+    enabled = me.BooleanField(default=True)
     machine_count = me.IntField(default=0)
     apiurl = me.StringField()
     apikey = HtmlSafeStrField()
