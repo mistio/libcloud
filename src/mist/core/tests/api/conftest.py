@@ -8,9 +8,8 @@ from mist.core.helpers import get_secure_rand_token, user_from_email
 
 from mist.io.tests.api.keys_test import private_key, get_random_key_id, \
     get_keys_with_id
-from mist.core.tests.api.script_test import bash_script, get_scripts_with_name,\
+from mist.core.tests.api.script_test import bash_script, get_scripts_with_name, \
     get_random_script_name
-
 
 from mist.io.tests.api.utils import *
 
@@ -47,6 +46,7 @@ def user_with_api_token(request):
         with _user.lock_n_load():
             _user.mist_api_token = ""
             _user.save()
+
     request.addfinalizer(fin)
     return _user
 
@@ -56,7 +56,8 @@ def user_with_short_api_token(request):
     _user_with_api_token = user_with_api_token(request)
     print "\n>>> Shortening user's api token"
     with _user_with_api_token.lock_n_load():
-        _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[:-1]
+        _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[
+                                              :-1]
         _user_with_api_token.save()
     return _user_with_api_token
 
@@ -75,6 +76,7 @@ def user_with_empty_password(request):
         with _user.lock_n_load():
             _user.set_password(_password1)
             _user.save()
+
     request.addfinalizer(fin)
     return _user
 
@@ -117,9 +119,9 @@ def random_ssh_key(request):
         assert_response_ok(response)
         keys = get_keys_with_id(new_ssh_key_id,
                                 json.loads(response.content))
-        assert_list_not_empty(len(keys) > 0, msg="Key was added through the api"
-                                                 " but is not visible in the "
-                                                 "list of keys")
+        assert_list_not_empty(keys, msg="Key was added through the api"
+                                        " but is not visible in the "
+                                        "list of keys")
 
         def fin():
             _response = _mist_core.delete_key(api_token=_valid_api_token,
@@ -141,24 +143,25 @@ def random_bash_script(request):
     script_list = json.loads(response.content)
     if len(script_list) == 0:
         new_script_name = get_random_script_name([])
-        response = mist_core.add_script(api_token=_valid_api_token,
-                                        name=new_script_name,
-                                        location_type='inline',
-                                        exec_type='executable',
-                                        script=bash_script).post()
+        response = _mist_core.add_script(api_token=_valid_api_token,
+                                         name=new_script_name,
+                                         location_type='inline',
+                                         exec_type='executable',
+                                         script=bash_script).post()
 
         assert_response_ok(response)
-        response = mist_core.list_scripts(api_token=valid_api_token).get()
+        response = _mist_core.list_scripts(api_token=_valid_api_token).get()
         assert_response_ok(response)
         script = get_scripts_with_name(
             new_script_name,
             json.loads(response.content))
-        assert_list_not_empty(script) > 0, \
-            "Script was added but is not visible in the list of scripts"
+        assert_list_not_empty(script, "Script was added but is not visible in"
+                                      " the list of scripts")
 
         def fin():
             _response = _mist_core.delete_script(api_token=_valid_api_token,
-                                                 script_id=script[0]['script_id']).delete()
+                                                 script_id=script[0][
+                                                     'script_id']).delete()
             assert_response_ok(_response)
 
         request.addfinalizer(fin)
