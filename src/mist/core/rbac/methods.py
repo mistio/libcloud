@@ -75,3 +75,4 @@ class AuthContext(object):
         else:
             token = None
         return AuthContext(user, org, token)
+

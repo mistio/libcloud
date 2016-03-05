@@ -461,6 +461,7 @@ class Organization(Owner):
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
+    email = me.StringField(default="beta@mist.io")
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)

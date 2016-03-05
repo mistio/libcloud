@@ -3,7 +3,7 @@ from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus, MonitorServer
 from mist.core.cloud.models import Cloud, KeyAssociation
-from mist.core.tag.models import MachineTag, Tag
+from mist.core.tag.models import Tag
 from mist.core.script.models import Script
 from mist.core.user.models import Rule
 
@@ -141,10 +141,10 @@ def migrate_users():
                 c = Cloud.objects.get(owner=new_user, id=tag["cloud_id"])
                 m = Machine.objects(cloud=c, machine_id=tag["machine_id"])
                 m = m.modify(upsert=True, new=True, machine_id=tag["machine_id"])
-                tag = MachineTag.objects(owner=new_user, key=tag["tag_id"],
-                                         value=tag["value"])
+                tag = Tag.objects(owner=new_user, key=tag["tag_id"],
+                                         value=tag["value"], resource=m)
                 tag.modify(upsert=True, new=True,
-                           resource=m)
+                           resource_type="machine")
 
         feedback = user.feedback.as_dict()
         new_user.feedback = Feedback(**feedback)

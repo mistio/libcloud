@@ -24,23 +24,23 @@ Keypair = getattr(mist.core.keypair.models, "Keypair")
 #     secondary_id = me.StringField()
 
 
-class Image(me.Document):
-    image_id = me.StringField(unique_with="cloud", required=True)
-    cloud = me.ReferenceField(Cloud)
+# class Image(me.Document):
+#     image_id = me.StringField(unique_with="cloud", required=True)
+#     cloud = me.ReferenceField(Cloud)
 
 
-class Network(me.Document):
-    network_id = me.StringField(unique_with="cloud", required=True)
-    cloud = me.ReferenceField(Cloud)
+# class Network(me.Document):
+#     network_id = me.StringField(unique_with="cloud", required=True)
+#     cloud = me.ReferenceField(Cloud)
 
+
+# class Tag(me.Document):
+#     owner = me.ReferenceField(Owner, required=True)
+#     meta = {
+#         'allow_inheritance': True,
+#     }
 
 class Tag(me.Document):
-    owner = me.ReferenceField(Owner, required=True)
-    meta = {
-        'allow_inheritance': True,
-    }
-
-class Tagged(me.Document):
     owner = me.ReferenceField(Owner, required=True)
     key = me.StringField(unique_with="resource", required=True)
     resource_type = me.StringField()
@@ -49,41 +49,41 @@ class Tagged(me.Document):
     def clean(self):
         self.resource_type = self.resource._meta["collection"]
 
-class ScriptTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="script", regex="script")
-    resource = me.ReferenceField(Script)
+# class ScriptTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="script", regex="script")
+#     resource = me.ReferenceField(Script)
 
-class ImageTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="image", regex="image")
-    resource = me.ReferenceField(Image)
+# class ImageTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="image", regex="image")
+#     resource = me.ReferenceField(Image)
 
-class NetworkTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="network", regex="network")
-    resource = me.ReferenceField(Network)
+# class NetworkTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="network", regex="network")
+#     resource = me.ReferenceField(Network)
 
-class KeypairTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="keypair", regex="keypair")
-    resource = me.ReferenceField(Keypair)
+# class KeypairTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="keypair", regex="keypair")
+#     resource = me.ReferenceField(Keypair)
 
-class MachineTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="machine", regex="machine")
-    resource = me.ReferenceField(Machine)
+# class MachineTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="machine", regex="machine")
+#     resource = me.ReferenceField(Machine)
 
-class CloudTag(Tag):
-    key = me.StringField(unique_with="resource", required=True)
-    value = me.StringField()
-    resource_type = me.StringField(default="cloud", regex="cloud")
-    resource = me.ReferenceField(Cloud)
+# class CloudTag(Tag):
+#     key = me.StringField(unique_with="resource", required=True)
+#     value = me.StringField()
+#     resource_type = me.StringField(default="cloud", regex="cloud")
+#     resource = me.ReferenceField(Cloud)
 
 # class TemplateTag(Tag):
 #     key = me.StringField(unique_with="resource", required=True)

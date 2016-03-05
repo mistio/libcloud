@@ -37,7 +37,7 @@ from mist.core.user.models import Rule, Plan, Promo, Metric, User
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
-from mist.core.tag.models import Tag, MachineTag
+from mist.core.tag.models import Tag
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -1276,35 +1276,35 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
 def get_cloud_tags(user, cloud_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
-    cloud_tags = [{tag.key:tag.value} for tag in cloud_tags]
+    cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
     return cloud_tags
 
 
 def get_script_tags(user, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
-    script_tags = [{tag.key:tag.value} for tag in script_tags]
+    script_tags = [{tag.key: tag.value} for tag in script_tags]
     return script_tags
 
 
 def get_template_tags(user, template_id):
     template = Template.objects.get(owner=user, id=template_id)
     template_tags = Tag.objects(owner=user, resource=template).only("key", "value")
-    template_tags = [{tag.key:tag.value} for tag in template_tags]
+    template_tags = [{tag.key: tag.value} for tag in template_tags]
     return template_tags
 
 
 def get_stack_tags(user, stack_id):
     stack = Stack.objects.get(owner=user, id=stack_id)
     stack_tags = Tag.objects(owner=user, resource=stack).only("key", "value")
-    stack_tags = [{tag.key:tag.value} for tag in stack_tags]
+    stack_tags = [{tag.key: tag.value} for tag in stack_tags]
     return stack_tags
 
 
 def get_keypair_tags(user, keypair_id):
     keypair = Keypair.objects.get(owner=user, id=keypair_id)
     keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
-    keypair_tags = [{tag.key:tag.value} for tag in keypair_tags]
+    keypair_tags = [{tag.key: tag.value} for tag in keypair_tags]
     return keypair_tags
 
 
@@ -1326,11 +1326,13 @@ def get_image_tags(user, cloud_id, image_id):
 
 def get_machine_tags(user, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
-    machine_tags = [{tag.key:tag.value} for tag in machine_tags]
-    return machine_tags
-
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+    if machine:
+        machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
+        machine_tags = [{tag.key:tag.value} for tag in machine_tags]
+        return machine_tags
+    else:
+        return []
 
 def set_network_tags(user, tags, cloud_id, network_id):
     cloud = Cloud.objects(owner=user, id=cloud_id)
@@ -1712,26 +1714,26 @@ def fetch_xml_field(route, xml_fragment):
 
 
 def filter_list_clouds(auth_context, clouds=None):
-    from mist.core.tag.models import CloudTag
+
     if clouds is None:
         clouds = mist.io.methods.list_clouds(auth_context.owner)
     for i in reversed(range(len(clouds))):
         cloud_id = clouds[i]['id']
         tags = {tag.key: tag.value
-                for tag in CloudTag.objects(resource=cloud_id)}
-        if not auth_context.has_perm('clouds', 'read', cloud_id, tags):
+                for tag in Tag.objects(resource=Cloud(id=cloud_id))}
+        if not auth_context.has_perm('cloud', 'read', cloud_id, tags):
             clouds.pop(i)
     return clouds
 
 
 def filter_list_keys(auth_context, keypairs=None):
-    from mist.core.tag.models import KeypairTag
+
     if keypairs is None:
         keypairs = mist.io.methods.list_keys(auth_context.owner)
     for i in reversed(range(len(keypairs))):
-        keypair_id = keypair[i]['id']
+        keypair_id = keypairs[i]['id']
         tags = {tag.key: tag.value
-                for tag in KeypairTag.objects(resource=keypair_id)}
+                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
         if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
             keypairs.pop(i)
     return keypairs
