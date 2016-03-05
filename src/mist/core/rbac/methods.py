@@ -1,6 +1,5 @@
 from mist.core.exceptions import UserUnauthorizedError
 import mist.core.user.models
-import mist.core.org.models
 import mist.core.auth.models
 
 
@@ -11,7 +10,7 @@ class AuthContext(object):
         self.user = user
 
         if org is not None:
-            assert isinstance(org, mist.core.org.models.Organization)
+            assert isinstance(org, mist.core.user.models.Organization)
             if user not in org.members:
                 raise UserUnauthorizedError()
         self.org = org
@@ -68,7 +67,7 @@ class AuthContext(object):
         token_id = serialized.get('token_id')
         user = mist.core.user.models.User.objects.get(id=user_id)
         if org_id:
-            org = mist.core.org.models.Organization.objects.get(id=org_id)
+            org = mist.core.user.models.Organization.objects.get(id=org_id)
         else:
             org = None
         if token_id:

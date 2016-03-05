@@ -11,7 +11,7 @@ from mist.core.exceptions import RedirectError, UserNotFoundError
 from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
 from mist.core.exceptions import InternalServerError
 
-import mist.core.org.models
+import mist.core.user.models
 import mist.core.rbac.methods
 from .models import SessionToken, ApiToken
 
@@ -166,7 +166,7 @@ def auth_context_from_auth_token(token):
     # organizational context. We must allow user to switch between multiple
     # organizational and a personal context.
     try:
-        org = mist.core.org.models.Organization.objects.get(members=user)
+        org = mist.core.user.models.Organization.objects.get(members=user)
     except DoesNotExist:
         org = None
     return mist.core.rbac.methods.AuthContext(user, org, token)
