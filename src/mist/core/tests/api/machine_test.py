@@ -8,7 +8,6 @@ from mist.io.tests.api.utils import *
 
 def test_machine_async_lifecycle_with_cronjob(pretty_print, mist_core,
                                               expires,
-                                              cache,
                                               valid_api_token,
                                               random_ssh_key,
                                               random_bash_script):
