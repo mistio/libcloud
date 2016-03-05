@@ -2431,7 +2431,7 @@ def list_cronjobs_entries(request):
 
 @view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
 @view_config(route_name='cronjob', request_method='GET', renderer='json')
-def show_cronjobs_entry(request):
+def show_cronjob_entry(request):
     """
     Show a cronjob details of a user
     ---
@@ -2447,15 +2447,9 @@ def show_cronjobs_entry(request):
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
-    return ptask
-
-    # Check if the user is authorized
-    user_ptasks = UserPeriodicTask.objects(user=user.email)
-    if ptask not in user_ptasks:
-        raise PeriodicTaskAuthorizationFailure
 
 
 @view_config(route_name='api_v1_cronjob', request_method='DELETE', renderer='json')
