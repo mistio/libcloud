@@ -26,7 +26,7 @@ class Team(me.EmbeddedDocument):
 
 
 class Organization(mist.core.user.models.Owner):
-    name = me.StringField(required=True, unique=True)
+    name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
     teams = me.EmbeddedDocumentListField(
         Team,
