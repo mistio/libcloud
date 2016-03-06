@@ -23,17 +23,20 @@ def test_002_get_list_cronjobs_with_token(pretty_print, mist_core,
 
 
 def test_003_check_add_cronjob_entry(pretty_print,
-                                     mist_core, email, script_id, expires,
+                                     mist_core, email, random_bash_script,
+                                     expires,
                                      machines_per_cloud,
                                      valid_api_token):
     print "\n>>> POSTing /cronjobs to add a chronjob without name"
     entry = {"every": 5, "period": "minutes"}
 
-    response = mist_core.add_cronjob_entry(user=email, name=None,
-                                           script_id=script_id,
-                                           machines_per_cloud=
-                                           machines_per_cloud,
-                                           enabled=True, expires=expires,
+    response = mist_core.add_cronjob_entry(user=email,
+                                           name='',
+                                           script_id=random_bash_script[
+                                               'script_id'],
+                                           machines_per_cloud=machines_per_cloud,
+                                           enabled=True,
+                                           expires=expires,
                                            cronjob_type='interval',
                                            cronjob_entry=json.dumps(entry),
                                            api_token=valid_api_token).post()
@@ -42,17 +45,20 @@ def test_003_check_add_cronjob_entry(pretty_print,
 
 
 def test_004_check_add_cronjob_entry(pretty_print,
-                                     mist_core, email, script_id, expires,
+                                     mist_core, email, random_bash_script,
+                                     expires,
                                      machines_per_cloud,
                                      valid_api_token):
     print "\n>>> POSTing /cronjobs to add a chronjob without cronjob_type"
     entry = {"every": 5, "period": "minutes"}
 
-    response = mist_core.add_cronjob_entry(user=email, name='check_failure',
-                                           script_id=script_id,
-                                           machines_per_cloud=
-                                           machines_per_cloud,
-                                           enabled=True, expires=expires,
+    response = mist_core.add_cronjob_entry(user=email,
+                                           name='check_failure',
+                                           script_id=random_bash_script[
+                                               'script_id'],
+                                           machines_per_cloud=machines_per_cloud,
+                                           enabled=True,
+                                           expires=expires,
                                            cronjob_type='',
                                            cronjob_entry=json.dumps(entry),
                                            api_token=valid_api_token).post()
@@ -60,8 +66,55 @@ def test_004_check_add_cronjob_entry(pretty_print,
     print "Success!!!"
 
 
+def test_0041_check_add_cronjob_entry(pretty_print,
+                                      mist_core,
+                                      email,
+                                      random_bash_script,
+                                      expired,
+                                      machines_per_cloud,
+                                      valid_api_token):
+    print "\n>>> POSTing /cronjobs to add a chronjob without cronjob_type"
+    entry = {"every": 5, "period": "minutes"}
+
+    response = mist_core.add_cronjob_entry(user=email,
+                                           name='check_failure',
+                                           script_id=random_bash_script[
+                                               'script_id'],
+                                           machines_per_cloud=machines_per_cloud,
+                                           enabled=True,
+                                           cronjob_type='one_off',
+                                           cronjob_entry=expired,
+                                           api_token=valid_api_token).post()
+    assert_response_bad_request(response)
+    print "Success!!!"
+
+
+def test_0042_check_add_cronjob_entry(pretty_print,
+                                      mist_core,
+                                      email,
+                                      random_bash_script,
+                                      expired,
+                                      machines_per_cloud,
+                                      valid_api_token):
+    print "\n>>> POSTing /cronjobs to add a chronjob without cronjob_type"
+    entry = {"every": 5, "period": "minutes"}
+
+    response = mist_core.add_cronjob_entry(user=email,
+                                           name='check_failure',
+                                           script_id=random_bash_script[
+                                               'script_id'],
+                                           machines_per_cloud=machines_per_cloud,
+                                           enabled=True,
+                                           cronjob_type='one_off',
+                                           cronjob_entry='bla',
+                                           api_token=valid_api_token).post()
+    assert_response_bad_request(response)
+    print "Success!!!"
+
+
 def test_005_check_add_cronjob_entry_interval(pretty_print, cache,
-                                              mist_core, email, script_id,
+                                              mist_core, email,
+                                              random_bash_script,
                                               expires,
                                               machines_per_cloud,
                                               valid_api_token):
@@ -71,10 +124,11 @@ def test_005_check_add_cronjob_entry_interval(pretty_print, cache,
 
     response = mist_core.add_cronjob_entry(user=email,
                                            name='check_add_interval',
-                                           script_id=script_id,
-                                           machines_per_cloud=
-                                           machines_per_cloud,
-                                           enabled=True, expires=expires,
+                                           script_id=random_bash_script[
+                                               'script_id'],
+                                           machines_per_cloud=machines_per_cloud,
+                                           enabled=True,
+                                           expires=expires,
                                            cronjob_type='interval',
                                            cronjob_entry=json.dumps(entry),
                                            api_token=valid_api_token).post()
@@ -87,7 +141,8 @@ def test_005_check_add_cronjob_entry_interval(pretty_print, cache,
 
 
 def test_006_check_add_cronjob_entry_crontab(pretty_print, cache,
-                                             mist_core, email, script_id,
+                                             mist_core, email,
+                                             random_bash_script,
                                              expires,
                                              machines_per_cloud,
                                              valid_api_token):
@@ -97,7 +152,8 @@ def test_006_check_add_cronjob_entry_crontab(pretty_print, cache,
 
     response = mist_core.add_cronjob_entry(user=email,
                                            name='check_add_cron',
-                                           script_id=script_id,
+                                           script_id=random_bash_script[
+                                               'script_id'],
                                            machines_per_cloud=
                                            machines_per_cloud,
                                            enabled=True,
@@ -114,7 +170,8 @@ def test_006_check_add_cronjob_entry_crontab(pretty_print, cache,
 
 
 def test_007_check_add_cronjob_entry_one_off(pretty_print, cache,
-                                             mist_core, email, script_id,
+                                             mist_core, email,
+                                             random_bash_script,
                                              expires,
                                              machines_per_cloud,
                                              valid_api_token):
@@ -122,7 +179,8 @@ def test_007_check_add_cronjob_entry_one_off(pretty_print, cache,
           "type one-off"
     response = mist_core.add_cronjob_entry(user=email,
                                            name='check_add_one_off',
-                                           script_id=script_id,
+                                           script_id=random_bash_script[
+                                               'script_id'],
                                            machines_per_cloud=
                                            machines_per_cloud,
                                            enabled=True,
@@ -139,7 +197,8 @@ def test_007_check_add_cronjob_entry_one_off(pretty_print, cache,
 
 
 def test_009_check_add_cronjob_entry_action(pretty_print, cache,
-                                            mist_core, email, script_id,
+                                            mist_core, email,
+                                            random_bash_script,
                                             expires,
                                             machines_per_cloud,
                                             valid_api_token):
@@ -162,7 +221,7 @@ def test_009_check_add_cronjob_entry_action(pretty_print, cache,
 
 def test_010_check_edit_cronjob_entry(pretty_print, mist_core,
                                       machines_per_cloud,
-                                      script_id, cache, email, expires,
+                                      random_bash_script, cache, email, expires,
                                       valid_api_token):
     print "\n>>>  PUTing /cronjobs to edit a chronjob, interval--> crontab"
     entry = {'minute': '*/10', 'hour': '*/11'}
@@ -170,7 +229,8 @@ def test_010_check_edit_cronjob_entry(pretty_print, mist_core,
     cronjob_id = cache.get('cronjob/cronjob_id_crontab', '')
     response = mist_core.edit_cronjob_entry(user=email,
                                             name='check_edit_to cron',
-                                            script_id=script_id,
+                                            script_id=random_bash_script[
+                                                'script_id'],
                                             machines_per_cloud=
                                             machines_per_cloud,
                                             enabled=True,
@@ -183,14 +243,16 @@ def test_010_check_edit_cronjob_entry(pretty_print, mist_core,
     print "Success!!!"
 
 
-def test_011_check_edit_cronjob_entry(pretty_print, mist_core, script_id, cache,
+def test_011_check_edit_cronjob_entry(pretty_print, mist_core,
+                                      random_bash_script, cache,
                                       email, expires, valid_api_token,
                                       machines_per_cloud):
     print "\n>>>  PUTing /cronjobs to edit a chronjob, crontab--> one_off"
     cronjob_id = cache.get('cronjob/cronjob_id_crontab', '')
     response = mist_core.edit_cronjob_entry(user=email,
                                             name='check_edit_one_off',
-                                            script_id=script_id,
+                                            script_id=random_bash_script[
+                                                'script_id'],
                                             machines_per_cloud=
                                             machines_per_cloud,
                                             enabled=True,
@@ -203,13 +265,14 @@ def test_011_check_edit_cronjob_entry(pretty_print, mist_core, script_id, cache,
 
 
 def test_012_check_edit_cronjob_entry(pretty_print, mist_core,
-                                      machines_per_cloud, script_id,
+                                      machines_per_cloud, random_bash_script,
                                       expires, cache, email, valid_api_token):
     print "\n>>>  PUTing /cronjobs to edit a chronjob, action--> script"
     cronjob_id = cache.get('cronjob/cronjob_id_action', '')
     response = mist_core.edit_cronjob_entry(user=email,
                                             name='check_edit_script',
-                                            script_id=script_id,
+                                            script_id=random_bash_script[
+                                                'script_id'],
                                             machines_per_cloud=
                                             machines_per_cloud,
                                             enabled=True,
