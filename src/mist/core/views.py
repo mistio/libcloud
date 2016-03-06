@@ -2363,7 +2363,8 @@ def run_script(request):
     return {'job_id': job_id}
 
 
-@view_config(route_name='api_v1_cronjobs', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_cronjobs', request_method='POST',
+             renderer='json')
 @view_config(route_name='cronjobs', request_method='POST', renderer='json')
 def add_cronjob_entry(request):
     """
@@ -2412,7 +2413,8 @@ def add_cronjob_entry(request):
     return ptask
 
 
-@view_config(route_name='api_v1_cronjobs', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_cronjobs', request_method='GET',
+             renderer='json')
 @view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_cronjobs_entries(request):
     """
@@ -2425,7 +2427,6 @@ def list_cronjobs_entries(request):
 
     user = user_from_request(request)
     users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
-
     return [ptask for ptask in users_ptasks_sorted]
 
 
@@ -2444,16 +2445,15 @@ def show_cronjob_entry(request):
 
     user = user_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
-
-    # Check if entry exists
     try:
         return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
 
 
-@view_config(route_name='api_v1_cronjob', request_method='DELETE', renderer='json')
-@view_config(route_name='cronjob',request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_cronjob', request_method='DELETE',
+             renderer='json')
+@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
 def delete_cronjob(request):
     """Delete a cronjob entry of a user
     ---
@@ -2470,18 +2470,12 @@ def delete_cronjob(request):
     # Check if entry exists
     try:
         ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        if ptask.user != user.email:
+            raise PeriodicTaskAuthorizationFailure
+        ptask.delete()
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
-
-    # Check if the user is authorized
-    user_ptasks = UserPeriodicTask.objects(user=user.email)
-    if ptask not in user_ptasks:
-        raise PeriodicTaskAuthorizationFailure
-
-    try:
-        ptask.delete()
-    except Exception as e:
-        return e
+    return OK
 
 
 @view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
