@@ -1517,16 +1517,19 @@ def add_cronjob_entry(user, params):
     if cronjob_type == 'crontab':
         cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
         pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
-        
+
     elif cronjob_type == 'interval':
         cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
         pt_args.update(
             {'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
 
     elif cronjob_type == 'one_off':
-        future_date = datetime.datetime.strptime(params.get('cronjob_entry'),
-                                                 '%Y-%m-%d %H:%M:%S')
-        now = datetime.date.now()
+        try:
+            future_date = datetime.datetime.strptime(params.get('cronjob_entry'),
+                                                     '%Y-%m-%d %H:%M:%S')
+        except ValueError:
+            raise BadRequestError('Expiration date value was not valid')
+        now = datetime.datetime.now()
         if future_date < now:
             raise BadRequestError('Date of future task is in the past. Please'
                                   ' contact Marty McFly')
