@@ -1487,48 +1487,55 @@ def fetch_xml_field(route, xml_fragment):
 
 def add_cronjob_entry(user, params):
     """Add an entry to user cronjobs in the db"""
-
-    # Prepare data
-    CronjobType = UserPeriodicTask.UserCrontab \
-        if params.get('cronjob_type','') =='crontab' \
-        else UserPeriodicTask.UserInterval
+    name = params.get('name')
+    if name is None or name == '':
+        raise RequiredParameterMissingError('name')
 
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
+    pt_args.update({
+        'user': user.email,
+        'kwargs': {},
+    })
 
     if params.get('action'):
         pt_args.update({
             'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, params.get('action'), params.get('name'),
+            'args': [user.email, params.get('action'),
+                     params.get('name'),
                      params.get('machines_per_cloud')],
         })
     else:
         pt_args.update({
             'task': 'mist.core.tasks.group_run_script',
-            'args': [user.email, params.get('script_id'),
+            'args': [user.email,
+                     params.get('script_id'),
                      params.get('machines_per_cloud')],
         })
 
-    pt_args.update({
-        'user': user.email,
-        'kwargs': {},
-        'enabled': params.get('enabled'),
-        'run_immediately': params.get('run_immediately')
-        })
-    if params.get('cronjob_type') == 'crontab' \
-            or params.get('cronjob_type') == 'interval':
-        cronj_entry = json.loads(params.get('cronjob_entry','[]'))
-        pt_args.update({params.get('cronjob_type',''): CronjobType(**cronj_entry),
-                       'expires': params.get('expires')})
-    elif params.get('cronjob_type') == 'one_off':
-        future_date = params.get('cronjob_entry')
-        future_d = datetime.datetime.strptime(future_date, '%Y-%m-%d %H:%M:%S')
-        delta = future_d - datetime.datetime.now()
-        expires_datetime = \
-            datetime.datetime.now()+delta+datetime.timedelta(minutes=1)
-        pt_args.update({'interval': CronjobType(**{'period': 'seconds',
-                                                   'every': delta.seconds}),
-                        'expires': expires_datetime.strftime('%Y-%m-%d %H:%M:%S')
+    cronjob_type = params.get('cronjob_type')
+    if cronjob_type == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
+        
+    elif cronjob_type == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update(
+            {'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
+
+    elif cronjob_type == 'one_off':
+        future_date = datetime.datetime.strptime(params.get('cronjob_entry'),
+                                                 '%Y-%m-%d %H:%M:%S')
+        now = datetime.date.now()
+        if future_date < now:
+            raise BadRequestError('Date of future task is in the past. Please'
+                                  ' contact Marty McFly')
+        delta = future_date - now
+        future_date += datetime.timedelta(minutes=1)
+        interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
+                                                    'every': delta.seconds})
+        pt_args.update({'interval': interval,
+                        'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
                         })
 
     ptask = UserPeriodicTask(**pt_args)
