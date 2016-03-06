@@ -74,7 +74,6 @@ def test_0041_check_add_cronjob_entry(pretty_print,
                                       machines_per_cloud,
                                       valid_api_token):
     print "\n>>> POSTing /cronjobs to add a chronjob without cronjob_type"
-    entry = {"every": 5, "period": "minutes"}
 
     response = mist_core.add_cronjob_entry(user=email,
                                            name='check_failure',

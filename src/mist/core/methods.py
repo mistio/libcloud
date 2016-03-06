@@ -1514,6 +1514,25 @@ def add_cronjob_entry(user, params):
         })
 
     cronjob_type = params.get('cronjob_type')
+    if cronjob_type not in ['crontab', 'interval', 'one_off']:
+        raise BadRequestError('Cronjob type must be one off these '
+                              '(crontab, interval, one_off)]')
+    
+    if cronjob_type == 'crontab' or cronjob_type == 'interval':
+        future_date = params.get('expires')
+    elif cronjob_type == 'one_off':
+        future_date = params.get('cronjob_entry')
+
+    try:
+        future_date = datetime.datetime.strptime(future_date,
+                                                 '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        raise BadRequestError('Expiration date value was not valid')
+    now = datetime.datetime.now()
+    if future_date < now:
+        raise BadRequestError('Date of future task is in the past. Please'
+                              ' contact Marty McFly')
+
     if cronjob_type == 'crontab':
         cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
         pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
@@ -1524,15 +1543,6 @@ def add_cronjob_entry(user, params):
             {'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
 
     elif cronjob_type == 'one_off':
-        try:
-            future_date = datetime.datetime.strptime(params.get('cronjob_entry'),
-                                                     '%Y-%m-%d %H:%M:%S')
-        except ValueError:
-            raise BadRequestError('Expiration date value was not valid')
-        now = datetime.datetime.now()
-        if future_date < now:
-            raise BadRequestError('Date of future task is in the past. Please'
-                                  ' contact Marty McFly')
         delta = future_date - now
         future_date += datetime.timedelta(minutes=1)
         interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
