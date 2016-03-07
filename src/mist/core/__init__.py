@@ -63,6 +63,8 @@ def main(global_config, **settings):
     config.add_route('metrics',
                      '/clouds/{cloud}/machines/{machine}/metrics')
     config.add_route('metric', '/metrics/{metric}')
+
+
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
     config.add_route('monitoring', '/monitoring')
@@ -79,6 +81,26 @@ def main(global_config, **settings):
     config.add_route('rule_triggered', '/rule_triggered')
 
     config.add_route('logs', '/logs')
+
+    # new api points for rbac
+    config.add_route('org','/org/')
+    config.add_route('org_info', '/org/{org_id}')
+
+    config.add_route('teams','/org/{org_id}/teams/')
+    config.add_route('team','/org/{org_id}/teams/{team_id}')
+
+    config.add_route('members','/org/{org_name}/members')
+    config.add_route('member', '/org/{org_name}/members/{user_id}')
+
+    config.add_route('team_members','/org/{org_name}/teams/{team_name}/members')
+    config.add_route('team_member','/org/{org_id}/teams/{team_id}/members/{user_id}')
+
+    config.add_route('team_policy','/org/{org_name}/teams/{team_name}/members/{user_id}/policy')
+
+    config.add_route('policy_rules','/org/{org_name}/teams/{team_name}/members/{user_id}/policy/rules/')
+    config.add_route('policy_rule','/org/{org_name}/teams/{team_name}/members/{user_id}/policy/rules/{index}')
+
+
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
