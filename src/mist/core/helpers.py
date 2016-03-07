@@ -31,7 +31,6 @@ import mist.core.model
 
 from mist.core import config
 from mist.core.exceptions import *
-from mist.core.auth.methods import user_from_request
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
 from social.exceptions import MissingBackend
