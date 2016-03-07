@@ -22,6 +22,7 @@ import datetime
 from time import time
 
 import stripe
+import mongoengine as me
 
 import yaml
 from yaml.parser import ParserError as YamlParserError
@@ -1743,17 +1744,22 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
     if machines is None:
         assert cloud_id
         machines = mist.io.methods.list_machines(auth_context.owner, cloud_id)
+    cloud_tags = {tag.key: tag.value
+                  for tag in Tag.objects(resource=Cloud(id=cloud_id))}
+    if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
+        return []
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
             machine_model = Machine.objects.get(cloud=cloud_id,
                                                 machine_id=machine_id)
-            uuid = machine.id
-            tags = {tag.key: tag.value
-                    for tag in Tag.objects(resource=machine_model)}
-        except:
+        except me.DoesNotExist:
             uuid = ''
             tags = {}
+        else:
+            uuid = machine_model.id
+            tags = {tag.key: tag.value
+                    for tag in Tag.objects(resource=machine_model)}
         if not auth_context.has_perm('machine', 'read',
                                      uuid, tags):
             machines.pop(i)
