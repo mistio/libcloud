@@ -24,7 +24,7 @@ from time import time
 import stripe
 from mongoengine import ValidationError, NotUniqueError, OperationError
 
-
+from celery.schedules import crontab_parser
 
 import yaml
 from yaml.parser import ParserError as YamlParserError
@@ -55,7 +55,7 @@ from mist.core.exceptions import CronjobOperationError
 from mist.core.exceptions import PeriodicTaskAuthorizationFailure
 from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
-
+from mist.core.exceptions import InvalidCron
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -1535,6 +1535,22 @@ def add_cronjob_entry(user, params):
 
     if cronjob_type == 'crontab':
         cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+
+        try:
+            for k,v in cronj_entry.items():
+                if k == 'minute':
+                    crontab_parser(60).parse(v)
+                elif k == 'hour':
+                    crontab_parser(24).parse(v)
+                elif k == 'day_of_week':
+                    crontab_parser(7).parse(v)
+                elif k == 'day_of_month':
+                    crontab_parser(31,1).parse(v)
+                elif k == 'month_of_year':
+                    crontab_parser(12,1).parse(v)
+        except Exception as e:
+            raise InvalidCron
+
         pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
 
     elif cronjob_type == 'interval':
@@ -1610,6 +1626,22 @@ def edit_cronjob_entry(user, cronjob_id, params):
 
     if params.get('cronjob_type') == 'crontab':
         cronj_entry = json.loads(params.get('cronjob_entry','[]'))
+
+        try:
+            for k,v in cronj_entry.items():
+                if k == 'minute':
+                    crontab_parser(60).parse(v)
+                elif k == 'hour':
+                    crontab_parser(24).parse(v)
+                elif k == 'day_of_week':
+                    crontab_parser(7).parse(v)
+                elif k == 'day_of_month':
+                    crontab_parser(31,1).parse(v)
+                elif k == 'month_of_year':
+                    crontab_parser(12,1).parse(v)
+        except Exception as e:
+            raise InvalidCron
+
         pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
                         'expires': params.get('expires')})
     elif params.get('cronjob_type') == 'interval':
