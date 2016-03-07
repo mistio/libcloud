@@ -57,6 +57,16 @@ def main(global_config, **settings):
     config.add_static_view('styles', path='../../mist.io/app/styles')
 
     config.add_route('home', '/')
+    config.add_route('machines', '/machines')
+    config.add_route('images', '/images')
+    config.add_route('image', '/images/{image}')
+    config.add_route('keys', '/keys')
+    config.add_route('scripts', '/scripts')
+    config.add_route('networks', '/networks')
+    config.add_route('script', '/scripts/{script_id}')
+    config.add_route('job', '/jobs/{job_id}')
+    config.add_route('story', '/stories/{story_id}')
+
     config.add_route('about', '/about')
     config.add_route('pledge', '/pledge')
     config.add_route('pricing', '/pricing')
@@ -87,9 +97,7 @@ def main(global_config, **settings):
     config.add_route('deploy_plugin', '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
     config.add_route('api_v1_machines', '/api/v1/clouds/{cloud}/machines')
-    config.add_route('machines', '/clouds/{cloud}/machines')
     config.add_route('api_v1_image', '/api/v1/clouds/{cloud}/images/{image}')
-    config.add_route('image', '/clouds/{cloud}/images/{image}')
     config.add_route('api_v1_machine_rdp', '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
     config.add_route('machine_rdp', '/clouds/{cloud}/machines/{machine}/rdp')
 
@@ -127,12 +135,8 @@ def main(global_config, **settings):
     config.add_route('stripe', '/stripe')
 
     config.add_route('api_v1_scripts', '/api/v1/scripts')
-    config.add_route('scripts', '/scripts')
     config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
-    config.add_route('script', '/scripts/{script_id}')
     config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
-    config.add_route('job', '/jobs/{job_id}')
-    config.add_route('story', '/stories/{story_id}')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')

@@ -665,6 +665,11 @@ def list_plans(request):
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
+@view_config(route_name='machines', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='images', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='keys', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='networks', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='scripts', request_method='GET', renderer='templates/home.pt')
 def home(request):
     """User visits home page.
 
@@ -690,10 +695,10 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
-    if params.get('poly', ''):
-        template = 'poly.pt'
-    else:
+    if params.get('ember'):
         template = 'home.pt'
+    else:
+        template = 'poly.pt'
     return render_to_response(
         '../../mist.io/src/mist/io/templates/%s' % template,
         {
@@ -2003,7 +2008,6 @@ def delete_machine_tag(request):
 
 
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
-@view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
     """
     List machines on cloud
@@ -2174,7 +2178,6 @@ def machine_rdp(request):
 
 
 @view_config(route_name='api_v1_scripts', request_method='GET', renderer='json')
-@view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
