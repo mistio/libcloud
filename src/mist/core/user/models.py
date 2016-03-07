@@ -466,12 +466,24 @@ class Organization(Owner):
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
 
+
+    # # TODO poulo
+    # def get_team_by_id(self, team_id):
+    #     return self.teams.get(id=team_id)
+
     def add_member_to_team(self, team_name, user):
         team = self.get_team(team_name)
         if user not in team.members:
             team.members.append(user)
         if user not in self.members:
             self.members.append(user)
+
+    # def add_member_to_team_by_id(self, team_id, user):
+    #     team = self.get_team_by_id(team_id)
+    #     if user not in team.members:
+    #         team.members.append(user)
+    #     if user not in self.members:
+    #         self.members.append(user)
 
     def remove_member_from_team(self, team_name, user):
         team = self.get_team(team_name)
