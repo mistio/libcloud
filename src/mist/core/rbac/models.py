@@ -91,6 +91,13 @@ class Rule(me.EmbeddedDocument):
         if self.rid and self.rid != rid:
             return False
         if self.rtags:
+            if not rtags:
+                return False
+            if isinstance(rtags, list):
+                # Also accept rtags as a list of 1 item dicts
+                assert all(isinstance(item, dict) and len(item) == 1
+                           for item in rtags)
+                rtags = {item.keys()[0]: item.values()[0] for item in rtags}
             for key, value in self.rtags.items():
                 if key not in rtags or rtags[key] != value:
                     return False
