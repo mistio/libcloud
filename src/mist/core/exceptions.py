@@ -136,5 +136,9 @@ class CronjobOperationError(BadRequestError):
     msg = "Attempt to update a document not yet saved"
 
 
+class InvalidCron(BadRequestError):
+    msg ="Cron is not valid"
+
+
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'
