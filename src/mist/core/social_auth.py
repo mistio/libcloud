@@ -24,17 +24,6 @@ from mist.core.auth.methods import user_from_request
 log = logging.getLogger(__name__)
 
 
-def deferred_do_auth_call(request):
-    """
-    this function is used so that the name backend is not mentioned in views.py
-    with any meaning other than the one used by mist.io so that the are no
-    semantic conflicts
-    :param request:
-    :return:
-    """
-    return do_auth(backend=request.backend, redirect_name=None)
-
-
 def get_user_info(backend, details, *args, **kwargs):
     """
     If the provider is GitHub then the method will try to fetch the verfied

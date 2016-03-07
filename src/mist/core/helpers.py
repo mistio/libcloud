@@ -28,10 +28,15 @@ from base64 import urlsafe_b64encode
 from pyramid.view import view_config as pyramid_view_config
 
 import mist.core.model
+
 from mist.core import config
 from mist.core.exceptions import *
+from mist.core.auth.methods import user_from_request
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
+from social.exceptions import MissingBackend
+from pyramid.httpexceptions import HTTPNotFound
+from social.apps.pyramid_app.utils import load_backend, load_strategy
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -40,6 +45,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 all_routes = {}
+
 
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
@@ -1043,4 +1049,29 @@ def tarball_from_files(files):
     fobj.seek(0)
     return fobj.read()
 
+
+def initiate_social_auth_login(request):
+    backend = request.matchdict.get('backend')
+    if not backend:
+        log.info('Backend was not found in the request. Request object was '
+                 '%s', request.__dict__)
+        raise HTTPNotFound('Missing backend')
+
+    uri = request.route_url('social.auth.complete', backend=backend)
+
+    request.strategy = load_strategy(request)
+    try:
+        request.backend = load_backend(request.strategy, backend, uri)
+    except MissingBackend as e:
+        log.info("There was an exception when completing oauth2 connect "
+                 "request: %s. Request object was %s" % (repr(e),
+                                                         request.__dict__))
+        raise HTTPNotFound("Mist.io does not support oauth2 authentication "
+                           "with %s\n" % backend)
+
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
 

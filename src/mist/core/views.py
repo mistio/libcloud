@@ -1,7 +1,5 @@
 import os
-import re
 import json
-import yaml
 import urllib
 import traceback
 import copy
@@ -18,7 +16,6 @@ from pyramid.renderers import render_to_response, get_renderer
 from stripe.error import StripeError
 
 from social.actions import do_complete
-from social.apps.pyramid_app.utils import psa
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
@@ -41,6 +38,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
+from mist.core.helpers import initiate_social_auth_login
 
 from mist.core.model import User, Promo, Plan, Cloud
 from mist.core.model import get_all_users, get_users_count, get_all_promos
@@ -52,11 +50,14 @@ from bson.objectid import ObjectId
 
 from mongoengine import DoesNotExist
 
-from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
+from social.actions import do_auth
+
+from mist.core.social_auth import monadic_login_user
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
+
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
 
@@ -2549,24 +2550,19 @@ def open_id_login_success(request):
 
 
 @view_config(route_name='social.auth.login', request_method='GET')
-@psa('social.auth.complete')
 def psa_login(request):
+    initiate_social_auth_login(request)
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    return deferred_do_auth_call(request)
+    return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
-@psa('social.auth.complete')
-def complete(request, *args, **kwargs):
-    try:
-        user_from_request(request)
-        raise RedirectError('/')
-    except UserUnauthorizedError:
-        pass
+def complete(request):
+    initiate_social_auth_login(request)
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
