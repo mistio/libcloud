@@ -61,6 +61,7 @@ from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
+from mist.core.auth.methods import auth_context_from_request
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 # from mist.core.tag.models import Tag
 
@@ -2389,16 +2390,15 @@ def set_stack_tags(request):
 
 @view_config(route_name='machine_tags', request_method='POST', renderer='json')
 def set_machine_tags(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
     tags = params.get("tags")
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
-    resource_tags = mist.core.methods.set_machine_tags(user, tags,
-                                                        cloud_id, machine_id)
-    return resource_tags
+    return mist.core.methods.set_machine_tags(auth_context.owner, tags,
+                                              cloud_id, machine_id)
 
 
 @view_config(route_name='script_tag', request_method='DELETE', renderer='json')
