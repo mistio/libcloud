@@ -1491,6 +1491,11 @@ def add_cronjob_entry(user, params):
     if name is None or name == '':
         raise RequiredParameterMissingError('name')
 
+    script_id = params.get('script_id')
+    if script_id:
+        if script_id not in user.script_ids:
+            raise BadRequestError("Script id is not one of user's scripts")
+
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
     pt_args.update({
@@ -1509,7 +1514,7 @@ def add_cronjob_entry(user, params):
         pt_args.update({
             'task': 'mist.core.tasks.group_run_script',
             'args': [user.email,
-                     params.get('script_id'),
+                     script_id,
                      params.get('machines_per_cloud')],
         })
 
@@ -1594,6 +1599,11 @@ def edit_cronjob_entry(user, cronjob_id, params):
     if ptask.user != user.email:
         raise PeriodicTaskAuthorizationFailure()
 
+    script_id = params.get('script_id')
+    if script_id:
+        if script_id not in user.script_ids:
+            raise BadRequestError("Script id is not one of user's scripts")
+
     # Prepare data
     CronjobType = UserPeriodicTask.UserCrontab \
         if params.get('cronjob_type', '') == 'crontab' \
@@ -1605,7 +1615,7 @@ def edit_cronjob_entry(user, cronjob_id, params):
     name = params.get('name')
     if name is not None and name != '':
         pt_args.update({'name': name})
-        
+
     if params.get('description'):
         pt_args.update({'description': params.get('description')})
 
