@@ -1517,7 +1517,7 @@ def add_cronjob_entry(user, params):
     if cronjob_type not in ['crontab', 'interval', 'one_off']:
         raise BadRequestError('Cronjob type must be one off these '
                               '(crontab, interval, one_off)]')
-    
+
     if cronjob_type == 'crontab' or cronjob_type == 'interval':
         future_date = params.get('expires')
     elif cronjob_type == 'one_off':
