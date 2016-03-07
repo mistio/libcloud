@@ -34,7 +34,7 @@ from mist.core.exceptions import *
 from mist.io.helpers import amqp_subscribe, amqp_publish
 
 from social.exceptions import MissingBackend
-from pyramid.httpexceptions import HTTPNotFound
+from pyramid.httpexceptions import HTTPNotFound, HTTPError
 from social.apps.pyramid_app.utils import load_backend, load_strategy
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -68,7 +68,13 @@ def logging_view_decorator(func):
             request.real_view_name = func.func_name
 
         # send request to view and get response
-        response = func(context, request)
+        try:
+            response = func(context, request)
+        except HTTPError as e:
+            if request.path_info.startswith('/social_auth/complete'):
+                log.info("There was a bad error during SSO connection: %s, and "
+                         "request was %s" % (repr(e), request.__dict__))
+            raise e
         # check if exception occured
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
@@ -237,6 +243,7 @@ def logging_view_decorator(func):
         return response
 
     return logging_view
+
 
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
