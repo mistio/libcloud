@@ -1548,8 +1548,8 @@ def add_cronjob_entry(user, params):
                     crontab_parser(31,1).parse(v)
                 elif k == 'month_of_year':
                     crontab_parser(12,1).parse(v)
-        except Exception as e:
-            raise InvalidCron
+        except Exception:
+            raise InvalidCron()
 
         pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
 
@@ -1575,9 +1575,9 @@ def add_cronjob_entry(user, params):
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except NotUniqueError:
-        raise CronjobNameExistsError
+        raise CronjobNameExistsError()
     except OperationError:
-        raise CronjobOperationError
+        raise CronjobOperationError()
     return ptask
 
 
@@ -1588,16 +1588,15 @@ def edit_cronjob_entry(user, cronjob_id, params):
     try:
         ptask = UserPeriodicTask.objects.get(id=cronjob_id)
     except UserPeriodicTask.DoesNotExist:
-        raise PeriodicTaskNotFound
+        raise PeriodicTaskNotFound()
 
     # Check if the user is authorized
-    user_ptasks = UserPeriodicTask.objects(user=user.email)
-    if ptask not in user_ptasks:
-        raise PeriodicTaskAuthorizationFailure
+    if ptask.user != user.email:
+        raise PeriodicTaskAuthorizationFailure()
 
     # Prepare data
     CronjobType = UserPeriodicTask.UserCrontab \
-        if params.get('cronjob_type','') == 'crontab' \
+        if params.get('cronjob_type', '') == 'crontab' \
         else UserPeriodicTask.UserInterval
 
     pt_args = {k: v for k, v in params.items()
@@ -1639,8 +1638,8 @@ def edit_cronjob_entry(user, cronjob_id, params):
                     crontab_parser(31,1).parse(v)
                 elif k == 'month_of_year':
                     crontab_parser(12,1).parse(v)
-        except Exception as e:
-            raise InvalidCron
+        except Exception:
+            raise InvalidCron()
 
         pt_args.update({'interval': None, 'crontab': CronjobType(**cronj_entry),
                         'expires': params.get('expires')})
