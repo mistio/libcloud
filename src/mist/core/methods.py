@@ -1605,19 +1605,33 @@ def edit_cronjob_entry(user, cronjob_id, params):
     name = params.get('name')
     if name is not None and name != '':
         pt_args.update({'name': name})
+        
     if params.get('description'):
         pt_args.update({'description': params.get('description')})
+
     if params.get('enabled'):
         pt_args.update({'enabled': params.get('enabled')})
+
     if params.get('run_immediately'):
         pt_args.update({'run_immediately': params.get('run_immediately')})
+
     if params.get('expires'):
-       pt_args.update({'expires': params.get('expires')})
+        future_date = params.get('expires')
+        try:
+            future_date = datetime.datetime.strptime(future_date,
+                                                     '%Y-%m-%d %H:%M:%S')
+        except ValueError:
+            raise BadRequestError('Expiration date value was not valid')
+        if future_date < datetime.datetime.now():
+            raise BadRequestError('Date of future task is in the past. Please'
+                                  ' contact Marty McFly')
+        pt_args.update({'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')})
 
     if params.get('action') or params.get('machines_per_cloud'):
         pt_args.update({'args': [user.email, params.get('action', ptask.action),
-                                    params.get('machines_per_cloud',
-                                           ptask.machines_per_cloud)]})
+                                 params.get('machines_per_cloud',
+                                            ptask.machines_per_cloud)]})
+
     if params.get('script_id') or params.get('machines_per_cloud'):
         pt_args.update({'args': [user.email, params.get('script_id',
                                                         ptask.script_id),
