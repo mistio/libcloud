@@ -1986,10 +1986,10 @@ def star_image(request):
 def list_machines(request):
     """Gets machines and their metadata from a cloud."""
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict['cloud']
-    machines = mist.io.methods.list_machines(user, cloud_id)
-    cloud =Cloud.objects(owner=user, id=cloud_id)
+    machines = mist.core.methods.filter_list_machines(auth_context, cloud_id)
+    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
     # if user.clouds_dict[cloud_id].machine_count != len(machines):
     if cloud.machine_count != len(machines):
         try:
@@ -1997,12 +1997,12 @@ def list_machines(request):
             update_machine_count.delay(user.email, cloud_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
-                      (user.email, e))
+                      (auth_context.user.email, e))
 
     for machine in machines:
-        machine['tags'] = mist.core.methods.get_machine_tags(user,
-                                                              cloud_id,
-                                                              machine["id"])
+        machine['tags'] = mist.core.methods.get_machine_tags(
+            auth_context.owner, cloud_id, machine["id"]
+        )
     return machines
 
 

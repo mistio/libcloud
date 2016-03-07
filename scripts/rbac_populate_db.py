@@ -1,7 +1,8 @@
 from mist.core.user.models import User, Organization, Team
 from mist.core.cloud.models import Cloud, Machine
-from mist.core.tag.models import Tag
+from mist.core.keypair.models import Keypair
 from mist.core.rbac.models import Rule
+from mist.core.tag.models import Tag
 
 print
 
@@ -59,25 +60,61 @@ org.save()
 print '-' * 80
 print
 
-for name, owner, tags in (('Docker1', org, {'role': 'prod'}),
-                          ('Docker2', org, {'role': 'dev'}),
-                          ('Docker', users['user'], {})):
-    try:
-        cloud = Cloud.objects.get(owner=owner, title=name)
-        print "Cloud %s already exists." % name
-    except:
-        print "Creating cloud %s..." % name
-        cloud = Cloud(owner=owner, title=name, provider='docker',
-                      apiurl='127.0.0.1', docker_port=2375)
-        cloud.save()
-    if tags:
-        for key, value in tags.items():
-            try:
-                Tag.objects.get(resource=cloud, owner=owner,
-                                key=key, value=value)
-                print "Tag %s:%s on cloud %s already exists." % (key, value,
-                                                                 name)
-            except:
-                print "Adding tag %s:%s on cloud %s..." % (key, value, name)
-                Tag(resource=cloud, owner=owner, key=key, value=value).save()
+for owner in (users['user'], org):
+    for name, tags in (('Docker1', {'role': 'prod'}),
+                       ('Docker2', {'role': 'dev'}),
+                       ('Docker3', {})):
+        try:
+            cloud = Cloud.objects.get(owner=owner, title=name)
+            print "Cloud %s in %s already exists." % (name, owner)
+        except:
+            print "Creating cloud %s on %s..." % (name, owner)
+            cloud = Cloud(owner=owner, title=name, provider='docker',
+                          apiurl='127.0.0.1', docker_port=2375)
+            cloud.save()
+        if tags:
+            for key, value in tags.items():
+                try:
+                    Tag.objects.get(resource=cloud, owner=owner,
+                                    key=key, value=value)
+                    print "Tag %s:%s on cloud %s on %s already exists." % (
+                        key, value, name, owner
+                    )
+                except:
+                    print "Adding tag %s:%s on cloud %s on %s..." % (
+                        key, value, name, owner
+                    )
+                    Tag(resource=cloud, owner=owner,
+                        key=key, value=value).save()
+    print
+
+print '-' * 80
+print
+
+for owner in (users['user'], org):
+    for name, tags in (('Key1', {'role': 'prod'}),
+                       ('Key2', {'role': 'dev'}),
+                       ('Key3', {})):
+        try:
+            keypair = Keypair.objects.get(owner=owner, name=name)
+            print "Keypair %s in %s already exists." % (name, owner)
+        except:
+            print "Creating keypair %s on %s..." % (name, owner)
+            keypair = Keypair(owner=owner, name=name)
+            keypair.generate()
+            keypair.save()
+        if tags:
+            for key, value in tags.items():
+                try:
+                    Tag.objects.get(resource=keypair, owner=owner,
+                                    key=key, value=value)
+                    print "Tag %s:%s on keypair %s on %s already exists." % (
+                        key, value, name, owner
+                    )
+                except:
+                    print "Adding tag %s:%s on keypair %s on %s..." % (
+                        key, value, name, owner
+                    )
+                    Tag(resource=keypair, owner=owner,
+                        key=key, value=value).save()
     print

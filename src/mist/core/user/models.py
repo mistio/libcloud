@@ -272,6 +272,8 @@ class User(Owner):
     rules = me.MapField(field=me.ReferenceField(Rule))
     plans = me.EmbeddedDocumentListField(Plan)
 
+    def __str__(self):
+        return self.email
 
     def count_mon_machines(self):
         clouds = Cloud.objects(owner=self)
@@ -453,8 +455,13 @@ class Team(me.EmbeddedDocument):
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)
+    
     def as_dict(self):
         return json.loads(self.to_json())
+
+    def __str__(self):
+        return '%s (%d members)' % (self.name, len(self.members))
+
 
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
@@ -464,6 +471,10 @@ class Organization(Owner):
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
     email = me.StringField(default="beta@mist.io")
+
+    def __str__(self):
+        return '%s (%d teams - %d members)' % (self.name, len(self.teams),
+                                               len(self.members))
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
