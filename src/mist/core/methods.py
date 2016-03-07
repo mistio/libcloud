@@ -1602,8 +1602,9 @@ def edit_cronjob_entry(user, cronjob_id, params):
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
 
-    if params.get('name'):
-        pt_args.update({'name': params.get('name')})
+    name = params.get('name')
+    if name is not None and name != '':
+        pt_args.update({'name': name})
     if params.get('description'):
         pt_args.update({'description': params.get('description')})
     if params.get('enabled'):
