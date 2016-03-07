@@ -21,6 +21,11 @@ class AuthContext(object):
 
         self.owner = org if org is not None else user
 
+    def is_owner(self):
+        if self.org is None:
+            return True
+        return self.user in self.org.teams.get(name='Owners').members
+
     def has_perm(self, rtype, action, rid='', rtags=None):
         if self.org is None:
             # private context
