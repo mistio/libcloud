@@ -1732,7 +1732,7 @@ def filter_list_keys(auth_context, keypairs=None):
     if keypairs is None:
         keypairs = mist.io.methods.list_keys(auth_context.owner)
     for i in reversed(range(len(keypairs))):
-        keypair_id = keypairs[i]['id']
+        keypair_id = keypairs[i]['_real_id']  # fuck backwards compatibility
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Keypair(id=keypair_id))}
         if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
