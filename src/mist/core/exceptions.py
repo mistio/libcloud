@@ -119,3 +119,37 @@ class SocialAuthUserNotFound(NotFoundError):
 
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'
+
+
+class OrganizationNotFound(NotFoundError):
+    msg = 'Organization not found'
+
+
+class OrganizationNameExistsError(ConflictError):
+    msg = 'Organization name exists'
+
+
+class OrganizationOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class OrganizationFailure(UnauthorizedError):
+    msg = "You are not authorised to view organization entry"
+
+
+class TeamNotFound(NotFoundError):
+    msg = 'Organization not found'
+
+
+class TeamNameExistsError(ConflictError):
+    msg = 'Organization name exists'
+
+
+class TeamOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class TeamFailure(UnauthorizedError):
+    msg = "You are not authorised to view organization entry"
