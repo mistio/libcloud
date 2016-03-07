@@ -1050,6 +1050,7 @@ def tarball_from_files(files):
 
 
 def initiate_social_auth_login(request):
+    from mist.core.auth.methods import user_from_request
     backend = request.matchdict.get('backend')
     if not backend:
         log.info('Backend was not found in the request. Request object was '
