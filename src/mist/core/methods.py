@@ -1737,3 +1737,24 @@ def filter_list_keys(auth_context, keypairs=None):
         if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
             keypairs.pop(i)
     return keypairs
+
+
+def filter_list_machines(auth_context, cloud_id='', machines=None):
+    if machines is None:
+        assert cloud_id
+        machines = mist.io.methods.list_machines(auth_context.owner, cloud_id)
+    for i in reversed(range(len(machines))):
+        machine_id = machines[i]['id']
+        try:
+            machine_model = Machine.objects.get(cloud=cloud_id,
+                                                machine_id=machine_id)
+            uuid = machine.id
+            tags = {tag.key: tag.value
+                    for tag in Tag.objects(resource=machine_model)}
+        except:
+            uuid = ''
+            tags = {}
+        if not auth_context.has_perm('machine', 'read',
+                                     uuid, tags):
+            machines.pop(i)
+    return machines
