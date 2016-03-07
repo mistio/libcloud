@@ -92,7 +92,9 @@ def main(global_config, **settings):
     config.add_route('members','/org/{org_name}/members')
     config.add_route('member', '/org/{org_name}/members/{user_id}')
 
-    config.add_route('team_members','/org/{org_name}/teams/{team_name}/members')
+
+    config.add_route('team_members','/org/{org_id}/teams/{team_id}/members')
+
     config.add_route('team_member','/org/{org_id}/teams/{team_id}/members/{user_id}')
 
     config.add_route('team_policy','/org/{org_name}/teams/{team_name}/members/{user_id}/policy')
