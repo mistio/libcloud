@@ -1408,7 +1408,7 @@ def set_stack_tags(user, tags, stack_id):
     return {"ok": True}
 
 def set_keypair_tags(user, tags, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
+    keypair = Keypair.objects.get(owner=user, name=keypair_id)
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=keypair)
@@ -1764,3 +1764,18 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
                                      uuid, tags):
             machines.pop(i)
     return machines
+
+
+def filter_list_scripts(auth_context, scripts=None):
+    if scripts is None:
+        scripts = Script.objects(owner=auth_context.owner)
+
+    for script in scripts:
+        script_id = script.id
+        tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Script(id=script_id))}
+        if not auth_context.has_perm('script', 'read', script_id, tags):
+            import ipdb
+            ipdb.set_trace()
+            scripts.pop(i)
+    return scripts
