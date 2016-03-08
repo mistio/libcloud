@@ -2,15 +2,21 @@ import mongoengine as me
 
 from urllib2 import HTTPError
 
+from time import time
+
 import mist.core.config
 
 import mist.core.user.models
+import mist.core.user.methods
+
+from mist.core.helpers import log_event
+from mist.core.helpers import send_email
 
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
+from mist.core.auth.methods import ip_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
-from mist.core.exceptions import UserNotFoundError
 from mist.core.exceptions import RedirectError
 
 from social.utils import build_absolute_uri
@@ -29,17 +35,24 @@ import logging
 log = logging.getLogger(__name__)
 
 
+def fix_unicode_or_none(s):
+    if s is None:
+        return ''
+    if isinstance(s, unicode):
+        return s.encode('ascii', 'ignore').lower()
+    if not isinstance(s, str):
+        return str(s)
+    return s.lower()
+
+
 def get_user_info(backend, details, *args, **kwargs):
     """
     This function will try to extract as much information as possible from the
     response of the authentication provider
     """
-    provider = backend.name
+    provider = fix_unicode_or_none(backend.name)
     log.info('Access token is %s for '
              'provider %s' % (kwargs['response']['access_token'], provider))
-
-    if isinstance(provider, unicode):
-        provider = provider.encode('ascii', 'ignore')
 
     return_dict = {}
     if provider == 'github':
@@ -59,30 +72,33 @@ def get_user_info(backend, details, *args, **kwargs):
             email = emails.pop()
             if isinstance(email, dict):
                 if email.get('verified'):
-                    email_address = email['email'].encode('ascii', 'ignore')
+                    email_address = fix_unicode_or_none(email)
                     if email.get('primary'):
                         verified_emails.insert(0, email_address)
                     else:
                         verified_emails.append(email_address)
 
         return_dict.update({'verified_emails': verified_emails})
-        names = kwargs['response'].get('name', '').split(' ', 1)
+        names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
+            ' ', 1)
+        company = fix_unicode_or_none(kwargs['response'].get('company', ''))
+        github_url = fix_unicode_or_none(kwargs['response'].get('html_url', ''))
         return_dict.update({'first_name': names[0],
                             'last_name': names[1] if len(names) > 1 else '',
-                            'company': kwargs['response'].get('company', ''),
-                            'github_url': kwargs['response'].get('html_url', '')
+                            'company': company,
+                            'github_url': github_url
                             })
     else:
-        # Currently authenticating via google means that the user's email is
-        # verified
+        # Authenticating via google means that the user's email is verified
         if 'email' not in details:
             raise AuthForbidden("No email returned by the provider")
-        verified_emails = [details.get('email').encode('ascii', 'ignore')
-                           if isinstance(details.get('email'), unicode)
-                           else details.get('email')]
-        first_name = str(kwargs.get('response', {}).get('name', {}).get('givenName', ''))
-        last_name = str(kwargs.get('response', {}).get('name', {}).get('familyName', ''))
-        g_plus_url = str(kwargs.get('response', {}).get('url', ''))
+
+        verified_emails = [fix_unicode_or_none(details['email'])]
+        first_name = kwargs['response'].get('name', {}).get('givenName', '')
+        first_name = fix_unicode_or_none(first_name)
+        last_name = kwargs['response'].get('name', {}).get('familyName', '')
+        last_name = fix_unicode_or_none(last_name)
+        g_plus_url = fix_unicode_or_none(kwargs['response'].get('url', ''))
         return_dict.update({
             'verified_emails': verified_emails,
             'first_name': first_name,
@@ -181,19 +197,21 @@ class MistStrategy(PyramidStrategy):
                 host_url += '/'
             if social_auth_prefix.startswith('/'):
                 social_auth_prefix = social_auth_prefix[1:]
-            if social_auth_prefix.endswith('/') and context_path.startswith('/'):
+            if social_auth_prefix.endswith('/') and context_path.startswith(
+                    '/'):
                 context_path = context_path[1:]
             host_url += social_auth_prefix + context_path
         return build_absolute_uri(host_url, None)
 
 
 class MistUserMixin(UserMixin):
-
     @classmethod
     def changed(cls, user):
         """The given user instance is ready to be saved"""
         log.info('Social auth library said that user %s, %s, %s '
-                 'should be saved' % (user.first_name, user.last_name, user.email))
+                 'should be saved' % (user.first_name,
+                                      user.last_name,
+                                      user.email))
         user.save()
 
     @classmethod
@@ -231,7 +249,8 @@ class MistUserMixin(UserMixin):
                  str(kwargs))
         if 'username' in kwargs:
             try:
-                return mist.core.user.models.User.objects(email=kwargs['username'])
+                return mist.core.user.models.User.objects(
+                    email=kwargs['username'])
             except me.DoesNotExist:
                 pass
         if 'email' in kwargs:
@@ -246,4 +265,75 @@ class MistUserMixin(UserMixin):
                 except me.DoesNotExist:
                     pass
         log.info('User has not been found')
+        return None
+
+    @classmethod
+    def create_user(cls, verified_emails, first_name, last_name,
+                    request, backend, *args, **kwargs):
+        email = verified_emails[0]
+        log.info('Social auth library wants to create a new User '
+                 'with email %s(from %s)' % (email, verified_emails))
+
+        user = mist.core.user.models.User()
+        user.email = email
+        user.first_name = first_name
+        user.last_name = last_name
+        user.feedback.company_name = kwargs.get('company', '')
+        user.username = kwargs.get('username', '')
+        user.registration_date = time()
+        user.activation_date = time()
+        user.status = 'confirmed'
+
+        plan = mist.core.user.models.Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.started = time()
+        plan.expiration = time() + 60 * 60 * 24 * 15
+        plan.isTrial = True
+        user.plans.append(plan)
+        user.save()
+
+        user_url = ''
+        if 'g_plus_url' in kwargs:
+            user_url = kwargs['g_plus_url']
+
+        if 'github_url' in kwargs:
+            user_url = kwargs['github_url']
+
+        log_event_kwargs = {
+            'email': user.email,
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'company': user.feedback.company_name,
+            'request_method': request.method,
+            'request_path': request.path,
+            'request_ip': ip_from_request(request),
+            'user_agent': request.user_agent,
+            'event_type': 'request',
+            'action': 'register',
+            'authentication_provider': fix_unicode_or_none(backend.name),
+            'error': '',
+            'user_url': user_url
+        }
+        log_event(**log_event_kwargs)
+
+        body = "one step closer to world domination!\n%s/%s confirmed from %s" \
+               % (mist.core.user.methods.get_users_count(confirmed=True),
+                  mist.core.user.methods.get_users_count(),
+                  fix_unicode_or_none(backend.name))
+        subject = '[mist.io] new user: %s' % user.email,
+        send_email(subject, body, 'we@mist.io')
+
+        return user
+
+    @classmethod
+    def get_users_by_email(cls, email):
+        """Return users instances for given email address"""
+        log.info('Social auth library requested users with email %s' % email)
+        if email is None:
+            raise ValueError('Email is None')
+        try:
+            return user_from_email(email)
+        except me.DoesNotExist:
+            pass
         return None
