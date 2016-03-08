@@ -1359,6 +1359,15 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects(cloud=cloud, machine_id=machine_id)
     machine = machine.modify(upsert=True, new=True, machine_id=machine_id)
+
+    # FIXME: ui always uses set_machine_tags, never delete
+    # This means that if a tag is deleted or its key is modified, the list of
+    # tags sent from the frontend will be set, but any previous tags won't be
+    # removed. The ui should use delete_machine_tag and perhaps we should also
+    # create an update_machine_tags view, but for now a quick fix is to delete
+    # all machine tags and then save the new set of tags.
+    Tag.objects(owner=user, resource=machine).delete()
+
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=machine)
@@ -1368,8 +1377,8 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
         tags = get_machine_tags(user, cloud.id, machine.machine_id)
         try:
             # try to set tag in the providers
-            mist.io.methods.set_machine_tags(user, cloud.id, machine.machine_id,
-                                             tags)
+            mist.io.methods.set_machine_tags(user, cloud.id,
+                                             machine.machine_id, tags)
         except:
             pass
     return {"ok": True}
