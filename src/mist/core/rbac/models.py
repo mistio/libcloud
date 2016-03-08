@@ -29,6 +29,7 @@ PERMISSIONS = {
         'stop',
         'reboot',
         'destroy',
+        'resize',
         'run_script',
         'open_shell',
         'associate_key',
