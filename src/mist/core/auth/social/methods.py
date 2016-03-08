@@ -2,15 +2,22 @@ import mongoengine as me
 
 from urllib2 import HTTPError
 
+from mist.core import config
+
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import RedirectError
+
+from social.utils import build_absolute_uri
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
 
-from mist.core.exceptions import RedirectError
+from social.strategies.pyramid_strategy import PyramidStrategy
+
+from social.apps.pyramid_app.utils import get_helper
 
 import logging
 
@@ -118,3 +125,58 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
 
 def login_required(request):
     return getattr(request, 'user', None) is not None
+
+
+class MistStrategy(PyramidStrategy):
+    """
+    a class that overrides the PyramidStrategy and handles the integration with
+     beaker session
+    """
+
+    def __init__(self, storage, request, tpl=None):
+        super(MistStrategy, self).__init__(storage, request, tpl)
+
+    def session_get(self, name, default=None):
+        """Return session value for given key"""
+        if name:
+            session = self.request.environ['session']
+            return session.context.get(name, default)
+        return default
+
+    def session_set(self, name, value):
+        """Set session value for given key"""
+        if name:
+            session = self.request.environ['session']
+            session.context[name] = value
+            session.save()
+
+    def session_pop(self, name):
+        """Pop session value for given key"""
+        session = self.request.environ['session']
+        if name and name in session.context:
+            del session.context[name]
+            session.save()
+
+    def redirect(self, url):
+        if url is None:
+            raise ValueError('url is None')
+        raise RedirectError(url)
+
+    def build_absolute_uri(self, path=None):
+        """Build absolute URI with given (optional) path"""
+        log.info('Building absolute uri for host url %s and path %s' %
+                 (config.CORE_URI, path))
+        host_url = config.CORE_URI
+        if path is not None and path != '':
+            social_auth_prefix = get_helper("PREFIX")
+            context_path = path.split(social_auth_prefix)
+            if len(context_path) > 1:
+                context_path = context_path[1]
+            if not host_url.endswith('/'):
+                host_url += '/'
+            if social_auth_prefix.startswith('/'):
+                social_auth_prefix = social_auth_prefix[1:]
+            if social_auth_prefix.endswith('/') and context_path.startswith('/'):
+                context_path = context_path[1:]
+            host_url += social_auth_prefix + context_path
+        return build_absolute_uri(host_url, None)
