@@ -2234,6 +2234,7 @@ def run_script(request):
                                                       machine_id)
     if not auth_context.has_perm("machine", "run_script", machine_id,
                                  machine_tags):
+        raise UnauthorizedError()
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
                                                     script_id)
     if not auth_context.has_perm('script', 'run', script_id, script_tags):
