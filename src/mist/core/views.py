@@ -2030,6 +2030,11 @@ def list_scripts(request):
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """Add script to user scripts"""
+
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm('script', 'add'):
+        raise UnauthorizedError()
+
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
@@ -2037,7 +2042,11 @@ def add_script(request):
                 'description'):
         kwargs[key] = params.get(key)
     script_id = mist.core.methods.add_script(user, **kwargs)
-    script = Script.objects.get(owner=user, id=script_id).as_pymongo()
+    script_tags = auth_context.get_tags("script", "add")
+    if script_tags:
+        mist.core.methods.set_script_tags(auth_context.owner, script_tags, script_id)
+
+    script = Script.objects.get(owner=user, id=script_id)
 
     return script.as_dict()
 
