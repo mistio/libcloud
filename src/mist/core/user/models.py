@@ -119,7 +119,7 @@ class SocialAuthUser(me.Document):
     provider = me.StringField(required=True)
 
     # This is the unique id that the authentication provider uses to
-    provider_id = me.StringField(required=True, unique=True)
+    uid = me.StringField(required=True, unique=True)
 
     # The id of the user that has connected with this account
     user_id = me.StringField(required=True)
@@ -146,6 +146,13 @@ class SocialAuthUser(me.Document):
 
     def as_dict(self):
         return json.loads(self.to_json())
+
+    def set_extra_data(self, extra_data=None):
+        if self.extra_data is None:
+            self.extra_data = extra_data
+        else:
+            self.extra_data.update(extra_data)
+        return True
 
 
 class Owner(me.Document):

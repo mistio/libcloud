@@ -363,7 +363,7 @@ class MistUserMixin(UserMixin):
         try:
             return mist.core.user.models.SocialAuthUser.objects(
                 provider=provider,
-                provider_id=uid)
+                uid=uid)
         except me.DoesNotExist:
             pass
         return None
@@ -379,7 +379,7 @@ class MistUserMixin(UserMixin):
         if provider is not None:
             query_args.update({'provider': fix_unicode_or_none(provider)})
         if uid is not None:
-            query_args.update({'provider_id': fix_unicode_or_none(uid)})
+            query_args.update({'uid': fix_unicode_or_none(uid)})
 
         for scu in mist.core.user.models.SocialAuthUser.objects(**query_args):
             social_auth_users.append(scu)
@@ -408,7 +408,7 @@ class MistUserMixin(UserMixin):
 
         social_auth_user = mist.core.user.models.SocialAuthUser()
         social_auth_user.provider = provider
-        social_auth_user.provider_id = uid
+        social_auth_user.uid = uid
         social_auth_user.set_user(user)
 
         social_auth_user.save()
