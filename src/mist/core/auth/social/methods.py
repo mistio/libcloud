@@ -1,6 +1,14 @@
 from urllib2 import HTTPError
 
+from mist.core.auth.methods import user_from_email
+from mist.core.auth.methods import user_from_request
+
 from social.exceptions import AuthForbidden
+from social.exceptions import AuthException
+
+from mist.core.exceptions import RedirectError
+from mist.core.exceptions import UserNotFoundError
+from mist.core.exceptions import UserUnauthorizedError
 
 import logging
 
@@ -73,3 +81,39 @@ def get_user_info(backend, details, *args, **kwargs):
     log.info('Details fetched for the user are the following: %s' % return_dict)
     return return_dict
 
+
+def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
+    log.info('Checking if authentication is allowed for user with email one of'
+             ' these %s' % verified_emails)
+    if not request:
+        raise AuthException('Request not present in the pipeline args')
+    try:
+        user = user_from_request(request)
+    # except UserUnauthorizedError:
+    except:
+        pass
+    else:
+        if user is not None:
+            raise RedirectError('/')
+
+    if verified_emails is not None and len(verified_emails) > 0:
+        # Search in the database for user based on the verified emails
+        for email in verified_emails:
+            try:
+                log.info('Looking for user with email %s' % email)
+                user = user_from_email(email)
+                log.info('User with email %s has been found' % user.email)
+                return {
+                    'user': user
+                }
+            except UserNotFoundError:
+                pass
+        log.info('User with one of %s has not been found' % verified_emails)
+
+    return {
+        'user': None
+    }
+
+
+def login_required(request):
+    return getattr(request, 'user', None) is not None
