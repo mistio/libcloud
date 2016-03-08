@@ -263,11 +263,11 @@ def user_from_email(email):
     and find user by email.
 
     """
-    return mist.core.user.models.User.objects.get(email=email)  #TODO vasilis
+    return mist.core.user.models.User.objects.get(email=email)
 
 
 def user_from_field(key, value):
-    return mist.core.user.models.User.objects.get(**{key:value})  #TODO vasilis
+    return mist.core.user.models.User.objects.get(**{key:value})
 
 
 class CheckSumError(Exception):
