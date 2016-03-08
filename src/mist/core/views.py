@@ -2072,9 +2072,15 @@ def show_script(request):
 @view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
     """Delete script"""
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     script_id = request.matchdict['script_id']
-    mist.core.methods.delete_script(user, script_id)
+    script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                    script.id)
+    if not auth_context.has_perm('script', 'remove', script.id, script_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.delete_script(auth_context.owner, script_id)
     return {}
 
 
