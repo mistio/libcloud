@@ -25,6 +25,7 @@ from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
 
 from social.storage.base import UserMixin
+from social.storage.base import BaseStorage
 
 from social.strategies.pyramid_strategy import PyramidStrategy
 
@@ -33,6 +34,19 @@ from social.apps.pyramid_app.utils import get_helper
 import logging
 
 log = logging.getLogger(__name__)
+
+
+class MistSocialAuthStorage(BaseStorage):
+    user = MistUserMixin
+
+    @classmethod
+    def is_integrity_error(cls, exception):
+        """Check if given exception flags an integrity error in the DB"""
+        log.error("Received this exception: %s" % exception)
+        if isinstance(exception, me.DoesNotExist) or \
+                isinstance(exception, me.ValidationError):
+            return True
+        return False
 
 
 def fix_unicode_or_none(s):
