@@ -29,7 +29,6 @@ try:
 except:
     print "Creating Organization 'org'"
     org = Organization(name='org')
-    org.save()
 print
 
 for team_name, user_name in (('Owners', 'owner'),
@@ -45,15 +44,14 @@ for team_name, user_name in (('Owners', 'owner'),
     print "Making sure %s is in team %s." % (user_name, team_name)
     org.add_member_to_team(team_name, users[user_name])
     if team_name != 'Owners':
-        policy = team.policy.rules.filter(operator='ALLOW',
-                                          rtags={'role': team_name}).first()
-        if policy:
-            print ("Rule ALLOW * ON * WHERE role == %s "
-                   "already exists" % team_name)
+        rule = team.policy.rules.filter(operator='ALLOW',
+                                        rtags={team_name: ''}).first()
+        if rule:
+            print "Rule %s already exists." % rule
         else:
-            print "Adding rule ALLOW * ON * WHERE role == %s..." % team_name
-            team.policy.rules.append(Rule(operator='ALLOW',
-                                          rtags={'role': team_name}))
+            rule = Rule(operator='ALLOW', rtags={team_name: ''})
+            print "Adding rule %s..." % rule
+            team.policy.rules.append(rule)
     print
 org.save()
 
@@ -61,9 +59,9 @@ print '-' * 80
 print
 
 for owner in (users['user'], org):
-    for name, tags in (('Docker1', {'role': 'prod'}),
-                       ('Docker2', {'role': 'dev'}),
-                       ('Docker3', {})):
+    for name, tags in (('Docker1', {'prod': ''}),
+                       ('Docker2', {'dev': ''}),
+                       ('Docker3', {'prod': '', 'dev': ''})):
         try:
             cloud = Cloud.objects.get(owner=owner, title=name)
             print "Cloud %s in %s already exists." % (name, owner)
@@ -92,9 +90,9 @@ print '-' * 80
 print
 
 for owner in (users['user'], org):
-    for name, tags in (('Key1', {'role': 'prod'}),
-                       ('Key2', {'role': 'dev'}),
-                       ('Key3', {})):
+    for name, tags in (('Key1', {'prod': ''}),
+                       ('Key2', {'dev': ''}),
+                       ('Key3', {'prod': '', 'dev': ''})):
         try:
             keypair = Keypair.objects.get(owner=owner, name=name)
             print "Keypair %s in %s already exists." % (name, owner)
