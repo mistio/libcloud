@@ -15,6 +15,8 @@ from social.utils import build_absolute_uri
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
 
+from social.storage.base import UserMixin
+
 from social.strategies.pyramid_strategy import PyramidStrategy
 
 from social.apps.pyramid_app.utils import get_helper
@@ -180,3 +182,13 @@ class MistStrategy(PyramidStrategy):
                 context_path = context_path[1:]
             host_url += social_auth_prefix + context_path
         return build_absolute_uri(host_url, None)
+
+
+class MistUserMixin(UserMixin):
+
+    @classmethod
+    def changed(cls, user):
+        """The given user instance is ready to be saved"""
+        log.info('Social auth library said that user %s, %s, %s '
+                 'should be saved' % (user.first_name, user.last_name, user.email))
+        user.save()
