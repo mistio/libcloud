@@ -12,8 +12,6 @@ def get_user_info(backend, details, *args, **kwargs):
     This function will try to extract as much information as possible from the
     response of the authentication provider
     """
-    # import ipdb
-    # ipdb.set_trace()
     provider = backend.name
     log.info('Access token is %s for '
              'provider %s' % (kwargs['response']['access_token'], provider))
@@ -26,8 +24,7 @@ def get_user_info(backend, details, *args, **kwargs):
         access_token = kwargs['response']['access_token']
         try:
             # first get all of the user's emails
-            # emails = backend._user_data(access_token, '/emails')
-            emails = [{'email': 'pavlos.tzianos@gmail.com', 'verified': True, 'primary': False}, {'email': 'pauloculto@hotmail.com', 'verified': True, 'primary': 'True'}, {'email': 'pa'}]
+            emails = backend._user_data(access_token, '/emails')
         except (HTTPError, ValueError, TypeError) as e:
             log.info('Could not get the emails of the github user. Error is %s'
                      % repr(e))
