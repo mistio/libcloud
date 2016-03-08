@@ -1,14 +1,16 @@
+import mongoengine as me
+
 from urllib2 import HTTPError
 
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
 
+from mist.core.exceptions import UserUnauthorizedError
+
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
 
 from mist.core.exceptions import RedirectError
-from mist.core.exceptions import UserNotFoundError
-from mist.core.exceptions import UserUnauthorizedError
 
 import logging
 
@@ -89,8 +91,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
         raise AuthException('Request not present in the pipeline args')
     try:
         user = user_from_request(request)
-    # except UserUnauthorizedError:
-    except:
+    except UserUnauthorizedError:
         pass
     else:
         if user is not None:
@@ -106,7 +107,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                 return {
                     'user': user
                 }
-            except UserNotFoundError:
+            except me.DoesNotExist:
                 pass
         log.info('User with one of %s has not been found' % verified_emails)
 
