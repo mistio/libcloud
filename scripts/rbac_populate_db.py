@@ -29,7 +29,6 @@ try:
 except:
     print "Creating Organization 'org'"
     org = Organization(name='org')
-    org.save()
 print
 
 for team_name, user_name in (('Owners', 'owner'),
