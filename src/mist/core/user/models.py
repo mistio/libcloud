@@ -448,12 +448,16 @@ class Promo(me.Document):
 
 
 class Team(me.EmbeddedDocument):
+    id = me.StringField(default=lambda:uuid.uuid4().hex)
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)
+    
+    def as_dict(self):
+        return json.loads(self.to_json())
 
     def __str__(self):
         return '%s (%d members)' % (self.name, len(self.members))
@@ -475,10 +479,8 @@ class Organization(Owner):
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
 
-
-    # # TODO poulo
-    # def get_team_by_id(self, team_id):
-    #     return self.teams.get(id=team_id)
+    def get_team_by_id(self, team_id):
+        return self.teams.get(id=team_id)
 
     def add_member_to_team(self, team_name, user):
         team = self.get_team(team_name)
@@ -487,12 +489,12 @@ class Organization(Owner):
         if user not in self.members:
             self.members.append(user)
 
-    # def add_member_to_team_by_id(self, team_id, user):
-    #     team = self.get_team_by_id(team_id)
-    #     if user not in team.members:
-    #         team.members.append(user)
-    #     if user not in self.members:
-    #         self.members.append(user)
+    def add_member_to_team_by_id(self, team_id, user):
+        team = self.get_team_by_id(team_id)
+        if user not in team.members:
+            team.members.append(user)
+        if user not in self.members:
+            self.members.append(user)
 
     def remove_member_from_team(self, team_name, user):
         team = self.get_team(team_name)
@@ -500,6 +502,16 @@ class Organization(Owner):
             if user == member:
                 team.members.pop(i)
                 break
+
+    def remove_member_from_team(self, team_id, user):
+        team = self.get_team_by_id(team_id)
+        for i, member in enumerate(team.members):
+            if user == member:
+                team.members.pop(i)
+                break
+
+    def as_dict(self):
+        return json.loads(self.to_json())
 
     def clean(self):
         # make sure that each team's name is unique

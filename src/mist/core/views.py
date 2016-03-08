@@ -717,400 +717,332 @@ def home(request):
     )
 
 
-# New Api points for RBAC
-# TODO M
-# @view_config(route_name='org', request_method='POST', renderer='json')
-# def create_organization(request):
-#     """Create organization. The user creating it will be assigned to the
-#     owners team.
-#     :param request:name
-#     :param request:description
-#     :return:
-#     """
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#
-#     owner = auth_context.owner
-#     params = params_from_request(request)
-#
-#     name = params.get('name')
-#     # description = params.get('description')
-#
-#     import ipdb
-#     ipdb.set_trace()
-#
-#     if params.get('name') is not None:
-#         policy = Policy()
-#         policy.operator = 'ALLOW'
-#
-#         team = Team()
-#         team.name = 'Owners'
-#         team.description = 'owners'
-#         team.members =[owner]
-#         team.policy = policy
-#
-#         org = Organization()
-#         org.name = name
-#         org.members = [owner]
-#         org.teams = [team]
-#             # [Team(name='Owners', policy=Policy(operator='ALLOW'))]
-#
-#
-#     # prepei na bei san member tou team owners o owner
-#
-#     # pt_args = {k: v for k, v in params.items()
-#     #            if k in org._fields}
-#
-#     # if params.get('name') is not None:
-#     #     pt_args.update({
-#     #         'name': name,
-#     #         'description': description,  # if it exists in the end
-#     #         'members': [user],    # edw thelei name email TODO TODO TODO
-#     #         'teams': [T.name]
-#     #     })
-#
-#     # org = mist.core.models.Organization(**pt_args)
-#
-#     try:
-#         org.save()
-#     except ValidationError as e:
-#         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     except NotUniqueError:
-#          raise OrganizationNameExistsError
-#     except OperationError:
-#          raise OrganizationOperationError
-#     return org
-#
-# # gia api
-# @view_config(route_name='org_info', request_method='POST', renderer='json')
-# def show_organization(request):
-#     # show org info
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#
-#     user = auth_context.owner
-#     name = request.matchdict['org_name']
-#
-#    # Check if entry exists
-#     try:
-#         org = Organization.objects.get(name=name)
-#     except Organization.DoesNotExist:
-#         raise OrganizationNotFound
-#
-#     #  # Check if the user is authorized
-#     # user_orgs = mist.core.models.Organization.objects(user=user.email)
-#     # if org not in user_orgs:
-#     #     raise OrganizationAuthorizationFailure # TODO exception
-#
-#     return org
-#
-# # TODO M
-# @view_config(route_name='teams', request_method='POST', renderer='json')
-# def add_team(request):
-#     log.info("Adding team")
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     params = params_from_request(request)
-#     name = params.get('name')
-#     description = params.get('description')
-#     policy = params.get('policy')
-#
-#     pt_args = {k: v for k, v in params.items()
-#                if k in mist.core.models.User.Organization._fields}
-#
-#     if params.get('name') is not None:
-#         pt_args.update({
-#             'name': name,
-#             'description': description,  # if it exists in the end
-#             'members': [user],    # edw thelei name email TODO TODO TODO
-#             'policy': policy,
-#         })
-#
-#     team = mist.core.user.models.Organization.teams(**pt_args)  # TODO
-#
-#     try:
-#         team.save()
-#     except ValidationError as e:
-#         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     # except NotUniqueError:
-#     #     raise TeamNameExistsError # TODO the exception OrganizationNameExistsError
-#     except OperationError:
-#         raise TeamOperationError  # TODO the exception TeamOperationError
-#     log.info("Adding team with name '%s'.", name )
-#     return team   #json, id, name,members
-#
+#New Api points for RBAC
+#TODO M
+@view_config(route_name='org', request_method='POST', renderer='json')
+def create_organization(request):
+    """Create organization. The user creating it will be assigned to the
+    owners team.
+    :param request:name
+    :param request:description
+    :return:
+    """
+    auth_context = auth_context_from_request(request)
 
-# # paei se socket gia to api
-# @view_config(route_name='teams', request_method='GET', renderer='json')
-# def list_teams(request):
-#
-#
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     org_id = request.matchdict['org_id']
-#     Org = mist.core.user.models.User.Organization.objects(id=org_id)
-#                      # TODO order by name
-#     users_teams_sorted = Org.teams
-#         # .order_by('-_id')
-#
-#     return [team for team in users_teams_sorted]
-#
-# # kai auto gia to api xreiazetai
-# @view_config(route_name='team', request_method='GET', renderer='json')
-# def show_team(request):
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     org_id = request.matchdict['org_id']
-#     team_id = request.matchdict['team_id']
-#
-#     Org = mist.core.user.models.User.Organization.objects(id=org_id)
-#     try:
-#         team = Org.get_team_by_id(id=team_id)
-#     except mist.core.user.models.Organization.DoesNotExist:
-#         raise TeamNotFound   # TODO exception
-#    # Check if entry exists
-#    #  try:
-#    #      team = mist.core.org.models.Team.objects.get(name=name)
-#    #  except mist.core.org.models.Team.DoesNotExist:
-#    #      raise TeamNotFound   # TODO exception
-#
-#      # Check if the user is authorized
-#     # user_teams = mist.core.org.models.Team.objects(user=user.email)
-#     # if team not in user_teams:
-#     #     raise TeamAuthorizationFailure # TODO exception
-#
-#     return team
-#
-#
-# # TODO M
-# @view_config(route_name='team', request_method='PUT', renderer='json')
-# def edit_team(request):
-#     # edit a team entry in the db
-#     # team_id
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     team_id = request.matchdict['team_id']
-#
-#     params = params_from_request(request)
-#     name = params.get('name')
-#     description = params.get('description')
-#
-#     # Check if entry exists
-#     Org = mist.core.user.models.User.Organization.objects(id=org_id)
-#     try:
-#         team = Org.get_team_by_id(id=team_id)
-#     except mist.core.user.models.Organization.DoesNotExist:
-#         raise TeamNotFound   # TODO exception
-#
-#     team.name = name
-#     team.description = description
-#     Org.save()
-#
-#     return OK # edited team
-#
-#
-#     # try:
-#     #     team.update_validate(pt_args)
-#     # except ValidationError as e:
-#     #     raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     # return ptask
-#
-#
-#
-#
-#     # # Check if the user is authorized
-#     # user_ptasks = UserPeriodicTask.objects(user=user.email)
-#     # if ptask not in user_ptasks:
-#     #     raise PeriodicTaskAuthorizationFailure
-#
-#
-#
-#
-# # TODO M
-# @view_config(route_name='team', request_method='DELETE', renderer='json')
-# def delete_team(request):
-#     # org_id
-#     # team_id
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     org_id = request.matchdict['org_id']
-#     team_id = request.matchdict['team_id']
-#
-#
-#     name = request.matchdict['name']
-#
-#     Org = mist.core.user.models.User.Organization.objects(id=org_id)
-#     try:
-#         team = Org.get_team_by_id(id=team_id)
-#     except mist.core.user.models.Organization.DoesNotExist:
-#         raise TeamNotFound   # TODO exception
-#
-#
-#     try:
-#         team.delete()
-#     except Exception as e:
-#         return e
-#     return OK
-# # status 200
-# #
-#
-# # TODO M
-# # Add member to org    # #TODO for complete spec, nto for now
-# # param user_id for already users
-# # param email for new users (invite)
-# @view_config(route_name='members', request_method='POST', renderer='json')
-# def add_member_to_org(request):
-#     # params: user_id
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#
-#     #
-#     # ig the owner invite sb, we check thta we don't have the new user to our
-#     # user-emails-list and we create new user account. After that add new
-#     # user-member to the org
-#     # also sent new user an email to set a password(like manual signup)
-#
-#
-#     # svisto user = user_from_request(request)
-#     params = params_from_request(request)
-#     user_id =params.get('user_id')
-#     # name = params.get('name')
-#     # description = params.get('description')
-#
-#     import mist.core.user.models.User
-#     import mist.core.org.models.Organization
-#     import mist.core.org.models.Team
-#     from mongoengine import ValidationError, NotUniqueError, OperationError
-#
-#     User = mist.core.user.models.User
-#     User.email = user.email
-#
-#     pt_args = {k: v for k, v in params.items()
-#                if k in mist.core.org.models.Organization._fields}
-#
-#     if params.get('name') is not None:
-#         pt_args.update({
-#             'name': name,
-#             'description': description,  # if it exists in the end
-#             'members': [User],    # edw thelei name email TODO TODO TODO
-#             'policy': []
-#         })
-#
-#     team = mist.core.org.models.Team(**pt_args)
-#
-#     try:
-#         team.save()
-#     except ValidationError as e:
-#         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     # except NotUniqueError:
-#     #     raise TeamNameExistsError    # TODO the exception OrganizationNameExistsError
-#     except OperationError:
-#         raise TeamOperationError  # TODO the exception TeamOperationError
-#     return team
-#
-# # TODO M
-# # Delete member from org
-# @view_config(route_name='members', request_method='DELETE', renderer='json')
-# def delete_member_from_org(request):
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     org_id = request.matchdict['org_id']
-#     member_id = request.matchdict['user_id']
-#
-#     # Check if entry exists
-#     try:
-#         org = mist.core.user.models.Organization.get(id=org_id)
-#         members = org.members
-#         for m in members:
-#             if m.id == member_id:
-#                 try:
-#                     m.delete()
-#                 except Exception as e:
-#                     return e
-#
-#     except mist.core.user.models.Organization.DoesNotExist:
-#          raise MemberNotFound
-#     #
-#     # # Check if the user is authorized              #owner
-#     # user_members = mist.core.org.models.Organization.objects.get(user=user.email)
-#     # if member not in user_members:
-#     #     raise OrganizationAuthorizationFailure
-#
-#
-# # Add member to team
-# # TODO M
-# # asto kanoume upotheseis
-# @view_config(route_name='team_member', request_method='POST', renderer='json')
-# def add_member_to_team(request):
-#     # params: user_id
-#     # Implies add member to org
-#     #
-#     #
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#
-#     params = params_from_request(request)
-#     user_id =params.get('user_id')
-#
-#     org_id = request.mtachdict('org_id')
-#     team_id = request.mtachdict('team_id')
-#
-#     # TODO check if the user_id is already a member of org
-#
-#
-#     Org = mist.core.user.models.get(id=org_id)
-#                                            #  user=# TODO
-#     Org.add_member_to_team(team_id=team_id, user=user)
-#
-#     try:
-#         Org.save()
-#     except ValidationError as e:
-#         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     # except NotUniqueError:
-#     #     raise TeamNameExistsError    # TODO the exception OrganizationNameExistsError
-#     except OperationError:
-#         raise OrgOperationError  # TODO the exception TeamOperationError
-#     return OK
-#
-# # TODO M
-# # Delete member from team
-# @view_config(route_name='team_member', request_method='DELETE', renderer='json')
-# def delete_member_from_team(request):
-#     # org_name
-#     # team_name
-#     # user_id
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#     user_id = request.matchdict['user_id']
-#     org_id = request.mtachdict('org_id')
-#     team_id = request.mtachdict('team_id')
-#
-#
-#     # Check if entry exists
-#     try:
-#         member = mist.core.org.models.Team.objects.get(member=member_id)
-#     except mist.core.org.models.Team.DoesNotExist:
-#         raise MemberNotFound
-#
-#     Org = mist.core.user.models.get(id=org_id)
-#     Org.remove_member_from_team( team_id =team_id, user=user_id)
-#
-#     try:
-#         Org.save()
-#     except ValidationError as e:
-#         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-#     # except NotUniqueError:
-#     #     raise TeamNameExistsError    # TODO the exception OrganizationNameExistsError
-#     except OperationError:
-#         raise OrgOperationError  # TODO the exception TeamOperationError
-#     return OK
-#
+    owner = auth_context.owner
+    params = params_from_request(request)
+
+    name = params.get('name')
+    # description = params.get('description')
+
+    if name is None:
+        raise RequiredParameterMissingError()
+
+    if auth_context.org is not None:
+        raise OrganizationNameExistsError()
+
+    org = Organization()
+    org.add_member_to_team('Owners', owner)
+    org.name = name
+
+    try:
+        org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+         raise OrganizationNameExistsError()
+    except OperationError:
+         raise OrganizationOperationError()
+    return org.as_dict()
+
+
+# gia api
+@view_config(route_name='org_info', request_method='GET', renderer='json')
+def show_organization(request):
+    # show org info
+    auth_context = auth_context_from_request(request)
+
+    owner = auth_context.owner
+    org_id = request.matchdict['org_id']
+
+
+    # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound
+
+    # Check if the user is authorized
+    # if auth_context.org is not None and auth_context.is_owner():
+
+    # user_orgs = mist.core.models.Organization.objects(user=user.email)
+    # if org not in user_orgs:
+    #     raise OrganizationAuthorizationFailure # TODO exception
+
+    return org.as_dict()    # TODO exclude _cls
+
+
+@view_config(route_name='teams', request_method='POST', renderer='json')
+def add_team(request):
+
+
+    log.info("Adding team")
+
+    auth_context = auth_context_from_request(request)
+    owner = auth_context.owner
+    org_id = request.matchdict['org_id']
+
+    params = params_from_request(request)
+    name = params.get('name')
+    description = params.get('description')
+
+    if name is None:
+        raise RequiredParameterMissingError()
+
+    # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound
+
+    team = Team()
+    team.name = name
+    team.description = description
+    org.teams.append(team)
+
+    try:
+        org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+        raise TeamNameExistsError()
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Adding team with name '%s'.", name )
+    return team.as_dict()
+
+
+@view_config(route_name='team', request_method='PUT', renderer='json')
+def edit_team(request):
+    # edit a team entry in the db
+    # team_id
+    auth_context = auth_context_from_request(request)
+    owner = auth_context.owner
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    params = params_from_request(request)
+    name = params.get('name')
+    description = params.get('description')
+
+    if name is None:
+        raise RequiredParameterMissingError()
+
+     # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound
+
+    # Check if entry exists
+    try:
+        team = org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound
+
+
+    team.name = name
+    team.description = description
+
+    try:
+        team.save()                             # .update_validate(pt_args)
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    return team
+
+
+@view_config(route_name='team', request_method='DELETE', renderer='json')
+def delete_team(request):
+
+    auth_context = mist.core.auth.methods.auth_context_from_request(request)
+    owner = auth_context.owner
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound
+
+    # Check if entry exists
+    try:
+        team = org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound
+
+    try:
+        org.teams.remove(team)
+    except Exception as e:
+        return e
+    return OK
+
+# Add member to team
+# if user-member exists ,forbidden
+# else implement register_view
+
+
+@view_config(route_name='team_members', request_method='POST', renderer='json')
+def invite_member_to_team(request):
+    # params: user_id
+    # Implies add member to org
+    #
+    # TODO in the near future
+    # user_id =params.get('user_id')
+    # user_id = request.matchdict('user_id')
+
+    auth_context = auth_context_from_request(request)
+    owner = auth_context.owner
+
+    params = params_from_request(request)
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # TODO validation for owner
+    # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound
+
+    # Check if entry exists
+    try:
+        team = org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound
+
+    # ################################
+    """New user signs up."""
+    email = params.get('email')
+    # promo_code = params.get('promo_code')
+    name = params.get('name').encode('utf-8')
+    # token = params.get('token')
+    # selected_plan = params.get('selected_plan')
+
+    if not email or not email.strip():
+        raise RequiredParameterMissingError('email')
+    if not name or not name.strip():
+        raise RequiredParameterMissingError('name')
+
+    name = name.strip().split(" ", 1)
+    email = email.strip().lower()
+
+    if type(name) == unicode:
+        name = name.encode('utf-8')
+
+    # check_if_user_exists
+    if User.objects(email=email):
+        raise ForbiddenError()
+    else:
+        user = None
+
+    # try:
+    #     user = User.objects.get(email)
+    # except (UserNotFoundError, DoesNotExist):
+    #     user = None
+    # if user and user.status != 'pending':
+    #     raise ConflictError("User already registered.")
+
+    if not user:
+        # if not user, create him (if user, just resend conf email)
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
+
+        user = User()
+        user.email = email
+        user.first_name = name[0]
+        user.last_name = name[1] if len(name) > 1 else ''
+        user.registration_date = time()
+        user.status = 'pending'
+        user.activation_key = get_secure_rand_token()
+        # user.selected_plan = selected_plan
+        user.save()
+
+        # # assign promo if applicable
+        # if promo_code or token:
+        #     mist.core.methods.assign_promo(user, promo_code, token)
+
+    if user.status != 'pending':
+        raise ConflictError("User already registered and confirmed email.")
+
+    subject = config.CONFIRMATION_EMAIL_SUBJECT
+    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " +
+                                             (name[1] if len(name) > 1 else ""),
+                                             config.CORE_URI,
+                                             user.activation_key,
+                                             ip_from_request(request),
+                                             config.CORE_URI)
+    if not send_email(subject, body, user.email):
+        # return {'user_ga_id': user.get_external_id('ga')}
+        raise ServiceUnavailableError("Could not send confirmation email.")
+
+    org.add_member_to_team_by_id(team_id, user)
+    try:
+        org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    # except NotUniqueError:
+    #     raise TeamNameExistsError()
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Adding member with email '%s'.", user.email )
+    return team.as_dict()
+
+
+@view_config(route_name='team_member', request_method='DELETE', renderer='json')
+def delete_member_from_team(request):
+    # org_name
+    # team_name
+    # user_id
+
+    auth_context = auth_context_from_request(request)
+    owner = auth_context.owner
+
+    # params = params_from_request(request)
+    # user_id =params.get('user_id')
+
+    user_id = request.matchdict['org_id']
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check if entry exists
+    try:
+        org = Organization.objects.get(id=org_id)
+    except DoesNotExist:
+        raise OrganizationNotFound()
+
+    # Check if entry exists
+    try:
+        org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # check_if_user_Id exists as member of a team
+    user = User.objects(id=user_id)
+    # Check if entry exists
+    # try:
+    #     user = team.members.objects.get(id=user_id)
+    # except DoesNotExist:
+    #     raise MemberNotFound()
+
+    # user = User.objects.get(id=user_id)
+
+    try:
+        org.remove_member_from_team(team_id, user)
+    except Exception as e:
+        return e
+    return OK
+
 # # gia api
 # # Get team policy
 # @view_config(route_name='team_policy', request_method='GET', renderer='json')

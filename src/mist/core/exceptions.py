@@ -153,3 +153,12 @@ class TeamOperationError(BadRequestError):
 # UNAUTHORIZED (translated as 401 in views)
 class TeamFailure(UnauthorizedError):
     msg = "You are not authorised to view organization entry"
+
+
+class MemberNotFound(NotFoundError):
+    msg = 'Member not found'
+
+# FORBIDDEN (translated as 403 in views)
+class ForbiddenError(MistError):
+    msg = "Forbidden, this is beta version!"
+    http_code = 403
