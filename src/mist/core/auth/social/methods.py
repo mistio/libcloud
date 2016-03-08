@@ -2,12 +2,15 @@ import mongoengine as me
 
 from urllib2 import HTTPError
 
-from mist.core import config
+import mist.core.config
+
+import mist.core.user.models
 
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import UserNotFoundError
 from mist.core.exceptions import RedirectError
 
 from social.utils import build_absolute_uri
@@ -167,8 +170,8 @@ class MistStrategy(PyramidStrategy):
     def build_absolute_uri(self, path=None):
         """Build absolute URI with given (optional) path"""
         log.info('Building absolute uri for host url %s and path %s' %
-                 (config.CORE_URI, path))
-        host_url = config.CORE_URI
+                 (mist.core.config.CORE_URI, path))
+        host_url = mist.core.config.CORE_URI
         if path is not None and path != '':
             social_auth_prefix = get_helper("PREFIX")
             context_path = path.split(social_auth_prefix)
@@ -192,3 +195,55 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library said that user %s, %s, %s '
                  'should be saved' % (user.first_name, user.last_name, user.email))
         user.save()
+
+    @classmethod
+    def get_username(cls, user):
+        """Return the username for given user"""
+        log.info('Social auth library requested for the username. '
+                 'Returning: %s' % user.username)
+        return user.email
+
+    @classmethod
+    def user_model(cls, **kwargs):
+        """Return the user model"""
+        log.info('Social auth library requested for user model with args %s' %
+                 str(kwargs))
+        return mist.core.user.models.User
+
+    @classmethod
+    def username_max_length(cls):
+        """
+        Return the max length for username. This is a random number large
+         enough to make sure that there won't be any problems because StrField
+         is a custom class in mist.io.dal that we have created and MongoDB
+          doesn't have a specific threshold apart from the fact tha each
+        document must not be larger than 16mb
+        """
+        return 250
+
+    @classmethod
+    def user_exists(cls, *args, **kwargs):
+        """
+        Return True/False if a User instance exists with the given arguments.
+        Arguments are directly passed to filter() manager method.
+        """
+        log.info('Social auth library asked if user exists with args: %s' %
+                 str(kwargs))
+        if 'username' in kwargs:
+            try:
+                return mist.core.user.models.User.objects(email=kwargs['username'])
+            except me.DoesNotExist:
+                pass
+        if 'email' in kwargs:
+            try:
+                return mist.core.user.models.User.objects(email=kwargs['email'])
+            except me.DoesNotExist:
+                pass
+        if 'verified_emails' in kwargs:
+            for email in kwargs['verified_emails']:
+                try:
+                    return mist.core.user.models.User.objects(email=email)
+                except me.DoesNotExist:
+                    pass
+        log.info('User has not been found')
+        return None
