@@ -23,6 +23,7 @@ from social.utils import build_absolute_uri
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
+from social.exceptions import AuthAlreadyAssociated
 
 from social.storage.base import UserMixin
 from social.storage.base import BaseStorage
@@ -351,3 +352,68 @@ class MistUserMixin(UserMixin):
         except me.DoesNotExist:
             pass
         return None
+
+    @classmethod
+    def get_social_auth(cls, provider, uid):
+        """Return UserSocialAuth for given provider and uid"""
+        log.info('Social auth library requested the social auth user with id %s'
+                 ' from provider %s' % (uid, provider))
+        provider = fix_unicode_or_none(provider)
+        uid = fix_unicode_or_none(uid)
+        try:
+            return mist.core.user.models.SocialAuthUser.objects(
+                provider=provider,
+                provider_id=uid)
+        except me.DoesNotExist:
+            pass
+        return None
+
+    @classmethod
+    def get_social_auth_for_user(cls, user, provider=None, uid=None):
+        """Return all the UserSocialAuth instances for given user"""
+        log.info('Social auth library requested the social auths for user %s,'
+                 ' %s, %s' % (user.email, provider, uid))
+        user_id = user.id
+        social_auth_users = []
+        query_args = {'user_id': user_id}
+        if provider is not None:
+            query_args.update({'provider': fix_unicode_or_none(provider)})
+        if uid is not None:
+            query_args.update({'provider_id': fix_unicode_or_none(uid)})
+
+        for scu in mist.core.user.models.SocialAuthUser.objects(**query_args):
+            social_auth_users.append(scu)
+        log.info("Returning %s instances of SocialAuthUsers" % len(
+            social_auth_users))
+        return social_auth_users
+
+    @classmethod
+    def create_social_auth(cls, user, uid, provider):
+        """Create a UserSocialAuth instance for given user"""
+        log.info(
+            'Social auth library requested to create a SocialAuthUserModel '
+            'with %s, %s, %s provider %s and uid %s' % (user.first_name,
+                                                        user.last_name,
+                                                        user.email,
+                                                        provider,
+                                                        uid))
+
+        provider = fix_unicode_or_none(provider)
+        uid = fix_unicode_or_none(uid)
+
+        if cls.get_social_auth(provider, uid) is not None:
+            raise AuthAlreadyAssociated(
+                "User with email %s is already associated with provider %s" %
+                (user.email, provider))
+
+        social_auth_user = mist.core.user.models.SocialAuthUser()
+        social_auth_user.provider = provider
+        social_auth_user.provider_id = uid
+        social_auth_user.set_user(user)
+
+        social_auth_user.save()
+
+        log.info("Created new SocialAuthUserInstance %s" % str(
+            social_auth_user.as_dict()))
+
+        return social_auth_user
