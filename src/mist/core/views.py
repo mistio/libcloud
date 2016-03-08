@@ -670,6 +670,8 @@ def list_plans(request):
 @view_config(route_name='keys', request_method='GET', renderer='templates/home.pt')
 @view_config(route_name='networks', request_method='GET', renderer='templates/home.pt')
 @view_config(route_name='scripts', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='script', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='add-script', request_method='GET', renderer='templates/home.pt')
 def home(request):
     """User visits home page.
 
@@ -2193,7 +2195,6 @@ def list_scripts(request):
 
 
 @view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
-@view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
     Add script to user scripts
@@ -2225,7 +2226,6 @@ def add_script(request):
 
 
 @view_config(route_name='api_v1_script', request_method='GET', renderer='json')
-@view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """
     Show script details and job history

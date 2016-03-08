@@ -64,6 +64,7 @@ def main(global_config, **settings):
     config.add_route('scripts', '/scripts')
     config.add_route('networks', '/networks')
     config.add_route('script', '/scripts/{script_id}')
+    config.add_route('add-script', '/add-script')
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
 
