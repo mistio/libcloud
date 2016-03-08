@@ -100,7 +100,9 @@ class Rule(me.EmbeddedDocument):
                            for item in rtags)
                 rtags = {item.keys()[0]: item.values()[0] for item in rtags}
             for key, value in self.rtags.items():
-                if key not in rtags or rtags[key] != value:
+                if key not in rtags:
+                    return False
+                if rtags[key] != value and (rtags[key] or value):
                     return False
         return True
 
@@ -111,8 +113,9 @@ class Rule(me.EmbeddedDocument):
         if self.rid:
             rule += ' WHERE $id = %s' % self.rid
         elif self.rtags:
-            rule += ' WHERE ' + ', '.join(' = '.join(map(str, item))
-                                          for item in self.rtags.items())
+            rule += ' WHERE '
+            rule += ' AND '.join('%s = %s' % (key, value) if value else key
+                                 for key, value in self.rtags.items())
         return rule
 
 
