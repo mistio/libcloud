@@ -2019,13 +2019,11 @@ def machine_rdp(request):
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """List user scripts"""
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
+    scripts_list =  mist.core.methods.filter_list_scripts(auth_context)
     scripts = []
-    scripts_list=Script.objects(owner=user)
-    # for script in user.get_scripts():
     for script in scripts_list:
-        sdict = script.as_dict()
-        scripts.append(sdict)
+        scripts.append(script.as_dict())
     return scripts
 
 
