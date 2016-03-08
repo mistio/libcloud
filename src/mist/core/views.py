@@ -1043,6 +1043,7 @@ def delete_member_from_team(request):
         return e
     return OK
 
+
 # # gia api
 # # Get team policy
 # @view_config(route_name='team_policy', request_method='GET', renderer='json')
@@ -1539,8 +1540,10 @@ def set_password(request):
 def check_monitoring(request):
     """Check which machines have monitoring enabled."""
 
-    user = user_from_request(request)
-    return mist.core.methods.check_monitoring(user)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
+    return mist.core.methods.check_monitoring(auth_context.owner)
 
 
 @view_config(route_name='update_monitoring', request_method='POST',
@@ -1553,10 +1556,16 @@ def update_monitoring(request):
 
     """
 
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+    if not auth_context.has_perm("machine", "edit", machine_id, machine_tags):
+        raise UnauthorizedError()
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
     dry = bool(params.get('dry'))
@@ -1590,7 +1599,7 @@ def update_monitoring(request):
 
     if action == 'enable':
         log.info("Enabling monitoring for %s, cloud %s, machine %s",
-                 user.email, cloud_id, machine_id)
+                 auth_context.owner.id, cloud_id, machine_id)
         name = params.get('name')
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
@@ -1599,7 +1608,7 @@ def update_monitoring(request):
         if isinstance(public_ips, basestring):
             public_ips = str(public_ips).split(',')
         ret_dict = mist.core.methods.enable_monitoring(
-            user=user,
+            user=auth_context.owner,
             cloud_id=cloud_id,
             machine_id=machine_id,
             name=name,
@@ -1612,9 +1621,9 @@ def update_monitoring(request):
         return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, cloud %s, machine %s",
-                  user.email, cloud_id, machine_id)
+                  auth_context.owner.id, cloud_id, machine_id)
         mist.core.methods.disable_monitoring(
-            user, cloud_id, machine_id, no_ssh=no_ssh
+            auth_context.owner, cloud_id, machine_id, no_ssh=no_ssh
         )
         return {}
 
@@ -1637,8 +1646,14 @@ def get_stats(request):
     # expression = params.get('expression')
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    user = user_from_request(request)
-    data = mist.core.methods.get_stats(user=user, cloud_id=cloud_id,
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+    if not auth_context.has_perm("machine", "read", machine_id, machine_tags):
+        raise UnauthorizedError()
+
+    data = mist.core.methods.get_stats(user=auth_context.owner, cloud_id=cloud_id,
                                        machine_id=machine_id, start=start,
                                        stop=stop, step=step, metrics=metrics)
     data['request_id'] = request_id
@@ -1648,51 +1663,76 @@ def get_stats(request):
 @view_config(route_name='metrics', request_method='GET',
              renderer='json')
 def find_metrics(request):
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    return mist.core.methods.find_metrics(user, cloud_id, machine_id)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+    if not auth_context.has_perm("machine", "read", machine_id, machine_tags):
+        raise UnauthorizedError()
+
+    return mist.core.methods.find_metrics(auth_context.owner, cloud_id, machine_id)
 
 
 @view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+    if not auth_context.has_perm("machine", "edit_graphs", machine_id, machine_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
     return {}
 
 
 @view_config(route_name='metrics', request_method='DELETE', renderer='json')
 def disassoc_metric(request):
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.disassoc_metric(user, cloud_id, machine_id, metric_id)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+    if not auth_context.has_perm("machine", "edit_graphs", machine_id, machine_tags):
+        raise UnauthorizedError()
+    mist.core.methods.disassoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
     return {}
 
 
 @view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
-    user = user_from_request(request)
     metric_id = request.matchdict['metric']
     params = params_from_request(request)
     name = params.get('name')
     unit = params.get('unit')
-    mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
     cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
+    auth_context = auth_context_from_request(request)
     if cloud_id and machine_id:
+        if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+            raise UnauthorizedError()
+        machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
+        if not auth_context.has_perm("machine", "edit_custom_metrics", machine_id, machine_tags):
+            raise UnauthorizedError()
         # optionally also associate metric with some machine
         mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+    else:
+        if not auth_context.is_owner():
+            raise UnauthorizedError()
+        mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
     return {}
 
 
@@ -1743,35 +1783,43 @@ def new_metrics(request):
 @view_config(route_name='deploy_plugin', request_method='POST',
              renderer='json')
 def deploy_plugin(request):
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm('machine', 'edit_custom_metrics', machine_id,
+                                 machine_tags):
+        raise UnauthorizedError()
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    cloud =Cloud.objects(owner=user, id =cloud_id)
-    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
         ret = mist.io.methods.deploy_python_plugin(
-            user, cloud_id, machine_id, plugin_id,
+            auth_context.owner, cloud_id, machine_id, plugin_id,
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
             host=host,
         )
         metric_id = ret['metric_id']
         mist.core.methods.update_metric(
-            user,
+            auth_context.owner,
             metric_id=metric_id,
             name=params.get('name'),
             unit=params.get('unit'),
         )
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(auth_context.owner, cloud_id,
+                                       machine_id, metric_id)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
@@ -1780,13 +1828,20 @@ def deploy_plugin(request):
 @view_config(route_name='deploy_plugin', request_method='DELETE',
              renderer='json')
 def undeploy_plugin(request):
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm("machine", "edit_custom_metrics", machine_id,
+                                 machine_tags):
+        raise UnauthorizedError()
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     cloud = Cloud.objects(owner=user, id=cloud_id)
     machine = Machine.objects(machine_id=machine_id, cloud=cloud)
@@ -1795,9 +1850,9 @@ def undeploy_plugin(request):
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
-        ret = mist.io.methods.undeploy_python_plugin(user, cloud_id,
-                                                     machine_id, plugin_id,
-                                                     host)
+        ret = mist.io.methods.undeploy_python_plugin(auth_context.owner,
+                                                     cloud_id, machine_id,
+                                                     plugin_id, host)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
@@ -1806,7 +1861,6 @@ def undeploy_plugin(request):
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """Create or update a rule."""
-    user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
     value = params.get('value')
@@ -1814,6 +1868,16 @@ def update_rule(request):
     command = params.get('command')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
+    cloud_id = params.get('cloudId')  # why CamelCase?
+    machine_id = params.get('machineId')
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm("machine", "edit_rules", machine_id,
+                                 machine_tags):
+        raise UnauthorizedError()
     if reminder_offset is not None:
         try:
             # sanitize reminder offset (cast to int) and enforce that it's a
@@ -1826,8 +1890,6 @@ def update_rule(request):
             raise BadRequestError("Invalid value for reminder_offset: %r" %
                                   reminder_offset)
     # cloud/machine id's are only sent when creating rule for the first time
-    cloud_id = params.get('cloudId')  # why CamelCase?
-    machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
     metric = params.get('metric')
@@ -1848,7 +1910,7 @@ def update_rule(request):
             reminder_offset = 0
         if not action:
             action = 'alert'
-        rule_id = mist.core.methods.add_rule(user,
+        rule_id = mist.core.methods.add_rule(auth_context.owner,
                                              cloud_id=cloud_id,
                                              machine_id=machine_id,
                                              metric_id=metric,
@@ -1859,7 +1921,7 @@ def update_rule(request):
                                              aggregate=aggregate,
                                              reminder_offset=reminder_offset)
     else:
-        mist.core.methods.update_rule(user,
+        mist.core.methods.update_rule(auth_context.owner,
                                       rule_id=rule_id,
                                       metric_id=metric,
                                       operator=operator,
@@ -1870,8 +1932,8 @@ def update_rule(request):
                                       reminder_offset=reminder_offset)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
-              user.rules.keys())
-    ret_dict = user.rules[rule_id].as_dict()
+              auth_context.owner.rules.keys())
+    ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
     return ret_dict
 
@@ -1974,9 +2036,9 @@ def star_image(request):
 
     response = mist.io.views.star_image(request)
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict['cloud']
-    key = "%s/clouds/%s/images" % (user.email, cloud_id)
+    key = "%s/clouds/%s/images" % (auth_context.owner.id, cloud_id)
     clear_cache(key)
 
     return response
@@ -2020,7 +2082,7 @@ def machine_rdp(request):
 def list_scripts(request):
     """List user scripts"""
     auth_context = auth_context_from_request(request)
-    scripts_list =  mist.core.methods.filter_list_scripts(auth_context)
+    scripts_list = mist.core.methods.filter_list_scripts(auth_context)
     scripts = []
     for script in scripts_list:
         scripts.append(script.as_dict())
@@ -2056,11 +2118,11 @@ def show_script(request):
 
     script_id = request.matchdict['script_id']
     auth_context = auth_context_from_request(request)
-    script = Script.objects(owner=auth_context.owner, id=script_id)
     script_tags = mist.core.methods.get_script_tags(auth_context.owner, script_id)
     if not auth_context.has_perm('script', 'read', script_id, script_tags):
         raise UnauthorizedError()
 
+    script = Script.objects.get(owner=auth_context.owner, id=script_id)
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
         'job', auth_context.owner.email, script_id=script_id
@@ -2072,12 +2134,11 @@ def show_script(request):
 @view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
     """Delete script"""
-    auth_context = auth_context_from_request(request)
     script_id = request.matchdict['script_id']
-    script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    auth_context = auth_context_from_request(request)
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
-                                                    script.id)
-    if not auth_context.has_perm('script', 'remove', script.id, script_tags):
+                                                    script_id)
+    if not auth_context.has_perm('script', 'remove', script_id, script_tags):
         raise UnauthorizedError()
 
     mist.core.methods.delete_script(auth_context.owner, script_id)
@@ -2101,7 +2162,7 @@ def delete_scripts(request):
         type: string
         name: script_id
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     script_ids = params.get('script_ids', [])
     if type(script_ids) != list or len(script_ids) == 0:
@@ -2117,7 +2178,12 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            mist.core.methods.delete_script(user, script_id)
+            script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                            script_id)
+            if not auth_context.has_perm('script', 'remove', script_id,
+                                         script_tags):
+                raise UnauthorizedError()
+            mist.core.methods.delete_script(auth_context.owner, script_id)
         except NotFoundError:
             report[script_id] = 'not_found'
         else:
@@ -2139,8 +2205,14 @@ def edit_script(request):
     if not new_name:
         raise RequiredParameterMissingError("new_name")
 
-    user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name, new_description)
+    auth_context = auth_context_from_request(request)
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                    script_id)
+    if not auth_context.has_perm('script', 'edit', script_id, script_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.edit_script(auth_context.owner, script_id, new_name,
+                                  new_description)
     ret = {'new_name': new_name}
     if isinstance(new_description, basestring):
         ret['new_description'] = new_description
@@ -2150,12 +2222,22 @@ def edit_script(request):
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """Start a script job to run the script"""
-    user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm("machine", "run_script", machine_id,
+                                 machine_tags):
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                    script_id)
+    if not auth_context.has_perm('script', 'run', script_id, script_tags):
+        raise UnauthorizedError()
     job_id = mist.core.methods.run_script(
         user, script_id,
         params['cloud_id'], params['machine_id'], params.get('params', '')
@@ -2677,6 +2759,7 @@ def get_keypair_tags(request):
     keypair_id = request.matchdict["keypair_id"]
     return mist.core.methods.get_keypair_tags(user, keypair_id)
 
+
 @view_config(route_name='network_tags', request_method='GET', renderer='json')
 def get_network_tags(request):
     user = user_from_request(request)
@@ -2711,7 +2794,7 @@ def set_script_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_script_tags(user, tags,
-                                               script_id)
+                                             script_id)
 
 
 @view_config(route_name='cloud_tags', request_method='POST', renderer='json')
@@ -2723,7 +2806,7 @@ def set_cloud_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_cloud_tags(user, tags,
-                                               cloud_id)
+                                            cloud_id)
 
 
 @view_config(route_name='template_tags', request_method='POST', renderer='json')
@@ -2748,7 +2831,7 @@ def set_image_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_image_tags(user, tags, cloud_id,
-                                               image_id)
+                                            image_id)
 
 
 @view_config(route_name='location_tags', request_method='POST', renderer='json')
@@ -2774,7 +2857,7 @@ def set_network_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_network_tags(user, tags,
-                                               cloud_id, network_id)
+                                              cloud_id, network_id)
 
 
 @view_config(route_name='keypair_tags', request_method='POST', renderer='json')
@@ -2805,6 +2888,13 @@ def set_machine_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm("machine", "edit_tags", machine_id,
+                                 machine_tags):
+        raise UnauthorizedError()
     tags = params.get("tags")
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
@@ -2820,7 +2910,7 @@ def delete_script_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_script_tag(user, tag_key, tag_value,
-                                                  script_id)
+                                               script_id)
 
 
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
@@ -2831,7 +2921,7 @@ def delete_cloud_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_cloud_tag(user, tag_key, tag_value,
-                                                  cloud_id)
+                                              cloud_id)
 
 
 @view_config(route_name='template_tag', request_method='DELETE',
@@ -2843,7 +2933,7 @@ def delete_template_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_template_tag(user, tag_key, tag_value,
-                                                  template_id)
+                                                 template_id)
 
 
 @view_config(route_name='image_tag', request_method='DELETE', renderer='json')
@@ -2855,7 +2945,7 @@ def delete_image_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_image_tag(user, tag_key, tag_value,
-                                                  cloud_id, image_id)
+                                              cloud_id, image_id)
 
 
 # @view_config(route_name='location_tag', request_method='DELETE',
@@ -2881,8 +2971,7 @@ def delete_network_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_network_tag(user, tag_key, tag_value,
-                                                  cloud_id,
-                                                 network_id)
+                                                cloud_id, network_id)
 
 
 @view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
@@ -2893,7 +2982,7 @@ def delete_keypair_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_keypair_tag(user, tag_key, tag_value,
-                                                  key_id)
+                                                key_id)
 
 
 @view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
@@ -2904,7 +2993,7 @@ def delete_stack_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
     return mist.core.methods.delete_stack_tag(user, tag_key, tag_value,
-                                                  stack_id)
+                                              stack_id)
 
 
 @view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
@@ -2915,7 +3004,12 @@ def delete_machine_tag(request):
     machine_id = request.matchdict["machine_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    if auth_context.org is not None and not auth_context.is_owner():
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      machine_id)
+    if not auth_context.has_perm("machine", "edit_tags", machine_id,
+                                 machine_tags):
         raise UnauthorizedError()
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
                                                 tag_value, cloud_id,
