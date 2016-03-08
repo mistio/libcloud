@@ -8,6 +8,7 @@ Feature: Login Scenarios
     Then I click the email button in the landing page popup
     And I enter my standard credentials for signup
     And I click the sign up button in the landing page popup
+    When I wait for 2 seconds
     Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration"
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Confirm your registration"
     Then I enter my alt credentials for signup_password_set
@@ -23,6 +24,7 @@ Feature: Login Scenarios
     And I click the forgot password button in the landing page popup
     And I enter my standard credentials for password_reset_request
     And I click the reset_password_email_submit button in the landing page popup
+    When I wait for 2 seconds
     Then I should receive an email at the address "EMAIL" with subject "[mist.io] Password reset request"
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Password reset request"
     And I enter my standard credentials for password_reset
