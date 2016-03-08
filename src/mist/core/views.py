@@ -2961,12 +2961,14 @@ def delete_stack_tag(request):
 
 @view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
 def delete_machine_tag(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_machine_tag(user, tag_key, tag_value,
-                                                  cloud_id,
-                                                 machine_id)
+    if auth_context.org is not None and not auth_context.is_owner():
+        raise UnauthorizedError()
+    return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
+                                                tag_value, cloud_id,
+                                                machine_id)
