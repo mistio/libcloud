@@ -111,18 +111,39 @@ class Plan(me.EmbeddedDocument):
 
 class SocialAuthUser(me.Document):
     """
-    This class is used instead of the UserMixin so that there is better control
-    of what is changed and what not. Eventually all the changes are pushed to
-    Memcached
+    Class used to store the data that the authentication provider shares
+    with mist when a user logs or signs up using same external authentication
+    mechanism.
     """
 
-    secondary_id = me.StringField()
+    provider = me.StringField(required=True)
+
+    # This is the unique id that the authentication provider uses to
+    provider_id = me.StringField(required=True, unique=True)
+
+    user_id = me.StringField(required=True)
+
     access_token = me.StringField()
-    provider_str = me.StringField()
-    uid_str = me.StringField()
     extra_data = me.DictField()
 
     # TODO fix social_auth support
+
+    def get_user(self):
+        if self.user_id:
+            try:
+                user = User.objects.get(id=self.user_id)
+                return user
+            except me.DoesNotExist:
+                pass
+        return None
+
+    def set_user(self, user):
+        """
+        Set user
+        User can be an instance of `User` and nothing else
+        """
+        self.user_id = user.get_id()
+        return user
 
     # @staticmethod
     # def get_user_with_social_auth_creds(uid=None, provider=None, email=None):
