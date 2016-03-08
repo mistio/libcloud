@@ -2035,18 +2035,17 @@ def add_script(request):
     if not auth_context.has_perm('script', 'add'):
         raise UnauthorizedError()
 
-    user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
                 'description'):
         kwargs[key] = params.get(key)
-    script_id = mist.core.methods.add_script(user, **kwargs)
+    script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     script_tags = auth_context.get_tags("script", "add")
     if script_tags:
         mist.core.methods.set_script_tags(auth_context.owner, script_tags, script_id)
 
-    script = Script.objects.get(owner=user, id=script_id)
+    script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
     return script.as_dict()
 
@@ -2054,13 +2053,17 @@ def add_script(request):
 @view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """Show script details and job history"""
-    user = user_from_request(request)
+
     script_id = request.matchdict['script_id']
-    # script = user.get_script(script_id)
-    script = Script.objects(owner=user,id=script_id)
+    auth_context = auth_context_from_request(request)
+    script = Script.objects(owner=auth_context.owner, id=script_id)
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner, script_id)
+    if not auth_context.has_perm('script', 'read', script_id, script_tags):
+        raise UnauthorizedError()
+
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
-        'job', user.email, script_id=script_id
+        'job', auth_context.owner.email, script_id=script_id
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
