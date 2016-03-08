@@ -1408,7 +1408,7 @@ def set_stack_tags(user, tags, stack_id):
     return {"ok": True}
 
 def set_keypair_tags(user, tags, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
+    keypair = Keypair.objects.get(owner=user, name=keypair_id)
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=keypair)
