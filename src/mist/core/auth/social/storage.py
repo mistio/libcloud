@@ -190,7 +190,7 @@ class MistUserMixin(UserMixin):
         return social_auth_users
 
     @classmethod
-    def create_social_auth(cls, user, uid, provider):
+    def create_social_auth(cls, user, uid, provider, **kwargs):
         """Create a UserSocialAuth instance for given user"""
         log.info(
             'Social auth library requested to create a SocialAuthUserModel '
