@@ -1,5 +1,7 @@
+import os
 import re
 import json
+import yaml
 import urllib
 import traceback
 import copy
@@ -10,6 +12,7 @@ import stripe
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
+from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
 from stripe.error import StripeError
@@ -57,7 +60,9 @@ from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
+
 import logging
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -1180,22 +1185,53 @@ def set_password(request):
     return OK
 
 
+@view_config(route_name='api_v1_monitoring', request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
 def check_monitoring(request):
-    """Check which machines have monitoring enabled."""
-
+    """
+    Check monitoring
+    Ask the mist.io service if monitoring is enabled for this machine.
+    ---
+    """
     user = user_from_request(request)
     return mist.core.methods.check_monitoring(user)
 
 
-@view_config(route_name='update_monitoring', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_update_monitoring', request_method='POST', renderer='json')
+@view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request):
-    """Enable/disable monitoring for this machine.
-
-    An optional "no_ssh" boolean param will change monitoring in db and monitor
-    server without actually connecting to the vm to deploy/undeploy collectd.
-
+    """
+    Enable monitoring
+    Enable monitoring for a machine.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    action:
+      enum:
+      - enable
+      - disable
+      type: string
+    dns_name:
+      type: string
+    dry:
+      default: false
+      type: boolean
+    name:
+      description: ' Name of the plugin'
+      type: string
+    no_ssh:
+      default: false
+      type: boolean
+    public_ips:
+      items:
+        type: string
+      type: array
     """
 
     user = user_from_request(request)
@@ -1265,13 +1301,48 @@ def update_monitoring(request):
         return {}
 
 
+@view_config(route_name='api_v1_stats', request_method='GET', renderer='json')
 @view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
-    """Get all monitor data for this machine
-
-    We contact the monitor server to get all collected data for a certain
-    machine. We send tha data to the client to draw them (js).
-
+    """
+    Get monitor data for a machine
+    Get all monitor data for this machine
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    start:
+      description: ' Time formatted as integer, from when to fetch stats (default now)'
+      in: query
+      required: false
+      type: string
+    stop:
+      default: ''
+      description: Time formatted as integer, until when to fetch stats (default +10 seconds)
+      in: query
+      required: false
+      type: string
+    step:
+      default: ''
+      description: ' Step to fetch stats (default 10 seconds)'
+      in: query
+      required: false
+      type: string
+    metrics:
+      default: ''
+      in: query
+      required: false
+      type: string
+    request_id:
+      default: ''
+      in: query
+      required: false
+      type: string
     """
     params = params_from_request(request)
     start = params.get('start')
@@ -1294,14 +1365,44 @@ def get_stats(request):
 @view_config(route_name='metrics', request_method='GET',
              renderer='json')
 def find_metrics(request):
+    """
+    Get metrics of a machine
+    Get all metrics associated with specific machine
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     return mist.core.methods.find_metrics(user, cloud_id, machine_id)
 
 
+@view_config(route_name='api_v1_metrics', request_method='PUT', renderer='json')
 @view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
+    """
+    Associate metric with machine
+    Associate metric with specific machine
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    metric_id:
+      description: ' Metric_id '
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
@@ -1313,8 +1414,25 @@ def assoc_metric(request):
     return {}
 
 
+@view_config(route_name='api_v1_metrics', request_method='DELETE', renderer='json')
 @view_config(route_name='metrics', request_method='DELETE', renderer='json')
 def disassoc_metric(request):
+    """
+    Disassociate metric from machine
+    Disassociate metric from specific machine
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    metric_id:
+      description: ' Metric_id '
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
@@ -1326,8 +1444,36 @@ def disassoc_metric(request):
     return {}
 
 
+@view_config(route_name='api_v1_metric', request_method='PUT', renderer='json')
 @view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
+    """
+    Update a metric configuration
+    Update a metric configuration
+    ---
+    metric:
+      description: ' Metric_id (provided by self.get_stats() )'
+      in: path
+      required: true
+      type: string
+    cloud_id:
+      required: true
+      type: string
+    host:
+      type: string
+    machine_id:
+      required: true
+      type: string
+    name:
+      description: Name of the plugin
+      type: string
+    plugin_type:
+      type: string
+    unit:
+      description: ' Optional. If given the new plugin will be measured according to this
+        unit'
+      type: string
+    """
     user = user_from_request(request)
     metric_id = request.matchdict['metric']
     params = params_from_request(request)
@@ -1342,7 +1488,7 @@ def update_metric(request):
     return {}
 
 
-# @view_config(route_name='metric', request_method='DELETE', renderer='json')
+# @view_config(route_name='api_v1_metric', request_method='DELETE', renderer='json')
 # def remove_metric(request):
     # user = user_from_request(request)
     # metric_id = request.matchdict['metric']
@@ -1352,7 +1498,9 @@ def update_metric(request):
 
 @view_config(route_name='new_metrics', request_method='POST')
 def new_metrics(request):
-    """only monitor sends here autodiscovered new metrics"""
+    """
+    only monitor sends here autodiscovered new metrics
+    """
     payload = request.json_body
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
@@ -1384,9 +1532,46 @@ def new_metrics(request):
     return OK
 
 
-@view_config(route_name='deploy_plugin', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_deploy_plugin', request_method='POST', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
 def deploy_plugin(request):
+    """
+    Deploy a plugin on a machine.
+    Deploy a plugin on the specific machine.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    plugin:
+      in: path
+      required: true
+      type: string
+    host:
+      required: true
+      type: string
+    name:
+      required: true
+      type: string
+    plugin_type:
+      default: python
+      enum:
+      - python
+      required: true
+      type: string
+    read_function:
+      required: true
+      type: string
+    unit:
+      type: string
+    value_type:
+      default: gauge
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1419,9 +1604,35 @@ def deploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
-@view_config(route_name='deploy_plugin', request_method='DELETE',
-             renderer='json')
+@view_config(route_name='api_v1_deploy_plugin', request_method='DELETE', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
 def undeploy_plugin(request):
+    """
+    Undeploy a plugin on a machine.
+    Undeploy a plugin on the specific machine.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    plugin:
+      in: path
+      required: true
+      type: string
+    host:
+      required: true
+      type: string
+    plugin_type:
+      default: python
+      enum:
+      - python
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1443,9 +1654,38 @@ def undeploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
+@view_config(route_name='api_v1_rules', request_method='POST', renderer='json')
 @view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
-    """Create or update a rule."""
+    """
+    Create or update a rule.
+    ---
+    operator:
+      type: string
+      required: true
+    value:
+      type: string
+      required: true
+    metric:
+      type: string
+      required: true
+    action:
+      type: string
+    command:
+      type: string
+      required: true
+    aggregate:
+      type: string
+    reminder_offset:
+      type: integer
+    cloudId:
+      type: string
+    machineId:
+      type: string
+    id:
+      description: Rule id
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
@@ -1516,9 +1756,19 @@ def update_rule(request):
     return ret_dict
 
 
+@view_config(route_name='api_v1_rule', request_method='DELETE')
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
-    """Delete a rule."""
+    """
+    Delete rule
+    Deletes a rule.
+    ---
+    rule:
+      description: ' Rule id '
+      in: path
+      required: true
+      type: string
+    """
     rule_id = request.matchdict['rule']
     user = user_from_request(request)
     mist.core.methods.delete_rule(user, rule_id)
@@ -1539,7 +1789,6 @@ def rule_triggered(request):
     value: current value of condition metric
 
     """
-
     params = params_from_request(request)
     keys = ['machine_uuid', 'machine_password', 'rule_id', 'value',
             'triggered', 'since', 'notification_level']
@@ -1577,7 +1826,8 @@ def rule_triggered(request):
 
 @view_config(route_name='su', request_method='GET')
 def su(request):
-    """Impersonate another user.
+    """
+    Impersonate another user.
 
     This allows an admin to take the identity of any other user. It is meant to
     be used strictly for debugging. You can return to your regular user simply
@@ -1606,10 +1856,23 @@ def su(request):
     return HTTPFound('/')
 
 
+@view_config(route_name='api_v1_image', request_method='POST', renderer='json')
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
-    """Toggle image as starred."""
-
+    """
+    Star/unstar an image
+    Toggle image star (star/unstar)
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    image:
+      description: Id of image to be used with the creation
+      in: path
+      required: true
+      type: string
+    """
     response = mist.io.views.star_image(request)
 
     user = user_from_request(request)
@@ -1620,9 +1883,22 @@ def star_image(request):
     return response
 
 
+@view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
 @view_config(route_name='machine_tags', request_method='GET', renderer='json')
 def list_machine_tags(request):
-    "List tags for machine"
+    """
+    List tags of a machine
+    List tags for specified resource_type
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1633,11 +1909,26 @@ def list_machine_tags(request):
     return tags
 
 
-@view_config(route_name='machine_tags', request_method='POST',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tags', request_method='POST', renderer='json')
+@view_config(route_name='machine_tags', request_method='POST', renderer='json')
 def set_machine_tags(request):
-    "Sets tags for machine"
-
+    """
+    Set tags on a machine
+    Set tags for a machine, given the cloud and machine id.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    tags:
+      items:
+        type: object
+      type: array
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1654,14 +1945,27 @@ def set_machine_tags(request):
 
     tags = mist.core.methods.set_tags(
         user, tags, resource_type='machine', **kwargs)
-
     return tags
 
 
-@view_config(route_name='machine_tag', request_method='PUT',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tag', request_method='PUT', renderer='json')
+@view_config(route_name='machine_tag', request_method='PUT', renderer='json')
 def set_machine_tag(request):
-    "Set a tag on the db"
+    """
+    Set a tag on the db
+    ---
+    cloud:
+      in: path
+      type: string
+    machine:
+      in: path
+      type: string
+    tag:
+      in: path
+      type: string
+    value:
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1684,11 +1988,26 @@ def set_machine_tag(request):
     return response
 
 
-@view_config(route_name='machine_tag', request_method='DELETE',
-             renderer='json')
+@view_config(route_name='api_v1_machine_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
 def delete_machine_tag(request):
-    " Deletes a tag from the provider and from the db"
-
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type
+    ---
+    tag:
+      in: path
+      required: true
+      type: string
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
@@ -1716,10 +2035,18 @@ def delete_machine_tag(request):
     return response
 
 
+@view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 @view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
-    """Gets machines and their metadata from a cloud."""
-
+    """
+    List machines on cloud
+    Gets machines and their metadata from a cloud
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machines = mist.io.methods.list_machines(user, cloud_id)
@@ -1745,19 +2072,146 @@ def list_machines(request):
     return machines
 
 
+@view_config(route_name='api_v1_machines', request_method='POST', renderer='json')
 @view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
+    """
+    Create a machine on cloud
+    Creates a new virtual machine on the specified cloud. If the cloud is Rack-
+    space it attempts to deploy the node with an ssh key provided in config.
+    the method used is the only one working in the old Rackspace cloud. creat-
+    e_node(), from libcloud.compute.base, with 'auth' kwarg doesn't do the tr-
+    ick. Didn't test if you can upload some ssh related files using the 'ex_f-
+    iles' kwarg from openstack 1.0 driver. In Linode creation is a bit differ-
+    ent. There you can pass the key file directly during creation. The Linode
+     API also requires to set a disk size and doesn't get it from size.id. So-
+    , send size.disk from the client and use it in all cases just to avoid pr-
+    ovider checking. Finally, Linode API does not support association between
+     a machine and the image it came from. We could set this, at least for ma-
+    chines created through mist.io in ex_comment, lroot or lconfig. lroot see-
+    ms more appropriate. However, liblcoud doesn't support linode.config.list
+     at the moment, so no way to get them. Also, it will create inconsistenci-
+    es for machines created through mist.io and those from the Linode interfa-
+    ce.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    azure_port_bindings:
+      type: string
+    cloud_id:
+      description: The Cloud ID
+      required: true
+      type: string
+    disk:
+      description: ' Needed only by Linode cloud'
+      type: string
+    docker_command:
+      type: string
+    docker_env:
+      items:
+        type: string
+      type: array
+    docker_exposed_ports:
+      type: object
+    docker_port_bindings:
+      type: object
+    hostname:
+      type: string
+    image_extra:
+      description: ' Needed only by Linode cloud'
+      type: string
+    image_id:
+      description: ' Id of image to be used with the creation'
+      required: true
+      type: string
+    image_name:
+      type: string
+    ips:
+      type: string
+    job_id:
+      type: string
+    key_id:
+      description: ' Associate machine with this key_id'
+      required: true
+      type: string
+    location_id:
+      description: ' Id of the cloud''s location to create the machine'
+      required: true
+      type: string
+    location_name:
+      type: string
+    machine_name:
+      required: true
+      type: string
+    monitoring:
+      type: string
+    networks:
+      items:
+        type: string
+      type: array
+    plugins:
+      items:
+        type: string
+      type: array
+    post_script_id:
+      type: string
+    post_script_params:
+      type: string
+    script:
+      type: string
+    script_id:
+      type: string
+    script_params:
+      type: string
+    size_id:
+      description: ' If of the size of the machine'
+      required: true
+      type: string
+    size_name:
+      type: string
+    ssh_port:
+      type: integer
+    """
     return mist.io.views.create_machine(request)
 
 
+@view_config(route_name='api_v1_machine_rdp', request_method='GET', renderer='json')
 @view_config(route_name='machine_rdp', request_method='GET', renderer='json')
 def machine_rdp(request):
+    """
+    Rdp file for windows machines
+    Generate and return an rdp file for windows machines
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    rdp_port:
+      default: 3389
+      in: query
+      required: true
+      type: integer
+    host:
+      in: query
+      required: true
+      type: string
+    """
     return mist.io.views.machine_rdp(request)
 
 
+@view_config(route_name='api_v1_scripts', request_method='GET', renderer='json')
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
-    """List user scripts"""
+    """
+    List user scripts
+    ---
+    """
     user = user_from_request(request)
     scripts = []
     for script in user.get_scripts():
@@ -1767,9 +2221,28 @@ def list_scripts(request):
     return scripts
 
 
+@view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
-    """Add script to user scripts"""
+    """
+    Add script to user scripts
+    ---
+    name:
+      type: string
+    script:
+      type: string
+      required: true
+    location_type:
+      type: string
+      required: true
+    entrypoint:
+      type: string
+    exec_type:
+      type: string
+      required: true
+    description:
+      type: string
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
@@ -1780,9 +2253,17 @@ def add_script(request):
     return user.get_script(script_id).as_dict()
 
 
+@view_config(route_name='api_v1_script', request_method='GET', renderer='json')
 @view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
-    """Show script details and job history"""
+    """
+    Show script details and job history
+    ---
+    script_id:
+      type: string
+      required: true
+      in: path
+    """
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     script = user.get_script(script_id)
@@ -1794,15 +2275,54 @@ def show_script(request):
     return ret_dict
 
 
+@view_config(route_name='api_v1_script', request_method='DELETE', renderer='json')
 @view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
-    """Delete script"""
+    """
+    Delete script
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     mist.core.methods.delete_script(user, script_id)
     return {}
 
 
+@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
+@view_config(route_name='script', request_method='PUT', renderer='json')
+def edit_script(request):
+    """
+    Edit script (rename only as for now)
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    new_name:
+      type: string
+      required: true
+    new_description:
+      type: string
+    """
+    script_id = request.matchdict['script_id']
+    new_name = params_from_request(request).get('new_name')
+    new_description = params_from_request(request).get('new_description')
+    if not new_name:
+        raise RequiredParameterMissingError("new_name")
+
+    user = user_from_request(request)
+    mist.core.methods.edit_script(user, script_id, new_name, new_description)
+    ret = {'new_name': new_name}
+    if new_description.__class__ is str or new_description.__class__ is unicode:
+        ret['new_description'] = new_description
+    return ret
+
+
+@view_config(route_name='api_v1_scripts', request_method='DELETE', renderer='json')
 @view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
     """
@@ -1848,26 +2368,25 @@ def delete_scripts(request):
     return report
 
 
-@view_config(route_name='script', request_method='PUT', renderer='json')
-def edit_script(request):
-    """Edit script (rename only as for now)"""
-    script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name')
-    new_description = params_from_request(request).get('new_description')
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
-
-    user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name, new_description)
-    ret = {'new_name': new_name}
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        ret['new_description'] = new_description
-    return ret
-
-
+@view_config(route_name='api_v1_script', request_method='POST', renderer='json')
 @view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
-    """Start a script job to run the script"""
+    """
+    Start a script job to run the script
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    cloud_id:
+      required: true
+      type: string
+    machine_id:
+      required: true
+      type: string
+    params:
+      type: string
+    """
     user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
@@ -1875,15 +2394,23 @@ def run_script(request):
         if key not in params:
             raise RequiredParameterMissingError(key)
     job_id = mist.core.methods.run_script(
-        user, request.matchdict['script_id'],
+        user, script_id,
         params['cloud_id'], params['machine_id'], params.get('params', '')
     )
     return {'job_id': job_id}
 
 
+@view_config(route_name='api_v1_job', request_method='GET', renderer='json')
 @view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
-    """Show job status"""
+    """
+    Show job status
+    ---
+    job_id:
+      in: path
+      required: true
+      type: string
+    """
     user = user_from_request(request)
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
@@ -1903,9 +2430,13 @@ def close_story(request):
     return OK
 
 
+@view_config(route_name='api_v1_logs', request_method='GET', renderer='json')
 @view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
-    """Get latest logs"""
+    """
+    Get latest logs
+    ---
+    """
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
@@ -2029,8 +2560,8 @@ def open_id_login_success(request):
     account_identifier = params.get('accountIdentifier')
 
     if not account_identifier:
-        raise RequiredParameterMissingError("No account identifier value passed"
-                                            "in params")
+        raise RequiredParameterMissingError("No account identifier value passed\
+                                            in parameters")
 
     log.info('Account identifier of redirect from open id provider is %s' %
              account_identifier)
@@ -2038,8 +2569,8 @@ def open_id_login_success(request):
     try:
         user = user_from_field('_id', ObjectId(account_identifier))
     except UserNotFoundError:
-        raise BadRequestError('User could not be found with that account '
-                              'identifier')
+        raise BadRequestError("User could not be found with that account \
+                              identifier")
     else:
         if user.open_id_url is None:
             raise UnknownOpenIdError
@@ -2086,8 +2617,13 @@ def complete(request, *args, **kwargs):
     raise RedirectError('/')
 
 
+@view_config(route_name='api_v1_tokens', request_method='GET', renderer='json')
 @view_config(route_name='tokens', request_method='GET', renderer='json')
 def list_tokens(request):
+    """
+    List user's api tokens
+    ---
+    """
     user = user_from_request(request)
     api_tokens = ApiToken.objects(user_id=user.get_id(), revoked=False)
     tokens_list = []
@@ -2100,37 +2636,47 @@ def list_tokens(request):
     return tokens_list
 
 
+@view_config(route_name='api_v1_tokens', request_method='POST', renderer='json')
 @view_config(route_name='tokens', request_method='POST', renderer='json')
 @view_config(route_name="check_auth", request_method='POST', renderer='json')
 def create_token(request):
     """
+    Create api token
     Used so that a user can send his credentials and produce a new api token.
     They api token itself will be returned in a json document along with it's
     id and it's name.
-
     If user has used su then he should provide his own credentials however the
     api token will authenticate the user that he is impersonating.
-
     User can also send as parameters the name and the ttl.
-
     If name is not sent then a random one with the format api_token_xyz where
     xyz is a number will be produced.
-
     If the user provides a name then there must be no other token for that user
     with the same name.
-
     If the user has a cookie or sends an api token in the request headers then
     the username and password must belong to him.
-
     Used by io to authenticate to core (when running separately. Io sends
     user's email and password. We return an access token that will be used to
     authenticate any further communications.
-
     If the user uses the /auth path then he does not need to provide any api
     or CSRF token. If he uses the /tokens path then he needs to authenticate
     successfuly first.
     If user is coming from oauth then he will be able to create a new token
     without a password provided he is authenticated somehow.
+    ---
+    email:
+      description: User's email
+      required: true
+      type: string
+    password:
+      description: User's password
+      required: true
+      type: string
+    name:
+      description: Api token name
+      type: string
+    ttl:
+      description: Time to live for the token
+      type: integer
     """
 
     # requesting user is the user that POSTed the function and he is the one
@@ -2212,8 +2758,13 @@ def ping(request):
     return {'hello': user.email}
 
 
+@view_config(route_name='api_v1_sessions', request_method='GET', renderer='json')
 @view_config(route_name='sessions', request_method='GET', renderer='json')
 def list_sessions(request):
+    """
+    List user's active sessions
+    ---
+    """
     user = user_from_request(request)
     session = request.environ['session']
     session_tokens = SessionToken.objects(user_id=user.get_id(), revoked=False)
@@ -2227,13 +2778,28 @@ def list_sessions(request):
     return sessions_list
 
 
+@view_config(route_name='api_v1_tokens', request_method='DELETE')
 @view_config(route_name='tokens', request_method='DELETE')
 def revoke_token(request):
+    """
+    Revoke api token
+    ---
+    id:
+      description: Api token ID
+    """
     return revoke_session(request)
 
 
+@view_config(route_name='api_v1_sessions', request_method='DELETE')
 @view_config(route_name='sessions', request_method='DELETE')
 def revoke_session(request):
+    """
+    Revoke an active session
+    ---
+    id:
+      description: Session ID
+    """
+
     user = user_from_request(request)
     params = params_from_request(request)
     auth_token_id = params.get("id")
@@ -2252,3 +2818,15 @@ def revoke_session(request):
         pass
 
     return OK
+
+
+@view_config(route_name="swagger")
+def swagger_view(request):
+    here = os.path.dirname(__file__)
+    spec = os.path.join(here, "../../../", "api_spec.yaml")
+    return FileResponse(spec, request=request)
+
+
+@view_config(route_name='swaggerui', request_method='GET', renderer='templates/swaggerui.pt')
+def swaggerui(request):
+    return {}
