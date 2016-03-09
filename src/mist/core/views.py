@@ -1912,6 +1912,7 @@ def get_stats(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
@@ -1931,6 +1932,7 @@ def find_metrics(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
@@ -1949,6 +1951,7 @@ def assoc_metric(request):
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
@@ -1968,6 +1971,7 @@ def disassoc_metric(request):
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
@@ -1993,11 +1997,11 @@ def update_metric(request):
         if not auth_context.has_perm("machine", "edit_custom_metrics", machine_id, machine_tags):
             raise UnauthorizedError()
         # optionally also associate metric with some machine
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
     else:
         if not auth_context.is_owner():
             raise UnauthorizedError()
-        mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
+        mist.core.methods.update_metric(auth_context.owner, metric_id, name=name, unit=unit)
     return {}
 
 
@@ -2055,6 +2059,7 @@ def deploy_plugin(request):
     plugin_type = params.get('plugin_type')
     host = params.get('host')
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
@@ -2063,7 +2068,7 @@ def deploy_plugin(request):
                                  machine_tags):
         raise UnauthorizedError()
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not host:
         host = machine.dns_name
@@ -2100,6 +2105,7 @@ def undeploy_plugin(request):
     plugin_type = params.get('plugin_type')
     host = params.get('host')
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
@@ -2108,7 +2114,7 @@ def undeploy_plugin(request):
                                  machine_tags):
         raise UnauthorizedError()
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects(owner=auth_context.owner, id=cloud_id)
     machine = Machine.objects(machine_id=machine_id, cloud=cloud)
     if not host:
         host = machine.dns_name
@@ -2136,6 +2142,7 @@ def update_rule(request):
     cloud_id = params.get('cloudId')  # why CamelCase?
     machine_id = params.get('machineId')
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
@@ -2321,10 +2328,10 @@ def list_machines(request):
     if cloud.machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
-            update_machine_count.delay(user.email, cloud_id, len(machines))
+            update_machine_count.delay(auth_context.owner.id, cloud_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
-                      (auth_context.user.email, e))
+                      (auth_context.owner.id, e))
 
     for machine in machines:
         machine['tags'] = mist.core.methods.get_machine_tags(
@@ -2493,6 +2500,7 @@ def run_script(request):
         if key not in params:
             raise RequiredParameterMissingError(key)
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
