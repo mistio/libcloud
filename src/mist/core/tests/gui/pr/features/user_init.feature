@@ -24,7 +24,7 @@ Feature: Login Scenarios
     And I enter my standard credentials for password_reset_request
     And I click the reset_password_email_submit button in the landing page popup
     When I wait for 2 seconds
-    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Password reset request"
+    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Password reset request" within 10 seconds
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Password reset request"
     And I enter my standard credentials for password_reset
     Then I click the reset_pass_submit button in the landing page popup
