@@ -111,51 +111,48 @@ class Plan(me.EmbeddedDocument):
 
 class SocialAuthUser(me.Document):
     """
-    This class is used instead of the UserMixin so that there is better control
-    of what is changed and what not. Eventually all the changes are pushed to
-    Memcached
+    Class used to store the data that the authentication provider shares
+    with mist when a user logs or signs up using same external authentication
+    mechanism.
     """
 
-    secondary_id = me.StringField()
+    provider = me.StringField(required=True)
+
+    # This is the unique id that the authentication provider uses to
+    uid = me.StringField(required=True, unique=True)
+
+    # The id of the user that has connected with this account
+    user_id = me.StringField(required=True)
+
     access_token = me.StringField()
-    provider_str = me.StringField()
-    uid_str = me.StringField()
     extra_data = me.DictField()
 
-    # TODO fix social_auth support
+    def get_user(self):
+        if self.user_id:
+            try:
+                user = User.objects.get(id=self.user_id)
+                return user
+            except me.DoesNotExist:
+                pass
+        return None
 
-    # @staticmethod
-    # def get_user_with_social_auth_creds(uid=None, provider=None, email=None):
-    #     """Get SocialAuthUser using multiple keys if you have to"""
+    def set_user(self, user):
+        """
+        Set user
+        User can be an instance of `User` and nothing else
+        """
+        self.user_id = user.get_id()
+        return user
 
-    #     if not provider and not uid and not email:
-    #         raise ValueError('All parameters are None')
-    #     elif not uid:
-    #         raise ValueError('Uid is None')
-    #     elif not provider:
-    #         raise ValueError('Provider is None')
-
-    #     query = {'social_auth_users.%s.uid_str' % provider: uid}
-    #     if email:
-    #         query['email'] = email
-
-    #     log.info('Searching for SocialAuthUser with parameters %s, %s, %s and '
-    #              'query will be %s' % (uid, provider, email, query))
-    #     conn = MongoClient(config.MONGO_URI)
-    #     db = conn['mist']
-    #     cursor = db.users.find(query)
-    #     log.info('Size of mongo cursor is %s' % cursor.count())
-    #     if cursor.count() > 1:
-    #         raise SystemError(
-    #             'More than one users with the same external authentication '
-    #             'credentials %s exists!!!!' % query)
-    #     elif cursor.count() == 0:
-    #         raise UserNotFoundError
-    #     user_dict = cursor[0]
-    #     log.info('User returned is %s' % user_dict['email'])
-    #     return User(_dict=user_dict)
     def as_dict(self):
         return json.loads(self.to_json())
+
+    def set_extra_data(self, extra_data=None):
+        if self.extra_data is None:
+            self.extra_data = extra_data
+        else:
+            self.extra_data.update(extra_data)
+        return True
 
 
 class Owner(me.Document):

@@ -1,0 +1,198 @@
+import mongoengine as me
+
+from time import time
+from urllib2 import HTTPError
+
+from mist.core.helpers import log_event
+
+from mist.core.auth.methods import ip_from_request
+from mist.core.auth.methods import user_from_email
+from mist.core.auth.methods import user_from_request
+
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import RedirectError
+
+from social.actions import do_disconnect
+
+from social.exceptions import AuthForbidden
+from social.exceptions import AuthException
+from social.exceptions import NotAllowedToDisconnect
+from social.exceptions import MissingBackend
+
+import logging
+
+log = logging.getLogger(__name__)
+
+
+def fix_unicode_or_none(s):
+    if s is None:
+        return ''
+    if isinstance(s, unicode):
+        return s.encode('ascii', 'ignore').lower()
+    if not isinstance(s, str):
+        return str(s)
+    return s.lower()
+
+
+def get_user_info(backend, details, *args, **kwargs):
+    """
+    This function will try to extract as much information as possible from the
+    response of the authentication provider
+    """
+    provider = fix_unicode_or_none(backend.name)
+    log.info('Access token is %s for '
+             'provider %s' % (kwargs['response']['access_token'], provider))
+
+    return_dict = {}
+    if provider == 'github':
+        access_token = kwargs['response']['access_token']
+        try:
+            # first get all of the user's emails
+            emails = backend._user_data(access_token, '/emails')
+        except (HTTPError, ValueError, TypeError) as e:
+            log.info('Could not get the emails of the github user. Error is %s'
+                     % repr(e))
+            emails = []
+
+        verified_emails = []
+        # then get the list of the verified emails and make sure that the
+        # primary emails are put in the beginning of the list
+        while len(emails) > 0:
+            email = emails.pop()
+            if isinstance(email, dict):
+                if email.get('verified'):
+                    email_address = fix_unicode_or_none(email)
+                    if email.get('primary'):
+                        verified_emails.insert(0, email_address)
+                    else:
+                        verified_emails.append(email_address)
+
+        return_dict.update({'verified_emails': verified_emails})
+        names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
+            ' ', 1)
+        company = fix_unicode_or_none(kwargs['response'].get('company', ''))
+        github_url = fix_unicode_or_none(kwargs['response'].get('html_url', ''))
+        return_dict.update({'first_name': names[0],
+                            'last_name': names[1] if len(names) > 1 else '',
+                            'company': company,
+                            'github_url': github_url
+                            })
+    elif provider == 'google-oauth2':
+        # Authenticating via google means that the user's email is verified
+        if 'email' not in details:
+            raise AuthForbidden("No email returned by the provider")
+
+        verified_emails = [fix_unicode_or_none(details['email'])]
+        first_name = kwargs['response'].get('name', {}).get('givenName', '')
+        first_name = fix_unicode_or_none(first_name)
+        last_name = kwargs['response'].get('name', {}).get('familyName', '')
+        last_name = fix_unicode_or_none(last_name)
+        g_plus_url = fix_unicode_or_none(kwargs['response'].get('url', ''))
+        return_dict.update({
+            'verified_emails': verified_emails,
+            'first_name': first_name,
+            'last_name': last_name,
+            'company': '',
+            'g_plus_url': g_plus_url
+        })
+    else:
+        raise MissingBackend('The provider %s is not supported by '
+                             'mist.io' % provider)
+    # this is done to prevent duplicate emails being passed on to the rest of
+    # the pipeline
+    log.info('Details fetched for the user are the following: %s' % return_dict)
+    return return_dict
+
+
+def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
+    log.info('Checking if authentication is allowed for user with email one of'
+             ' these %s' % verified_emails)
+    if not request:
+        raise AuthException('Request not present in the pipeline args')
+    try:
+        user = user_from_request(request)
+    except UserUnauthorizedError:
+        pass
+    else:
+        if user is not None:
+            raise RedirectError('/')
+
+    if verified_emails is not None and len(verified_emails) > 0:
+        # Search in the database for user based on the verified emails
+        for email in verified_emails:
+            try:
+                log.info('Looking for user with email %s' % email)
+                user = user_from_email(email)
+                log.info('User with email %s has been found' % user.email)
+                return {
+                    'user': user
+                }
+            except me.DoesNotExist:
+                pass
+        log.info('User with one of %s has not been found' % verified_emails)
+
+    return {
+        'user': None
+    }
+
+
+def login_required(request):
+    try:
+        user_from_request(request)
+        return False
+    except UserUnauthorizedError:
+        pass
+    return True
+
+
+def monadic_login_user(request):
+    def login_user(backend, user, social_user):
+        log.info("Logging in user for request: %s\nwith email: "
+                 "%s" % (request, user.email))
+        if user is None or social_user is None:
+            raise ValueError
+
+        session = request.environ['session']
+        session.set_user(user)
+        session.save()
+        user.last_login = time()
+        user.user_agent = request.user_agent
+        user.save()
+
+        if backend.name != "google-oauth2":
+            authentication_provider = backend.name
+        else:
+            authentication_provider = "google"
+        log_event(email=user.email,
+                  request_method=request.method,
+                  request_path=request.path,
+                  request_ip=ip_from_request(request),
+                  user_agent=request.user_agent,
+                  event_type='request',
+                  action='login',
+                  authentication_provider=authentication_provider,
+                  error='')
+        # this will revoke all the tokens sent by the provider
+        do_disconnect(backend, user, social_user.social_auth_user.secondary_id,
+                      redirect_name='/', request=request)
+
+    if request is None:
+        raise ValueError('Request is None. I am so disappointed with you!!!')
+    return login_user
+
+
+def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
+    """Disconnect the social account for the given user"""
+    log.info('Social auth library asked to disconnect user with association '
+             'id %s and kwargs %s' % (association_id, str(kwargs)))
+    if 'request' in kwargs:
+        request = kwargs['request']
+        session = request.environ['session']
+        if not session.is_valid():
+            raise NotAllowedToDisconnect("User session is invalid")
+    else:
+        raise NotAllowedToDisconnect('User has no session associated with him')
+
+
+def disconnect(strategy, entries, user_storage, *args, **kwargs):
+    pass

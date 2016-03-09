@@ -1,4 +1,6 @@
 from mist.core.user.models import Promo, User
+
+
 def get_all_promos():
     return Promo.objects()
 
