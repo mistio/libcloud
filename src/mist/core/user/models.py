@@ -6,11 +6,7 @@ from pymongo import MongoClient
 from passlib.context import CryptContext
 from bson.dbref import DBRef
 
-from mist.io.exceptions import MachineNotFoundError, NotFoundError
-
-# from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
 import mist.core.helpers
-from mist.core.exceptions import UserNotFoundError
 
 from mist.core import config
 import logging
