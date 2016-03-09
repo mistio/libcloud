@@ -1,53 +1,27 @@
 import mongoengine as me
 
+from time import time
 from urllib2 import HTTPError
 
-from time import time
-
-import mist.core.config
-
-import mist.core.user.models
-import mist.core.user.methods
-
 from mist.core.helpers import log_event
-from mist.core.helpers import send_email
 
+from mist.core.auth.methods import ip_from_request
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
-from mist.core.auth.methods import ip_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
 
-from social.utils import build_absolute_uri
+from social.actions import do_disconnect
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
-from social.exceptions import AuthAlreadyAssociated
-
-from social.storage.base import UserMixin
-from social.storage.base import BaseStorage
-
-from social.strategies.pyramid_strategy import PyramidStrategy
-
-from social.apps.pyramid_app.utils import get_helper
+from social.exceptions import NotAllowedToDisconnect
+from social.exceptions import MissingBackend
 
 import logging
 
 log = logging.getLogger(__name__)
-
-
-class MistSocialAuthStorage(BaseStorage):
-    user = MistUserMixin
-
-    @classmethod
-    def is_integrity_error(cls, exception):
-        """Check if given exception flags an integrity error in the DB"""
-        log.error("Received this exception: %s" % exception)
-        if isinstance(exception, me.DoesNotExist) or \
-                isinstance(exception, me.ValidationError):
-            return True
-        return False
 
 
 def fix_unicode_or_none(s):
@@ -103,7 +77,7 @@ def get_user_info(backend, details, *args, **kwargs):
                             'company': company,
                             'github_url': github_url
                             })
-    else:
+    elif provider == 'google-oauth2':
         # Authenticating via google means that the user's email is verified
         if 'email' not in details:
             raise AuthForbidden("No email returned by the provider")
@@ -121,6 +95,9 @@ def get_user_info(backend, details, *args, **kwargs):
             'company': '',
             'g_plus_url': g_plus_url
         })
+    else:
+        raise MissingBackend('The provider %s is not supported by '
+                             'mist.io' % provider)
     # this is done to prevent duplicate emails being passed on to the rest of
     # the pipeline
     log.info('Details fetched for the user are the following: %s' % return_dict)
@@ -163,257 +140,54 @@ def login_required(request):
     return getattr(request, 'user', None) is not None
 
 
-class MistStrategy(PyramidStrategy):
-    """
-    a class that overrides the PyramidStrategy and handles the integration with
-     beaker session
-    """
+def monadic_login_user(request):
+    def login_user(backend, user, social_user):
+        log.info("Logging in user for request: %s\nwith email: "
+                 "%s" % (request, user.email))
+        if user is None or social_user is None:
+            raise ValueError
 
-    def __init__(self, storage, request, tpl=None):
-        super(MistStrategy, self).__init__(storage, request, tpl)
-
-    def session_get(self, name, default=None):
-        """Return session value for given key"""
-        if name:
-            session = self.request.environ['session']
-            return session.context.get(name, default)
-        return default
-
-    def session_set(self, name, value):
-        """Set session value for given key"""
-        if name:
-            session = self.request.environ['session']
-            session.context[name] = value
-            session.save()
-
-    def session_pop(self, name):
-        """Pop session value for given key"""
-        session = self.request.environ['session']
-        if name and name in session.context:
-            del session.context[name]
-            session.save()
-
-    def redirect(self, url):
-        if url is None:
-            raise ValueError('url is None')
-        raise RedirectError(url)
-
-    def build_absolute_uri(self, path=None):
-        """Build absolute URI with given (optional) path"""
-        log.info('Building absolute uri for host url %s and path %s' %
-                 (mist.core.config.CORE_URI, path))
-        host_url = mist.core.config.CORE_URI
-        if path is not None and path != '':
-            social_auth_prefix = get_helper("PREFIX")
-            context_path = path.split(social_auth_prefix)
-            if len(context_path) > 1:
-                context_path = context_path[1]
-            if not host_url.endswith('/'):
-                host_url += '/'
-            if social_auth_prefix.startswith('/'):
-                social_auth_prefix = social_auth_prefix[1:]
-            if social_auth_prefix.endswith('/') and context_path.startswith(
-                    '/'):
-                context_path = context_path[1:]
-            host_url += social_auth_prefix + context_path
-        return build_absolute_uri(host_url, None)
-
-
-class MistUserMixin(UserMixin):
-    @classmethod
-    def changed(cls, user):
-        """The given user instance is ready to be saved"""
-        log.info('Social auth library said that user %s, %s, %s '
-                 'should be saved' % (user.first_name,
-                                      user.last_name,
-                                      user.email))
+        session = request.environ['session']
+        session.set_user(user)
+        session.save()
+        user.last_login = time()
+        user.user_agent = request.user_agent
         user.save()
 
-    @classmethod
-    def get_username(cls, user):
-        """Return the username for given user"""
-        log.info('Social auth library requested for the username. '
-                 'Returning: %s' % user.username)
-        return user.email
+        if backend.name != "google-oauth2":
+            authentication_provider = backend.name
+        else:
+            authentication_provider = "google"
+        log_event(email=user.email,
+                  request_method=request.method,
+                  request_path=request.path,
+                  request_ip=ip_from_request(request),
+                  user_agent=request.user_agent,
+                  event_type='request',
+                  action='login',
+                  authentication_provider=authentication_provider,
+                  error='')
+        # this will revoke all the tokens sent by the provider
+        do_disconnect(backend, user, social_user.social_auth_user.secondary_id,
+                      redirect_name='/', request=request)
 
-    @classmethod
-    def user_model(cls, **kwargs):
-        """Return the user model"""
-        log.info('Social auth library requested for user model with args %s' %
-                 str(kwargs))
-        return mist.core.user.models.User
+    if request is None:
+        raise ValueError('Request is None. I am so disappointed with you!!!')
+    return login_user
 
-    @classmethod
-    def username_max_length(cls):
-        """
-        Return the max length for username. This is a random number large
-         enough to make sure that there won't be any problems because StrField
-         is a custom class in mist.io.dal that we have created and MongoDB
-          doesn't have a specific threshold apart from the fact tha each
-        document must not be larger than 16mb
-        """
-        return 250
 
-    @classmethod
-    def user_exists(cls, *args, **kwargs):
-        """
-        Return True/False if a User instance exists with the given arguments.
-        Arguments are directly passed to filter() manager method.
-        """
-        log.info('Social auth library asked if user exists with args: %s' %
-                 str(kwargs))
-        if 'username' in kwargs:
-            try:
-                return mist.core.user.models.User.objects(
-                    email=kwargs['username'])
-            except me.DoesNotExist:
-                pass
-        if 'email' in kwargs:
-            try:
-                return mist.core.user.models.User.objects(email=kwargs['email'])
-            except me.DoesNotExist:
-                pass
-        if 'verified_emails' in kwargs:
-            for email in kwargs['verified_emails']:
-                try:
-                    return mist.core.user.models.User.objects(email=email)
-                except me.DoesNotExist:
-                    pass
-        log.info('User has not been found')
-        return None
+def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
+    """Disconnect the social account for the given user"""
+    log.info('Social auth library asked to disconnect user with association '
+             'id %s and kwargs %s' % (association_id, str(kwargs)))
+    if 'request' in kwargs:
+        request = kwargs['request']
+        session = request.environ['session']
+        if not session.is_valid():
+            raise NotAllowedToDisconnect("User session is invalid")
+    else:
+        raise NotAllowedToDisconnect('User has no session associated with him')
 
-    @classmethod
-    def create_user(cls, verified_emails, first_name, last_name,
-                    request, backend, *args, **kwargs):
-        email = verified_emails[0]
-        log.info('Social auth library wants to create a new User '
-                 'with email %s(from %s)' % (email, verified_emails))
 
-        user = mist.core.user.models.User()
-        user.email = email
-        user.first_name = first_name
-        user.last_name = last_name
-        user.feedback.company_name = kwargs.get('company', '')
-        user.username = kwargs.get('username', '')
-        user.registration_date = time()
-        user.activation_date = time()
-        user.status = 'confirmed'
-
-        plan = mist.core.user.models.Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-        plan.isTrial = True
-        user.plans.append(plan)
-        user.save()
-
-        user_url = ''
-        if 'g_plus_url' in kwargs:
-            user_url = kwargs['g_plus_url']
-
-        if 'github_url' in kwargs:
-            user_url = kwargs['github_url']
-
-        log_event_kwargs = {
-            'email': user.email,
-            'first_name': user.first_name,
-            'last_name': user.last_name,
-            'company': user.feedback.company_name,
-            'request_method': request.method,
-            'request_path': request.path,
-            'request_ip': ip_from_request(request),
-            'user_agent': request.user_agent,
-            'event_type': 'request',
-            'action': 'register',
-            'authentication_provider': fix_unicode_or_none(backend.name),
-            'error': '',
-            'user_url': user_url
-        }
-        log_event(**log_event_kwargs)
-
-        body = "one step closer to world domination!\n%s/%s confirmed from %s" \
-               % (mist.core.user.methods.get_users_count(confirmed=True),
-                  mist.core.user.methods.get_users_count(),
-                  fix_unicode_or_none(backend.name))
-        subject = '[mist.io] new user: %s' % user.email,
-        send_email(subject, body, 'we@mist.io')
-
-        return user
-
-    @classmethod
-    def get_users_by_email(cls, email):
-        """Return users instances for given email address"""
-        log.info('Social auth library requested users with email %s' % email)
-        if email is None:
-            raise ValueError('Email is None')
-        try:
-            return user_from_email(email)
-        except me.DoesNotExist:
-            pass
-        return None
-
-    @classmethod
-    def get_social_auth(cls, provider, uid):
-        """Return UserSocialAuth for given provider and uid"""
-        log.info('Social auth library requested the social auth user with id %s'
-                 ' from provider %s' % (uid, provider))
-        provider = fix_unicode_or_none(provider)
-        uid = fix_unicode_or_none(uid)
-        try:
-            return mist.core.user.models.SocialAuthUser.objects(
-                provider=provider,
-                uid=uid)
-        except me.DoesNotExist:
-            pass
-        return None
-
-    @classmethod
-    def get_social_auth_for_user(cls, user, provider=None, uid=None):
-        """Return all the UserSocialAuth instances for given user"""
-        log.info('Social auth library requested the social auths for user %s,'
-                 ' %s, %s' % (user.email, provider, uid))
-        user_id = user.id
-        social_auth_users = []
-        query_args = {'user_id': user_id}
-        if provider is not None:
-            query_args.update({'provider': fix_unicode_or_none(provider)})
-        if uid is not None:
-            query_args.update({'uid': fix_unicode_or_none(uid)})
-
-        for scu in mist.core.user.models.SocialAuthUser.objects(**query_args):
-            social_auth_users.append(scu)
-        log.info("Returning %s instances of SocialAuthUsers" % len(
-            social_auth_users))
-        return social_auth_users
-
-    @classmethod
-    def create_social_auth(cls, user, uid, provider):
-        """Create a UserSocialAuth instance for given user"""
-        log.info(
-            'Social auth library requested to create a SocialAuthUserModel '
-            'with %s, %s, %s provider %s and uid %s' % (user.first_name,
-                                                        user.last_name,
-                                                        user.email,
-                                                        provider,
-                                                        uid))
-
-        provider = fix_unicode_or_none(provider)
-        uid = fix_unicode_or_none(uid)
-
-        if cls.get_social_auth(provider, uid) is not None:
-            raise AuthAlreadyAssociated(
-                "User with email %s is already associated with provider %s" %
-                (user.email, provider))
-
-        social_auth_user = mist.core.user.models.SocialAuthUser()
-        social_auth_user.provider = provider
-        social_auth_user.uid = uid
-        social_auth_user.set_user(user)
-
-        social_auth_user.save()
-
-        log.info("Created new SocialAuthUserInstance %s" % str(
-            social_auth_user.as_dict()))
-
-        return social_auth_user
+def disconnect(strategy, entries, user_storage, *args, **kwargs):
+    pass
