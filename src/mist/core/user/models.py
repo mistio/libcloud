@@ -1,22 +1,25 @@
 """User entity model."""
+import logging
+import json
+import uuid
+
 import mongoengine as me
+
 from datetime import date
 from time import time
 from pymongo import MongoClient
 from passlib.context import CryptContext
 from bson.dbref import DBRef
 
-from mist.io.exceptions import MachineNotFoundError, NotFoundError
-
 # from mist.core.helpers import get_rand_token, ts_to_str, encrypt2
 import mist.core.helpers
-from mist.core.exceptions import UserNotFoundError
+
+import mist.core.cloud
+import mist.core.tag
 
 from mist.core import config
-import logging
-import json
-import uuid
-
+from mist.core.exceptions import UserNotFoundError
+from mist.io.exceptions import MachineNotFoundError, NotFoundError
 from mist.core.rbac.models import Policy
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -273,8 +276,8 @@ class User(Owner):
         return self.email
 
     def count_mon_machines(self):
-        clouds = Cloud.objects(owner=self)
-        count = Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
+        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
         return count
 
     def set_password(self, password):
@@ -302,59 +305,6 @@ class User(Owner):
             log.info("Updating user's password.")
             self.password = new_hash
             self.save()
-        return True
-
-    def get_tags_for_resource_type(self, resource_type, **kwargs):
-        user_id = self.get_id()
-        query = {}
-        query["user_id"] = user_id
-        res_type, properties = mist.core.helpers.transform_resource_properties(kwargs)
-        if res_type:
-            properties["resource_type"] = res_type
-            query["resources__exact"] = Resource(**resource_kwargs)
-        else:
-            query["resources__resource_type__in"] = resource_type
-        tags = Tag.objects(**query)
-        clean_tags = []
-        for tag in tags:
-            if not tag.resources:
-                tag.delete()
-            else:
-                tag = tag.to_json()
-                clean_tags.append(tag)
-        return clean_tags
-
-    def get_tag(self, tag_key, resource_type, **kwargs):
-        conn = MongoClient(config.MONGO_URI)
-        db = conn['mist']
-        query_dict = {}
-        query_dict['resource_type'] = resource_type
-        query_dict['tag_id'] = tag_key
-        query_dict['email'] = self.email
-
-        for key in kwargs:
-            if key in ('cloud_id', 'machine_id'):
-                query_dict[key] = kwargs[key]
-        tags_cursor = db.tags.find(query_dict)
-        if tags_cursor.count() > 0:
-            tag = Tag(mongo_client=self._mongo_client)
-            tag.get_from_field('_id', tags_cursor[0].get('_id'))
-            return tag
-            #return Tag(tags_cursor[0], mongo_client=self._mongo_client)
-
-        return None
-
-    def remove_tags(self, resource_type, **kwargs):
-        conn = MongoClient(config.MONGO_URI)
-        db = conn['mist']
-        query_dict = {}
-        query_dict['resource_type'] = resource_type
-        query_dict['email'] = self.email
-        for key in kwargs:
-            if key in ('cloud_id', 'machine_id'):
-                query_dict[key] = kwargs[key]
-        tags_cursor = db.tags.remove(query_dict)
-
         return True
 
     def cascade_save(self, *args, **kwargs):
