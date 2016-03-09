@@ -417,7 +417,7 @@ def users(request):
         clouds = Cloud.objects(owner=user)
         for cloud in clouds:
             clouds_ret.append({
-                'id': cloud_id,
+                'id': cloud.id,
                 'title': cloud.title,
                 'provider': cloud.provider,
                 'state': 'wait',  # FIXME
