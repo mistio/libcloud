@@ -485,6 +485,9 @@ class Organization(Owner):
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
 
+        if not self.email:
+            self.email = owners.members[0].email   # TODO org should not have an email??
+
         # make sure that owners team is not empty
         if not owners.members:
             raise me.ValidationError("Owners team can't be empty.")

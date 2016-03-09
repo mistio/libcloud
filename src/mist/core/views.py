@@ -831,7 +831,7 @@ def show_team(request):
     try:
         team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise TeamNotFound
+        raise TeamNotFound()
 
     return team.as_dict()
 
@@ -1060,6 +1060,7 @@ def list_team_policy(request):
             policy = v
 
     return policy
+
 
 @view_config(route_name='team_policy', request_method='POST', renderer='json')
 def edit_team_policy(request):
