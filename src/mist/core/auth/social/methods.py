@@ -61,7 +61,7 @@ def get_user_info(backend, details, *args, **kwargs):
             email = emails.pop()
             if isinstance(email, dict):
                 if email.get('verified'):
-                    email_address = fix_unicode_or_none(email)
+                    email_address = fix_unicode_or_none(email['email'])
                     if email.get('primary'):
                         verified_emails.insert(0, email_address)
                     else:
