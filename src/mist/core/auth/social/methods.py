@@ -173,7 +173,7 @@ def monadic_login_user(request):
                   authentication_provider=authentication_provider,
                   error='')
         # this will revoke all the tokens sent by the provider
-        # do_disconnect(backend, user, social_user.social_auth_user.secondary_id,
+        # do_disconnect(backend, user, social_user.id,
         #               redirect_name='/', request=request)
 
     if request is None:

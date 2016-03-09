@@ -175,14 +175,16 @@ class MistUserMixin(UserMixin):
         """Return all the UserSocialAuth instances for given user"""
         log.info('Social auth library requested the social auths for user %s,'
                  ' %s, %s' % (user.email, provider, uid))
-        user_id = user.id
-        social_auth_users = []
-        query_args = {'user_id': user_id}
+        query_args = {}
+        # uid is actually the id of the SocialAuthUser object we are looking for
+        if uid is not None:
+            query_args.update({'id': fix_unicode_or_none(uid)})
+        if user is not None:
+            query_args.update({'user_id': user.id})
         if provider is not None:
             query_args.update({'provider': fix_unicode_or_none(provider)})
-        if uid is not None:
-            query_args.update({'uid': fix_unicode_or_none(uid)})
 
+        social_auth_users = []
         for scu in mist.core.user.models.SocialAuthUser.objects(**query_args):
             social_auth_users.append(scu)
         log.info("Returning %s instances of SocialAuthUsers" % len(
