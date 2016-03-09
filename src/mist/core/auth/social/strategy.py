@@ -2,6 +2,7 @@ import mist.core.config
 
 from mist.core.exceptions import RedirectError
 
+from social.utils import build_absolute_uri
 from social.apps.pyramid_app.utils import get_helper
 from social.strategies.pyramid_strategy import PyramidStrategy
 
