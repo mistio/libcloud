@@ -163,7 +163,7 @@ class MistUserMixin(UserMixin):
         provider = fix_unicode_or_none(provider)
         uid = fix_unicode_or_none(uid)
         try:
-            return mist.core.user.models.SocialAuthUser.objects(
+            return mist.core.user.models.SocialAuthUser.objects.get(
                 provider=provider,
                 uid=uid)
         except me.DoesNotExist:
