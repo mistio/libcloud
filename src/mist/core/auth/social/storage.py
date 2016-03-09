@@ -211,7 +211,7 @@ class MistUserMixin(UserMixin):
         social_auth_user = mist.core.user.models.SocialAuthUser()
         social_auth_user.provider = provider
         social_auth_user.uid = uid
-        social_auth_user.set_user(user)
+        social_auth_user.user = user
 
         social_auth_user.save()
 

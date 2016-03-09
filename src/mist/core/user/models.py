@@ -132,13 +132,19 @@ class SocialAuthUser(me.Document):
                 pass
         return None
 
-    def set_user(self, user):
+    @property
+    def user(self):
+        if self.user_id is None:
+            return None
+        return User.objects.get(id=self.user_id)
+
+    @user.setter
+    def user(self, user):
         """
         Set user
         User can be an instance of `User` and nothing else
         """
         self.user_id = user.get_id()
-        return user
 
     def as_dict(self):
         return json.loads(self.to_json())
