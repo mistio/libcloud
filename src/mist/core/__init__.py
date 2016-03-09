@@ -86,7 +86,7 @@ def main(global_config, **settings):
     config.add_route('org','/org/')
     config.add_route('org_info', '/org/{org_id}')
 
-    config.add_route('teams','/org/{org_id}/teams/')
+    config.add_route('teams','/org/{org_id}/teams')
     config.add_route('team','/org/{org_id}/teams/{team_id}')
 
     config.add_route('members','/org/{org_name}/members')

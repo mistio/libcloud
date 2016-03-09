@@ -452,7 +452,7 @@ class Team(me.EmbeddedDocument):
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)
-    
+
     def as_dict(self):
         return json.loads(self.to_json())
 
@@ -512,7 +512,9 @@ class Organization(Owner):
         view_id = view["_id"]
         del view["_id"]
         del view["_cls"]
+        view["id"] = view_id
         return view
+
     def clean(self):
         # make sure that each team's name is unique
         used = set()

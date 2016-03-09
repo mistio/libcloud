@@ -692,6 +692,11 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
+    auth_context = auth_context_from_request(request)
+    # TODO: This iteration is for beta server where we assume that org exists
+    # anyway.
+
+    org = auth_context.org.as_dict()
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -711,7 +716,10 @@ def home(request):
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
-            'last_build': config.LAST_BUILD
+            'last_build': config.LAST_BUILD,
+            'organization': json.dumps(org),
+            'teams': json.dumps(org['teams']),
+            'org_create': json.dumps(True)
         },
         request=request
     )
@@ -920,7 +928,7 @@ def invite_member_to_team(request):
     email = email.strip().lower()
 
     # check_if_user_exists
-    if User.objects.get(email=email):
+    if User.objects(email=email):
         raise ForbiddenError()
 
     # if not user, create him (if user, just resend conf email)
