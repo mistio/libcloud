@@ -828,10 +828,10 @@ def edit_team(request):
     team_id = request.matchdict['team_id']
 
     params = params_from_request(request)
-    name = params.get('name')
-    description = params.get('description')
+    name = params.get('new_name')
+    description = params.get('new_description')
 
-    if name is None:
+    if not name:
         raise RequiredParameterMissingError()
 
     # Check is owner is authorized
