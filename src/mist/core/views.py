@@ -720,6 +720,7 @@ def home(request):
             'organization': json.dumps(org),
             'teams': json.dumps(org['teams']),
             'org_create': json.dumps(True)
+
         },
         request=request
     )
@@ -778,7 +779,6 @@ def show_organization(request):
 @view_config(route_name='teams', request_method='POST', renderer='json')
 def add_team(request):
     """
-
     :param request: name
     :param request: description
     :return: team
@@ -815,6 +815,41 @@ def add_team(request):
     return team.as_dict()
 
 
+@view_config(route_name='team', request_method='GET', renderer='json')
+def show_team(request):
+
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound
+
+    return team.as_dict()
+
+
+@view_config(route_name='teams', request_method='GET', renderer='json')
+def list_teams(request):
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+
+    # check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    return [team.as_dict() for team in auth_context.org.teams]
+
+
 @view_config(route_name='team', request_method='PUT', renderer='json')
 def edit_team(request):
     """
@@ -843,7 +878,7 @@ def edit_team(request):
     try:
         team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise TeamNotFound
+        raise TeamNotFound()
 
 
     team.name = name
@@ -877,8 +912,7 @@ def delete_team(request):
     except DoesNotExist:
         raise TeamNotFound
 
-    auth_context.org.teams.remove(team) # TODO kanei save
-
+    auth_context.org.teams.remove(team)
 
     try:
         auth_context.org.save()
@@ -982,14 +1016,13 @@ def delete_member_from_team(request):
 
     # Check if team entry exists
     try:
-        auth_context.org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
     # check_if_user_Id exists as member of a team
-    try:
-        user = User.objects.get(id=user_id)
-    except DoesNotExist:
+    user =User(id=user_id)
+    if not user in team:
         raise MemberNotFound()
 
     auth_context.org.remove_member_from_team(team_id, user)
@@ -1003,23 +1036,30 @@ def delete_member_from_team(request):
     return OK
 
 
-# # gia api
-# # Get team policy
-# @view_config(route_name='team_policy', request_method='GET', renderer='json')
-# def list_team_policy(request):
-#
-#     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-#     user = auth_context.owner
-#
-#     # team_name
-#     # org_name
-#     # user_id
-#
-#                        # TODO order by name
-#     users_teams_sorted = Team.policy.objects().order_by('-_id')
-#
-#     return [team for team in users_teams_sorted]
-#
+@view_config(route_name='team_policy', request_method='GET', renderer='json')
+def list_team_policy(request):
+
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    team_dict = team.as_dict()
+    for k,v in team_dict.iteritems():
+        if k=='policy':
+            policy = v
+
+    return policy
 
 @view_config(route_name='team_policy', request_method='POST', renderer='json')
 def edit_team_policy(request):
@@ -1032,16 +1072,15 @@ def edit_team_policy(request):
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
-    policy = params.get('policy')
+    policy_operator = params.get('policy_operator')
 
-    if policy not in ['ALLOW', 'DENY']:
+    if policy_operator not in ['ALLOW', 'DENY']:
         raise PolicyError()
 
-    # Check is owner is authorized
+    # Check if owner is authorized
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
 
     # Check if team entry exists
     try:
@@ -1049,9 +1088,7 @@ def edit_team_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    for t in auth_context.org.teams:
-        if t.name == 'Owners' and owner in t.members:
-            team.policy = policy   # TODO CHECK
+    team.policy = Policy(policy_operator)
 
     try:
         auth_context.org.save()
@@ -1059,7 +1096,7 @@ def edit_team_policy(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Editing team policy  with name '%s'.", team.name)
+    log.info("Editing team policy operator  with name '%s'.", team.name)
     return team.as_dict()
 
 
@@ -1068,7 +1105,6 @@ def append_rule_to_policy(request):
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1078,21 +1114,13 @@ def append_rule_to_policy(request):
     rtype = params.get('rtype')
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
 
     # Check if team entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
@@ -1113,22 +1141,20 @@ def append_rule_to_policy(request):
     team.policy.rules.append(rule)
 
     try:
-        org.save()
+        auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Append new rule to team with name '%s'.", team.name )
-    return team.as_dict()   # policy  _str_
+    log.info("Append new rule to team with name '%s'.", team.name)
+    return team.as_dict()
 
 
-#TODO with marios
 @view_config(route_name='policy_rule', request_method='POST', renderer='json')
 def insert_rule_to_policy(request):
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1139,23 +1165,15 @@ def insert_rule_to_policy(request):
     # action = params.get('action')
     # rtype = params.get('rtype')
 
-    # Check if entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
 
     # Check if entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
-
-    if auth_context.org.id != org_id:
-        raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
 
     rule = Rule()
     try:

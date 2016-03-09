@@ -83,7 +83,7 @@ def main(global_config, **settings):
     config.add_route('logs', '/logs')
 
     # new api points for rbac
-    config.add_route('org','/org/')
+    config.add_route('org','/org')
     config.add_route('org_info', '/org/{org_id}')
 
     config.add_route('teams','/org/{org_id}/teams')
@@ -99,7 +99,7 @@ def main(global_config, **settings):
 
     config.add_route('team_policy','/org/{org_id}/teams/{team_id}/policy')
 
-    config.add_route('policy_rules','/org/{org_id}/teams/{team_id}/policy/rules/')
+    config.add_route('policy_rules','/org/{org_id}/teams/{team_id}/policy/rules')
 
     config.add_route('policy_rule','/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
