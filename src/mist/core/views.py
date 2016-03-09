@@ -44,7 +44,6 @@ from mist.core.helpers import transform_resource_properties
 from mist.core.user.models import User
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
-# from mist.core.keypair.models import Keypair
 
 from mist.core.rbac.models import Rule, Policy
 from mist.core.user.models import User, Promo, Plan, Organization, Team
@@ -58,13 +57,17 @@ from bson.objectid import ObjectId
 from mongoengine import DoesNotExist
 from mongoengine import ValidationError, NotUniqueError, OperationError
 
-from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
+
+from mist.core.auth.social.methods import monadic_login_user
+
+from social.actions import do_auth
+
 # from mist.core.tag.models import Tag
 
 import logging
@@ -2670,12 +2673,12 @@ def psa_login(request):
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    return deferred_do_auth_call(request)
+    return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 @psa('social.auth.complete')
-def complete(request, *args, **kwargs):
+def complete(request):
     try:
         user_from_request(request)
         raise RedirectError('/')
