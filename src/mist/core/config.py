@@ -28,6 +28,7 @@ ETCD_URI = settings.get("ETCD_URI", "")
 
 ETCD_EXISTS = False
 
+
 def etcd_get(client, key, default_value, type='string'):
     try:
         key = client.read('/settings/core/%s' % key).value
@@ -171,12 +172,12 @@ CELERY_SETTINGS = {
         'mist.io.tasks.Ping': {'queue': 'ping'},
     },
 }
-#SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
-#SCRIPTS_CELERY_SETTINGS.update({
+# SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
+# SCRIPTS_CELERY_SETTINGS.update({
 #    'CELERYD_CONCURRENCY': 100,
-#})
+# })
 CELERY_SETTINGS.update(settings.get('CELERY_SETTINGS', {}))
-#SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
+# SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
 
 CLOUDS = settings.get("CLOUDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
@@ -316,15 +317,17 @@ if CORE_URI.startswith('https'):
 SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PREFIX': 'social_auth',
-    'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
+    'SOCIAL_AUTH_STORAGE':
+        'mist.core.auth.social.storage.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
-    'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
+    'SOCIAL_AUTH_STRATEGY': 'mist.core.auth.social.strategy.MistStrategy',
     'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request',
-                                'backend', 'first_name', 'last_name', 'company'
-                                , 'g_plus_url', 'github_url'],
+                                'backend', 'first_name', 'last_name', 'company',
+                                'g_plus_url', 'github_url'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
-    'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
+    'SOCIAL_AUTH_LOGGEDIN_FUNCTION':
+        'mist.core.auth.social.methods.login_required',
     'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
     'SOCIAL_AUTH_GITHUB_SCOPE': ['user'],
 
@@ -353,12 +356,12 @@ SOCIAL_AUTH_SETTINGS = {
         # and then hits an endpoint to check if the email has been
         # verified. untrusted are providers that do not enforce email
         # validation like Github.
-        , 'mist.core.social_auth.get_user_info'
+        , 'mist.core.auth.social.methods.get_user_info'
 
         # Used instead of the standard auth_allowed function because it checks
         # if there is a user with the email given in the database. If there is
         # no such user then the process is stopped.
-        , 'mist.core.social_auth.auth_allowed'
+        , 'mist.core.auth.social.methods.auth_allowed'
 
         # Create a user account if we haven't found one yet.
         , 'social.pipeline.user.create_user'
@@ -394,7 +397,7 @@ SOCIAL_AUTH_SETTINGS = {
         # Verifies that the social association can be disconnected from the
         # current user (ensure that the user login mechanism is not compromised
         #  by this disconnection).
-        'mist.core.social_auth.allowed_to_disconnect'
+        'mist.core.auth.social.methods.allowed_to_disconnect'
 
         # Collects the social associations to disconnect.
         , 'social.pipeline.disconnect.get_entries'
