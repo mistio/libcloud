@@ -720,11 +720,12 @@ def home(request):
 @view_config(route_name='org', request_method='POST', renderer='json')
 def create_organization(request):
     """Create organization. The user creating it will be assigned to the
-    owners team.
+    owners team. For now owner has only org
     :param request:name
     :param request:description
     :return:
     """
+
     auth_context = auth_context_from_request(request)
 
     owner = auth_context.owner
@@ -736,7 +737,7 @@ def create_organization(request):
     if auth_context.org is not None:
         raise OrganizationNameExistsError()
 
-    if name is None:
+    if not name:
         raise RequiredParameterMissingError()
 
     org = Organization()
@@ -747,8 +748,6 @@ def create_organization(request):
         org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-    except NotUniqueError:
-         raise OrganizationNameExistsError()
     except OperationError:
          raise OrganizationOperationError()
     return org.as_dict()
@@ -759,66 +758,49 @@ def show_organization(request):
 
     auth_context = auth_context_from_request(request)
 
-    owner = auth_context.owner
     org_id = request.matchdict['org_id']
 
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound
-
-    # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    return org.as_dict()    # TODO exclude _cls
+    return auth_context.org.as_dict()    # TODO exclude _cls
 
 
 @view_config(route_name='teams', request_method='POST', renderer='json')
 def add_team(request):
+    """
 
+    :param request: name
+    :param request: description
+    :return: team
+    """
 
     log.info("Adding team")
 
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
     org_id = request.matchdict['org_id']
 
     params = params_from_request(request)
     name = params.get('name')
     description = params.get('description')
 
-    if name is None:
+    if not name:
         raise RequiredParameterMissingError()
 
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound
-
-     # Check is owner is authorized
-    if auth_context.org.id != org_id:
-        raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     team = Team()
     team.name = name
     team.description = description
-    org.teams.append(team)
+    auth_context.org.teams.append(team)
 
     try:
-        org.save()
+        auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-    except NotUniqueError:
-        raise TeamNameExistsError()
     except OperationError:
         raise TeamOperationError()
     log.info("Adding team with name '%s'.", name )
@@ -827,10 +809,13 @@ def add_team(request):
 
 @view_config(route_name='team', request_method='PUT', renderer='json')
 def edit_team(request):
-    # edit a team entry in the db
+    """
+    Edit a team entry in the db
+    :param request:
+    :return:
+    """
 
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
@@ -842,33 +827,24 @@ def edit_team(request):
         raise RequiredParameterMissingError()
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound
 
     # Check if team entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound
+
 
     team.name = name
     team.description = description
 
     try:
-        team.save()
+        auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-    except NotUniqueError:
-        raise TeamNameExistsError()
     except OperationError:
         raise TeamOperationError()
     log.info("Editing team with name '%s'.", name )
@@ -879,34 +855,29 @@ def edit_team(request):
 def delete_team(request):
 
     auth_context = mist.core.auth.methods.auth_context_from_request(request)
-    owner = auth_context.owner
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound
 
     # Check if team entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound
 
+    auth_context.org.teams.remove(team) # TODO kanei save
+
 
     try:
-        org.teams.remove(team)    # TODO kanei save
-    except Exception as e:
-        return e
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
     return OK
 
 
@@ -923,88 +894,48 @@ def invite_member_to_team(request):
     # user_id = request.matchdict('user_id')
 
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     params = params_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound
 
     # Check if team entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound
 
     # ################################
     """Just like -- New user signs up."""
     email = params.get('email')
-    # promo_code = params.get('promo_code')
-    name = params.get('name').encode('utf-8')  # TODO auto bori kai na skaei
-    # token = params.get('token')
-    # selected_plan = params.get('selected_plan')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
-    if not name or not name.strip():
-        raise RequiredParameterMissingError('name')
 
-    name = name.strip().split(" ", 1)
     email = email.strip().lower()
 
-    if type(name) == unicode:
-        name = name.encode('utf-8')
-
     # check_if_user_exists
-    if User.objects(email=email):
+    if User.objects.get(email=email):
         raise ForbiddenError()
-    else:
-        user = None
 
-    # try:
-    #     user = User.objects.get(email)
-    # except (UserNotFoundError, DoesNotExist):
-    #     user = None
-    # if user and user.status != 'pending':
-    #     raise ConflictError("User already registered.")
+    # if not user, create him (if user, just resend conf email)
+    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+        raise MethodNotAllowedError("Email provider is banned.")
 
-    if not user:
-        # if not user, create him (if user, just resend conf email)
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
-
-        user = User()
-        user.email = email
-        user.first_name = name[0]
-        user.last_name = name[1] if len(name) > 1 else ''
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        # user.selected_plan = selected_plan
-        user.save()
-
-        # # assign promo if applicable
-        # if promo_code or token:
-        #     mist.core.methods.assign_promo(user, promo_code, token)
-
-    if user.status != 'pending':
-        raise ConflictError("User already registered and confirmed email.")
+    user = User()
+    user.email = email
+    user.registration_date = time()
+    user.status = 'pending'
+    user.activation_key = get_secure_rand_token()
+    user.save()
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " +
-                                             (name[1] if len(name) > 1 else ""),
+    body = config.CONFIRMATION_EMAIL_BODY % ("",
                                              config.CORE_URI,
                                              user.activation_key,
                                              ip_from_request(request),
@@ -1013,14 +944,11 @@ def invite_member_to_team(request):
         # return {'user_ga_id': user.get_external_id('ga')}
         raise ServiceUnavailableError("Could not send confirmation email.")
 
-
-    org.add_member_to_team_by_id(team_id, user)
+    auth_context.org.add_member_to_team_by_id(team_id, user)
     try:
-        org.save()
+        auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-    # except NotUniqueError:
-    #     raise TeamNameExistsError()
     except OperationError:
         raise TeamOperationError()
     log.info("Adding member with email '%s'.", user.email )
@@ -1031,7 +959,6 @@ def invite_member_to_team(request):
 def delete_member_from_team(request):
 
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     # params = params_from_request(request)
     # user_id =params.get('user_id')
@@ -1041,38 +968,30 @@ def delete_member_from_team(request):
     team_id = request.matchdict['team_id']
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
 
     # Check if team entry exists
     try:
-        org.get_team_by_id(team_id)
+        auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
-
-
     # check_if_user_Id exists as member of a team
-    user = User.objects.get(id=user_id)
-    # Check if entry exists
-    # try:
-    #     user = team.members.objects.get(id=user_id)
-    # except DoesNotExist:
-    #     raise MemberNotFound()
+    try:
+        user = User.objects.get(id=user_id)
+    except DoesNotExist:
+        raise MemberNotFound()
+
+    auth_context.org.remove_member_from_team(team_id, user)
 
     try:
-        org.remove_member_from_team(team_id, user)    #TODO save
-    except Exception as e:
-        return e
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
     return OK
 
 
@@ -1111,32 +1030,28 @@ def edit_team_policy(request):
         raise PolicyError()
 
     # Check is owner is authorized
-    if auth_context.org.id != org_id:
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    # Check if org entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
 
     # Check if team entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
-    for t in org.teams:
+    for t in auth_context.org.teams:
         if t.name == 'Owners' and owner in t.members:
-            team.policy = policy   #TODO CHECK
+            team.policy = policy   # TODO CHECK
 
     try:
-        team.save()
+        auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Editing team policy  with name '%s'.", team.name)
     return team.as_dict()
 
 
