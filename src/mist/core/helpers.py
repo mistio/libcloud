@@ -111,6 +111,9 @@ def logging_view_decorator(func):
                 log_dict['sudoer'] = sudoer.email
         else:
             log_dict['email'] = None
+        org = mist.core.user.models.Organization.objects(members=user).first()
+        log_dict['owner_id'] = org.id if org else user.id
+
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
             if not 'dummy' in session.name:
@@ -260,11 +263,11 @@ def user_from_email(email):
     and find user by email.
 
     """
-    return mist.core.user.models.User.objects.get(email=email)  #TODO vasilis
+    return mist.core.user.models.User.objects.get(email=email)
 
 
 def user_from_field(key, value):
-    return mist.core.user.models.User.objects.get(**{key:value})  #TODO vasilis
+    return mist.core.user.models.User.objects.get(**{key:value})
 
 
 class CheckSumError(Exception):
@@ -394,7 +397,7 @@ def clear_cache(key):
 
 
 def log_event(email, event_type, action, error=None, story_id='',
-              _mongo_conn=None, **kwargs):
+              _mongo_conn=None, owner_id=None, **kwargs):
     """Log dict of the keyword arguments passed"""
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
@@ -411,6 +414,8 @@ def log_event(email, event_type, action, error=None, story_id='',
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs, default=_default),
         }
+        if owner_id:
+            event['owner_id'] = owner_id
         for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
@@ -431,8 +436,8 @@ def log_event(email, event_type, action, error=None, story_id='',
             conn.close()
 
     # broadcast events to rabbitmq 'events' exchange
-    keys = [str(event[key]).lower().replace('.', '^')
-            for key in ('email', 'type', 'action')]
+    parts = ['owner_id' if 'owner_id' in event else 'email', 'type', 'action']
+    keys = [str(event[key]).lower().replace('.', '^') for key in parts]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
     _event = event.copy()

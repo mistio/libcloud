@@ -43,14 +43,14 @@ class MainConnection(mist.io.sock.MainConnection):
 
 
 class LogsConsumer(Consumer):
-    def __init__(self, email, callback,
+    def __init__(self, owner_id, callback,
                  amqp_url=config.BROKER_URL):
         super(LogsConsumer, self).__init__(
             amqp_url=amqp_url,
             exchange='events',
             queue='mist-logs-%d' % random.randrange(2 ** 20),
             exchange_type='topic',
-            routing_key = '%s.*.*.*' % email.lower().replace('.', '^'),
+            routing_key = '%s.*.*.*' % owner_id,
             exchange_kwargs={'auto_delete': True},
             queue_kwargs={'auto_delete': True, 'exclusive': True},
         )
@@ -72,10 +72,19 @@ class LogsConsumer(Consumer):
 class LogsConnection(mist.io.sock.MistConnection):
     def on_open(self, conn_info):
         super(LogsConnection, self).on_open(conn_info)
-        self.enforce_logs_for = self.user.email
+        self.enabled = True
+        if self.auth_context.org is None:
+            self.enforce_logs_for = self.auth_context.user.id
+        elif self.auth_context.is_owner():
+            self.enforce_logs_for = self.auth_context.org.id
+        else:
+            self.enforce_logs_for = None
+            self.enabled = False
         self.consumer = None
 
     def on_ready(self):
+        if not self.enabled:
+            return
         if self.consumer is None:
             self.consumer = LogsConsumer(self.enforce_logs_for or '*',
                                          self.emit_event)
@@ -102,6 +111,8 @@ class LogsConnection(mist.io.sock.MistConnection):
             self.send('event', event)
 
     def on_get_logs(self, params):
+        if not self.enabled:
+            return
         log.info('on_get_logs: params %s', params)
         kwargs = {}
         event_type = params.get('event_type')
@@ -115,7 +126,8 @@ class LogsConnection(mist.io.sock.MistConnection):
                     'machine_id', 'script_id'):
             if key in params:
                 kwargs[key] = params[key]
-        kwargs['email'] = self.enforce_logs_for or params.get('email') or ''
+        if self.enforce_logs_for is not None:
+            kwargs['owner_id'] = self.enforce_logs_for
         for key in ('start', 'stop', 'limit'):
             if key in params:
                 try:
@@ -133,17 +145,21 @@ class LogsConnection(mist.io.sock.MistConnection):
         self.send('logs', logs)
 
     def send_stories(self, stype):
-        stories = get_stories(stype, email=self.enforce_logs_for, pending=True)
+        kwargs = {'pending': True}
+        if self.enforce_logs_for is not None:
+            kwargs['owner_id'] = self.enforce_logs_for
+        stories = get_stories(stype, **kwargs)
         ename = 'open_%ss' % stype
         log.info('Will emit %d %s for %s', len(stories), ename,
-                 self.user.email)
+                 self.auth_context.user.email)
         if stype == 'incident':
-            closed = get_stories(
-                stype, email=self.enforce_logs_for, limit=10,
-                finished_at={'$gt': time.time() - 7 * 24 * 60 * 60},
-            )
+            kwargs = {'limit': 10,
+                     'finished_at': {'$gt': time.time() - 7 * 24 * 60 * 60}}
+            if self.enforce_logs_for is not None:
+                kwargs['owner_id'] = self.enforce_logs_for
+            closed = get_stories(stype, **kwargs)
             log.info('Will emit %d closed_incidents for %s', len(closed),
-                     self.user.email)
+                     self.auth_context.user.email)
             stories.extend(closed)
         self.send(ename, stories)
 
@@ -169,6 +185,7 @@ class ManageLogsConnection(LogsConnection):
             raise Exception("Non-admin tried to connect to "
                             "ManageLogsConnection: %s" % self.user.email)
         self.enforce_logs_for = None
+        self.enabled = True
 
     def filter_log_entry(self, log_entry):
         return log_entry

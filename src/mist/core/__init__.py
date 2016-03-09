@@ -97,10 +97,11 @@ def main(global_config, **settings):
 
     config.add_route('team_member','/org/{org_id}/teams/{team_id}/members/{user_id}')
 
-    config.add_route('team_policy','/org/{org_name}/teams/{team_name}/members/{user_id}/policy')
+    config.add_route('team_policy','/org/{org_id}/teams/{team_id}/policy')
 
-    config.add_route('policy_rules','/org/{org_name}/teams/{team_name}/members/{user_id}/policy/rules/')
-    config.add_route('policy_rule','/org/{org_name}/teams/{team_name}/members/{user_id}/policy/rules/{index}')
+    config.add_route('policy_rules','/org/{org_id}/teams/{team_id}/policy/rules/')
+
+    config.add_route('policy_rule','/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
 
 

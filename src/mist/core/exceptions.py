@@ -134,7 +134,7 @@ class OrganizationOperationError(BadRequestError):
 
 
 # UNAUTHORIZED (translated as 401 in views)
-class OrganizationFailure(UnauthorizedError):
+class OrganizationAuthorizationFailure(UnauthorizedError):
     msg = "You are not authorised to view organization entry"
 
 
@@ -157,6 +157,9 @@ class TeamFailure(UnauthorizedError):
 
 class MemberNotFound(NotFoundError):
     msg = 'Member not found'
+
+class PolicyError(BadRequestError):
+    msg = "Policy: ALLOW or DENY"
 
 # FORBIDDEN (translated as 403 in views)
 class ForbiddenError(MistError):

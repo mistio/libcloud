@@ -165,10 +165,7 @@ def auth_context_from_auth_token(token):
     # TODO: Currently we only allow one organization and in that case only
     # organizational context. We must allow user to switch between multiple
     # organizational and a personal context.
-    try:
-        org = mist.core.user.models.Organization.objects.get(members=user)
-    except DoesNotExist:
-        org = None
+    org = mist.core.user.models.Organization.objects(members=user).first()
     return mist.core.rbac.methods.AuthContext(user, org, token)
 
 
