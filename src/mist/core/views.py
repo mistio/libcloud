@@ -64,6 +64,7 @@ from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
+from social.actions import do_disconnect
 from mist.core.auth.social.methods import monadic_login_user
 
 from social.actions import do_auth
@@ -1503,6 +1504,9 @@ def logout(request):
         raise ForbiddenError('If you wish to revoke a token use the /tokens'
                              ' path')
     real_user = session.get_user(effective=False)
+    # this will revoke all the tokens sent by the provider
+    # do_disconnect(backend, user, social_user.id,
+    #               redirect_name='/', request=request)
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)

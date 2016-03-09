@@ -12,8 +12,6 @@ from mist.core.auth.methods import user_from_request
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
 
-from social.actions import do_disconnect
-
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
 from social.exceptions import NotAllowedToDisconnect
@@ -172,9 +170,6 @@ def monadic_login_user(request):
                   action='login',
                   authentication_provider=authentication_provider,
                   error='')
-        # this will revoke all the tokens sent by the provider
-        # do_disconnect(backend, user, social_user.id,
-        #               redirect_name='/', request=request)
 
     if request is None:
         raise ValueError('Request is None. I am so disappointed with you!!!')
@@ -196,3 +191,8 @@ def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
 
 def disconnect(strategy, entries, user_storage, *args, **kwargs):
     pass
+
+
+def load_extra_data(**kwargs):
+    import social.pipeline.social_auth.load_extra_data
+    return social.pipeline.social_auth.load_extra_data(**kwargs)
