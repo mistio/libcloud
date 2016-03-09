@@ -511,14 +511,17 @@ class Organization(Owner):
                 break
 
     def as_dict(self):
-        return json.loads(self.to_json())
-
+        view = json.loads(self.to_json())
+        view_id = view["_id"]
+        del view["_id"]
+        del view["_cls"]
+        return view
     def clean(self):
         # make sure that each team's name is unique
         used = set()
         for team in self.teams:
             if team.name in used:
-                raise me.ValidationError()
+                raise me.ValidationError("Team name exists.")
             used.add(team.name)
 
         # make sure that all team members are also org members
