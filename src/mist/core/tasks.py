@@ -7,6 +7,7 @@ import StringIO
 from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
+from mist.core.user.models import Owner
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
 from mist.core import config
@@ -52,7 +53,7 @@ def deploy_collectd(owner, cloud_id, machine_id, extra_vars, job_id='',
     mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
 
     log_dict = {
-        'email': email,
+        'email': owner,  # before was email
         'event_type': 'job',
         'cloud_id': cloud_id,
         'machine_id': machine_id,

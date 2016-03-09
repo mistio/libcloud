@@ -263,6 +263,7 @@ def user_from_email(email):
     and find user by email.
 
     """
+    
     return mist.core.user.models.User.objects.get(email=email)
 
 
