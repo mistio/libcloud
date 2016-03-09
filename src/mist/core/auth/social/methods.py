@@ -137,7 +137,12 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
 
 
 def login_required(request):
-    return getattr(request, 'user', None) is not None
+    try:
+        user_from_request(request)
+        return False
+    except UserUnauthorizedError:
+        pass
+    return True
 
 
 def monadic_login_user(request):
