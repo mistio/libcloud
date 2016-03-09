@@ -8,8 +8,7 @@ Feature: Login Scenarios
     Then I click the email button in the landing page popup
     And I enter my standard credentials for signup
     And I click the sign up button in the landing page popup
-    When I wait for 2 seconds
-    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration"
+    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration" within 10 seconds
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Confirm your registration"
     Then I enter my alt credentials for signup_password_set
     And I click the submit button in the landing page popup

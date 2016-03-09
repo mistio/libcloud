@@ -443,14 +443,24 @@ def wait_for_some_answer(context, seconds):
 
 
 @step(u'I should receive an email at the address "{email_address}" with subject'
-      u' "{subject}"')
-def check_if_email_arrived(context, email_address, subject):
-    if context.mist_config.get(email_address):
-        email_address = context.mist_config.get(email_address)
-    if context.mist_config.get(subject):
-        subject = context.mist_config.get(subject)
-    context.execute_steps(u'Then I should receive an email at "%s" with subject'
-                          u' "%s"' % (email_address, subject))
+      u' "{subject}" within {seconds} seconds')
+def check_if_email_arrived(context, email_address, subject, seconds):
+    timeout = time() + int(seconds)
+    while time() < timeout:
+        if context.mist_config.get(email_address):
+            email_address = context.mist_config.get(email_address)
+        if context.mist_config.get(subject):
+            subject = context.mist_config.get(subject)
+        try:
+            context.execute_steps(u'Then I should receive an email at "%s" with subject'
+                              u' "%s"' % (email_address, subject))
+            return True
+        except:
+            pass
+
+        sleep(1)
+    assert False, "Email has not arrived after %s seconds"\
+              % seconds
 
 
 @step(u'I follow the link contained in the email sent at the address '
