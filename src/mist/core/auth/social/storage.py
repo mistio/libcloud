@@ -21,19 +21,6 @@ import logging
 log = logging.getLogger(__name__)
 
 
-class MistSocialAuthStorage(BaseStorage):
-    user = MistUserMixin
-
-    @classmethod
-    def is_integrity_error(cls, exception):
-        """Check if given exception flags an integrity error in the DB"""
-        log.error("Received this exception: %s" % exception)
-        if isinstance(exception, me.DoesNotExist) or \
-                isinstance(exception, me.ValidationError):
-            return True
-        return False
-
-
 class MistUserMixin(UserMixin):
     @classmethod
     def changed(cls, user):
@@ -232,3 +219,16 @@ class MistUserMixin(UserMixin):
             social_auth_user.as_dict()))
 
         return social_auth_user
+
+
+class MistSocialAuthStorage(BaseStorage):
+    user = MistUserMixin
+
+    @classmethod
+    def is_integrity_error(cls, exception):
+        """Check if given exception flags an integrity error in the DB"""
+        log.error("Received this exception: %s" % exception)
+        if isinstance(exception, me.DoesNotExist) or \
+                isinstance(exception, me.ValidationError):
+            return True
+        return False
