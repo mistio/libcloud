@@ -10,7 +10,6 @@ Feature: Login Scenarios
     And I click the sign up button in the landing page popup
     Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration" within 10 seconds
     Then I save the confirmation link and delete the email
-    Then I close the "Success" popup
     Then I refresh the browser
     Given I am not logged in to mist.core
     When I open the signup popup
