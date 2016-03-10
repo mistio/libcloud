@@ -29,6 +29,7 @@ Feature: Login Scenarios
     And I enter my standard credentials for signup
     And I click the sign up button in the landing page popup
     Then I should get an already registered error
+    Then I close the "Register" popup
 
   @forgot-password
   Scenario: Forgot password
