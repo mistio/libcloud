@@ -165,7 +165,8 @@ class SocialAuthUser(me.Document):
     def get_backend(self, strategy):
         if self.provider is None or self.provider == '':
             raise ValueError('Provider has not been set')
-        return load_backend(strategy, self.provider, '/')
+        return load_backend(strategy, self.provider, strategy.request.
+                            route_url('social.auth.complete', backend=self.provider))
 
 
 class Owner(me.Document):
