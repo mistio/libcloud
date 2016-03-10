@@ -457,7 +457,7 @@ def check_if_email_arrived_with_delay(context, email_address, subject, seconds):
               % seconds
 
 
- @step(u'I should receive an email at the address "{email_address}" with subject'
+@step(u'I should receive an email at the address "{email_address}" with subject'
        u' "{subject}"')
 def check_if_email_arrived(context, email_address, subject):
     if context.mist_config.get(email_address):
