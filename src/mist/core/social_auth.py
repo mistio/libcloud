@@ -24,24 +24,12 @@ from mist.core.auth.methods import user_from_request
 log = logging.getLogger(__name__)
 
 
-def deferred_do_auth_call(request):
-    """
-    this function is used so that the name backend is not mentioned in views.py
-    with any meaning other than the one used by mist.io so that the are no
-    semantic conflicts
-    :param request:
-    :return:
-    """
-    return do_auth(backend=request.backend, redirect_name=None)
-
-
 def get_user_info(backend, details, *args, **kwargs):
     """
-    If the provider is GitHub then the method will try to fetch the verfied
+    If the provider is GitHub then the method will try to fetch the verified
     emails and build a list
     with them otherwise the list of verified emails is going to be the email
      sent by Google
-    :param backend: the backend used for authentication
     :return: a list of all the verified emails for the user
     """
     log.info('Access token is %s for provider %s' % (
@@ -67,9 +55,11 @@ def get_user_info(backend, details, *args, **kwargs):
             log.info('Could not get the emails of the github user. Error is %s'
                      % HTTPError.msg)
             verified_emails = []
-        names = str(kwargs.get('response', {}).get('name', '')).split(' ')
-        first_name = names[0]
-        last_name = names[1] if len(names) > 1 else ''
+        names = kwargs.get('response', {}).get('name')
+        if names is not None and names != 'None':
+            names = names.split(' ')
+            first_name = names[0]
+            last_name = names[1] if len(names) > 1 else ''
         company = str(kwargs.get('response', {}).get('company', ''))
         github_url = str(kwargs.get('response', {}).get('html_url', ''))
     else:

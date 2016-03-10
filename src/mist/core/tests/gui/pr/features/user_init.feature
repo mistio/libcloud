@@ -9,12 +9,27 @@ Feature: Login Scenarios
     Then I click the email button in the landing page popup
     And I enter my standard credentials for signup
     And I click the sign up button in the landing page popup
-    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration"
+    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration" within 10 seconds
+    Then I save the confirmation link and delete the email
+    Then I refresh the browser
+    Given I am not logged in to mist.core
+    When I open the signup popup
+    Then I click the email button in the landing page popup
+    And I enter my standard credentials for signup
+    And I click the sign up button in the landing page popup
+    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Confirm your registration" within 10 seconds
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Confirm your registration"
-    Then I enter my alt credentials for signup_password_set
+    Then I enter my standard credentials for signup_password_set
     And I click the submit button in the landing page popup
     And I wait for the mist.io splash page to load
     Then I logout
+    Given I am not logged in to mist.core
+    When I open the signup popup
+    Then I click the email button in the landing page popup
+    And I enter my standard credentials for signup
+    And I click the sign up button in the landing page popup
+    Then I should get an already registered error
+    Then I close the "Register" popup
 
   @forgot-password
   Scenario: Forgot password
@@ -24,7 +39,7 @@ Feature: Login Scenarios
     And I click the forgot password button in the landing page popup
     And I enter my standard credentials for password_reset_request
     And I click the reset_password_email_submit button in the landing page popup
-    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Password reset request"
+    Then I should receive an email at the address "EMAIL" with subject "[mist.io] Password reset request" within 10 seconds
     And I follow the link contained in the email sent at the address "EMAIL" with subject "[mist.io] Password reset request"
     And I enter my standard credentials for password_reset
     Then I click the reset_pass_submit button in the landing page popup
