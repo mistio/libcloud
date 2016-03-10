@@ -38,6 +38,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
+from mist.core.helpers import request_demo as request_demo_helper
 from mist.core.helpers import initiate_social_auth_login
 
 from mist.core.model import User, Promo, Plan, Cloud
@@ -759,7 +760,7 @@ def login(request):
         # check if rate limiting in place
         incidents = get_log_events(email=user.email, event_type='incident',
                                    action='login_rate_limiting',
-                                   start=time()-max_logins_period)
+                                   start=time() - max_logins_period)
         incidents = [inc for inc in incidents
                      if inc.get('ip') == ip_from_request(request)]
         if len(incidents):
@@ -888,11 +889,14 @@ def register(request):
     name = params.get('name').encode('utf-8')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
+    request_demo = params.get('request_demo')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
     if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+    if type(request_demo) != bool:
+        raise BadRequestError('Request demo must be a boolean value')
 
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
@@ -900,43 +904,82 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8')
 
+    subject = config.CONFIRMATION_EMAIL_SUBJECT
+
     try:
         user = user_from_email(email)
+
+        # if user requested a demo send notification email
+        if request_demo:
+            if not user.requested_demo:
+                sent_demo_request = request_demo_helper(user)
+            else:
+                raise ConflictError("User has already requested for a demo")
+        else:
+            sent_demo_request = False
+
+        if user.status == 'pending':
+            # if user is not confirmed yet resend the email
+            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                      user.last_name),
+                                                     config.CORE_URI,
+                                                     user.activation_key,
+                                                     ip_from_request(request),
+                                                     config.CORE_URI)
+            if send_email(subject, body, user.email):
+                return {'user_ga_id': user.get_external_id('ga')}
+            else:
+                # otherwise inform the user about what kind of problem occurred
+                if sent_demo_request:
+                    raise ServiceUnavailableError("Sent request for demo but "
+                                                  "could not send notification"
+                                                  " email to user")
+                else:
+                    raise ServiceUnavailableError("Could not send notification"
+                                                  " email user")
+        else:
+            # if user has confirmed his registration
+            if not request_demo:
+                raise ConflictError("User already registered and confirmed "
+                                    "email.")
+            else:
+                if not sent_demo_request:
+                    raise ServiceUnavailableError("Could not send notification"
+                                                  " email to request a demo")
+                else:
+                    # user is confirmed and requested a demo for the first time
+                    return {'user_ga_id': user.get_external_id('ga')}
     except UserNotFoundError:
-        user = None
-    if user and user.status != 'pending':
-        raise ConflictError("User already registered.")
+        pass
 
-    if not user:
-        # if not user, create him (if user, just resend conf email)
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
+    # if not user, create him (if user, just resend conf email)
+    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+        raise MethodNotAllowedError("Email provider is banned.")
 
-        user = User()
-        user.email = email
-        user.first_name = name[0]
-        user.last_name = name[1] if len(name) > 1 else ''
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.selected_plan = selected_plan
-        user.create()
+    user = User()
+    user.email = email
+    user.first_name = name[0]
+    user.last_name = name[1] if len(name) > 1 else ""
+    user.registration_date = time()
+    user.status = 'pending'
+    user.activation_key = get_secure_rand_token()
+    user.selected_plan = selected_plan
+    user.create()
 
-        # assign promo if applicable
-        if promo_code or token:
-            mist.core.methods.assign_promo(user, promo_code, token)
+    # assign promo if applicable
+    if promo_code or token:
+        mist.core.methods.assign_promo(user, promo_code, token)
 
-    if user.status != 'pending':
-        raise ConflictError("User already registered and confirmed email.")
+    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                              user.last_name),
+                             config.CORE_URI,
+                             user.activation_key,
+                             ip_from_request(request),
+                             config.CORE_URI)
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
+
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
@@ -1905,8 +1948,8 @@ def set_machine_tags(request):
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
-
+    tags = mist.core.methods.set_tags(
+        user, tags, resource_type='machine', **kwargs)
     return tags
 
 
@@ -1944,8 +1987,8 @@ def set_machine_tag(request):
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.methods.set_tag(user, tag, tag_value,
-                                         resource_type='machine', **kwargs)
+    response = mist.core.methods.set_tag(
+        user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
@@ -1979,9 +2022,8 @@ def delete_machine_tag(request):
     kwargs['machine_id'] = machine_id
 
     try:
-        response = mist.core.methods.delete_tag(user, tag,
-                                                resource_type='machine',
-                                                **kwargs)
+        response = mist.core.methods.delete_tag(
+            user, tag, resource_type='machine', **kwargs)
     except:
         response = True
         pass
@@ -2025,9 +2067,8 @@ def list_machines(request):
         kwargs = {}
         kwargs['cloud_id'] = cloud_id
         kwargs['machine_id'] = machine.get('id')
-        mistio_tags = mist.core.methods.list_tags(user,
-                                                  resource_type='machine',
-                                                  **kwargs)
+        mistio_tags = mist.core.methods.list_tags(
+            user, resource_type='machine', **kwargs)
         mistio_tags = [json.dumps(tag) for tag in mistio_tags]
         for tag in mistio_tags:
             machine['tags'].append(tag)
@@ -2505,7 +2546,8 @@ def open_id_login(request):
             # OpenIDAuthentication class
             return post_response_for_redirection
         except DiscoveryFailure:
-            raise InternalServerError('Could not discover open id identity server')
+            raise InternalServerError(
+                'Could not discover open id identity server')
     else:
         raise ValueError("No open id url value given")
 
