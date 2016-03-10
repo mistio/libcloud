@@ -194,5 +194,5 @@ def disconnect(strategy, entries, user_storage, *args, **kwargs):
 
 
 def load_extra_data(**kwargs):
-    import social.pipeline.social_auth.load_extra_data
-    return social.pipeline.social_auth.load_extra_data(**kwargs)
+    from social.pipeline.social_auth import load_extra_data
+    return load_extra_data(**kwargs)
