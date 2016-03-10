@@ -183,7 +183,7 @@ def user_details(*args, **kwargs):
             'github_url': kwargs.get('github_url', ''),
             'avatar_url': kwargs.get('avatar_url', ''),
             'company': kwargs.get('company', ''),
-            'verified_emails': kwargs.get('verified_emails', '')
+            'verified_emails': kwargs.get('verified_emails', [])
         })
     if provider == 'google':
         social_user.user_data.update({
