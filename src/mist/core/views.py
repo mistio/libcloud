@@ -904,16 +904,7 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8')
 
-    first_name = name[0]
-    last_name = name[1] if len(name) > 1 else ""
-
-    activation_key = get_secure_rand_token()
     subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % ((first_name + " " + last_name),
-                                             config.CORE_URI,
-                                             activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
 
     try:
         user = user_from_email(email)
@@ -929,6 +920,12 @@ def register(request):
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
+            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                      user.last_name),
+                                                     config.CORE_URI,
+                                                     user.activation_key,
+                                                     ip_from_request(request),
+                                                     config.CORE_URI)
             if send_email(subject, body, user.email):
                 return {'user_ga_id': user.get_external_id('ga')}
             else:
@@ -961,17 +958,23 @@ def register(request):
 
     user = User()
     user.email = email
-    user.first_name = first_name
-    user.last_name = last_name
+    user.first_name = name[0]
+    user.last_name = name[1] if len(name) > 1 else ""
     user.registration_date = time()
     user.status = 'pending'
-    user.activation_key = activation_key
+    user.activation_key = get_secure_rand_token()
     user.selected_plan = selected_plan
     user.create()
 
     # assign promo if applicable
     if promo_code or token:
         mist.core.methods.assign_promo(user, promo_code, token)
+
+    body = config.CONFIRMATION_EMAIL_BODY % ((first_name + " " + last_name),
+                             config.CORE_URI,
+                             user.activation_key,
+                             ip_from_request(request),
+                             config.CORE_URI)
 
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
