@@ -335,6 +335,7 @@ SOCIAL_AUTH_SETTINGS = {
         'social.backends.google.GoogleOAuth2',
         'social.backends.github.GithubOAuth2'
     ),
+    'SOCIAL_AUTH_REVOKE_TOKENS_ON_DISCONNECT': True,
 
     'SOCIAL_AUTH_PIPELINE': (
         # Get the information we can about the user and return it in a simple
