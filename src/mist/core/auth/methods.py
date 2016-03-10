@@ -2,7 +2,6 @@ import urllib
 import logging
 import random
 import string
-from time import time
 
 from mongoengine import DoesNotExist
 
