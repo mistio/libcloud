@@ -664,14 +664,14 @@ def list_plans(request):
     ]
 
 
-@view_config(route_name='home', renderer='templates/home.pt')
-@view_config(route_name='machines', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='images', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='keys', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='networks', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='scripts', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='script', request_method='GET', renderer='templates/home.pt')
-@view_config(route_name='add-script', request_method='GET', renderer='templates/home.pt')
+@view_config(route_name='home')
+@view_config(route_name='machines', request_method='GET')
+@view_config(route_name='images', request_method='GET')
+@view_config(route_name='keys', request_method='GET')
+@view_config(route_name='networks', request_method='GET')
+@view_config(route_name='scripts', request_method='GET')
+@view_config(route_name='script', request_method='GET')
+@view_config(route_name='add-script', request_method='GET')
 def home(request):
     """User visits home page.
 
