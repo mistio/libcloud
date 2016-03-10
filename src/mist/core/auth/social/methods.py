@@ -189,7 +189,7 @@ def user_details(*args, **kwargs):
 
         if kwargs.get('response', {}).get('isPlusUser', False):
             social_user.user_data.update({
-                'g_plus_id': kwargs.get('response', {}).get('id', '')
+                'g_plus_id': kwargs.get('response', {}).get('id', ''),
                 'g_plus_url': kwargs.get('response', {}).get('url', '')
             })
         social_user.user_data.update({
