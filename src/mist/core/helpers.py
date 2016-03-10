@@ -33,11 +33,17 @@ from mist.core.exceptions import *
 import mist.io.helpers
 import mist.core.user.models
 
+from social.exceptions import MissingBackend
+from pyramid.httpexceptions import HTTPNotFound, HTTPError
+from social.apps.pyramid_app.utils import load_backend, load_strategy
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 
 log = logging.getLogger(__name__)
+
+all_routes = {}
 
 
 def snake_to_camel(s):
@@ -62,12 +68,18 @@ def logging_view_decorator(func):
             request.real_view_name = func.func_name
 
         # send request to view and get response
-        response = func(context, request)
-
+        try:
+            response = func(context, request)
+        except HTTPError as e:
+            if request.path_info.startswith('/social_auth/complete'):
+                log.info("There was a bad error during SSO connection: %s, and "
+                         "request was %s" % (repr(e), request.__dict__))
+            raise e
         # check if exception occured
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
+
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests
@@ -104,6 +116,8 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
+        #if user.email == "tester.mist.io@gmail.com":
+        #    swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
@@ -236,6 +250,7 @@ def logging_view_decorator(func):
 
 def view_config(*args, **kwargs):
     """Override pyramid's view_config to log API requests and responses."""
+
     return pyramid_view_config(*args, decorator=logging_view_decorator,
                                **kwargs)
 
@@ -263,7 +278,7 @@ def user_from_email(email):
     and find user by email.
 
     """
-    
+
     return mist.core.user.models.User.objects.get(email=email)
 
 
@@ -834,13 +849,18 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     username = mail_settings.get('mail.username')
     password = mail_settings.get('mail.password')
     tls = mail_settings.get('mail.tls')
+    starttls = mail_settings.get('mail.starttls')
 
     # try 3 times to circumvent network issues
     for attempt in range(attempts):
         try:
-            server = smtplib.SMTP(host, port)
-            if tls:
+            if tls and not starttls:
+                server = smtplib.SMTP_SSL(host, port)
+            else:
+                server = smtplib.SMTP(host, port)
+            if tls and starttls:
                 server.starttls()
+            if username:
                 server.login(username, password)
             ret = server.sendmail(sender, recipients, message)
             server.quit()
@@ -1056,3 +1076,30 @@ def transform_resource_properties(params):
     else:
         return "", []
     return resource_type, args
+
+
+def initiate_social_auth_login(request):
+    from mist.core.auth.methods import user_from_request
+    backend = request.matchdict.get('backend')
+    if not backend:
+        log.info('Backend was not found in the request. Request object was '
+                 '%s', request.__dict__)
+        raise HTTPNotFound('Missing backend')
+
+    uri = request.route_url('social.auth.complete', backend=backend)
+
+    request.strategy = load_strategy(request)
+    try:
+        request.backend = load_backend(request.strategy, backend, uri)
+    except MissingBackend as e:
+        log.info("There was an exception when completing oauth2 connect "
+                 "request: %s. Request object was %s" % (repr(e),
+                                                         request.__dict__))
+        raise HTTPNotFound("Mist.io does not support oauth2 authentication "
+                           "with %s\n" % backend)
+
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
