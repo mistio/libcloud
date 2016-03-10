@@ -58,15 +58,16 @@ map(ALL_ACTIONS.update, PERMISSIONS.values())
 class Rule(me.EmbeddedDocument):
     operator = me.StringField(max_length=5, required=True,
                               choices=('ALLOW', 'DENY'))
-    action = me.StringField(max_length=20)
-    rtype = me.StringField(max_length=20)
-    rid = me.StringField(max_length=64)
-    rtags = me.DictField(null=True)
+    action = me.StringField(max_length=20, default="")
+    rtype = me.StringField(max_length=20, default="")
+    rid = me.StringField(max_length=64, default="")
+    rtags = me.DictField(null=True, default={})
 
     def clean(self):
         """Basic sanitization of fields"""
-        if self.rtags == {}:
-            self.rtags = None  # no reason to store empty dict
+        # need to store empty dict for the comfort of the frontend developer
+        # if self.rtags == {}:
+        #     self.rtags = None  # no reason to store empty dict
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time.")

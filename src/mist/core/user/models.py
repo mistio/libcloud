@@ -1,5 +1,10 @@
 """User entity model."""
+import logging
+import json
+import uuid
+
 import mongoengine as me
+
 from datetime import date
 from time import time
 from pymongo import MongoClient
@@ -11,11 +16,12 @@ import mist.core.helpers
 from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 
-from mist.core import config
-import logging
-import json
-import uuid
+import mist.core.cloud
+import mist.core.tag
 
+from mist.core import config
+from mist.core.exceptions import UserNotFoundError
+from mist.io.exceptions import MachineNotFoundError, NotFoundError
 from mist.core.rbac.models import Policy
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -290,8 +296,8 @@ class User(Owner):
         return self.email
 
     def count_mon_machines(self):
-        clouds = Cloud.objects(owner=self)
-        count = Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
+        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
         return count
 
     def set_password(self, password):
@@ -319,59 +325,6 @@ class User(Owner):
             log.info("Updating user's password.")
             self.password = new_hash
             self.save()
-        return True
-
-    def get_tags_for_resource_type(self, resource_type, **kwargs):
-        user_id = self.get_id()
-        query = {}
-        query["user_id"] = user_id
-        res_type, properties = mist.core.helpers.transform_resource_properties(kwargs)
-        if res_type:
-            properties["resource_type"] = res_type
-            query["resources__exact"] = Resource(**resource_kwargs)
-        else:
-            query["resources__resource_type__in"] = resource_type
-        tags = Tag.objects(**query)
-        clean_tags = []
-        for tag in tags:
-            if not tag.resources:
-                tag.delete()
-            else:
-                tag = tag.to_json()
-                clean_tags.append(tag)
-        return clean_tags
-
-    def get_tag(self, tag_key, resource_type, **kwargs):
-        conn = MongoClient(config.MONGO_URI)
-        db = conn['mist']
-        query_dict = {}
-        query_dict['resource_type'] = resource_type
-        query_dict['tag_id'] = tag_key
-        query_dict['email'] = self.email
-
-        for key in kwargs:
-            if key in ('cloud_id', 'machine_id'):
-                query_dict[key] = kwargs[key]
-        tags_cursor = db.tags.find(query_dict)
-        if tags_cursor.count() > 0:
-            tag = Tag(mongo_client=self._mongo_client)
-            tag.get_from_field('_id', tags_cursor[0].get('_id'))
-            return tag
-            #return Tag(tags_cursor[0], mongo_client=self._mongo_client)
-
-        return None
-
-    def remove_tags(self, resource_type, **kwargs):
-        conn = MongoClient(config.MONGO_URI)
-        db = conn['mist']
-        query_dict = {}
-        query_dict['resource_type'] = resource_type
-        query_dict['email'] = self.email
-        for key in kwargs:
-            if key in ('cloud_id', 'machine_id'):
-                query_dict[key] = kwargs[key]
-        tags_cursor = db.tags.remove(query_dict)
-
         return True
 
     def cascade_save(self, *args, **kwargs):
@@ -469,7 +422,7 @@ class Team(me.EmbeddedDocument):
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)
-    
+
     def as_dict(self):
         return json.loads(self.to_json())
 
@@ -525,11 +478,28 @@ class Organization(Owner):
                 break
 
     def as_dict(self):
+
         view = json.loads(self.to_json())
         view_id = view["_id"]
         del view["_id"]
         del view["_cls"]
+        view["id"] = view_id
+        view["members"] = []
+        for member in self.members:
+            name = ""
+            if member.first_name:
+                name = member.first_name
+            if member.last_name:
+                name += " " + member.last_name
+            if not name:
+                name = member.email
+            view["members"].append({
+                "id": member.id,
+                "name": name,
+                "email": member.email
+            })
         return view
+
     def clean(self):
         # make sure that each team's name is unique
         used = set()
@@ -549,6 +519,9 @@ class Organization(Owner):
             owners = self.teams.get(name='Owners')
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
+
+        if not self.email:
+            self.email = owners.members[0].email   # TODO org should not have an email??
 
         # make sure that owners team is not empty
         if not owners.members:
