@@ -5,6 +5,7 @@ Feature: Login Scenarios
   Scenario: Sign Up success
     Given I am not logged in to mist.core
     When I open the signup popup
+    Then I click the sign up button in the landing page popup
     Then I click the email button in the landing page popup
     And I enter my standard credentials for signup
     And I click the sign up button in the landing page popup

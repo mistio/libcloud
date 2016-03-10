@@ -30,30 +30,49 @@ def open_login_popup(context, kind):
         click_button_from_collection(context, "sign in", button_collection,
                                      error_message="Could not find sign in "
                                                    "button in the landing page")
+
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign in popup did not appear after 10 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not appear after 4 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not become clickable after "
+                                   "4 seconds")
     else:
         button_collection = context.browser.find_elements_by_class_name("btn-large")
         click_button_from_collection(context, "get started", button_collection,
                                      error_message="Could not find get started "
                                                    "button in the landing page")
 
-    try:
-        WebDriverWait(context.browser, 10).until(
-            EC.visibility_of_element_located((By.ID, popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Sign in popup did not appear after 10 seconds")
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign up popup did not appear after 10 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not appear after 4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not appear after 4 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not become clickable after "
-                               "4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not become clickable after "
+                                   "4 seconds")
     sleep(1)
 
 
