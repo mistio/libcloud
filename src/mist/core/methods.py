@@ -1756,7 +1756,7 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
     cloud_tags = {tag.key: tag.value
                   for tag in Tag.objects(resource=Cloud(id=cloud_id))}
     if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
-        return []
+        return
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
