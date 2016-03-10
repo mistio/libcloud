@@ -695,7 +695,6 @@ def home(request):
     auth_context = auth_context_from_request(request)
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
-
     org = auth_context.org.as_dict()
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
@@ -717,8 +716,8 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': org.as_dict(),
-            # 'teams': json.dumps(org['teams']),
+            'organization': json.dumps(org),
+            'teams': json.dumps(org['teams']),
             'org_create': json.dumps(True)
 
         },
@@ -1066,6 +1065,7 @@ def invite_member_to_team(request):
         raise ServiceUnavailableError("Could not send confirmation email.")
 
     auth_context.org.add_member_to_team_by_id(team_id, user)
+    team_dict = team.as_dict()
     try:
         auth_context.org.save()
     except ValidationError as e:
@@ -1073,7 +1073,7 @@ def invite_member_to_team(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Adding member with email '%s'.", user.email )
-    return team.as_dict()
+    return team_dict['members'][-1]
 
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
@@ -1208,11 +1208,10 @@ def edit_team_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    team.policy = Policy(policy_operator)
+    team.policy = Policy(operator=policy_operator)
 
     team_dict = team.as_dict()
-    operator = team_dict['policy']['operator']
-
+    edit_operator = team_dict['policy']['operator']
     try:
         auth_context.org.save()
     except ValidationError as e:
@@ -1220,7 +1219,7 @@ def edit_team_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Editing team policy operator  with name '%s'.", team.name)
-    return operator
+    return {"operator": edit_operator}
 
 
 @view_config(route_name='policy_rules', request_method='POST', renderer='json')
@@ -1292,7 +1291,7 @@ def append_rule_to_policy(request):
         rule.tags = params.get('rtags')
 
     team.policy.rules.append(rule)
-
+    team_dict = team.as_dict()
     try:
         auth_context.org.save()
     except ValidationError as e:
@@ -1300,7 +1299,7 @@ def append_rule_to_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Append new rule to team with name '%s'.", team.name)
-    return team.as_dict()
+    return {'rule': team_dict['policy']['rules'][-1]}
 
 
 @view_config(route_name='policy_rule', request_method='POST', renderer='json')
@@ -1373,7 +1372,7 @@ def insert_rule_to_policy(request):
         rule.tags = params.get('rtags')
 
     team.policy.rules.insert(index_id,rule)
-
+    team_dict = team.as_dict()
     try:
         team.save()
     except ValidationError as e:
@@ -1381,7 +1380,7 @@ def insert_rule_to_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Append new rule to team with name '%s'.", team.name)
-    return team.as_dict()   # policy  _str_
+    return {'rule': team_dict['policy']['rules'][index_id]}
 
 
 @view_config(route_name='policy_rule', request_method='PUT', renderer='json')
@@ -1460,15 +1459,15 @@ def edit_rule_to_policy(request):
         rule.tags = params.get('rtags')
 
     team.policy.rules[index_id] = rule
-
+    team_dict = team.as_dict()
     try:
         team.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Append new rule to team with name '%s'.", team.name )
-    return team.as_dict()   # policy  _str_
+    log.info("Edit ew rule to team with name '%s'.", team.name )
+    return {'rule': team_dict['policy']['rules'][index_id]}
 
 
 @view_config(route_name='policy_rule', request_method='PATCH', renderer='json')
@@ -1548,6 +1547,7 @@ def patch_rule_to_policy(request):
 
     teams_list = team.policy.rules
     teams_list.insert(pos, teams_list.pop(index_id))
+    team_dict = team.as_dict()
     try:
         team.save()
     except ValidationError as e:
@@ -1555,7 +1555,7 @@ def patch_rule_to_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Patch rule to team with name '%s'.", team.name )
-    return team.as_dict()   # policy  _str_
+    return {'rule': team_dict['policy']['rules'][pos]}
 
 
 @view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
