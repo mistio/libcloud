@@ -464,11 +464,18 @@ class Organization(Owner):
         del view["_id"]
         del view["_cls"]
         view["id"] = view_id
-        del view["members"]
+        view["members"] = []
         for member in self.members:
+            name = ""
+            if member.first_name:
+                name = member.first_name
+            if member.last_name:
+                name += " " + member.last_name
+            if not name:
+                name = member.email
             view["members"].append({
                 "id": member.id,
-                "name": member.first_name + " " + member.last_name,
+                "name": name,
                 "email": member.email
             })
         return view
