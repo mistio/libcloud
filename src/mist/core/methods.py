@@ -1303,7 +1303,7 @@ def get_stack_tags(user, stack_id):
 
 
 def get_keypair_tags(user, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
+    keypair = Keypair.objects.get(owner=user, name=keypair_id)
     keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
     keypair_tags = [{tag.key: tag.value} for tag in keypair_tags]
     return keypair_tags
