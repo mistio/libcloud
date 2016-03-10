@@ -16,7 +16,8 @@ class MistStrategy(PyramidStrategy):
     a class that overrides the PyramidStrategy and handles the integration with
      beaker session
     """
-    # REVOKE_TOKENS_ON_DISCONNECT = True
+    REVOKE_TOKENS_ON_DISCONNECT = True
+    GITHUB_REVOKE_TOKENS_ON_DISCONNECT = True
 
     def __init__(self, storage, request, tpl=None):
         super(MistStrategy, self).__init__(storage, request, tpl)
