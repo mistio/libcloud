@@ -458,11 +458,19 @@ class Organization(Owner):
                 break
 
     def as_dict(self):
+
         view = json.loads(self.to_json())
         view_id = view["_id"]
         del view["_id"]
         del view["_cls"]
         view["id"] = view_id
+        del view["members"]
+        for member in self.members:
+            view["members"].append({
+                "id": member.id,
+                "name": member.first_name + " " + member.last_name,
+                "email": member.email
+            })
         return view
 
     def clean(self):

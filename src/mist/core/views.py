@@ -717,8 +717,7 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': org.as_dict(),
-            # 'teams': json.dumps(org['teams']),
+            'organization': json.dumps(org),
             'org_create': json.dumps(True)
 
         },
@@ -1198,8 +1197,8 @@ def edit_team_policy(request):
         raise PolicyError()
 
     # Check if owner is authorized
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if team entry exists
@@ -1208,10 +1207,9 @@ def edit_team_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    team.policy = Policy(policy_operator)
-
+    team.policy = Policy(operator=policy_operator)
     team_dict = team.as_dict()
-    operator = team_dict['policy']['operator']
+    policy = team_dict['policy']
 
     try:
         auth_context.org.save()
@@ -1220,7 +1218,7 @@ def edit_team_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Editing team policy operator  with name '%s'.", team.name)
-    return operator
+    return policy
 
 
 @view_config(route_name='policy_rules', request_method='POST', renderer='json')
