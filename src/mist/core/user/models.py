@@ -149,11 +149,15 @@ class SocialAuthUser(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
-    def set_extra_data(self, extra_data=None):
+    def set_extra_data(self, extra_data=None, save=True):
         if self.extra_data is None:
             self.extra_data = extra_data
+            if save:
+                self.save()
         else:
             self.extra_data.update(extra_data)
+            if save:
+                self.save()
         return True
 
 
