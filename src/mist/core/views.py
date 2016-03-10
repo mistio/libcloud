@@ -717,8 +717,8 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': json.dumps(org),
-            'teams': json.dumps(org['teams']),
+            'organization': org.as_dict(),
+            # 'teams': json.dumps(org['teams']),
             'org_create': json.dumps(True)
 
         },
@@ -733,6 +733,20 @@ def create_organization(request):
     :param request:name
     :param request:description
     :return:
+    """
+
+    """
+    Create organization.
+    The user creating it will be assigned to the
+    owners team. For now owner has only org
+    ---
+    name:
+      description: The new org  name (id)
+      type: string
+      required: true
+    description:
+      description: The new org description
+      type: string
     """
 
     auth_context = auth_context_from_request(request)
@@ -764,7 +778,15 @@ def create_organization(request):
 
 @view_config(route_name='org_info', request_method='GET', renderer='json')
 def show_organization(request):
-
+    """
+    Show organization.
+    Details of org.
+    ---
+    org_id:
+      description: The org id
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
@@ -779,9 +801,16 @@ def show_organization(request):
 @view_config(route_name='teams', request_method='POST', renderer='json')
 def add_team(request):
     """
-    :param request: name
-    :param request: description
-    :return: team
+    Create new team.
+    Append it at org's teams list
+    ---
+    name:
+      description: The new team name
+      type: string
+      required: true
+    description:
+      description: The new team description
+      type: string
     """
 
     log.info("Adding team")
@@ -791,7 +820,7 @@ def add_team(request):
 
     params = params_from_request(request)
     name = params.get('name')
-    description = params.get('description')
+    description = params.get('description', '')
 
     if not name:
         raise RequiredParameterMissingError()
@@ -817,6 +846,17 @@ def add_team(request):
 
 @view_config(route_name='team', request_method='GET', renderer='json')
 def show_team(request):
+    """
+    Show team.
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+    """
 
     auth_context = auth_context_from_request(request)
 
@@ -838,6 +878,14 @@ def show_team(request):
 
 @view_config(route_name='teams', request_method='GET', renderer='json')
 def list_teams(request):
+    """
+    List teams of an org.
+    ---
+    org_id:
+      description: The teams' org id
+      type: string
+      required: true
+    """
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
@@ -854,8 +902,15 @@ def list_teams(request):
 def edit_team(request):
     """
     Edit a team entry in the db
-    :param request:
-    :return:
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
     """
 
     auth_context = auth_context_from_request(request)
@@ -864,7 +919,7 @@ def edit_team(request):
 
     params = params_from_request(request)
     name = params.get('new_name')
-    description = params.get('new_description')
+    description = params.get('new_description','')
 
     if not name:
         raise RequiredParameterMissingError()
@@ -879,7 +934,6 @@ def edit_team(request):
         team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
-
 
     team.name = name
     team.description = description
@@ -896,7 +950,18 @@ def edit_team(request):
 
 @view_config(route_name='team', request_method='DELETE', renderer='json')
 def delete_team(request):
-
+    """
+    Delete a team entry in the db
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    """
     auth_context = mist.core.auth.methods.auth_context_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -925,15 +990,29 @@ def delete_team(request):
 
 @view_config(route_name='team_members', request_method='POST', renderer='json')
 def invite_member_to_team(request):
-    # Add member to team
-    # if user-member exists ,forbidden
-    # else implement register_view
-    # params: user_id
-    # Implies add member to org
-    #
+    """
+    Invite a member to team.
+    Implies add member to org
+    It means add member to team. If user member exists - forbidden.
+    Otherwise implement views.register function.
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    email:
+      description: The user member email
+      type: string
+      required: true
+    """
+
     # TODO in the near future
     # user_id =params.get('user_id')
-    # user_id = request.matchdict('user_id')
+    # user_id = request.matchdict['user_id']
 
     auth_context = auth_context_from_request(request)
 
@@ -999,7 +1078,23 @@ def invite_member_to_team(request):
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
-
+    """
+    Delete a team's member entry from the db
+    It means remove member from list and save org
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    user_id:
+      description: The user's id
+      type: string
+      required: true
+    """
     auth_context = auth_context_from_request(request)
 
     # params = params_from_request(request)
@@ -1021,8 +1116,8 @@ def delete_member_from_team(request):
         raise TeamNotFound()
 
     # check_if_user_Id exists as member of a team
-    user =User(id=user_id)
-    if not user in team:
+    user = User(id=user_id)
+    if user not in team:
         raise MemberNotFound()
 
     auth_context.org.remove_member_from_team(team_id, user)
@@ -1038,6 +1133,18 @@ def delete_member_from_team(request):
 
 @view_config(route_name='team_policy', request_method='GET', renderer='json')
 def list_team_policy(request):
+    """
+    List team's policy
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    """
 
     auth_context = auth_context_from_request(request)
 
@@ -1055,21 +1162,33 @@ def list_team_policy(request):
         raise TeamNotFound()
 
     team_dict = team.as_dict()
-    for k,v in team_dict.iteritems():
-        if k=='policy':
-            policy = v
+    policy = team_dict['policy']
 
     return policy
 
 
 @view_config(route_name='team_policy', request_method='POST', renderer='json')
 def edit_team_policy(request):
-    # Edit team policy
-    # operator (aka default rule)
+    """
+    Edit team policy
+    operator (aka default rule)
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    policy_operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    """
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1091,6 +1210,9 @@ def edit_team_policy(request):
 
     team.policy = Policy(policy_operator)
 
+    team_dict = team.as_dict()
+    operator = team_dict['policy']['operator']
+
     try:
         auth_context.org.save()
     except ValidationError as e:
@@ -1098,11 +1220,41 @@ def edit_team_policy(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Editing team policy operator  with name '%s'.", team.name)
-    return team.as_dict()
+    return operator
 
 
 @view_config(route_name='policy_rules', request_method='POST', renderer='json')
 def append_rule_to_policy(request):
+    """
+    Add rule to policy rules
+    It means append it at the policy rules list
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
@@ -1111,8 +1263,8 @@ def append_rule_to_policy(request):
     team_id = request.matchdict['team_id']
 
     operator = params.get('operator')
-    action = params.get('action')
-    rtype = params.get('rtype')
+    action = params.get('action','')
+    rtype = params.get('rtype','')
 
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner()
@@ -1153,18 +1305,46 @@ def append_rule_to_policy(request):
 
 @view_config(route_name='policy_rule', request_method='POST', renderer='json')
 def insert_rule_to_policy(request):
-
+    """
+    Insert rule to policy rules
+    It means insert it at the policy rules list by index id
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
     index_id = int(request.matchdict['index_id'])
-
-
-    # operator = params.get('operator')
-    # action = params.get('action')
-    # rtype = params.get('rtype')
 
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
@@ -1206,19 +1386,47 @@ def insert_rule_to_policy(request):
 
 @view_config(route_name='policy_rule', request_method='PUT', renderer='json')
 def edit_rule_to_policy(request):
-    # Edit/replace rule
+    """
+    Edit/replace rule to policy rules
+    It means insert it at the policy rules list by index id
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
     index_id = int(request.matchdict['index_id'])
-
-    # operator = params.get('operator')
-    # action = params.get('action')
-    # rtype = params.get('rtype')
 
     if auth_context.org.id != org_id:
         raise OrganizationAuthorizationFailure()
@@ -1226,25 +1434,21 @@ def edit_rule_to_policy(request):
     if auth_context.org is None or not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
 
-    # Check if entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
+    # Check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
 
     # Check if entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
     rule = Rule()
-    # try:
-    #     rule.operator = params.get('operator')
-    # except ValidationError:
-    #     raise PolicyError()
-    rule.operator = params.get('operator')
 
+    if params.get('operator'):
+        rule.operator = params.get('operator')
     if params.get('action'):
         rule.action = params.get('action')
     if params.get('rtype'):
@@ -1269,14 +1473,44 @@ def edit_rule_to_policy(request):
 
 @view_config(route_name='policy_rule', request_method='PATCH', renderer='json')
 def patch_rule_to_policy(request):
-    # Patch rule
-    # Like edit rule with the following differences:
-    # 1)not all fields need to be specified, only the ones being modified
-    # 2) extra field pos is supported to move the rule up or down the list
+    """
+     Patch rule
+     Like edit rule with the following differences:
+     1)not all fields need to be specified, only the ones being modified
+     2) extra field pos is supported to move the rule up or down the list
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1284,6 +1518,7 @@ def patch_rule_to_policy(request):
 
     pos = int(params.get('pos'))
 
+    # check if user is authorized
     if auth_context.org.id != org_id:
         raise OrganizationAuthorizationFailure()
 
@@ -1292,23 +1527,13 @@ def patch_rule_to_policy(request):
 
     # Check if entry exists
     try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
-
-    # Check if entry exists
-    try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
     rule = Rule()
-    # try:
-    #     rule.operator = params.get('operator')
-    # except ValidationError:
-    #     raise PolicyError()
-    rule.operator = params.get('operator')
-
+    if params.get('operator'):
+        rule.operator = params.get('operator')
     if params.get('action'):
         rule.action = params.get('action')
     if params.get('rtype'):
@@ -1335,34 +1560,42 @@ def patch_rule_to_policy(request):
 
 @view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
 def delete_rule_from_policy(request):
-    # *** Rules are 0 indexed ***
+
+    """
+    Delete rule
+    It means pop it from the list and save team
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    """
 
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
-    owner = auth_context.owner
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
     index_id = int(request.matchdict['index_id'])
 
-    # operator = params.get('operator')
-    # action = params.get('action')
-    # rtype = params.get('rtype')
-
+    # Check if user is authorized
     if auth_context.org.id != org_id:
         raise OrganizationAuthorizationFailure()
 
     if auth_context.org is None or not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
-    # Check if entry exists
-    try:
-        org = Organization.objects.get(id=org_id)
-    except DoesNotExist:
-        raise OrganizationNotFound()
 
     # Check if entry exists
     try:
-        team = org.get_team_by_id(team_id)
+        team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
         raise TeamNotFound()
 
