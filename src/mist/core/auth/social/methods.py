@@ -180,9 +180,9 @@ def user_details(*args, **kwargs):
     provider = fix_unicode_or_none(backend.name)
     if provider == 'github':
         social_user.user_data.update({
-            'github_url': kwargs.get('github_url', ''),
-            'avatar_url': kwargs.get('avatar_url', ''),
-            'company': kwargs.get('company', ''),
+            'github_url': kwargs.get('response', {}).get('github_url', ''),
+            'avatar_url': kwargs.get('response', {}).get('avatar_url', ''),
+            'company': kwargs.get('response', {}).get('company', ''),
             'verified_emails': kwargs.get('verified_emails', [])
         })
     if provider == 'google':
