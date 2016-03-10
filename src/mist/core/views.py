@@ -699,7 +699,9 @@ def home(request):
     auth_context = auth_context_from_request(request)
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
-    org = auth_context.org.as_dict()
+    org = auth_context.org
+    if org is not None:
+        org = org.as_dict()
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
