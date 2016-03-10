@@ -8,6 +8,8 @@ from bson.dbref import DBRef
 
 import mist.core.helpers
 
+from social.apps.pyramid_app.utils import load_backend
+
 from mist.core import config
 import logging
 import json
@@ -159,6 +161,11 @@ class SocialAuthUser(me.Document):
             if save:
                 self.save()
         return True
+
+    def get_backend(self, strategy):
+        if self.provider is None or self.provider == '':
+            raise ValueError('Provider has not been set')
+        return load_backend(strategy, self.provider, '/')
 
 
 class Owner(me.Document):
