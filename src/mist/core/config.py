@@ -388,8 +388,7 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Populate the extra_data field in the social record with the values
         # specified by settings (and the default ones like access_token, etc).
-        # , 'social.pipeline.social_auth.load_extra_data'
-        , 'mist.core.auth.social.methods.load_extra_data'
+        , 'social.pipeline.social_auth.load_extra_data'
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'

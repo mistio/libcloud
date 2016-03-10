@@ -191,8 +191,3 @@ def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
 
 def disconnect(strategy, entries, user_storage, *args, **kwargs):
     pass
-
-
-def load_extra_data(**kwargs):
-    from social.pipeline.social_auth import load_extra_data
-    return load_extra_data(**kwargs)
