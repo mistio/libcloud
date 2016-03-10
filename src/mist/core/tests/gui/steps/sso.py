@@ -54,14 +54,28 @@ def do_google_login(context):
     accordingly
     """
     if not i_am_in_homepage(context):
-        context.execute_steps(u'''
-            Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
-            And I press the button with id "next"
-            Then I input my "GOOGLE_TEST_PASSWORD" in the field with id "Passwd"
-            And I press the button with id "signIn"
-            And I wait for 5 seconds
-            Then I wait for the mist.io splash page to load
-        ''')
+        try:
+            context.browser.find_element_by_id("Passwd")
+            passwd_field = True
+        except:
+            passwd_field = False
+        if not passwd_field:
+            context.execute_steps(u'''
+                Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
+                And I press the button with id "next"
+                Then I input my "GOOGLE_TEST_PASSWORD" in the field with id "Passwd"
+                And I press the button with id "signIn"
+                And I wait for 5 seconds
+                Then I wait for the mist.io splash page to load
+            ''')
+        else:
+            context.execute_steps(u'''
+                Then I input my "GOOGLE_TEST_EMAIL" in the field with id "Email"
+                Then I input my "GOOGLE_TEST_PASSWORD" in the field with id "Passwd"
+                And I press the button with id "signIn"
+                And I wait for 5 seconds
+                Then I wait for the mist.io splash page to load
+            ''')
     else:
         context.execute_steps(u'''
             Then I wait for 5 seconds
