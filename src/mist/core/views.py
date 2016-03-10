@@ -808,6 +808,7 @@ def show_organization(request):
       required: true
       type: string
     """
+    raise ForbiddenError("The proper request is /org")
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
