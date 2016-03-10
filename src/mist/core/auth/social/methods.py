@@ -17,6 +17,9 @@ from social.exceptions import AuthException
 from social.exceptions import NotAllowedToDisconnect
 from social.exceptions import MissingBackend
 
+from social.backends.google import GoogleOAuth2
+from social.backends.github import GithubOAuth2
+
 import logging
 
 log = logging.getLogger(__name__)
@@ -42,7 +45,7 @@ def get_user_info(backend, details, *args, **kwargs):
              'provider %s' % (kwargs['response']['access_token'], provider))
 
     return_dict = {}
-    if provider == 'github':
+    if backend.name == GithubOAuth2.name:
         access_token = kwargs['response']['access_token']
         try:
             # first get all of the user's emails
@@ -72,7 +75,7 @@ def get_user_info(backend, details, *args, **kwargs):
             'first_name': names[0],
             'last_name': names[1] if len(names) > 1 else '',
         })
-    elif provider == 'google-oauth2':
+    elif backend.name == GoogleOAuth2.name:
         # Authenticating via google means that the user's email is verified
         if 'email' not in details:
             raise AuthForbidden("No email returned by the provider")
@@ -177,16 +180,14 @@ def user_details(*args, **kwargs):
     log.info("Updating user details if there are any to be updated %s" % kwargs.keys())
     social_user = kwargs['social']
     backend = kwargs['backend']
-    provider = fix_unicode_or_none(backend.name)
-    if provider == 'github':
+    if backend.name == GithubOAuth2.name:
         social_user.user_data.update({
             'github_url': kwargs.get('response', {}).get('html_url', ''),
             'avatar_url': kwargs.get('response', {}).get('avatar_url', ''),
             'company': kwargs.get('response', {}).get('company', ''),
             'verified_emails': kwargs.get('verified_emails', [])
         })
-    if provider == 'google':
-
+    elif backend.name == GoogleOAuth2.name:
         if kwargs.get('response', {}).get('isPlusUser', False):
             social_user.user_data.update({
                 'g_plus_id': kwargs.get('response', {}).get('id', ''),
