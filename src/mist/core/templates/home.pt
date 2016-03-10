@@ -126,9 +126,6 @@
                             <img src="core/images/providers/nephoscale.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
-                            <img src="core/images/providers/hp.png">
-                        </div>
-                        <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/indonesian.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
@@ -137,7 +134,7 @@
                         <div class="col s6 m4 l4 center provider-icon">
                             <img src="core/images/providers/vultr.png">
                         </div>
-                        <div class="col s6 m4 l4 center provider-icon">
+                        <div class="col s6 offset-m2 offset-l2 m4 l4 center provider-icon">
                             <img src="core/images/providers/vmware-vsphere.png">
                         </div>
                         <div class="col s6 m4 l4 center provider-icon">
