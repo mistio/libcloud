@@ -132,6 +132,8 @@ class SocialAuthUser(me.Document):
     access_token = me.StringField()
     logged_in = me.BooleanField()
 
+    user_data = me.DictField()
+
     extra_data = me.DictField()
 
     def get_user(self):

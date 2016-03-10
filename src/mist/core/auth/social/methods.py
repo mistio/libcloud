@@ -68,13 +68,10 @@ def get_user_info(backend, details, *args, **kwargs):
         return_dict.update({'verified_emails': verified_emails})
         names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
             ' ', 1)
-        company = fix_unicode_or_none(kwargs['response'].get('company', ''))
-        github_url = fix_unicode_or_none(kwargs['response'].get('html_url', ''))
-        return_dict.update({'first_name': names[0],
-                            'last_name': names[1] if len(names) > 1 else '',
-                            'company': company,
-                            'github_url': github_url
-                            })
+        return_dict.update({
+            'first_name': names[0],
+            'last_name': names[1] if len(names) > 1 else '',
+        })
     elif provider == 'google-oauth2':
         # Authenticating via google means that the user's email is verified
         if 'email' not in details:
@@ -85,13 +82,10 @@ def get_user_info(backend, details, *args, **kwargs):
         first_name = fix_unicode_or_none(first_name)
         last_name = kwargs['response'].get('name', {}).get('familyName', '')
         last_name = fix_unicode_or_none(last_name)
-        g_plus_url = fix_unicode_or_none(kwargs['response'].get('url', ''))
         return_dict.update({
             'verified_emails': verified_emails,
             'first_name': first_name,
             'last_name': last_name,
-            'company': '',
-            'g_plus_url': g_plus_url
         })
     else:
         raise MissingBackend('The provider %s is not supported by '
@@ -180,7 +174,21 @@ def monadic_login_user(request):
 
 
 def user_details(*args, **kwargs):
-    pass
+    log.info("Updating user details if there are any to be updated %s" % kwargs.keys())
+    social_user = kwargs['social']
+    backend = kwargs['backend']
+    provider = fix_unicode_or_none(backend.name)
+    if provider == 'github':
+        social_user.user_data.update({
+            'github_url': kwargs.get('github_url', ''),
+            'avatar_url': kwargs.get('avatar_url', ''),
+            'company': kwargs.get('company', ''),
+            'verified_emails': kwargs.get('verified_emails', '')
+        })
+    if provider == 'google':
+        social_user.user_data.update({
+            'g_plus_url': kwargs.get('g_plus_url', '')
+        })
 
 
 def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
