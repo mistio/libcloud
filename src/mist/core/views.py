@@ -970,7 +970,8 @@ def register(request):
     if promo_code or token:
         mist.core.methods.assign_promo(user, promo_code, token)
 
-    body = config.CONFIRMATION_EMAIL_BODY % ((first_name + " " + last_name),
+    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                              user.last_name),
                              config.CORE_URI,
                              user.activation_key,
                              ip_from_request(request),
