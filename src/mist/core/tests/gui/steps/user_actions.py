@@ -458,13 +458,14 @@ def check_if_email_arrived_with_delay(context, email_address, subject, seconds):
 
 
 @step(u'I should receive an email at the address "{email_address}" with subject'
-       u' "{subject}"')
+      u' "{subject}"')
 def check_if_email_arrived(context, email_address, subject):
     if context.mist_config.get(email_address):
         email_address = context.mist_config.get(email_address)
     if context.mist_config.get(subject):
         subject = context.mist_config.get(subject)
     context.execute_steps(u'Then I should receive an email at "%s" with subject'
+                          u' "%s"'% (email_address, subject))
 
 
 @step(u'I follow the link contained in the email sent at the address '
