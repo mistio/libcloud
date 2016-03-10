@@ -392,6 +392,7 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
+        , 'mist.core.auth.social.methods.user_details'
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
@@ -405,6 +406,9 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Revoke any access_token when possible.
         , 'social.pipeline.disconnect.revoke_tokens'
+
+        # Do whatever final actions are needed
+        , 'mist.core.auth.social.methods.finalize_disconnect'
 
     )
 

@@ -157,6 +157,9 @@ def monadic_login_user(request):
         user.user_agent = request.user_agent
         user.save()
 
+        social_user.logged_in = True
+        social_user.save()
+
         if backend.name != "google-oauth2":
             authentication_provider = backend.name
         else:
@@ -176,6 +179,10 @@ def monadic_login_user(request):
     return login_user
 
 
+def user_details(*args, **kwargs):
+    pass
+
+
 def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
     """Disconnect the social account for the given user"""
     log.info('Social auth library asked to disconnect user with association '
@@ -189,5 +196,6 @@ def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
         raise NotAllowedToDisconnect('User has no session associated with him')
 
 
-def disconnect(strategy, entries, user_storage, *args, **kwargs):
-    pass
+def finalize_disconnect(social_user, *args, **kwargs):
+    social_user.logged_in = False
+    social_user.save()
