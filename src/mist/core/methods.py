@@ -1256,6 +1256,7 @@ def list_tags(user, key=None, resource_type=None):
     tags = tags.as_pymongo()
     return tags
 
+
 def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
     "List tag resources"
     # check deprecated tagging system
@@ -1281,8 +1282,12 @@ def get_cloud_tags(user, cloud_id):
     return cloud_tags
 
 
-def get_script_tags(user, script_id):
+def get_script_tags(user, script_id, script=None):
     script = Script.objects.get(owner=user, id=script_id)
+    return get_script_tags_no_query(user, script)
+
+
+def get_script_tags_no_query(user, script):
     script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
     script_tags = [{tag.key: tag.value} for tag in script_tags]
     return script_tags

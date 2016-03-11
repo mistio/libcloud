@@ -2059,7 +2059,6 @@ def set_password(request):
         return render_to_response('json', ret, request)
     else:
         raise BadRequestError("Invalid HTTP method")
-    return OK
 
 
 @view_config(route_name='api_v1_monitoring', request_method='GET', renderer='json')
@@ -3065,11 +3064,21 @@ def show_script(request):
     """
     script_id = request.matchdict['script_id']
     auth_context = auth_context_from_request(request)
-    script_tags = mist.core.methods.get_script_tags(auth_context.owner, script_id)
+
+    if not script_id:
+        raise RequiredParameterMissingError('No script id provided')
+
+    try:
+        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script id not found')
+
+    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
+                                                             script)
+
     if not auth_context.has_perm('script', 'read', script_id, script_tags):
         raise UnauthorizedError()
 
-    script = Script.objects.get(owner=auth_context.owner, id=script_id)
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
         'job', auth_context.owner.email, script_id=script_id
@@ -3203,7 +3212,6 @@ def edit_script(request):
     if isinstance(new_description, basestring):
         ret['new_description'] = new_description
     return ret
-
 
 
 @view_config(route_name='api_v1_script', request_method='POST', renderer='json')
@@ -3725,6 +3733,7 @@ def list_tag_resources(request):
 
 #     return tags
 
+
 @view_config(route_name='tag', request_method='DELETE', renderer='json')
 def untag_resources(request):
     user = user_from_request(request)
@@ -3768,8 +3777,6 @@ def tag_resources(request):
 
     return mist.core.methods.tag_resources(user, key, value,
                                            normalized_resources)
-
-
 
 
 @view_config(route_name='cloud_tags', request_method='GET', renderer='json')
@@ -3843,7 +3850,6 @@ def get_machine_tags(request):
     machine_id = request.matchdict["machine_id"]
     cloud_id = request.params.get("cloud_id")
     return mist.core.methods.get_machine_tags(user, cloud_id, machine_id)
-
 
 
 @view_config(route_name='script_tags', request_method='POST', renderer='json')
@@ -4076,7 +4082,8 @@ def delete_stack_tag(request):
                                               stack_id)
 
 
-@view_config(route_name='api_v1_machine_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_machine_tag', request_method='DELETE',
+             renderer='json')
 @view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
 def delete_machine_tag(request):
     """
@@ -4122,6 +4129,7 @@ def swagger_view(request):
     return FileResponse(spec, request=request)
 
 
-@view_config(route_name='swaggerui', request_method='GET', renderer='templates/swaggerui.pt')
+@view_config(route_name='swaggerui', request_method='GET',
+             renderer='templates/swaggerui.pt')
 def swaggerui(request):
     return {}
