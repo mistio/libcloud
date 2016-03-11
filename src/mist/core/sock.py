@@ -9,7 +9,6 @@ from mist.io.amqp_tornado import Consumer
 
 from mist.core import config
 from mist.core.helpers import log_event, get_log_events, get_stories
-from mist.core.helpers import subscribe_log_events
 
 import mist.io.sock
 
@@ -29,6 +28,7 @@ class MainConnection(mist.io.sock.MainConnection):
                            'user_agent': user_agent,
                            'session_id': self.session_id,
                            'email': self.user.email,
+                           'owner_id': self.auth_context.owner.id,
                            'event_type': 'session'}
         log_event(action='connect', **self.log_kwargs)
 
