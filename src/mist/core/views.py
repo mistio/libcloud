@@ -3100,8 +3100,18 @@ def delete_script(request):
     """
     script_id = request.matchdict['script_id']
     auth_context = auth_context_from_request(request)
-    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
-                                                    script_id)
+
+    if not script_id:
+        raise RequiredParameterMissingError('No script id provided')
+
+    try:
+        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script id not found')
+
+    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
+                                                             script)
+
     if not auth_context.has_perm('script', 'remove', script_id, script_tags):
         raise UnauthorizedError()
 
