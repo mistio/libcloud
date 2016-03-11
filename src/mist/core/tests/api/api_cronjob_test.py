@@ -30,6 +30,7 @@ def test_003_check_add_cronjob_entry(pretty_print,
     print "\n>>> POSTing /cronjobs to add a chronjob without name"
     entry = {"every": 5, "period": "minutes"}
 
+
     response = mist_core.add_cronjob_entry(user=email,
                                            name='',
                                            script_id=random_bash_script[
@@ -302,7 +303,7 @@ def test_014_check_edit_cronjob_entry(pretty_print, mist_core,
                                       email,
                                       expired,
                                       valid_api_token):
-    print "\n>>>  PUTing /cronjobs to edit a chronjob, with wrong scronjob" \
+    print "\n>>>  PUTing /cronjobs to edit a chronjob, with wrong cronjob" \
           " entry"
     entry = {'minute': '*/10/of bla', 'hour': '*/11'}
 
@@ -411,7 +412,7 @@ def test_018_check_edit_cronjob_entry(pretty_print, mist_core,
                                             cronjob_entry=expires,
                                             cronjob_id=cronjob_id,
                                             api_token=valid_api_token).put()
-    assert_response_ok(response)
+    assert_response_bad_request(response)
     print "Success!!!"
 
 
@@ -422,13 +423,12 @@ def test_019_check_show_cronjob_entry(pretty_print, mist_core,
         cronjob_id=cache.get('cronjob/cronjob_id_interval', ''),
         api_token=valid_api_token).get()
     assert_response_ok(response)
-    print response.content
     print "Success!!!!"
 
 
 def test_020_check_delete_cronjob_entry(pretty_print, mist_core,
                                         cache, valid_api_token):
-    print "\n>>>  DELETEing /clouds to delete a cloud with correct _id"
+    print "\n>>>  DELETEing /cronjobs to delete a cronjob with correct _id"
 
     response = mist_core.delete_cronjob(
         cronjob_id=cache.get('cronjob/cronjob_id_interval', ''),
@@ -449,9 +449,12 @@ def test_020_check_delete_cronjob_entry(pretty_print, mist_core,
         api_token=valid_api_token).delete()
     assert_response_ok(response)
 
-    response = mist_core.delete_cronjob(
-        cronjob_id=cache.get('cronjob/cronjob_id_action', ''),
+    response = mist_core.delete_cronjob(cronjob_id=
+    cache.get(
+        'cronjob/cronjob_id_action',
+        ''),
         api_token=valid_api_token).delete()
     assert_response_ok(response)
+
 
     print "Success!!!!"
