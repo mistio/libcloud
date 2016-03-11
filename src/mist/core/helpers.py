@@ -80,7 +80,6 @@ def logging_view_decorator(func):
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
 
-
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests
             # that didn't raise exceptions)
@@ -116,17 +115,19 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
-        #if user.email == "tester.mist.io@gmail.com":
         #    swagIt(request,response,func)
         if user is not None:
             log_dict['email'] = user.email
             sudoer = session.get_user()
             if sudoer != user:
                 log_dict['sudoer'] = sudoer.email
+            org = mist.core.user.models.Organization.objects(members=user).first()
+            if org:
+                log_dict['owner_id'] = org.id
+            else:
+                log_dict['owner_id'] = user.id
         else:
             log_dict['email'] = None
-        org = mist.core.user.models.Organization.objects(members=user).first()
-        log_dict['owner_id'] = org.id if org else user.id
 
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
