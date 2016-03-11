@@ -1255,9 +1255,9 @@ def set_tags(user, tags, resource_type, **kwargs):
     for tag in tags:
         # set in the db
         for tag_key, tag_value in tag.items():
-            if type(tag_key) ==  unicode:
+            if type(tag_key) == unicode:
                 tag_key = tag_key.encode('utf-8')
-            if type(tag_value) ==  unicode:
+            if type(tag_value) == unicode:
                 tag_value = tag_value.encode('utf-8')
             try:
                 set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
@@ -1508,10 +1508,15 @@ def add_cronjob_entry(user, params):
     if name is None or name == '':
         raise RequiredParameterMissingError('name')
 
-    script_id = params.get('script_id')
+    script_id = params.get('script_id','')
     if script_id:
         if script_id not in user.script_ids:
             raise BadRequestError("Script id is not one of user's scripts")
+
+    action = params.get('action','')
+
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
 
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
@@ -1601,10 +1606,20 @@ def edit_cronjob_entry(user, cronjob_id, params):
     if ptask.user != user.email:
         raise PeriodicTaskAuthorizationFailure()
 
-    script_id = params.get('script_id')
+    script_id = params.get('script_id','')
     if script_id:
         if script_id not in user.script_ids:
             raise BadRequestError("Script id is not one of user's scripts")
+
+    action = params.get('action','')
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
+
+    #check what the user previous has, script or action
+    if ptask.script_id and params.get('action'):
+        raise BadRequestError("You cannot change from script to action")
+    if ptask.action and script_id:
+        raise BadRequestError("You cannot change from action to script")
 
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
@@ -1671,6 +1686,7 @@ def edit_cronjob_entry(user, cronjob_id, params):
         interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
                                                     'every': delta.seconds})
         pt_args.update({'interval': interval,
+                        'crontab': None,
                         'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
                         })
 
