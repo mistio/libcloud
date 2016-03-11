@@ -1282,7 +1282,7 @@ def get_cloud_tags(user, cloud_id):
     return cloud_tags
 
 
-def get_script_tags(user, script_id, script=None):
+def get_script_tags(user, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     return get_script_tags_no_query(user, script)
 
