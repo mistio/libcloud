@@ -69,10 +69,8 @@ def user_with_empty_password(request):
 @pytest.fixture(scope='module')
 def valid_api_token(request):
     _mist_core = mist_core()
-    # _email = email()
-    # _password = password1()
-    _email = "billakos@mist.io"
-    _password = "billyjean"
+    _email = email()
+    _password = password1()
     response = _mist_core.check_auth(email=_email, password=_password).post()
     assert response.status_code == requests.codes.ok, response.content
     assert response.json().get('token', None) is not None
