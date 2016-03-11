@@ -1789,7 +1789,5 @@ def filter_list_scripts(auth_context, scripts=None):
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
         if not auth_context.has_perm('script', 'read', script_id, tags):
-            import ipdb
-            ipdb.set_trace()
-            scripts.pop(i)
+            scripts.pop()
     return scripts
