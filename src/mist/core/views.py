@@ -3597,11 +3597,6 @@ def create_token(request):
     new_api_token.user_agent = request.user_agent
     new_api_token.save()
 
-    # this is done to ensure that after the function is finished the event
-    # will be logged correctly
-    # if not session.get_user():
-    #     request.environ['session'] = new_api_token
-
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
     token_view['token'] = new_api_token.token
