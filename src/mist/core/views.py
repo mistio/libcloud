@@ -697,12 +697,8 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
-    auth_context = auth_context_from_request(request)
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
-    org = auth_context.org
-    if org is not None:
-        org = org.as_dict()
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -723,7 +719,6 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': json.dumps(org),
             'org_create': json.dumps(True)
 
         },
@@ -777,8 +772,30 @@ def create_organization(request):
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
-         raise OrganizationOperationError()
+        raise OrganizationOperationError()
     return org.as_dict()
+
+
+@view_config(route_name='org', request_method='GET', renderer='json')
+def show_user_organization(request):
+    """
+    Show user's organization.
+    Details of org.
+    ---
+    """
+    auth_context = auth_context_from_request(request)
+    org_dict = {}
+    members = []
+    if auth_context.org:
+        org_dict = auth_context.org.as_dict()
+        if not auth_context.is_owner():
+            i = 0
+            for team in auth_context.org.teams:
+                if auth_context.user not in team.members:
+                    org_dict["teams"].pop(i)
+                    i -= 1
+                i += 1
+    return org_dict    # TODO exclude _cls
 
 
 @view_config(route_name='org_info', request_method='GET', renderer='json')
@@ -792,6 +809,7 @@ def show_organization(request):
       required: true
       type: string
     """
+    raise ForbiddenError("The proper request is /org")
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
