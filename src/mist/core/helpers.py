@@ -67,7 +67,7 @@ def logging_view_decorator(func):
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
 
-        # send request to view and get response
+        # check if exception occurred
         try:
             response = func(context, request)
         except HTTPError as e:
@@ -79,7 +79,6 @@ def logging_view_decorator(func):
         exc_flag = (config.LOG_EXCEPTIONS and
                     isinstance(context, Exception) and
                     not isinstance(context, MistError))
-
 
         if request.method in ('GET', 'HEAD') and not exc_flag:
             # only continue to log non GET/HEAD requests

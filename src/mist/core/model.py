@@ -10,7 +10,7 @@ as class methods.
 """
 
 from time import time
-from datetime import date
+from datetime import date, datetime
 from bson.objectid import ObjectId
 
 from pymongo import MongoClient
@@ -23,15 +23,24 @@ from mist.io.dal import ListField, DictField
 from mist.io.dal import OODict, FieldsList, make_field
 from mist.core.dal import FieldsDict  # escapes mongo dots
 from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
+
+from mongoengine import ObjectIdField, StringField, BooleanField, DateTimeField, EmbeddedDocumentField, ValidationError, MapField
+from mongoengine import ListField as LField
+from celerybeatmongo.models import PeriodicTask
+import json
+
 from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import SocialAuthUserNotFound
 from mist.io.model import Keypair
 
+
+
 import mist.io.model
 import mist.core.helpers
 from mist.core import config
+from mist.core.cronjobs.models import UserPeriodicTask   #don't delete this
 
 import logging
 

@@ -417,6 +417,7 @@ module.exports = function(grunt) {
         'symlink:common',
         'symlink:multiplex',
         'symlink:yamljs',
+        'symlink:swagger',
         'cssmin',
         'uglify:dist',
         'concat:js',

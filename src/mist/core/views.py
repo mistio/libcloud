@@ -1,19 +1,19 @@
 import os
 import json
+import copy
 import urllib
 import traceback
-import copy
+
 from time import time
-from datetime import date
+from datetime import date, timedelta, datetime
 
 import stripe
+from stripe.error import StripeError
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
-
-from stripe.error import StripeError
 
 from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
@@ -29,7 +29,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
@@ -71,6 +70,9 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
+from mongoengine import connect
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -2403,6 +2405,172 @@ def run_script(request):
         params['cloud_id'], params['machine_id'], params.get('params', '')
     )
     return {'job_id': job_id}
+
+
+@view_config(route_name='api_v1_cronjobs', request_method='POST',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='POST', renderer='json')
+def add_cronjob_entry(request):
+    """
+    Add an entry to user cronjobs
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    ptask = mist.core.methods.add_cronjob_entry(user, params)
+    return ptask
+
+
+@view_config(route_name='api_v1_cronjobs', request_method='GET',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='GET', renderer='json')
+def list_cronjobs_entries(request):
+    """
+    List user cronjobs entries, order by _id
+    ---
+    user:
+      required: true
+      type: string
+    """
+
+    user = user_from_request(request)
+    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
+    return [ptask for ptask in users_ptasks_sorted]
+
+
+@view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
+@view_config(route_name='cronjob', request_method='GET', renderer='json')
+def show_cronjob_entry(request):
+    """
+    Show a cronjob details of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    try:
+        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+
+
+@view_config(route_name='api_v1_cronjob', request_method='DELETE',
+             renderer='json')
+@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
+def delete_cronjob(request):
+    """Delete a cronjob entry of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        if ptask.user != user.email:
+            raise PeriodicTaskAuthorizationFailure
+        ptask.delete()
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+    return OK
+
+
+@view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
+@view_config(route_name='cronjob', request_method='PUT', renderer='json')
+def edit_cronjob_entry(request):
+    """Edit a cronjob entry
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    cronjob_id:
+      type: string
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
+    return ptask
 
 
 @view_config(route_name='api_v1_job', request_method='GET', renderer='json')
