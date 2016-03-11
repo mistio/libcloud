@@ -67,8 +67,6 @@ def logging_view_decorator(func):
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
 
-        # send request to view and get response
-        response = func(context, request)
         # check if exception occurred
         try:
             response = func(context, request)
