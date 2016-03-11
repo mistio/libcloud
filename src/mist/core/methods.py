@@ -1783,11 +1783,11 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
 def filter_list_scripts(auth_context, scripts=None):
     if scripts is None:
         scripts = Script.objects(owner=auth_context.owner)
-
+    scripts_to_see = []
     for script in scripts:
         script_id = script.id
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
-        if not auth_context.has_perm('script', 'read', script_id, tags):
-            scripts.pop()
-    return scripts
+        if auth_context.has_perm('script', 'read', script_id, tags):
+            scripts_to_see. append(script)
+    return scripts_to_see
