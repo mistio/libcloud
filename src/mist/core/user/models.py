@@ -182,7 +182,7 @@ class SocialAuthUser(me.Document):
 
 class Owner(me.Document):
 
-    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
+    id = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
     rule_counter = me.IntField()
