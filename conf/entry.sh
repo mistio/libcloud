@@ -33,7 +33,8 @@ export BOWER_CHANGED=$(git diff master bower.json)
 if ! git diff --quiet --exit-code master bower.json; then
     echo "bower.json changed"
     echo "Running bower install"
-    bower install
+    bower install --allow-root
 fi
 supervisord -c /etc/supervisord.conf
+echo "Mist.io launched at http://$DOCKERHOST"
 /bin/bash

@@ -3,6 +3,7 @@ brew install docker docker-machine docker-machine-driver-xhyve
 sudo chown root:wheel $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 sudo chmod u+s $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 docker-machine inspect default > /dev/null || docker-machine create -d xhyve --xhyve-cpu-count=2 --xhyve-memory-size=3072 --xhyve-disk-size=40000 --xhyve-experimental-nfs-share default
+docker-machine ssh default uptime || docker-machine start default
 IP=`docker-machine inspect -f '{{prettyjson .Driver.IPAddress}}' default|sed s/\"//g`
 SRC=`pwd`
 GATEWAY=`docker-machine ssh default 'route -n|grep "UG"|grep -v "UGH"|cut -f 10 -d " "'`
