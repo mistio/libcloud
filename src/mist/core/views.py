@@ -3183,20 +3183,29 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script_tags = mist.core.methods.get_script_tags(auth_context.owner,
-                                                            script_id)
-            if not auth_context.has_perm('script', 'remove', script_id,
-                                         script_tags):
-                raise UnauthorizedError()
-            mist.core.methods.delete_script(auth_context.owner, script_id)
-        except NotFoundError:
+            script = Script.objects.get(owner=auth_context.owner, id=script_id)
+        except DoesNotExist:
             report[script_id] = 'not_found'
         else:
-            report[script_id] = 'deleted'
+            script_tags = mist.core.methods.get_script_tags_no_query(
+                auth_context.owner,
+                script)
+            if not auth_context.has_perm('script', 'remove', script_id,
+                                         script_tags):
+                report[script_id] = 'unauthorized'
+            else:
+                mist.core.methods.delete_script(auth_context.owner, script_id)
+                report[script_id] = 'deleted'
+
     # if no script id was valid raise exception
     if len(filter(lambda script_id: report[script_id] == 'not_found',
                   report)) == len(script_ids):
         raise NotFoundError('No valid script id provided')
+    # if user was not authorized for any script raise exception
+    if len(filter(lambda script_id: report[script_id] == 'unauthorized',
+                  report)) == len(script_ids):
+        raise UnauthorizedError("You don't have authorization for any of these"
+                                " scripts")
     return report
 
 
