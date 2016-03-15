@@ -339,7 +339,7 @@ INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
 INTRALOT_OAUTH2_AUTHORIZATION_URL = INTRALOT_OAUTH2_SERVER_URL + \
                                     "uaa/oauth/authorize"
 INTRALOT_OAUTH2_ACCESS_TOKEN_URL = INTRALOT_OAUTH2_SERVER_URL + \
-                                   "uaa/oauth/authorize"
+                                   "uaa/oauth/token"
 
 SOCIAL_AUTH_SETTINGS = {
 
