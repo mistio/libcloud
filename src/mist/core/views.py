@@ -1,8 +1,8 @@
 import os
+import copy
 import json
 import urllib
 import traceback
-import copy
 from time import time
 from datetime import date
 
@@ -19,8 +19,8 @@ from social.actions import do_complete
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
-import mist.io.methods
 import mist.io.views
+import mist.io.methods
 import mist.core.methods
 
 from mist.core import config
@@ -39,10 +39,9 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
-from mist.core.helpers import initiate_social_auth_login
+from mist.core.helpers import initiate_social_auth_request
 
 
-from mist.core.user.models import User
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
 
@@ -1784,9 +1783,14 @@ def logout(request):
         raise ForbiddenError('If you wish to revoke a token use the /tokens'
                              ' path')
     real_user = session.get_user(effective=False)
+
     # this will revoke all the tokens sent by the provider
-    # do_disconnect(backend, user, social_user.id,
-    #               redirect_name='/', request=request)
+    if session.context.get('social_auth_backend'):
+        initiate_social_auth_request(request,
+                                     session.context['social_auth_backend'])
+        request.backend.disconnect(user=user,
+                                   association_id=None,
+                                   request=request)
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
@@ -3468,18 +3472,23 @@ def open_id_login_success(request):
 
 @view_config(route_name='social.auth.login', request_method='GET')
 def psa_login(request):
-    initiate_social_auth_login(request)
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
+    initiate_social_auth_request(request)
     return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 def complete(request):
-    initiate_social_auth_login(request)
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
+    initiate_social_auth_request(request)
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,

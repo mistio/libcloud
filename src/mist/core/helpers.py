@@ -1079,13 +1079,13 @@ def transform_resource_properties(params):
     return resource_type, args
 
 
-def initiate_social_auth_login(request):
-    from mist.core.auth.methods import user_from_request
-    backend = request.matchdict.get('backend')
+def initiate_social_auth_request(request, backend=None):
     if not backend:
-        log.info('Backend was not found in the request. Request object was '
-                 '%s', request.__dict__)
-        raise HTTPNotFound('Missing backend')
+        backend = request.matchdict.get('backend')
+        if not backend:
+            log.info('Backend was not found in the request. Request object was '
+                     '%s', request.__dict__)
+            raise HTTPNotFound('Missing backend')
 
     uri = request.route_url('social.auth.complete', backend=backend)
 
@@ -1098,9 +1098,3 @@ def initiate_social_auth_login(request):
                                                          request.__dict__))
         raise HTTPNotFound("Mist.io does not support oauth2 authentication "
                            "with %s\n" % backend)
-
-    try:
-        user_from_request(request)
-        raise RedirectError('/')
-    except UserUnauthorizedError:
-        pass
