@@ -149,6 +149,7 @@ def monadic_login_user(request):
 
         session = request.environ['session']
         session.set_user(user)
+        session.context['social_auth_backend'] = backend.name
         session.save()
         user.last_login = time()
         user.user_agent = request.user_agent
