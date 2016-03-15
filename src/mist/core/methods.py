@@ -1789,5 +1789,5 @@ def filter_list_scripts(auth_context, scripts=None):
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
         if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see. append(script)
+            scripts_to_see.append(script)
     return scripts_to_see
