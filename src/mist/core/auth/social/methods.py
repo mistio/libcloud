@@ -8,6 +8,7 @@ from mist.core.helpers import log_event
 from mist.core.auth.methods import ip_from_request
 from mist.core.auth.methods import user_from_email
 from mist.core.auth.methods import user_from_request
+from mist.core.auth.methods import session_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
@@ -206,13 +207,16 @@ def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
              'id %s and kwargs %s' % (association_id, str(kwargs)))
     if 'request' in kwargs:
         request = kwargs['request']
-        session = request.environ['session']
+        session = session_from_request(request)
         if not session.is_valid():
             raise NotAllowedToDisconnect("User session is invalid")
     else:
         raise NotAllowedToDisconnect('User has no session associated with him')
 
 
-def finalize_disconnect(social_user, *args, **kwargs):
-    social_user.logged_in = False
-    social_user.save()
+def finalize_disconnect(user, *args, **kwargs):
+    from mist.core.auth.social.storage import MistUserMixin
+    social_users = MistUserMixin.get_social_auth_for_user(user)
+    for social_user in social_users:
+        social_user.logged_in = False
+        social_user.save()
