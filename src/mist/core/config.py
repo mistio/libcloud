@@ -120,7 +120,11 @@ SOCIAL_AUTH_KEYS = {
     'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
         settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
     'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
-    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET')
+    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET'),
+    'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY':
+        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_KEY'),
+    'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET':
+        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET')
 }
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
@@ -304,7 +308,8 @@ NO_CACHE_URLS = ['/', '/clouds', '/login', '/keys']
 
 IBM_CONSUMER_KEY = settings.get('IBM_CONSUMER_KEY')
 IBM_CONSUMER_SECRET = settings.get('IBM_CONSUMER_SECRET')
-""" This boolean can be set to False when testing the service to prevent verification of requests"""
+# This boolean can be set to False when testing the service to prevent
+# verification of requests
 VERIFY_IBM_REQUESTS = True
 IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
@@ -326,8 +331,16 @@ if CORE_URI.startswith('https'):
     SESSION_OPTS['session.httponly'] = True
 
 ###############################################################
-# SOCIAL AUTH LIBRARY CONSTANTS
+# SOCIAL AUTH LIBRARY SETTINGS
 ###############################################################
+INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
+                                          'http://localhost:9999/')
+
+INTRALOT_OAUTH2_AUTHORIZATION_URL = INTRALOT_OAUTH2_SERVER_URL + \
+                                    "uaa/oauth/authorize"
+INTRALOT_OAUTH2_ACCESS_TOKEN_URL = INTRALOT_OAUTH2_SERVER_URL + \
+                                   "uaa/oauth/authorize"
+
 SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PREFIX': 'social_auth',
@@ -347,7 +360,8 @@ SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
         'social.backends.google.GoogleOAuth2',
-        'social.backends.github.GithubOAuth2'
+        'social.backends.github.GithubOAuth2',
+        'mist.core.auth.social.backends.intralot.IntralotOAuth2'
     ),
     'SOCIAL_AUTH_REVOKE_TOKENS_ON_DISCONNECT': True,
 
