@@ -698,6 +698,7 @@ def home(request):
 
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
+    data = show_user_organization(request)
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -718,112 +719,7 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': json.dumps({
-                'id': 1,
-                'name': 'my_organization',
-                'members': [{
-                    'id': 1,
-                    'name': 'Marios Fakiolas',
-                    'email': 'marios@mist.io'
-                }, {
-                    'id': 2,
-                    'name': 'Xristina Papakonstantinou',
-                    'email': 'xristina@mist.io'
-                }, {
-                    'id': 3,
-                    'name': 'Pablo Tziano',
-                    'email': 'pablo@mist.io'
-                }, {
-                    'id': 4,
-                    'name': 'Dimitris Rozakis',
-                    'email': 'dr@mist.io'
-                }],
-                'teams': [{
-                    'id': 1,
-                    'name': 'Owners',
-                    'description': '',
-                    'members': [1],
-                    'policy': {
-                        'operator': 'DENY',
-                        'rules': [{
-                            'operator': 'DENY',
-                            'action': 'abc',
-                            'rtype': 'machine',
-                            'rid': '123',
-                            'rtags': ''
-                        }, {
-                            'operator': 'ALLOW',
-                            'action': 'abc',
-                            'rtype': 'script',
-                            'rid': '',
-                            'rtags': 'key:value'
-                        }]
-                    }
-                }, {
-                    'id': 2,
-                    'name': 'Frontend Team',
-                    'description': '',
-                    'members': [1, 2],
-                    'policy': {
-                        'operator': 'DENY',
-                        'rules': [{
-                            'operator': 'DENY',
-                            'action': 'abc',
-                            'rtype': 'machine',
-                            'rid': '',
-                            'rtags': ''
-                        }, {
-                            'operator': 'ALLOW',
-                            'action': 'abc',
-                            'rtype': 'script',
-                            'rid': '',
-                            'rtags': ''
-                        }]
-                    }
-                }, {
-                    'id': 3,
-                    'name': 'QA Team',
-                    'description': '',
-                    'members': [3],
-                    'policy': {
-                        'operator': 'ALLOW',
-                        'rules': [{
-                            'operator': 'DENY',
-                            'action': 'abc',
-                            'rtype': 'machine',
-                            'rid': '',
-                            'rtags': ''
-                        }, {
-                            'operator': 'ALLOW',
-                            'action': 'abc',
-                            'rtype': 'script',
-                            'rid': '',
-                            'rtags': ''
-                        }]
-                    }
-                }, {
-                    'id': 4,
-                    'name': 'Backend Team',
-                    'description': '',
-                    'members': [4],
-                    'policy': {
-                        'operator': 'ALLOW',
-                        'rules': [{
-                            'operator': 'DENY',
-                            'action': 'abc',
-                            'rtype': 'machine',
-                            'rid': '',
-                            'rtags': ''
-                        }, {
-                            'operator': 'ALLOW',
-                            'action': 'abc',
-                            'rtype': 'script',
-                            'rid': '',
-                            'rtags': ''
-                        }]
-                    }
-                }]
-            })
+            'organization': json.dumps(data)
         },
         request=request
     )
