@@ -1673,6 +1673,9 @@ def edit_team_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #Delete previous rules
+    team.policy.rules.delete()
+
     # check policy attributes
     if policy.get('operator'):
         policy_operator = policy.get('operator')
