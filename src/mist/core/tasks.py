@@ -151,7 +151,6 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
     started_at = time.time()
     machine_name = ''
     try:
-        user = mist.core.helpers.user_from_email(email)
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
         script = Script.objects.get(owner=user, id=script_id)
         # script = user.get_script(script_id)

@@ -1340,25 +1340,25 @@ def get_machine_tags(user, cloud_id, machine_id):
     else:
         return []
 
-def set_network_tags(user, tags, cloud_id, network_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
-    network = Network.objects.get(cloud=cloud, network_id=network_id)
-    network = network.modify(upsert=True, new=True, network_id=network_id)
-    for key in tags:
-        value = tags[key]
-        tag = NetworkTag.objects(owner=user, key=key, resource=network)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+# def set_network_tags(user, tags, cloud_id, network_id):
+#     cloud = Cloud.objects(owner=user, id=cloud_id)
+#     network = Network.objects.get(cloud=cloud, network_id=network_id)
+#     network = network.modify(upsert=True, new=True, network_id=network_id)
+#     for key in tags:
+#         value = tags[key]
+#         tag = NetworkTag.objects(owner=user, key=key, resource=network)
+#         tag.modify(upsert=True, new=True, value=value)
+#     return {"ok": True}
 
-def set_image_tags(user, tags, cloud_id, image_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
-    image = Image.objects(cloud=cloud, image_id=image_id)
-    image = image.modify(upsert=True, new=True, image_id=image_id)
-    for key in tags:
-        value = tags[key]
-        tag = ImageTag.objects(owner=user, key=key, resource=image)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+# def set_image_tags(user, tags, cloud_id, image_id):
+#     cloud = Cloud.objects(owner=user, id=cloud_id)
+#     image = Image.objects(cloud=cloud, image_id=image_id)
+#     image = image.modify(upsert=True, new=True, image_id=image_id)
+#     for key in tags:
+#         value = tags[key]
+#         tag = ImageTag.objects(owner=user, key=key, resource=image)
+#         tag.modify(upsert=True, new=True, value=value)
+#     return {"ok": True}
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -1658,7 +1658,7 @@ def edit_script(user, script_id, new_name, new_description):
 
 def run_script(user, script_id, cloud_id, machine_id, params=None):
     # script = user.get_script(script_id)
-    Script.objects.get(owner=script_id, id=script_id)
+    Script.objects.get(owner=user, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(user.email, script_id,
                                      cloud_id, machine_id, params=params,
@@ -1789,5 +1789,5 @@ def filter_list_scripts(auth_context, scripts=None):
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
         if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see. append(script)
+            scripts_to_see.append(script)
     return scripts_to_see
