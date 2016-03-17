@@ -95,21 +95,21 @@ def main(global_config, **settings):
     config.add_route('org','/org')
     config.add_route('org_info', '/org/{org_id}')
 
-    config.add_route('teams','/org/{org_id}/teams')
-    config.add_route('team','/org/{org_id}/teams/{team_id}')
+    config.add_route('teams', '/org/{org_id}/teams')
+    config.add_route('team', '/org/{org_id}/teams/{team_id}')
 
-    config.add_route('members','/org/{org_name}/members')
+    config.add_route('members', '/org/{org_name}/members')
     config.add_route('member', '/org/{org_name}/members/{user_id}')
 
-    config.add_route('team_members','/org/{org_id}/teams/{team_id}/members')
+    config.add_route('team_members', '/org/{org_id}/teams/{team_id}/members')
 
-    config.add_route('team_member','/org/{org_id}/teams/{team_id}/members/{user_id}')
+    config.add_route('team_member', '/org/{org_id}/teams/{team_id}/members/{user_id}')
 
-    config.add_route('team_policy','/org/{org_id}/teams/{team_id}/policy')
+    config.add_route('team_policy', '/org/{org_id}/teams/{team_id}/policy')
 
-    config.add_route('policy_rules','/org/{org_id}/teams/{team_id}/policy/rules')
+    config.add_route('policy_rules', '/org/{org_id}/teams/{team_id}/policy/rules')
 
-    config.add_route('policy_rule','/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
+    config.add_route('policy_rule', '/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
 
     config.add_route('manage', '/manage')
