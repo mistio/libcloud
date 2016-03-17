@@ -70,7 +70,8 @@ class Rule(me.EmbeddedDocument):
         #     self.rtags = None  # no reason to store empty dict
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
-                                     "configured at the same time.")
+                                     "configured at the same time."
+                                     "rid=%s,rtags=%s" % (self.rid, self.rtags))
         if self.rtype:
             if self.rtype not in PERMISSIONS:
                 raise me.ValidationError("Unknown rtype '%s'." % self.rtype)
