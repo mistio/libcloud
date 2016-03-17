@@ -926,13 +926,18 @@ def edit_team(request):
     Edit a team entry in the db
     ---
     org_id:
-      description: The team's org id
+      description: The org's org id
       type: string
       required: true
     team_id:
       description: The team's id
       type: string
       required: true
+    name:
+      description: The team's name
+      type:string
+    description:
+      description: the teams's description
     """
 
     auth_context = auth_context_from_request(request)
@@ -958,7 +963,7 @@ def edit_team(request):
         raise TeamNotFound()
 
     team.name = name
-    team.description = description
+    team.description = description   #TODO if description is not None
 
     try:
         auth_context.org.save()
@@ -1096,7 +1101,7 @@ def invite_member_to_team(request):
     except OperationError:
         raise TeamOperationError()
     log.info("Adding member with email '%s'.", user.email )
-    return team_dict['members'][-1]
+    return team_dict['members'][-1] #TODO return ok
 
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
@@ -1139,8 +1144,8 @@ def delete_member_from_team(request):
         raise TeamNotFound()
 
     # check_if_user_Id exists as member of a team
-    user = User(id=user_id)
-    if user not in team:
+    user = User.objects.get(id=user_id)
+    if user not in team.members:
         raise MemberNotFound()
 
     auth_context.org.remove_member_from_team(team_id, user)
@@ -1191,7 +1196,7 @@ def list_team_policy(request):
 
 
 @view_config(route_name='team_policy', request_method='POST', renderer='json')
-def edit_team_policy(request):
+def edit_team_policy_operator(request):
     """
     Edit team policy
     operator (aka default rule)
@@ -1231,7 +1236,7 @@ def edit_team_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    team.policy = Policy(operator=policy_operator)
+    team.policy.operator = policy_operator
     team_dict = team.as_dict()
     policy = team_dict['policy']
 
@@ -1541,10 +1546,8 @@ def patch_rule_to_policy(request):
     pos = int(params.get('pos'))
 
     # check if user is authorized
-    if auth_context.org.id != org_id:
-        raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if entry exists
@@ -1610,10 +1613,8 @@ def delete_rule_from_policy(request):
     index_id = int(request.matchdict['index_id'])
 
     # Check if user is authorized
-    if auth_context.org.id != org_id:
-        raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if entry exists
@@ -1629,6 +1630,79 @@ def delete_rule_from_policy(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+    return OK
+
+
+@view_config(route_name='team_policy', request_method='PUT', renderer='json')
+def edit_team_policy(request):
+    """
+    Edit team policy
+    operator (aka default rule)
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    policy
+      description: The team's policy
+      type: dict
+      required: true
+    """
+
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    policy= params.get('policy')
+    if type(policy) != dict:
+        raise BadRequestError("policy should be a dictionary")
+
+    # Check if owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # check policy attributes
+    if policy.get('operator'):
+        policy_operator = policy.get('operator')
+    if policy_operator not in ['ALLOW', 'DENY']:
+        raise PolicyError()
+
+    # team.policy = Policy(operator=policy_operator)
+    team.policy.operator = policy_operator
+    rules = policy.get('rules')
+
+    rule = Rule()
+
+    for r in rules:
+        if r.get('operator') is None or r.get('operator') not in ['ALLOW', 'DENY']:
+            raise PolicyError()
+        else:
+            rule.operator = r.get('operator')
+        rule.action = r.get('action')
+        rule.rtype = r.get('rtype')
+        rule.rid = r.get('rid')
+        rule.rtags = r.get('rtags')
+        team.policy.rules.append(rule)
+
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Editing team's policy with name '%s'.", team.name)
     return OK
 
 
