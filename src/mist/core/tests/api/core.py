@@ -144,3 +144,222 @@ class MistCoreApi(MistIoApi):
         req.post = req.unavailable_api_call
         req.put = req.unavailable_api_call
         return req
+
+    def create_org(self, api_token, name=''):
+        req = MistRequests(uri=self.uri + '/org',
+                           json={'name': name},
+                           api_token=api_token)
+
+        req.get = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_org(self, api_token, org_id):
+        req = MistRequests(uri=self.uri + '/org/%s' % org_id,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_user_org(self, api_token):
+        req = MistRequests(uri=self.uri + '/org',
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def add_team(self, api_token, org_id, name, description=None):
+        data={'name':name,
+        }
+        if description is not None:
+            data.update({'description':description})
+        req = MistRequests(uri=self.uri + '/org/%s/teams' % org_id,
+                           api_token=api_token, data=data)
+
+        req.get = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def list_teams(self, api_token, org_id):
+        req = MistRequests(uri=self.uri + '/org/%s/teams' % org_id,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def show_team(self, api_token, org_id, team_id):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s'
+                                          % (org_id, team_id),
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def edit_team(self, api_token, org_id, team_id, name, description=None):
+        data={'new_name':name,
+        }
+
+        if description is not None:
+            data.update({'new_description':description})
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s'
+                                          % (org_id, team_id), data=data,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def delete_team(self, api_token, org_id, team_id):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s'
+                                          % (org_id, team_id),
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def invite_member_to_team(self, api_token, org_id, team_id, email):
+        data={'email':email}
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/members' %
+                                          (org_id, team_id),
+                           api_token=api_token, data=data)
+
+        req.get = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def delete_member_from_team(self, api_token, org_id, team_id, user_id):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/members/%s'
+                                          % (org_id, team_id, user_id),
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def list_team_policy(self, api_token, org_id, team_id):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy'
+                                          % (org_id, team_id),
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def edit_team_policy(self, api_token, org_id, team_id, policy_operator):
+        data={'policy_operator':policy_operator,
+        }
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy'
+                                          % (org_id, team_id), data=data,
+                           api_token=api_token)
+
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def append_rule_to_policy(self, api_token, org_id, team_id, operator,
+                              action, rtype, rid, rtags):
+        data={'operator':operator,
+              'action':action,
+              'rtype':rtype,
+              'rid':rid,
+              'rtags':rtags
+        }
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules'
+                                          % (org_id, team_id), data=data,
+                           api_token=api_token)
+
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def insert_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
+                              action, rtype, rid, rtags):
+        data={'operator':operator,
+              'action':action,
+              'rtype':rtype,
+              'rid':rid,
+              'rtags':rtags
+        }
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
+                                          % (org_id, team_id, index_id), data=data,
+                           api_token=api_token)
+
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def edit_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
+                              action, rtype, rid, rtags):
+        data={'operator':operator,
+              'action':action,
+              'rtype':rtype,
+              'rid':rid,
+              'rtags':rtags
+        }
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
+                                          % (org_id, team_id, index_id), data=data,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def patch_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
+                              action, rtype, rid, rtags, pos):
+        data={'operator':operator,
+              'action':action,
+              'rtype':rtype,
+              'rid':rid,
+              'rtags':rtags,
+              'pos':pos,
+        }
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
+                                          % (org_id, team_id, index_id), data=data,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.get = req.unavailable_api_call
+        return req
+
+    def delete_rule_from_policy(self, api_token, org_id, team_id, index_id ):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/index_id'
+                                          % (org_id, team_id, index_id),
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+
+
+
+
+
+
+
+
+
+
+
+
+
