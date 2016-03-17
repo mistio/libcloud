@@ -293,6 +293,14 @@ module.exports = function(grunt) {
             accountjs: {
                 target: 'dist/mist_account.js',
                 link: 'dist/mist_account' + timestamp + '.js'
+            },
+            landingjs: {
+                target: 'dist/landing.min.js',
+                link: 'dist/landing' + timestamp + 'min.js'
+            },
+            landingcss: {
+                target: 'dist/landing.min.css',
+                link: 'dist/landing' + timestamp + 'min.css'
             }
         },
         'string-replace': {
@@ -340,7 +348,7 @@ module.exports = function(grunt) {
         uglify: {
             dist: {
                 files: {
-                    'src/mist/core/static/tmp/landing.min.js': ['src/mist/core/static/landing.js']
+                    'dist/landing.min.js': ['src/mist/core/static/landing.js']
                 }
             }
         },
@@ -354,25 +362,9 @@ module.exports = function(grunt) {
                         'dist/Materialize/dist/js/materialize.min.js',
                         'dist/masonry/dist/masonry.pkgd.min.js',
                         'dist/imagesloaded/imagesloaded.pkgd.min.js',
-                        'src/mist/core/static/tmp/landing.min.js'
+                        'dist/landing.min.js'
                     ]
                 }
-            }
-        },
-        rename: {
-            main: {
-                files: [{
-                    src: 'dist/landing.min.js',
-                    dest: 'dist/landing' + timestamp + '.min.js'
-                }, {
-                    src: 'dist/landing.min.css',
-                    dest: 'dist/landing' + timestamp + '.min.css'
-                }]
-            }
-        },
-        clean: {
-            tmp: {
-                src: ['src/mist/core/static/tmp/']
             }
         }
     });
@@ -385,8 +377,6 @@ module.exports = function(grunt) {
     grunt.loadNpmTasks('grunt-contrib-concat');
     grunt.loadNpmTasks('grunt-contrib-uglify');
     grunt.loadNpmTasks('grunt-contrib-cssmin');
-    grunt.loadNpmTasks('grunt-contrib-clean');
-    grunt.loadNpmTasks('grunt-contrib-rename');
     grunt.loadNpmTasks('grunt-shell');
 
     grunt.registerTask('default', [
@@ -421,15 +411,15 @@ module.exports = function(grunt) {
         'cssmin',
         'uglify:dist',
         'concat:js',
-        'clean:tmp',
-        'rename',
         'requirejs',
         'symlink:mistjs',
         'symlink:mistcss',
         'symlink:managejs',
         'symlink:accountjs',
+        'symlink:landingjs',
+        'symlink:landingcss',
         'string-replace',
         'shell'
     ]);
-    grunt.registerTask('landing', ['cssmin', 'uglify:dist', 'concat:js', 'clean:tmp', 'rename']);
+    grunt.registerTask('landing', ['cssmin', 'uglify:dist', 'concat:js', 'symlink:landingjs', 'symlink:landingcss']);
 };
