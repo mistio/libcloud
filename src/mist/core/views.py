@@ -1692,8 +1692,9 @@ def edit_team_policy(request):
             rule.operator = r.get('operator')
         rule.action = r.get('action')
         rule.rtype = r.get('rtype')
-        rule.rid = r.get('rid')
-        rule.rtags = r.get('rtags')
+        rule.rid = r.get('rid', None)
+        rule.rtags = r.get('rtags', {})
+
         team.policy.rules.append(rule)
 
     try:
