@@ -66,8 +66,8 @@ class Rule(me.EmbeddedDocument):
     def clean(self):
         """Basic sanitization of fields"""
         # need to store empty dict for the comfort of the frontend developer
-        # if self.rtags == {}:
-        #     self.rtags = None  # no reason to store empty dict
+        if self.rtags == {}:
+            self.rtags = None  # no reason to store empty dict
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
