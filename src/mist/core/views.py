@@ -941,14 +941,14 @@ def edit_team(request):
 
     params = params_from_request(request)
     name = params.get('new_name')
-    description = params.get('new_description','')
+    description = params.get('new_description', '')
 
     if not name:
         raise RequiredParameterMissingError()
 
     # Check is owner is authorized
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if team entry exists
@@ -989,8 +989,8 @@ def delete_team(request):
     team_id = request.matchdict['team_id']
 
     # Check is owner is authorized
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if team entry exists
@@ -1043,8 +1043,8 @@ def invite_member_to_team(request):
     team_id = request.matchdict['team_id']
 
     # Check is owner is authorized
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
     # Check if team entry exists
@@ -2123,8 +2123,14 @@ def update_monitoring(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-    if not auth_context.has_perm("machine", "edit", machine_id, machine_tags):
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit", machine_uuid, machine_tags):
         raise UnauthorizedError()
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
@@ -2245,8 +2251,14 @@ def get_stats(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-    if not auth_context.has_perm("machine", "read", machine_id, machine_tags):
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
         raise UnauthorizedError()
 
     data = mist.core.methods.get_stats(user=auth_context.owner, cloud_id=cloud_id,
@@ -2278,11 +2290,18 @@ def find_metrics(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-    if not auth_context.has_perm("machine", "read", machine_id, machine_tags):
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
         raise UnauthorizedError()
 
-    return mist.core.methods.find_metrics(auth_context.owner, cloud_id, machine_id)
+    return mist.core.methods.find_metrics(auth_context.owner, cloud_id,
+                                         machine_id)
 
 
 @view_config(route_name='api_v1_metrics', request_method='PUT', renderer='json')
@@ -2314,11 +2333,19 @@ def assoc_metric(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-    if not auth_context.has_perm("machine", "edit_graphs", machine_id, machine_tags):
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
+                                 machine_tags):
         raise UnauthorizedError()
 
-    mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
+    mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id,
+                                   metric_id)
     return {}
 
 
@@ -2351,10 +2378,18 @@ def disassoc_metric(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-    if not auth_context.has_perm("machine", "edit_graphs", machine_id, machine_tags):
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
+                                 machine_tags):
         raise UnauthorizedError()
-    mist.core.methods.disassoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
+    mist.core.methods.disassoc_metric(auth_context.owner, cloud_id, machine_id,
+                                      metric_id)
     return {}
 
 
@@ -2398,15 +2433,24 @@ def update_metric(request):
     if cloud_id and machine_id:
         if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
             raise UnauthorizedError()
-        machine_tags = mist.core.methods.get_machine_tags(auth_context.owner, machine_id)
-        if not auth_context.has_perm("machine", "edit_custom_metrics", machine_id, machine_tags):
+        machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                          cloud_id, machine_id)
+        try:
+            machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+            machine_uuid = machine.id
+        except me.DoesNotExist:
+            machine_uuid = ""
+        if not auth_context.has_perm("machine", "edit_custom_metrics",
+                                     machine_uuid, machine_tags):
             raise UnauthorizedError()
         # optionally also associate metric with some machine
-        mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(auth_context.owner, cloud_id,
+                                       machine_id, metric_id)
     else:
         if not auth_context.is_owner():
             raise UnauthorizedError()
-        mist.core.methods.update_metric(auth_context.owner, metric_id, name=name, unit=unit)
+        mist.core.methods.update_metric(auth_context.owner, metric_id,
+                                        name=name, unit=unit)
     return {}
 
 
@@ -2427,7 +2471,7 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(uuid=uuid)
+    machine = Machine.objects.get(id=uuid)
     cloud = machine.cloud
     user = cloud.owner
     # cloud = machine.get_cloud()
@@ -2441,7 +2485,7 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, machine.cloud_id,
+        mist.core.methods.assoc_metric(user, machine.cloud.id,
                                        machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
@@ -2507,13 +2551,16 @@ def deploy_plugin(request):
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      machine_id)
-    if not auth_context.has_perm('machine', 'edit_custom_metrics', machine_id,
-                                 machine_tags):
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm('machine', 'edit_custom_metrics',
+                                 machine_uuid, machine_tags):
         raise UnauthorizedError()
-    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -2579,13 +2626,17 @@ def undeploy_plugin(request):
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      machine_id)
-    if not auth_context.has_perm("machine", "edit_custom_metrics", machine_id,
-                                 machine_tags):
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+
+    if not auth_context.has_perm("machine", "edit_custom_metrics",
+                                 machine_uuid, machine_tags):
         raise UnauthorizedError()
     # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
-    cloud = Cloud.objects(owner=auth_context.owner, id=cloud_id)
-    machine = Machine.objects(machine_id=machine_id, cloud=cloud)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
@@ -2645,8 +2696,13 @@ def update_rule(request):
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      machine_id)
-    if not auth_context.has_perm("machine", "edit_rules", machine_id,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
                                  machine_tags):
         raise UnauthorizedError()
     if reminder_offset is not None:
@@ -2757,12 +2813,9 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-    machine = Machine.objects.get(uuid=machine_uuid)
+    machine = Machine.objects.get(id=machine_uuid)
     cloud = machine.cloud
     user = cloud.owner
-    # cloud = machine.get_cloud()
-    # user = cloud.get_owner()
-    # machine = user.clouds_dict[machine.cloud_id].machines_dict[machine.machine_id]
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -2772,7 +2825,7 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, machine.cloud_id, machine.machine_id,
+    mist.core.methods.rule_triggered(user, machine.cloud.id, machine.machine_id,
                                      rule_id, value, triggered, timestamp,
                                      notification_level,
                                      incident_id=incident_id)
@@ -3258,6 +3311,8 @@ def run_script(request):
     """
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
+    cloud_id = params['cloud_id']
+    machine_id = params['machine_id']
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -3266,8 +3321,13 @@ def run_script(request):
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      machine_id)
-    if not auth_context.has_perm("machine", "run_script", machine_id,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "run_script", machine_uuid,
                                  machine_tags):
         raise UnauthorizedError()
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
@@ -3275,8 +3335,8 @@ def run_script(request):
     if not auth_context.has_perm('script', 'run', script_id, script_tags):
         raise UnauthorizedError()
     job_id = mist.core.methods.run_script(
-        user, script_id,
-        params['cloud_id'], params['machine_id'], params.get('params', '')
+        auth_context.owner, script_id,
+        cloud_id, machine_id, params.get('params', '')
     )
     return {'job_id': job_id}
 
@@ -4001,7 +4061,12 @@ def set_machine_tags(request):
         raise UnauthorizedError()
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
                                                       cloud_id, machine_id)
-    if not auth_context.has_perm("machine", "edit_tags", machine_id,
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
                                  machine_tags):
         raise UnauthorizedError()
     tags = params.get("tags")
@@ -4135,9 +4200,15 @@ def delete_machine_tag(request):
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
         raise UnauthorizedError()
+
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      machine_id)
-    if not auth_context.has_perm("machine", "edit_tags", machine_id,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
                                  machine_tags):
         raise UnauthorizedError()
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
