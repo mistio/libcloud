@@ -359,11 +359,11 @@ SOCIAL_AUTH_SETTINGS = {
     'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
     'SOCIAL_AUTH_GITHUB_SCOPE': ['user'],
 
-    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
+    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': [
         'social.backends.google.GoogleOAuth2',
         'social.backends.github.GithubOAuth2',
         'mist.core.auth.social.backends.intralot.IntralotOAuth2'
-    ),
+    ],
     'SOCIAL_AUTH_REVOKE_TOKENS_ON_DISCONNECT': True,
 
     'SOCIAL_AUTH_PIPELINE': (
