@@ -51,7 +51,7 @@ def test_005_edit_key_with_wrong_id(pretty_print, cache, mist_core,
     response = mist_core.edit_key(id='bla',
                                   new_id="bla",
                                   api_token=valid_api_token).put()
-    assert_response_bad_request(response)
+    assert_response_not_found(response)
 
 
 def test_006_get_private_key_with_wrong_id(pretty_print, cache, mist_core,
