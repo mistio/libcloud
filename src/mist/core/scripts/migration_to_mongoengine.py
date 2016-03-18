@@ -93,22 +93,22 @@ def migrate_users():
             new_keypair.owner = new_user
             new_keypair.save()
             for key_assoc in key_associations:
-                s_cloud = Cloud.objects.get(owner=new_user, id=key_assoc[0])
-                machine = Machine.objects(cloud=s_cloud, machine_id=key_assoc[1])
-                new_key_assoc = KeyAssociation(last_used=key_assoc[2],
-                                               ssh_user=key_assoc[3],
-                                               sudo=key_assoc[4],
-                                               port=key_assoc[5],
-                                               keypair=new_keypair)
-                machine.modify(upsert=True, new=True, add_to_set__key_associations=new_key_assoc)
+                s_cloud = Cloud.objects(owner=new_user, id=key_assoc[0]).first()
+                if s_cloud:
+                    machine = Machine.objects(cloud=s_cloud, machine_id=key_assoc[1])
+                    new_key_assoc = KeyAssociation(last_used=key_assoc[2],
+                                                   ssh_user=key_assoc[3],
+                                                   sudo=key_assoc[4],
+                                                   port=key_assoc[5],
+                                                   keypair=new_keypair)
+                    machine.modify(upsert=True, new=True, add_to_set__key_associations=new_key_assoc)
             # new_user.keypairs.append(new_keypair)
 
         for metric_id in user.metrics:
             metric = user.metrics[metric_id].as_dict()
             new_metric = Metric(**metric)
-            new_metric.id = metric_id
             new_metric.save()
-            new_user.metrics[metric_id] = new_metric
+            new_user.metrics[metric_id.replace(".","").replace("$","")] = new_metric
 
         for plan in user.plans:
             plan = plan.as_dict()
@@ -117,15 +117,14 @@ def migrate_users():
         for rule_id in user.rules:
             rule = user.rules[rule_id].as_dict()
             new_rule = Rule(**rule)
-            new_rule.id = rule_id
             new_rule.save()
-            new_user.rules[rule_id] = new_rule
-        for social_auth_user_id in user.social_auth_users:
-            social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
-            new_social_auth_user = SocialAuthUser(**social_auth_user)
-            new_social_auth_user.id = social_auth_user_id
-            new_social_auth_user.save()
-            new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
+            new_user.rules[rule_id.replace(".","").replace("$","")] = new_rule
+        # for social_auth_user_id in user.social_auth_users:
+        #     social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
+        #     new_social_auth_user = SocialAuthUser(**social_auth_user)
+        #     new_social_auth_user.id = social_auth_user_id
+        #     new_social_auth_user.save()
+        #     new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
 
 
         tags = user.get_tags_for_resource_type(resource_type="machine")

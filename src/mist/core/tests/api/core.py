@@ -342,7 +342,7 @@ class MistCoreApi(MistIoApi):
     #     return req
 
     def delete_rule_from_policy(self, api_token, org_id, team_id, index_id ):
-        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/index_id'
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
                                           % (org_id, team_id, index_id),
                            api_token=api_token)
         req.get = req.unavailable_api_call
