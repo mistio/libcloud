@@ -54,6 +54,7 @@ from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
+import mongoengine as me
 from mongoengine import DoesNotExist
 from mongoengine import ValidationError, NotUniqueError, OperationError
 
@@ -4107,7 +4108,8 @@ def set_stack_tags(request):
     return mist.core.methods.set_stack_tags(user, tags, stack_id)
 
 
-@view_config(route_name='api_v1_machine_tags', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_machine_tags', request_method='POST',
+             renderer='json')
 @view_config(route_name='machine_tags', request_method='POST', renderer='json')
 def set_machine_tags(request):
     """
