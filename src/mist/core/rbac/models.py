@@ -61,7 +61,7 @@ class Rule(me.EmbeddedDocument):
     action = me.StringField(max_length=20, default="")
     rtype = me.StringField(max_length=20, default="")
     rid = me.StringField(max_length=64, default="")
-    rtags = me.DictField(null=True, default={})
+    rtags = me.DictField(default={})
 
     def clean(self):
         """Basic sanitization of fields"""

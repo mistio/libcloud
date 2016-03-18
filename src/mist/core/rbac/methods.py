@@ -54,12 +54,13 @@ class AuthContext(object):
         return allowed
 
     def get_tags(self, rtype, action):
-        if self.org:
-            for team in self.org.teams:
-                if self.user in team.members:
-                    matches = team.policy.get_allow_matches(rtype, action)
-                    if matches:
-                        return matches[0].rtags or {}
+        if not self.org:
+            return {}
+        for team in self.org.teams:
+            if self.user in team.members:
+                matches = team.policy.get_allow_matches(rtype, action)
+                if matches:
+                    return matches[0].rtags or {}
 
     def serialize(self):
         """This returns the basic context info in a dict of strings and can
