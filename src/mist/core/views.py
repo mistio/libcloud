@@ -15,10 +15,6 @@ from pyramid.renderers import render_to_response, get_renderer
 
 from stripe.error import StripeError
 
-from social.actions import do_complete
-from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, AuthAlreadyAssociated
-
 import mist.io.views
 import mist.io.methods
 import mist.core.methods
@@ -45,7 +41,7 @@ from mist.core.helpers import initiate_social_auth_request
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
 
-from mist.core.rbac.models import Rule, Policy
+from mist.core.rbac.models import Rule
 from mist.core.user.models import User, Promo, Plan, Organization, Team
 from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
 
@@ -55,20 +51,23 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
 from mongoengine import DoesNotExist
-from mongoengine import ValidationError, NotUniqueError, OperationError
+from mongoengine import ValidationError, OperationError
 
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
-
 from mist.core.auth.methods import auth_context_from_request
+
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
-from social.actions import do_disconnect
-from mist.core.auth.social.methods import monadic_login_user
-
+from social.actions import do_complete
 from social.actions import do_auth
+
+from social.exceptions import AuthException, AuthForbidden, AuthCanceled
+from social.exceptions import AuthFailed, AuthAlreadyAssociated
+
+from mist.core.auth.social.methods import monadic_login_user
 
 from mist.core.rbac.models import PERMISSIONS
 
@@ -1654,8 +1653,6 @@ def edit_team_policy(request):
       type: dict
       required: true
     """
-    # import ipdb
-    # ipdb.set_trace()
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
