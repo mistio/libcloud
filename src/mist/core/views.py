@@ -1707,6 +1707,9 @@ def edit_team_policy(request):
         rtags = {} if rtags is None or rtags == '' else rtags
         if rid is None and len(rtags) == 0:
             raise PolicyError('You must provide either a resource id or a tag')
+        if rid is not None and len(rtags) > 0:
+            raise PolicyError('You must provide either a resource id or a tag '
+                              'but not both')
 
         # If everything is fine then create and append the new rule to the
         # temporary list
