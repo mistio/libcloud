@@ -1,13 +1,9 @@
 """Cloud entity model."""
 import json
 import mongoengine as me
-from hashlib import sha1
-import random, string
-# from mist.core import config
 import mist.core.config
 import mist.core.user.models
 import mist.core.keypair.models
-# , Keypair
 import uuid
 
 
@@ -71,9 +67,9 @@ class MonitorServer(me.EmbeddedDocument):
     status = me.StringField()
     uri = me.StringField()
     users = me.IntField()
+
     def as_dict(self):
         return json.loads(self.to_json())
-
 
 
 class Cloud(me.Document):
@@ -104,7 +100,6 @@ class Cloud(me.Document):
 
     def as_dict(self):
         return json.loads(self.to_json())
-
 
 
 class KeyAssociation(me.EmbeddedDocument):
