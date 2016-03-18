@@ -2,7 +2,6 @@ import json
 import string
 import random
 import pytest
-import requests
 
 from mist.io.tests.api.utils import *
 
@@ -360,6 +359,9 @@ class TestSimpleUserScript:
 
     def test_delete_script(self, pretty_print, cache, mist_core,
                            valid_api_token):
+        print "Deleting script with id: %s" % cache.get(
+                                               'script_tests/bash_script_id',
+                                               '')
         response = mist_core.delete_script(api_token=valid_api_token,
                                            script_id=cache.get(
                                                'script_tests/bash_script_id',
@@ -398,6 +400,8 @@ class TestSimpleUserScript:
 
         script_ids.append(cache.get('script_tests/ansible_script_id', ''))
         script_ids.append(cache.get('script_tests/ansible_script_id', ''))
+
+        print "Deleting scripts with id %s" % script_ids
 
         response = mist_core.delete_scripts(api_token=valid_api_token,
                                             script_ids=script_ids).delete()

@@ -3140,10 +3140,7 @@ def list_scripts(request):
     """
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    scripts = []
-    for script in scripts_list:
-        scripts.append(script.as_dict())
-    return scripts
+    return [script.as_dict() for script in scripts_list if not script['deleted']]
 
 
 @view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
@@ -3251,7 +3248,7 @@ def delete_script(request):
         raise UnauthorizedError()
 
     mist.core.methods.delete_script(auth_context.owner, script_id)
-    return {}
+    return OK
 
 
 @view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
