@@ -1,9 +1,11 @@
 """Script entity model."""
 import mongoengine as me
 
+from functools import partial
+
 from mist.core import config
-import random, string
-import mist.core.user.models
+from mist.core import helpers
+from mist.core.user import models
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -11,15 +13,11 @@ except:
     pass
 
 
-def get_rand_token(num_of_chars=32):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
-
-
 class Script(me.Document):
     """The basic Script Model."""
-    id = me.StringField(primary_key=True, default=get_rand_token(128))
+    id = me.StringField(primary_key=True,
+                        default=partial(helpers.get_secure_rand_token,
+                                        num_of_chars=32))
 
     name = me.StringField(required=True, unique_with="owner")
     description = me.StringField()
@@ -40,7 +38,7 @@ class Script(me.Document):
 
     deleted = me.BooleanField(default=False)
 
-    owner = me.ReferenceField(mist.core.user.models.Owner, required=True)
+    owner = me.ReferenceField(models.Owner, required=True)
 
     # def get_jobs(self):
     #     """Get jobs related to script."""

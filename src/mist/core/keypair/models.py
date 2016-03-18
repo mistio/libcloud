@@ -2,11 +2,13 @@
 import json
 import mongoengine as me
 
+from functools import partial
 from Crypto.PublicKey import RSA
-import uuid
+
 from mist.core.user.models import Owner
 
 from mist.core import config
+from mist.core import helpers
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -14,11 +16,11 @@ except:
     pass
 
 
-
-
 class Keypair(me.Document):
     """An ssh keypair."""
-    id = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
+    id = me.StringField(primary_key=True,
+                        default=partial(helpers.get_secure_rand_token,
+                                        num_of_chars=32))
 
     name = me.StringField(required=True, unique_with="owner")
     public = me.StringField(required=True)

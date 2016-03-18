@@ -1,10 +1,14 @@
 """Cloud entity model."""
 import json
+
 import mongoengine as me
+
+from functools import partial
+
 import mist.core.config
+import mist.core.helpers
 import mist.core.user.models
 import mist.core.keypair.models
-import uuid
 
 
 Owner = getattr(mist.core.user.models, "Owner")
@@ -74,7 +78,9 @@ class MonitorServer(me.EmbeddedDocument):
 
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
-    id = me.StringField(primary_key=True, default=lambda:uuid.uuid4().hex)
+    id = me.StringField(primary_key=True,
+                        default=partial(mist.core.helpers.get_secure_rand_token,
+                                        num_of_chars=32))
     title = me.StringField(required=True, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
@@ -117,7 +123,9 @@ class Machine(me.Document):
     we get the machine list from the provider.
     """
 
-    uuid = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
+    id = me.StringField(primary_key=True,
+                        default=partial(mist.core.helpers.get_secure_rand_token,
+                                        num_of_chars=32))
     dns_name = me.StringField()
     public_ips = me.ListField()
     name = me.StringField()
