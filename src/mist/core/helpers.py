@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import zlib
 import struct
@@ -1098,3 +1099,17 @@ def initiate_social_auth_request(request, backend=None):
                                                          request.__dict__))
         raise HTTPNotFound("Mist.io does not support oauth2 authentication "
                            "with %s\n" % backend)
+
+rtype_to_classpath = {
+    'machine': 'mist.core.cloud.models.Machine',
+    'cloud': 'mist.core.cloud.models.Cloud',
+    'script': 'mist.core.script.models.Script',
+    'key': 'mist.core.keypair.models.Keypair'
+}
+
+
+def get_resource_model(rtype):
+    model_path = rtype_to_classpath[rtype]
+    mod, member = model_path.rsplit('.', 1)
+    __import__(mod)
+    return getattr(sys.modules[mod], member)
