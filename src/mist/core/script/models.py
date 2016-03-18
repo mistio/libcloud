@@ -10,6 +10,7 @@ try:
 except:
     pass
 
+
 def get_rand_token(num_of_chars=32):
     token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
                     for _ in range(num_of_chars))

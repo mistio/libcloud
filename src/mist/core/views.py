@@ -23,7 +23,7 @@ from mist.core import config
 
 from mist.core.exceptions import *
 
-from mist.core.helpers import encrypt, decrypt, clear_cache
+from mist.core.helpers import encrypt, decrypt, get_resource_model
 from mist.core.helpers import log_event, get_log_events
 
 from mist.core.helpers import view_config
@@ -1710,6 +1710,13 @@ def edit_team_policy(request):
         if rid is not None and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
+        if rid is not None:
+            ResourceModel = get_resource_model(rtype)
+            try:
+                ResourceModel.objects.get(id=rid)
+            except DoesNotExist:
+                raise NotFoundError('%s with id %s does not '
+                                    'exist' % (rtype, rid))
 
         # If everything is fine then create and append the new rule to the
         # temporary list
