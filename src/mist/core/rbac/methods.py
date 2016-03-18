@@ -27,21 +27,30 @@ class AuthContext(object):
         return self.user in self.org.teams.get(name='Owners').members
 
     def has_perm(self, rtype, action, rid='', rtags=None):
+        # private context
         if self.org is None:
-            # private context
             return True
+
         allowed = False
+
         # org context: allow if any team allows
         for team in self.org.teams:
             if self.user in team.members:
                 if team.policy.has_perm(rtype, action, rid, rtags):
                     allowed = True
                     break
+
+        # since tags are used for policy rules, currently only owners can edit
+        # them
+        if action == 'edit_tags' and not self.is_owner():
+            allowed = False
+
+        # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
-            # an optional api token policy can further restrict permissions
             if self.token.policy is not None:
                 if not self.token.policy.has_perm(rtype, action, rid, rtags):
                     allowed = False
+
         return allowed
 
     def get_tags(self, rtype, action):
