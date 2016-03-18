@@ -70,6 +70,8 @@ from mist.core.auth.social.methods import monadic_login_user
 
 from social.actions import do_auth
 
+from mist.core.rbac.models import PERMISSIONS
+
 import logging
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -1652,13 +1654,14 @@ def edit_team_policy(request):
       type: dict
       required: true
     """
-
+    # import ipdb
+    # ipdb.set_trace()
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
-    policy= params.get('policy')
+    policy = params.get('policy', {})
     if type(policy) != dict:
         raise BadRequestError("policy should be a dictionary")
 
@@ -1671,34 +1674,57 @@ def edit_team_policy(request):
     try:
         team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise TeamNotFound()
+        raise TeamNotFound('Team with id %s does not exist', team_id)
 
-    #Delete previous rules
-    team.policy.rules.delete()
-
-    # check policy attributes
-    if policy.get('operator'):
-        policy_operator = policy.get('operator')
+    # check policy operator
+    policy_operator = policy.get('operator', '').upper()
     if policy_operator not in ['ALLOW', 'DENY']:
-        raise PolicyError()
+        raise PolicyError('No policy operator provided')
 
-    # team.policy = Policy(operator=policy_operator)
+    # get the list of the rules
     team.policy.operator = policy_operator
-    rules = policy.get('rules')
+    rules = policy.get('rules', [])
+    if type(rules) != list:
+        raise PolicyError('Rules should be a list')
 
-    rule = Rule()
-
+    new_rule_list = []
     for r in rules:
-        if r.get('operator') is None or r.get('operator') not in ['ALLOW', 'DENY']:
-            raise PolicyError()
-        else:
-            rule.operator = r.get('operator')
-        rule.action = r.get('action')
-        rule.rtype = r.get('rtype')
-        rule.rid = r.get('rid', None)
-        rule.rtags = r.get('rtags', {})
+        if type(r) != dict:
+            raise PolicyError('Each rule must be a dict')
+        operator = r.get('operator', '').upper()
+        if operator not in ['ALLOW', 'DENY']:
+            raise PolicyError('Rule operator must be either allow or deny')
+        rtype = r.get('rtype', '').lower()
+        if rtype not in PERMISSIONS.keys():
+            raise PolicyError('Resource type must be one off '
+                              '%s' % PERMISSIONS.keys())
 
-        team.policy.rules.append(rule)
+        action = r.get('action', '').lower()
+        if action not in PERMISSIONS[rtype]:
+            raise PolicyError('This action is not allowed for this resource '
+                              'type')
+
+        rid = r.get('rid', None)
+        rtags = r.get('rtags')
+        rtags = {} if rtags is None or rtags == '' else rtags
+        if rid is None and len(rtags) == 0:
+            raise PolicyError('You must provide either a resource id or a tag')
+
+        # If everything is fine then create and append the new rule to the
+        # temporary list
+        rule = Rule()
+        rule.operator = operator
+        rule.rtype = rtype
+        rule.action = action
+        rule.rid = rid
+        rule.rtags = rtags
+
+        new_rule_list.append(rule)
+
+    # Delete previous rules
+    team.policy.rules.delete()
+    # Add new rules to the list
+    team.policy.rules.extend(new_rule_list)
 
     try:
         team.save()
