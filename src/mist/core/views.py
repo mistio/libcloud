@@ -3132,7 +3132,8 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-@view_config(route_name='api_v1_scripts', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_scripts', request_method='GET',
+             renderer='json')
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
@@ -3141,10 +3142,12 @@ def list_scripts(request):
     """
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    return [script.as_dict() for script in scripts_list if not script['deleted']]
+    return [script.as_dict() for script in scripts_list
+            if not script['deleted']]
 
 
-@view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_scripts', request_method='POST',
+             renderer='json')
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
@@ -3167,7 +3170,8 @@ def add_script(request):
       type: string
     """
     auth_context = auth_context_from_request(request)
-    if not auth_context.has_perm('script', 'add'):
+    script_tags = auth_context.get_tags("script", "add")
+    if script_tags is None:
         raise UnauthorizedError()
     params = params_from_request(request)
     kwargs = {}
@@ -3175,7 +3179,6 @@ def add_script(request):
                 'description'):
         kwargs[key] = params.get(key)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
-    script_tags = auth_context.get_tags("script", "add")
     if script_tags:
         mist.core.methods.set_script_tags(auth_context.owner, script_tags, script_id)
 
@@ -4249,7 +4252,8 @@ def delete_stack_tag(request):
 
 @view_config(route_name='api_v1_machine_tag', request_method='DELETE',
              renderer='json')
-@view_config(route_name='machine_tag', request_method='DELETE', renderer='json')
+@view_config(route_name='machine_tag', request_method='DELETE',
+             renderer='json')
 def delete_machine_tag(request):
     """
     Delete a tag
