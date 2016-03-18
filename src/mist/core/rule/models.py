@@ -2,8 +2,8 @@
 import json
 import mongoengine as me
 
-from mist.core.tag.models import Machine
 from mist.core import config
+from mist.core.cloud.models import Machine
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)

@@ -1,11 +1,10 @@
 """Script entity model."""
 import mongoengine as me
 
-from functools import partial
+from uuid import uuid4
 
 from mist.core import config
-from mist.core import helpers
-from mist.core.user import models
+from mist.core.user.models import Owner
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -16,8 +15,7 @@ except:
 class Script(me.Document):
     """The basic Script Model."""
     id = me.StringField(primary_key=True,
-                        default=partial(helpers.get_secure_rand_token,
-                                        num_of_chars=32))
+                        default=lambda: uuid4().hex)
 
     name = me.StringField(required=True, unique_with="owner")
     description = me.StringField()
@@ -38,7 +36,8 @@ class Script(me.Document):
 
     deleted = me.BooleanField(default=False)
 
-    owner = me.ReferenceField(models.Owner, required=True)
+    # owner = me.ReferenceField(models.Owner, required=True)
+    owner = me.ReferenceField(Owner, required=True)
 
     # def get_jobs(self):
     #     """Get jobs related to script."""

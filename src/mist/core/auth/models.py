@@ -1,16 +1,19 @@
-from datetime import datetime, timedelta
+import random
+import string
 
 import mongoengine as me
 
-from mist.core import config
-from mist.core.helpers import user_from_email, get_secure_rand_token
-import mist.core.user.models
-from mist.core.exceptions import UserNotFoundError
-import mist.core.rbac.models
+from functools import partial
+from datetime import datetime, timedelta
 
+from mist.core.config import MONGO_URI
+from mist.core.user.models import User
+from mist.core.rbac.models import Policy
+from mist.core.helpers import user_from_email
+from mist.core.exceptions import UserNotFoundError
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=MONGO_URI)
 except:
     pass
 
@@ -21,9 +24,17 @@ def datetime_to_str(dt):
     return 'Never'
 
 
+def get_secure_rand_token(num_of_chars=64):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
+
+
 class AuthToken(me.Document):
-    token = me.StringField(required=True, unique=True, min_length=64,
-                           max_length=64, default=get_secure_rand_token)
+    token = me.StringField(required=True, unique=True,
+                           min_length=64, max_length=64,
+                           default=partial(get_secure_rand_token,
+                                           num_of_chars=64))
 
     user_id = me.StringField()
     su = me.StringField()
@@ -71,9 +82,9 @@ class AuthToken(me.Document):
         if self.user_id:
             try:
                 if effective and self.su:
-                    user = mist.core.user.models.User.objects.get(id=self.su)
+                    user = User.objects.get(id=self.su)
                 else:
-                    user = mist.core.user.models.User.objects.get(id=self.user_id)
+                    user = User.objects.get(id=self.user_id)
                 return user
             except me.DoesNotExist:
                 pass
@@ -85,13 +96,13 @@ class AuthToken(me.Document):
         Param `user` can be an instance of `User`, an email or a `user_id`.
 
         """
-        if isinstance(user, mist.core.user.models.User):
+        if isinstance(user, User):
             _user = user
         elif isinstance(user, basestring):
             if '@' in user:
                 _user = user_from_email(user)
             else:
-                _user = mist.core.user.models.User.objects.get(id=user)
+                _user = User.objects.get(id=user)
         else:
             raise UserNotFoundError()
         user_id = _user.get_id()
@@ -120,7 +131,7 @@ class AuthToken(me.Document):
 
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
-    policy = me.EmbeddedDocumentField(mist.core.rbac.models.Policy)
+    policy = me.EmbeddedDocumentField(Policy)
 
     def get_public_view(self):
         return {
@@ -137,8 +148,9 @@ class ApiToken(AuthToken):
 
 
 class SessionToken(AuthToken):
-    csrf_token = me.StringField(default=get_secure_rand_token,
-                                min_length=64, max_length=64)
+    csrf_token = me.StringField(min_length=64, max_length=64,
+                                default=partial(get_secure_rand_token,
+                                                num_of_chars=64))
 
     def get_public_view(self):
         return {

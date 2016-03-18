@@ -7,7 +7,7 @@ from mist.core.tag.models import Tag
 from mist.core.script.models import Script
 from mist.core.user.models import Rule
 
-from mist.core.helpers import get_rand_token
+from mist.core.rid import get_secure_rand_token
 
 
 def migrate_users():
@@ -38,7 +38,7 @@ def migrate_users():
             cloud_dict = cloud.as_dict()
             if cloud_id in unique_cloud_ids:
                 old_cloud_id = cloud_id
-                cloud_id = get_rand_token(128)
+                cloud_id = get_secure_rand_token(num_of_chars=32)
                 unique_cloud_ids[cloud_id] = old_cloud_id
             else:
                 unique_cloud_ids[cloud_id] = ""

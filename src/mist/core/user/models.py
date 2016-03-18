@@ -5,23 +5,21 @@ import uuid
 
 import mongoengine as me
 
-from datetime import date
 from time import time
-from pymongo import MongoClient
-from passlib.context import CryptContext
-from bson.dbref import DBRef
+from uuid import uuid4
+from datetime import date
 
-import mist.core.helpers
+from bson.dbref import DBRef
+from passlib.context import CryptContext
 
 from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 
-import mist.core.cloud
 import mist.core.tag
+import mist.core.cloud
 
 from mist.core import config
-from mist.core.exceptions import UserNotFoundError
-from mist.io.exceptions import MachineNotFoundError, NotFoundError
+
 from mist.core.rbac.models import Policy
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -44,7 +42,7 @@ pwd_context = CryptContext(
 )
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=mist.core.config.MONGO_URI)
 except:
     pass
 
@@ -182,7 +180,8 @@ class SocialAuthUser(me.Document):
 
 class Owner(me.Document):
 
-    id = me.StringField(primary_key=True, default=lambda: uuid.uuid4().hex)
+    id = me.StringField(primary_key=True,
+                        default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
     rule_counter = me.IntField()
@@ -299,7 +298,8 @@ class User(Owner):
 
     def count_mon_machines(self):
         clouds = mist.core.cloud.models.Cloud.objects(owner=self)
-        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
+                                                       hasMonitoring=True).count()
         return count
 
     def set_password(self, password):

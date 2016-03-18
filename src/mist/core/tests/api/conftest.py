@@ -2,9 +2,11 @@ import requests
 
 from mist.io.tests.api.conftest import *
 
+from mist.core.helpers import user_from_email
+
 from mist.core.tests.api.core import MistCoreApi
 
-from mist.core.helpers import get_secure_rand_token, user_from_email
+from mist.core.rid import get_secure_rand_token
 
 
 @pytest.fixture

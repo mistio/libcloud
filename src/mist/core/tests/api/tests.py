@@ -1,4 +1,4 @@
-from mist.core.helpers import get_secure_rand_token
+from mist.core.rid import get_secure_rand_token
 
 from unittest import TestCase, skip
 

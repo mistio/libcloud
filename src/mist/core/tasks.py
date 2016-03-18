@@ -8,6 +8,8 @@ from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
 from mist.core.user.models import Owner
+from mist.core.user.models import User
+from mist.core.user.models import Organization
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
 from mist.core import config
@@ -126,7 +128,9 @@ def undeploy_collectd(owner, cloud_id, machine_id):
 def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
                action_prefix=''):
-    if owner.find("@"):
+    if type(owner) in [Owner, User, Organization]:
+        user = owner
+    elif '@' in owner:
         user = mist.core.helpers.user_from_email(owner)
     else:
         user = Owner.objects.get(id=owner)

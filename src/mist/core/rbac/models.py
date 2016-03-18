@@ -1,10 +1,10 @@
 import mongoengine as me
 
-from mist.core import config
+from mist.core.config import MONGO_URI
 
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=MONGO_URI)
 except:
     pass
 
@@ -16,7 +16,6 @@ PERMISSIONS = {
         'edit',
         'remove',
         'create_resources',  # refers to creating resource
-        'all'
     ],
     'machine': [
         'read',
@@ -35,7 +34,6 @@ PERMISSIONS = {
         'open_shell',
         'associate_key',
         'disassociate_key',
-        'all'
     ],
     'script': [
         'add',
@@ -43,7 +41,6 @@ PERMISSIONS = {
         'edit',
         'run',
         'remove',
-        'all'
     ],
     'key': [
         'add',
@@ -51,7 +48,6 @@ PERMISSIONS = {
         'read_private',
         'edit',
         'remove',
-        'all'
     ],
 }
 

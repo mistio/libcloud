@@ -1,10 +1,15 @@
 import logging
+
+from mist.core.helpers import log_event
+from mist.core.helpers import ip_from_request
+from mist.core.helpers import params_from_request
+
+from mist.core.auth.models import ApiToken
+from mist.core.auth.models import SessionToken
+
+from mist.core.auth.methods import session_from_request
+
 from pyramid.request import Request
-
-import mist.core.helpers
-
-import mist.core.auth.models
-import mist.core.auth.methods
 
 
 log = logging.getLogger(__name__)
@@ -16,11 +21,11 @@ class AuthMiddleware(object):
 
     def __call__(self, environ, start_response):
         request = Request(environ)
-        mist.core.auth.methods.session_from_request(request)
+        session_from_request(request)
 
         def session_start_response(status, headers, exc_info=None):
             session = environ['session']  # reload in case it was reissued
-            if isinstance(session, mist.core.auth.models.SessionToken):
+            if isinstance(session, SessionToken):
                 if not session.last_accessed_at:
                     cookie = 'session.id=%s' % session.token
                     headers.append(('Set-Cookie', cookie))
@@ -29,7 +34,7 @@ class AuthMiddleware(object):
             # csrf checks by the CsrfMiddleware but allow calls to function
             # that don't require authentication. When the response is sent out
             # they are to be thrown away, not saved.
-            if not (isinstance(session, mist.core.auth.models.ApiToken) and
+            if not (isinstance(session, ApiToken) and
                     'dummy' in session.name):
                 session.touch()
                 session.save()
@@ -53,7 +58,7 @@ class CsrfMiddleware(object):
         # to authenticate and does not have a csrf token in the SessionToken
         # which has been produced by default
         if request.path not in self.exempt and \
-           isinstance(session, mist.core.auth.models.SessionToken) and \
+           isinstance(session, SessionToken) and \
            request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
             csrf_token = request.headers.get('Csrf-Token', '').lower()
             if csrf_token != session.csrf_token:
@@ -62,13 +67,13 @@ class CsrfMiddleware(object):
                 if user is not None:
                     email = user.email
                 else:
-                    params = mist.core.helpers.params_from_request(request)
+                    params = params_from_request(request)
                     email = params.get('email', '')
-                mist.core.helpers.log_event(
+                log_event(
                     email=email,
                     request_method=request.method,
                     request_path=request.path,
-                    request_ip=mist.core.helpers.ip_from_request(request),
+                    request_ip=ip_from_request(request),
                     user_agent=request.user_agent,
                     csrf_token=csrf_token,
                     session_csrf=session.csrf_token,

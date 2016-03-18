@@ -6,8 +6,6 @@ import struct
 import tarfile
 import StringIO
 import memcache
-import random
-import string
 import datetime
 import logging
 import smtplib
@@ -955,27 +953,6 @@ def get_subscription_history(user):
     return history
 
 
-def get_rand_token(bits=256):
-    """Generate a random number of specified length and return its hex string.
-
-    Default is to generate 256 bits = 32 bytes, resulting in a 64 characters
-    token to be generated (since a byte needs 2 hex chars).
-
-    """
-    # this was the old problematic algorithm
-    # token = hex(getrandbits(bits))[2:-1]
-
-    # this will round down the number of chars that will pe produced
-    token = get_secure_rand_token(bits/4)
-    return token
-
-
-def get_secure_rand_token(num_of_chars=64):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
-
-
 def has_beta_access(user):
     """Returns flag defining whether the frontend will display beta features"""
     if user.role == 'Admin':
@@ -1104,7 +1081,8 @@ rtype_to_classpath = {
     'machine': 'mist.core.cloud.models.Machine',
     'cloud': 'mist.core.cloud.models.Cloud',
     'script': 'mist.core.script.models.Script',
-    'key': 'mist.core.keypair.models.Keypair'
+    'key': 'mist.core.keypair.models.Keypair',
+    'keypair': 'mist.core.keypair.models.Keypair'
 }
 
 

@@ -23,7 +23,7 @@ from mist.core import config
 
 from mist.core.exceptions import *
 
-from mist.core.helpers import encrypt, decrypt, get_resource_model
+from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 
 from mist.core.helpers import view_config
@@ -32,11 +32,12 @@ from mist.core.helpers import user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
-from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 
+from mist.core.rid import get_secure_rand_token
+from mist.core.rid import get_resource_model
 
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script
@@ -54,7 +55,8 @@ import mongoengine as me
 from mongoengine import DoesNotExist
 from mongoengine import ValidationError, OperationError
 
-from mist.core.auth.methods import user_from_request, session_from_request
+from mist.core.auth.methods import user_from_request
+from mist.core.auth.methods import session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
@@ -65,8 +67,11 @@ from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 from social.actions import do_complete
 from social.actions import do_auth
 
-from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, AuthAlreadyAssociated
+from social.exceptions import AuthException
+from social.exceptions import AuthForbidden
+from social.exceptions import AuthCanceled
+from social.exceptions import AuthFailed
+from social.exceptions import AuthAlreadyAssociated
 
 from mist.core.auth.social.methods import monadic_login_user
 
@@ -3918,7 +3923,6 @@ def list_tag_resources(request):
                                                 resource_property)
 
     return tags
-
 
 
 # @view_config(route_name='tag', request_method='POST', renderer='json')

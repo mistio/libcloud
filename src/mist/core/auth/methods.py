@@ -1,19 +1,26 @@
-import urllib
-import logging
 import random
 import string
+import urllib
+import logging
 
 from mongoengine import DoesNotExist
 
+from mist.core.helpers import user_from_email
+from mist.core.helpers import ip_from_request
+
 from mist.io.exceptions import ConflictError
-from mist.core.helpers import user_from_email, ip_from_request
-from mist.core.exceptions import RedirectError, UserNotFoundError
-from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
+
+from mist.core.exceptions import RedirectError
+from mist.core.exceptions import UserNotFoundError
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import AdminUnauthorizedError
 from mist.core.exceptions import InternalServerError
 
-import mist.core.user.models
-import mist.core.rbac.methods
-from .models import SessionToken, ApiToken
+from mist.core.user.models import Organization
+from mist.core.rbac.methods import AuthContext
+
+from mist.core.auth.models import ApiToken
+from mist.core.auth.models import SessionToken
 
 
 log = logging.getLogger(__name__)
@@ -165,8 +172,8 @@ def auth_context_from_auth_token(token):
     # TODO: Currently we only allow one organization and in that case only
     # organizational context. We must allow user to switch between multiple
     # organizational and a personal context.
-    org = mist.core.user.models.Organization.objects(members=user).first()
-    return mist.core.rbac.methods.AuthContext(user, org, token)
+    org = Organization.objects(members=user).first()
+    return AuthContext(user, org, token)
 
 
 def auth_context_from_request(request):

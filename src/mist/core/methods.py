@@ -27,14 +27,17 @@ from yaml.parser import ParserError as YamlParserError
 from yaml.scanner import ScannerError as YamlScannerError
 
 from mist.core import config
-from mist.core.helpers import log_event, choose_monitor_server
-from mist.core.helpers import get_rand_token, curr_plan_as_dict
+from mist.core.helpers import log_event
+from mist.core.helpers import choose_monitor_server
+from mist.core.helpers import curr_plan_as_dict
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.user.models import Rule, Plan, Promo, Metric
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
 from mist.core.tag.models import Tag
+
+from mist.core.rid import get_secure_rand_token
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -211,7 +214,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if not machine.monitor_server:
         machine.monitor_server = choose_monitor_server()
     if not machine.collectd_password:
-        machine.collectd_password = get_rand_token(64)
+        machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
         machine.dns_name = dns_name
     if name:
@@ -1136,7 +1139,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
     promo.plans = plans
     promo.discount = discount
     promo.max_users = max_users
-    promo.url_token = get_rand_token(64)
+    promo.url_token = get_secure_rand_token(64)
 
     if use_stripe:
         promo.stripe_coupon_id = promo.code
@@ -1194,7 +1197,7 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
 
 def assign_enterprise_plan(user, price, machine_limit):
     plan = stripe.Plan.create(
-        id=get_rand_token(),
+        id=get_secure_rand_token(),
         amount=price * 100,
         name='Enterprise plan',
         interval='month',
@@ -1655,11 +1658,10 @@ def edit_script(user, script_id, new_name, new_description):
     # trigger_session_update(user.email, ['scripts'])
 
 
-def run_script(user, script_id, cloud_id, machine_id, params=None):
-    # script = user.get_script(script_id)
-    Script.objects.get(owner=user, id=script_id)
+def run_script(owner, script_id, cloud_id, machine_id, params=None):
+    Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
-    mist.core.tasks.run_script.delay(user.email, script_id,
+    mist.core.tasks.run_script.delay(owner.id, script_id,
                                      cloud_id, machine_id, params=params,
                                      job_id=job_id)
     return job_id

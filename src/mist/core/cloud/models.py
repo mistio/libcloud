@@ -3,20 +3,15 @@ import json
 
 import mongoengine as me
 
-from functools import partial
+from uuid import uuid4
 
-import mist.core.config
-import mist.core.helpers
-import mist.core.user.models
-import mist.core.keypair.models
-
-
-Owner = getattr(mist.core.user.models, "Owner")
-Keypair = getattr(mist.core.keypair.models, "Keypair")
+from mist.core.config import MONGO_URI
+from mist.core.user.models import Owner
+from mist.core.keypair.models import Keypair
 
 
 try:
-    me.connect(db='mist2', host=mist.core.config.MONGO_URI)
+    me.connect(db='mist2', host=MONGO_URI)
 except:
     pass
 
@@ -79,8 +74,7 @@ class MonitorServer(me.EmbeddedDocument):
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
     id = me.StringField(primary_key=True,
-                        default=partial(mist.core.helpers.get_secure_rand_token,
-                                        num_of_chars=32))
+                        default=lambda: uuid4().hex)
     title = me.StringField(required=True, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
@@ -124,8 +118,7 @@ class Machine(me.Document):
     """
 
     id = me.StringField(primary_key=True,
-                        default=partial(mist.core.helpers.get_secure_rand_token,
-                                        num_of_chars=32))
+                        default=lambda: uuid4().hex)
     dns_name = me.StringField()
     public_ips = me.ListField()
     name = me.StringField()

@@ -1,20 +1,20 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.cloud.models import Cloud, Machine, Owner
-import mist.core.script.models
-import mist.core.keypair.models
+from mist.core.cloud.models import Owner
+# import mist.core.script.models
+# import mist.core.keypair.models
 # from mist.core.stack.models import Stack
-from mist.core.exceptions import UserNotFoundError
 
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
     pass
 
-
-Script = getattr(mist.core.script.models, "Script")
-Keypair = getattr(mist.core.keypair.models, "Keypair")
+# from mist.core.script.models import Script
+# from mist.core.keypair.models import Keypair
+# Script = getattr(mist.core.script.models, "Script")
+# Keypair = getattr(mist.core.keypair.models, "Keypair")
 # class Resource(me.EmbeddedDocument):
 #     resource_type = me.StringField(choices=["script", "image", "network",
 #                                             "key", "machine", "cloud",
@@ -41,11 +41,13 @@ Keypair = getattr(mist.core.keypair.models, "Keypair")
 #     }
 
 class Tag(me.Document):
+
     owner = me.ReferenceField(Owner, required=True)
     key = me.StringField(unique_with="resource", required=True)
     resource_type = me.StringField()
     value = me.StringField()
     resource = me.GenericReferenceField()
+
     def clean(self):
         self.resource_type = self.resource._meta["collection"]
 
