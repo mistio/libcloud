@@ -15,6 +15,7 @@ from mist.io.tests.api.keys_test import get_random_key_id, get_keys_with_id
 def test_001_list_keys(pretty_print, mist_core, valid_api_token):
     response = mist_core.list_keys(api_token=valid_api_token).get()
     assert_response_ok(response)
+    print "Success!!!"
 
 
 def test_002_add_key_with_no_id_and_no_priv(pretty_print, mist_core,
@@ -22,6 +23,7 @@ def test_002_add_key_with_no_id_and_no_priv(pretty_print, mist_core,
     response = mist_core.add_key(id='', private='',
                                  api_token=valid_api_token).put()
     assert_response_bad_request(response)
+    print "Success!!!"
 
 
 def test_003_add_key_with_no_private(pretty_print, cache, mist_core,
@@ -33,6 +35,7 @@ def test_003_add_key_with_no_private(pretty_print, cache, mist_core,
                                  private='',
                                  api_token=valid_api_token).put()
     assert_response_bad_request(response)
+    print "Success!!!"
 
 
 def test_004_add_key_with_wrong_private(pretty_print, cache, mist_core,
@@ -44,6 +47,7 @@ def test_004_add_key_with_wrong_private(pretty_print, cache, mist_core,
                                  private=private_key[:-40],
                                  api_token=valid_api_token).put()
     assert_response_bad_request(response)
+    print "Success!!!"
 
 
 def test_005_edit_key_with_wrong_id(pretty_print, cache, mist_core,
@@ -52,18 +56,21 @@ def test_005_edit_key_with_wrong_id(pretty_print, cache, mist_core,
                                   new_id="bla",
                                   api_token=valid_api_token).put()
     assert_response_not_found(response)
+    print "Success!!!"
 
 
 def test_006_get_private_key_with_wrong_id(pretty_print, cache, mist_core,
                                            valid_api_token):
     response = mist_core.get_private_key('bla', api_token=valid_api_token).get()
     assert_response_not_found(response)
+    print "Success!!!"
 
 
 def test_007_get_public_key_with_wrong_id(pretty_print, cache, mist_core,
                                           valid_api_token):
     response = mist_core.get_public_key('bla', api_token=valid_api_token).get()
     assert_response_not_found(response)
+    print "Success!!!"
 
 
 def test_008_set_default_key_with_wrong_key_id(pretty_print, cache, mist_core,
@@ -71,26 +78,30 @@ def test_008_set_default_key_with_wrong_key_id(pretty_print, cache, mist_core,
     response = mist_core.set_default_key(
         key_id='bla',
         api_token=valid_api_token).post()
-    assert response.status_code == requests.codes.not_found, response.content
+    assert_response_not_found(response)
+    print "Success!!!"
 
 
 def test_009_test_generate_keypair(pretty_print, mist_core, valid_api_token):
     response = mist_core.generate_keypair(api_token=valid_api_token).post()
-    assert response.status_code == requests.codes.ok, response.content
+    assert_response_ok(response)
+    print "Success!!!"
 
 
 def test_010_delete_multiple_keys_with_no_key_ids(pretty_print, mist_core,
                                                   valid_api_token):
     response = mist_core.delete_keys(key_ids=[],
                                      api_token=valid_api_token).delete()
-    assert response.status_code == requests.codes.bad_request, response.content
+    assert_response_bad_request(response)
+    print "Success!!!"
 
 
 def test_011_delete_multiple_wrong_key_ids(pretty_print, cache, mist_core,
                                            valid_api_token):
     response = mist_core.delete_keys(key_ids=['bla', 'bla2'],
                                      api_token=valid_api_token).delete()
-    assert response.status_code == requests.codes.not_found, response.content
+    assert_response_not_found(response)
+    print "Success!!!"
 
 
 def test_012_delete_multiple_keys_with_wrong_api_token(pretty_print,
@@ -98,8 +109,8 @@ def test_012_delete_multiple_keys_with_wrong_api_token(pretty_print,
                                                        valid_api_token):
     response = mist_core.delete_keys(key_ids=['bla', 'bla2'],
                                      api_token=valid_api_token[:-2]).delete()
-    assert response.status_code == requests.codes.unauthorized, \
-        response.content
+    assert_response_unauthorized(response)
+    print "Success!!!"
 
 
 #############################################################################
@@ -109,6 +120,7 @@ def test_012_delete_multiple_keys_with_wrong_api_token(pretty_print,
 
 @pytest.mark.incremental
 class TestSimpleUserKeyCycle:
+
     def test_add_key(self, pretty_print, cache, mist_core, valid_api_token):
         response = mist_core.list_keys(api_token=valid_api_token).get()
         assert_response_ok(response)
@@ -126,6 +138,7 @@ class TestSimpleUserKeyCycle:
         assert_list_not_empty(script,
                               "Key was added through the api but is not "
                               "visible in the list of keys")
+        print "Success!!!"
 
     def test_add_key_with_duplicate_id(self, pretty_print, cache, mist_core,
                                        valid_api_token):
@@ -134,6 +147,7 @@ class TestSimpleUserKeyCycle:
             private=private_key,
             api_token=valid_api_token).put()
         assert_response_conflict(response)
+        print "Success!!!"
 
     def test_edit_key(self, pretty_print, cache, mist_core, valid_api_token):
         response = mist_core.list_keys(api_token=valid_api_token).get()
@@ -152,6 +166,7 @@ class TestSimpleUserKeyCycle:
                               "Key was added through the api but is not "
                               "visible in the list of keys")
         cache.set('keys_tests/simple_key_id', new_key_id)
+        print "Success!!!"
 
     def test_edit_key_with_no_new_id(self, pretty_print, cache, mist_core,
                                      valid_api_token):
@@ -160,6 +175,7 @@ class TestSimpleUserKeyCycle:
             new_id='',
             api_token=valid_api_token).put()
         assert_response_bad_request(response)
+        print "Success!!!"
 
     def test_edit_key_with_same_id(self, pretty_print, cache, mist_core,
                                    valid_api_token):
@@ -168,6 +184,7 @@ class TestSimpleUserKeyCycle:
                                       new_id=key_id,
                                       api_token=valid_api_token).put()
         assert_response_ok(response)
+        print "Success!!!"
 
     def test_get_private_key(self, pretty_print, cache, mist_core,
                              valid_api_token):
@@ -177,14 +194,16 @@ class TestSimpleUserKeyCycle:
         assert_response_ok(response)
         assert_equal(private_key, json.loads(response.content),
                      response.content)
+        print "Success!!!"
 
     def test_get_public_key(self, pretty_print, cache, mist_core,
                             valid_api_token):
         response = mist_core.get_public_key(
             cache.get('keys_tests/simple_key_id', ''),
             api_token=valid_api_token).get()
-        assert response.status_code == requests.codes.ok, response.content
-        assert public_key == json.loads(response.content), response.content
+        assert_response_ok(response)
+        assert_equal(public_key, json.loads(response.content), response.content)
+        print "Success!!!"
 
     def test_add_second_key_and_set_default(self, pretty_print, cache,
                                             mist_core,
@@ -217,6 +236,7 @@ class TestSimpleUserKeyCycle:
                               "Key was added through the api but is not "
                               "visible in the list of keys")
         assert script[0]['isDefault'], 'Key is not default'
+        print "Success!!!"
 
     def test_delete_key(self, pretty_print, cache, mist_core, valid_api_token):
         response = mist_core.delete_key(
@@ -226,7 +246,8 @@ class TestSimpleUserKeyCycle:
         response = mist_core.delete_key(
             key_id=cache.get('keys_tests/other_key_id', ''),
             api_token=valid_api_token).delete()
-        assert response.status_code == requests.codes.ok, response.content
+        assert_response_ok(response)
+        print "Success!!!"
 
     def test_redelete_key(self, pretty_print, cache, mist_core,
                           valid_api_token):
@@ -234,6 +255,7 @@ class TestSimpleUserKeyCycle:
             key_id=cache.get('keys_tests/other_key_id', '')[:-2],
             api_token=valid_api_token).delete()
         assert_response_not_found(response)
+        print "Success!!!"
 
     def test_delete_multiple_keys(self, pretty_print, mist_core,
                                   valid_api_token):
@@ -265,3 +287,4 @@ class TestSimpleUserKeyCycle:
                 assert_equal(report.get(key_id, ''), 'deleted', report)
             if 'bla' in key_id:
                 assert_equal(report.get(key_id, ''), 'not_found', report)
+        print "Success!!!"
