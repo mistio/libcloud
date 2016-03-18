@@ -1698,24 +1698,27 @@ def edit_team_policy(request):
         if operator not in ['ALLOW', 'DENY']:
             raise PolicyError('Rule operator must be either allow or deny')
         rtype = r.get('rtype', '').lower()
-        if rtype not in PERMISSIONS.keys():
+        rtype = '' if rtype == 'all' else rtype
+        if rtype != '' and rtype not in PERMISSIONS.keys():
             raise PolicyError('Resource type must be one off '
                               '%s' % PERMISSIONS.keys())
 
         action = r.get('action', '').lower()
-        if action not in PERMISSIONS[rtype]:
+        action = '' if action == 'all' else action
+        if action != '' and action not in PERMISSIONS[rtype]:
             raise PolicyError('This action is not allowed for this resource '
                               'type')
 
         rid = r.get('rid', None)
         rtags = r.get('rtags')
         rtags = {} if rtags is None or rtags == '' else rtags
-        if rid is None and len(rtags) == 0:
-            raise PolicyError('You must provide either a resource id or a tag')
         if rid is not None and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
         if rid is not None:
+            if rtype == '':
+                raise PolicyError('If you provide an rid you must also provide '
+                                  'the rtype')
             ResourceModel = get_resource_model(rtype)
             try:
                 ResourceModel.objects.get(id=rid)
