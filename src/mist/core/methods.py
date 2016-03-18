@@ -13,12 +13,10 @@ functions operating on objects imported from mist.core.model.
 
 import re
 import uuid
-import struct
-import base64
-import logging
-import requests
 import json
 import datetime
+import requests
+
 from time import time
 
 import stripe
@@ -29,12 +27,10 @@ from yaml.parser import ParserError as YamlParserError
 from yaml.scanner import ScannerError as YamlScannerError
 
 from mist.core import config
-from mist.core.helpers import send_email, log_event, choose_monitor_server
+from mist.core.helpers import log_event, choose_monitor_server
 from mist.core.helpers import get_rand_token, curr_plan_as_dict
-from mist.core.helpers import mac_sign, mac_verify
-from mist.core.helpers import tarball_from_files
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric, User
+from mist.core.user.models import Rule, Plan, Promo, Metric
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
@@ -49,21 +45,23 @@ from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
-from mist.core.exceptions import ScriptNotFoundError
-from mist.core.exceptions import ScriptNameExistsError
 from mist.core.exceptions import ScriptFormatError
 
 from mongoengine import DoesNotExist
 
-import mist.io.methods
+from mist.io.methods import list_keys
+from mist.io.methods import list_clouds
+from mist.io.methods import list_machines
 from mist.io.methods import ssh_command
-from mist.io.methods import reboot_machine, destroy_machine
+from mist.io.methods import reboot_machine
+from mist.io.methods import destroy_machine
+from mist.io.methods import set_machine_tags
+from mist.io.methods import deploy_python_plugin
+from mist.io.methods import get_deploy_collectd_command_unix
+from mist.io.methods import get_deploy_collectd_command_windows
+from mist.io.methods import get_deploy_collectd_command_coreos
+
 from mist.io.helpers import trigger_session_update
-from mist.io.inventory import MistInventory
-
-from mist.io.shell import Shell
-
-from mist.io.tasks import ssh_command as async_ssh_command
 
 import mist.core.tasks
 import mist.io.tasks
@@ -101,13 +99,13 @@ def enable_monitoring(user, cloud_id, machine_id,
         public_ips=public_ips
     )
 
-    unix_command = mist.io.methods.get_deploy_collectd_command_unix(
+    unix_command = get_deploy_collectd_command_unix(
         **extra_vars
     )
-    windows_command = mist.io.methods.get_deploy_collectd_command_windows(
+    windows_command = get_deploy_collectd_command_windows(
         **extra_vars
     )
-    coreos_command = mist.io.methods.get_deploy_collectd_command_coreos(
+    coreos_command = get_deploy_collectd_command_coreos(
         **extra_vars
     )
 
@@ -1360,6 +1358,7 @@ def get_machine_tags(user, cloud_id, machine_id):
 #         tag.modify(upsert=True, new=True, value=value)
 #     return {"ok": True}
 
+
 def set_machine_tags(user, tags, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects(cloud=cloud, machine_id=machine_id)
@@ -1382,8 +1381,8 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
         tags = get_machine_tags(user, cloud.id, machine.machine_id)
         try:
             # try to set tag in the providers
-            mist.io.methods.set_machine_tags(user, cloud.id,
-                                             machine.machine_id, tags)
+            set_machine_tags(user, cloud.id,
+                             machine.machine_id, tags)
         except:
             pass
     return {"ok": True}
@@ -1397,6 +1396,7 @@ def set_cloud_tags(user, tags, cloud_id):
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
+
 def set_script_tags(user, tags, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     for key in tags:
@@ -1404,6 +1404,7 @@ def set_script_tags(user, tags, script_id):
         tag = Tag.objects(owner=user, key=key, resource=script)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
+
 
 def set_template_tags(user, tags, template_id):
     template = Template.objects.get(owner=user, id=template_id)
@@ -1413,6 +1414,7 @@ def set_template_tags(user, tags, template_id):
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
+
 def set_stack_tags(user, tags, stack_id):
     stack = Stack.objects.get(owner=user, id=stack_id)
     for key in tags:
@@ -1421,6 +1423,7 @@ def set_stack_tags(user, tags, stack_id):
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
+
 def set_keypair_tags(user, tags, keypair_id):
     keypair = Keypair.objects.get(owner=user, name=keypair_id)
     for key in tags:
@@ -1428,7 +1431,6 @@ def set_keypair_tags(user, tags, keypair_id):
         tag = Tag.objects(owner=user, key=key, resource=keypair)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
-
 
 
 def delete_cloud_tag(user, key, value, cloud_id):
@@ -1535,7 +1537,6 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-
 def tag_resources(user, key, value, resources):
     resource_func = {
         "cloud": set_cloud_tags,
@@ -1544,8 +1545,8 @@ def tag_resources(user, key, value, resources):
         "template": set_template_tags,
         "stack": set_stack_tags,
         "machine": set_machine_tags,
-        "network": set_network_tags,
-        "image": set_image_tags
+        # "network": set_network_tags,
+        # "image": set_image_tags
     }
     for resource in resources:
         resource_type = resource[0]
@@ -1621,9 +1622,7 @@ def add_script(user, name, script, location_type,
     script_obj.entrypoint = entrypoint
     script_obj.extra = kwargs
     script_obj.save()
-    # with user.lock_n_load():
-    #     user.script_ids.append(script_obj.id)
-    #     user.save()
+
     return script_obj.id
 
 
@@ -1679,7 +1678,7 @@ def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
     plugin_id = re.sub('_+', '_', plugin_id)
     plugin_id = re.sub('^_', '', plugin_id)
     plugin_id = re.sub('_$', '', plugin_id)
-    ret = mist.io.methods.deploy_python_plugin(
+    ret = deploy_python_plugin(
         user, cloud_id, machine_id, plugin_id,
         script.extra.get('value_type', 'gauge'), script.script, host
     )
@@ -1706,7 +1705,8 @@ def fetch_xml_field(route, xml_fragment):
         if xml_fragment is None:
             raise ValueError('No xml provided to traverse')
         if type(route) is not list and type(route) is not str:
-            raise TypeError('Path given should be either a string or list of strings')
+            raise TypeError('Path given should be either a string or list of '
+                            'strings')
         elif type(route) is str:
             route = [route]
 
@@ -1731,7 +1731,7 @@ def fetch_xml_field(route, xml_fragment):
 def filter_list_clouds(auth_context, clouds=None):
 
     if clouds is None:
-        clouds = mist.io.methods.list_clouds(auth_context.owner)
+        clouds = list_clouds(auth_context.owner)
     for i in reversed(range(len(clouds))):
         cloud_id = clouds[i]['id']
         tags = {tag.key: tag.value
@@ -1744,7 +1744,7 @@ def filter_list_clouds(auth_context, clouds=None):
 def filter_list_keys(auth_context, keypairs=None):
 
     if keypairs is None:
-        keypairs = mist.io.methods.list_keys(auth_context.owner)
+        keypairs = list_keys(auth_context.owner)
     for i in reversed(range(len(keypairs))):
         keypair_id = keypairs[i]['_real_id']  # fuck backwards compatibility
         tags = {tag.key: tag.value
@@ -1757,7 +1757,7 @@ def filter_list_keys(auth_context, keypairs=None):
 def filter_list_machines(auth_context, cloud_id='', machines=None):
     if machines is None:
         assert cloud_id
-        machines = mist.io.methods.list_machines(auth_context.owner, cloud_id)
+        machines = list_machines(auth_context.owner, cloud_id)
     cloud_tags = {tag.key: tag.value
                   for tag in Tag.objects(resource=Cloud(id=cloud_id))}
     if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
