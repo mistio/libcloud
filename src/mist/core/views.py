@@ -2672,7 +2672,10 @@ def deploy_plugin(request):
     if not auth_context.has_perm('machine', 'edit_custom_metrics',
                                  machine_uuid, machine_tags):
         raise UnauthorizedError()
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    try:
+        Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except DoesNotExist:
+        raise NotFoundError('Cloud id %s does not exist' % cloud_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:

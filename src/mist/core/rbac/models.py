@@ -16,6 +16,7 @@ PERMISSIONS = {
         'edit',
         'remove',
         'create_resources',  # refers to creating resource
+        'all'
     ],
     'machine': [
         'read',
@@ -34,6 +35,7 @@ PERMISSIONS = {
         'open_shell',
         'associate_key',
         'disassociate_key',
+        'all'
     ],
     'script': [
         'add',
@@ -41,6 +43,7 @@ PERMISSIONS = {
         'edit',
         'run',
         'remove',
+        'all'
     ],
     'key': [
         'add',
@@ -48,6 +51,7 @@ PERMISSIONS = {
         'read_private',
         'edit',
         'remove',
+        'all'
     ],
 }
 
