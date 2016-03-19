@@ -1,3 +1,4 @@
+import json
 from mist.io.tests.api.io import MistIoApi
 from mist.io.tests.api.mistrequests import MistRequests
 
@@ -322,6 +323,28 @@ class MistCoreApi(MistIoApi):
         req.get = req.unavailable_api_call
         return req
 
+
+    def delete_rule_from_policy(self, api_token, org_id, team_id, index_id ):
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
+                                          % (org_id, team_id, index_id),
+                           api_token=api_token)
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def edit_team_policy(self, api_token, org_id, team_id, policy):
+        data={'policy': policy}
+
+        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy'
+                                          % (org_id, team_id), data=json.dumps(data),
+                           api_token=api_token)
+
+        req.get = req.unavailable_api_call
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        return req
+
     # def patch_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
     #                           action, rtype, rid, rtags, pos):
     #     data={'operator':operator,
@@ -341,14 +364,7 @@ class MistCoreApi(MistIoApi):
     #     req.get = req.unavailable_api_call
     #     return req
 
-    def delete_rule_from_policy(self, api_token, org_id, team_id, index_id ):
-        req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
-                                          % (org_id, team_id, index_id),
-                           api_token=api_token)
-        req.get = req.unavailable_api_call
-        req.post = req.unavailable_api_call
-        req.put = req.unavailable_api_call
-        return req
+
 
 
 
