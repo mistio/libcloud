@@ -37,7 +37,7 @@ from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
 from mist.core.tag.models import Tag
 
-from mist.core.rid import get_secure_rand_token
+from mist.core.auth.models import get_secure_rand_token
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
