@@ -795,12 +795,15 @@ def show_user_organization(request):
     if auth_context.org:
         org_dict = auth_context.org.as_dict()
         if not auth_context.is_owner():
-            i = 0
-            for team in auth_context.org.teams:
-                if auth_context.user not in team.members:
-                    org_dict["teams"].pop(i)
-                    i -= 1
-                i += 1
+            org_id = auth_context.org.id
+            org_name = auth_context.org.name
+            teams = []      # specific for the ui
+            # i = 0
+            # for team in auth_context.org.teams:
+            #     if auth_context.user not in team.members:
+            #         org_dict["teams"].pop(i)
+            #         i -= 1
+            #     i += 1
     return org_dict    # TODO exclude _cls
 
 
@@ -1227,10 +1230,10 @@ def edit_team_policy_operator(request):
 
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
-    policy_operator = params.get('policy_operator')
+    policy_operator = params.get('policy_operator', '').upper()
 
     if policy_operator not in ['ALLOW', 'DENY']:
-        raise PolicyError()
+        raise PolicyError("Policy operator must be either allow or deny")
 
     # Check if owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
@@ -1296,10 +1299,6 @@ def append_rule_to_policy(request):
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
-    operator = params.get('operator')
-    action = params.get('action','')
-    rtype = params.get('rtype','')
-
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
@@ -1311,19 +1310,46 @@ def append_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+     #validate fields of rule
+    operator = params.get('operator', '').upper()
+    if operator not in ['ALLOW', 'DENY']:
+        raise PolicyError('Rule operator must be either allow or deny')
+    rtype = params.get('rtype', '').lower()
+    rtype = '' if rtype == 'all' else rtype
+    if rtype != '' and rtype not in PERMISSIONS.keys():
+        raise PolicyError('Resource type must be one off '
+                          '%s' % PERMISSIONS.keys())
+
+    action = params.get('action', '').lower()
+    action = '' if action == 'all' else action
+    if action != '' and action not in PERMISSIONS[rtype]:
+        raise PolicyError('This action is not allowed for this resource '
+                          'type')
+
+    rid = params.get('rid', None)
+    rtags = params.get('rtags')
+    rtags = {} if rtags is None or rtags == '' else rtags
+    if rid is not None and len(rtags) > 0:
+        raise PolicyError('You must provide either a resource id or a tag '
+                          'but not both')
+    if rid is not None:
+        if rtype == '':
+            raise PolicyError('If you provide an rid you must also provide '
+                              'the rtype')
+        ResourceModel = get_resource_model(rtype)
+        try:
+            ResourceModel.objects.get(id=rid)
+        except DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist' % (rtype, rid))
+
+    # If everything is fine then create and append the new rule.
     rule = Rule()
-    try:
-        rule.operator = operator
-    except ValidationError:
-        raise PolicyError()
-
-    rule.action = action
+    rule.operator = operator
     rule.rtype = rtype
-
-    if params.get('rid') is not None:
-        rule.rid = params.get('rid')
-    elif params.get('rtags') is not None:
-        rule.tags = params.get('rtags')
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
 
     team.policy.rules.append(rule)
     team_dict = team.as_dict()
@@ -1390,21 +1416,46 @@ def insert_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #validate fields of rule
+    operator = params.get('operator', '').upper()
+    if operator not in ['ALLOW', 'DENY']:
+        raise PolicyError('Rule operator must be either allow or deny')
+    rtype = params.get('rtype', '').lower()
+    rtype = '' if rtype == 'all' else rtype
+    if rtype != '' and rtype not in PERMISSIONS.keys():
+        raise PolicyError('Resource type must be one off '
+                          '%s' % PERMISSIONS.keys())
+
+    action = params.get('action', '').lower()
+    action = '' if action == 'all' else action
+    if action != '' and action not in PERMISSIONS[rtype]:
+        raise PolicyError('This action is not allowed for this resource '
+                          'type')
+
+    rid = params.get('rid', None)
+    rtags = params.get('rtags')
+    rtags = {} if rtags is None or rtags == '' else rtags
+    if rid is not None and len(rtags) > 0:
+        raise PolicyError('You must provide either a resource id or a tag '
+                          'but not both')
+    if rid is not None:
+        if rtype == '':
+            raise PolicyError('If you provide an rid you must also provide '
+                              'the rtype')
+        ResourceModel = get_resource_model(rtype)
+        try:
+            ResourceModel.objects.get(id=rid)
+        except DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist' % (rtype, rid))
+
+    # If everything is fine then create and append the new rule.
     rule = Rule()
-    try:
-        rule.operator = params.get('operator')
-    except ValidationError:
-        raise PolicyError()
-
-    if params.get('action'):
-        rule.action = params.get('action')
-    if params.get('rtype'):
-        rule.rtype = params.get('rtype')
-
-    if params.get('rid') is not None:
-        rule.rid = params.get('rid')
-    elif params.get('rtags') is not None:
-        rule.tags = params.get('rtags')
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
 
     team.policy.rules.insert(index_id,rule)
     team_dict = team.as_dict()
@@ -1421,7 +1472,7 @@ def insert_rule_to_policy(request):
 @view_config(route_name='policy_rule', request_method='PUT', renderer='json')
 def edit_rule_to_policy(request):
     """
-    Edit/replace rule to policy rules
+    Edit/replace one rule of policy rules list
     It means insert it at the policy rules list by index id
     only rid or rtag
     ---
@@ -1479,19 +1530,46 @@ def edit_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #validate fields of rule
+    operator = params.get('operator', '').upper()
+    if operator not in ['ALLOW', 'DENY']:
+        raise PolicyError('Rule operator must be either allow or deny')
+    rtype = params.get('rtype', '').lower()
+    rtype = '' if rtype == 'all' else rtype
+    if rtype != '' and rtype not in PERMISSIONS.keys():
+        raise PolicyError('Resource type must be one off '
+                          '%s' % PERMISSIONS.keys())
+
+    action = params.get('action', '').lower()
+    action = '' if action == 'all' else action
+    if action != '' and action not in PERMISSIONS[rtype]:
+        raise PolicyError('This action is not allowed for this resource '
+                          'type')
+
+    rid = params.get('rid', None)
+    rtags = params.get('rtags')
+    rtags = {} if rtags is None or rtags == '' else rtags
+    if rid is not None and len(rtags) > 0:
+        raise PolicyError('You must provide either a resource id or a tag '
+                          'but not both')
+    if rid is not None:
+        if rtype == '':
+            raise PolicyError('If you provide an rid you must also provide '
+                              'the rtype')
+        ResourceModel = get_resource_model(rtype)
+        try:
+            ResourceModel.objects.get(id=rid)
+        except DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist' % (rtype, rid))
+
+    # If everything is fine then create and append the new rule.
     rule = Rule()
-
-    if params.get('operator'):
-        rule.operator = params.get('operator')
-    if params.get('action'):
-        rule.action = params.get('action')
-    if params.get('rtype'):
-        rule.rtype = params.get('rtype')
-
-    if params.get('rid') is not None:
-        rule.rid = params.get('rid')
-    elif params.get('rtags') is not None:
-        rule.tags = params.get('rtags')
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
 
     team.policy.rules[index_id] = rule
     team_dict = team.as_dict()
@@ -1564,17 +1642,54 @@ def patch_rule_to_policy(request):
         raise TeamNotFound()
 
     rule = Rule()
-    if params.get('operator'):
-        rule.operator = params.get('operator')
-    if params.get('action'):
-        rule.action = params.get('action')
-    if params.get('rtype'):
-        rule.rtype = params.get('rtype')
 
-    if params.get('rid') is not None:
-        rule.rid = params.get('rid')
-    elif params.get('rtags') is not None:
-        rule.tags = params.get('rtags')
+    if params.get('operator'):
+        # check policy operator
+        policy_operator = params.get('operator', '').upper()
+        if policy_operator not in ['ALLOW', 'DENY']:
+            raise PolicyError('No policy operator provided')
+        rule.operator = policy_operator
+
+
+    if params.get('rtype'):
+        #check rtype
+        rtype = params.get('rtype', '').lower()
+        rtype = '' if rtype == 'all' else rtype
+        if rtype != '' and rtype not in PERMISSIONS.keys():
+            raise PolicyError('Resource type must be one off '
+                              '%s' % PERMISSIONS.keys())
+        rule.rtype = rtype
+
+    if params.get('action'):
+        action = params.get('action', '').lower()
+        action = '' if action == 'all' else action
+        if action != '' and action not in PERMISSIONS[rtype]:
+            raise PolicyError('This action is not allowed for this resource '
+                              'type')
+        rule.action = params.get('action')
+
+
+
+    rid = params.get('rid', None)
+    rtags = params.get('rtags')
+    rtags = {} if rtags is None or rtags == '' else rtags
+    if rid is not None and len(rtags) > 0:
+        raise PolicyError('You must provide either a resource id or a tag '
+                          'but not both')
+    rule.tags = rtags
+    if rid is not None:
+        if rtype == '':
+            raise PolicyError('If you provide an rid you must also provide '
+                              'the rtype')
+        ResourceModel = get_resource_model(rtype)
+        try:
+            ResourceModel.objects.get(id=rid)
+        except DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist' % (rtype, rid))
+        rule.rid = rid
+
+
 
     team.policy.rules[index_id] = rule
 
@@ -1639,12 +1754,14 @@ def delete_rule_from_policy(request):
         raise TeamOperationError()
     return OK
 
-
+# specific api point for the moment of first iterration. saves rules' list
 @view_config(route_name='team_policy', request_method='PUT', renderer='json')
 def edit_team_policy(request):
     """
     Edit team policy
     operator (aka default rule)
+    specific api point for the moment of first iteration.
+    saves rules' list
     ---
     org_id:
       description: The team's org id
