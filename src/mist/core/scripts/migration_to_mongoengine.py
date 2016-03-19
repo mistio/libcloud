@@ -7,7 +7,7 @@ from mist.core.tag.models import Tag
 from mist.core.script.models import Script
 from mist.core.user.models import Rule
 
-from mist.core.rid import get_secure_rand_token
+from mist.core.auth.models import get_secure_rand_token
 
 
 def migrate_users():

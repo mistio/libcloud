@@ -36,8 +36,8 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 
-from mist.core.rid import get_secure_rand_token
-from mist.core.rid import get_resource_model
+from mist.core.auth.models import get_secure_rand_token
+from mist.core.helpers import get_resource_model
 
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.script.models import Script

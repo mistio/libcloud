@@ -6,7 +6,7 @@ from mist.core.helpers import user_from_email
 
 from mist.core.tests.api.core import MistCoreApi
 
-from mist.core.rid import get_secure_rand_token
+from mist.core.auth.models import get_secure_rand_token
 
 
 @pytest.fixture

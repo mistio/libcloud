@@ -1,4 +1,4 @@
-from mist.core.rid import get_secure_rand_token
+from mist.core.auth.models import get_secure_rand_token
 
 from unittest import TestCase, skip
 
@@ -648,4 +648,3 @@ class RandomTokenGeneratorTest(TestCase):
     #     self.test_config['COOKIE'] = None
     #
     #
-
