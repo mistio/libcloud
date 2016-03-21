@@ -479,6 +479,12 @@ class Organization(Owner):
                 team.members.pop(i)
                 break
 
+    def remove_member_from_members(self, user):
+        for i, member  in enumerate(self.members):
+            if user == member:
+                self.members.pop(i)
+                break
+
     def as_dict(self):
 
         view = json.loads(self.to_json())
