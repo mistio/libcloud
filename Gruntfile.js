@@ -296,11 +296,11 @@ module.exports = function(grunt) {
             },
             landingjs: {
                 target: 'dist/landing.min.js',
-                link: 'dist/landing' + timestamp + 'min.js'
+                link: 'dist/landing' + timestamp + '.min.js'
             },
             landingcss: {
                 target: 'dist/landing.min.css',
-                link: 'dist/landing' + timestamp + 'min.css'
+                link: 'dist/landing' + timestamp + '.min.css'
             }
         },
         'string-replace': {
