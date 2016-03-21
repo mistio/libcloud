@@ -135,15 +135,15 @@ class OrganizationOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class OrganizationAuthorizationFailure(UnauthorizedError):
-    msg = "You are not authorised to view organization entry"
+    msg = "You are not authorized to save organization entry"
 
 
 class TeamNotFound(NotFoundError):
-    msg = 'Organization not found'
+    msg = 'Team not found'
 
 
 class TeamNameExistsError(ConflictError):
-    msg = 'Organization name exists'
+    msg = 'Team name exists'
 
 
 class TeamOperationError(BadRequestError):
@@ -152,14 +152,14 @@ class TeamOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class TeamFailure(UnauthorizedError):
-    msg = "You are not authorised to view organization entry"
+    msg = "You are not authorised to view team entry"
 
 
 class MemberNotFound(NotFoundError):
     msg = 'Member not found'
 
 class PolicyError(BadRequestError):
-    msg = "Policy: ALLOW or DENY"
+    msg = "Rule operator must be either allow or deny"
 
 # FORBIDDEN (translated as 403 in views)
 class ForbiddenError(MistError):
