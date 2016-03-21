@@ -781,29 +781,30 @@ def create_organization(request):
         raise OrganizationOperationError()
     return org.as_dict()
 
-
 @view_config(route_name='org', request_method='GET', renderer='json')
 def show_user_organization(request):
     """
     Show user's organization.
-    Details of org.
+    ---
+    If user is organization owner then show everything
+    If user is just a member then show just himself as a team member and the
+    name of the organization, the name of the team,
     ---
     """
     auth_context = auth_context_from_request(request)
     org_dict = {}
-    members = []
     if auth_context.org:
         org_dict = auth_context.org.as_dict()
         if not auth_context.is_owner():
-            org_id = auth_context.org.id
-            org_name = auth_context.org.name
-            teams = []      # specific for the ui
-            # i = 0
-            # for team in auth_context.org.teams:
-            #     if auth_context.user not in team.members:
-            #         org_dict["teams"].pop(i)
-            #         i -= 1
-            #     i += 1
+            # remove all the teams the user is not a member of
+            i = 0
+            while i < len(org_dict['teams']):
+                if auth_context.user.id not in org_dict['teams'][i]['members']:
+                    org_dict["teams"].pop(i)
+                else:
+                    # user is a member of the team. remove the other members
+                    org_dict['teams'][i]['members'] = [auth_context.user.id]
+                    i += 1
     return org_dict    # TODO exclude _cls
 
 
@@ -934,6 +935,7 @@ def list_teams(request):
 def edit_team(request):
     """
     Edit a team entry in the db
+    Means rename
     ---
     org_id:
       description: The org's org id
@@ -1012,7 +1014,7 @@ def delete_team(request):
     try:
         team = auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise TeamNotFound
+        raise TeamNotFound()
 
     auth_context.org.teams.remove(team)
 
@@ -1154,11 +1156,15 @@ def delete_member_from_team(request):
         raise TeamNotFound()
 
     # check_if_user_Id exists as member of a team
-    user = User.objects.get(id=user_id)
+    try:
+        user = User.objects.get(id=user_id)
+    except DoesNotExist:
+        raise  UserNotFoundError()
     if user not in team.members:
         raise MemberNotFound()
 
     auth_context.org.remove_member_from_team(team_id, user)
+    auth_context.org.remove_member_from_members(user)
 
     try:
         auth_context.org.save()
@@ -1416,6 +1422,10 @@ def insert_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #Check if index_id is in list length
+    if index_id < 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
     #validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
@@ -1530,6 +1540,10 @@ def edit_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #Check if index_id is in list length
+    if index_id< 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
     #validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
@@ -1641,6 +1655,10 @@ def patch_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #Check if index_id is in list length
+    if index_id<0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
     rule = Rule()
 
     if params.get('operator'):
@@ -1745,6 +1763,10 @@ def delete_rule_from_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    #Check if index_id is in list length
+    if index_id < 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
     team.policy.rules.pop(index_id)
     try:
         team.save()
@@ -1754,7 +1776,8 @@ def delete_rule_from_policy(request):
         raise TeamOperationError()
     return OK
 
-# specific api point for the moment of first iterration. saves rules' list
+
+# specific api point for the moment of first iteration. saves rules' list
 @view_config(route_name='team_policy', request_method='PUT', renderer='json')
 def edit_team_policy(request):
     """
@@ -1813,7 +1836,7 @@ def edit_team_policy(request):
             raise PolicyError('Each rule must be a dict')
         operator = r.get('operator', '').upper()
         if operator not in ['ALLOW', 'DENY']:
-            raise PolicyError('Rule operator must be either allow or deny')
+            raise PolicyError()
         rtype = r.get('rtype', '').lower()
         rtype = '' if rtype == 'all' else rtype
         if rtype != '' and rtype not in PERMISSIONS.keys():
@@ -1826,19 +1849,20 @@ def edit_team_policy(request):
             raise PolicyError('This action is not allowed for this resource '
                               'type')
 
-        rid = r.get('rid', None)
+        rid = str(r.get('rid', None))
         rtags = r.get('rtags')
+
         rtags = {} if rtags is None or rtags == '' else rtags
-        if rid is not None and len(rtags) > 0:
+        if (rid is not None and rid is not '') and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
-        if rid is not None:
+        if (rid is not None and rid is not ''):
             if rtype == '':
                 raise PolicyError('If you provide an rid you must also provide '
                                   'the rtype')
             ResourceModel = get_resource_model(rtype)
             try:
-                ResourceModel.objects.get(id=rid)
+                ResourceModel.objects.get(owner =auth_context.owner, id=rid)
             except DoesNotExist:
                 raise NotFoundError('%s with id %s does not '
                                     'exist' % (rtype, rid))
