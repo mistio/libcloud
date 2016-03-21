@@ -1422,11 +1422,11 @@ def insert_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    #validate fields of rule
+    # validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
         raise PolicyError('Rule operator must be either allow or deny')
@@ -1540,11 +1540,11 @@ def edit_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id< 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    #validate fields of rule
+    # validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
         raise PolicyError('Rule operator must be either allow or deny')
@@ -1655,7 +1655,7 @@ def patch_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id<0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
@@ -1667,7 +1667,6 @@ def patch_rule_to_policy(request):
         if policy_operator not in ['ALLOW', 'DENY']:
             raise PolicyError('No policy operator provided')
         rule.operator = policy_operator
-
 
     if params.get('rtype'):
         #check rtype
@@ -1685,8 +1684,6 @@ def patch_rule_to_policy(request):
             raise PolicyError('This action is not allowed for this resource '
                               'type')
         rule.action = params.get('action')
-
-
 
     rid = params.get('rid', None)
     rtags = params.get('rtags')
@@ -1706,8 +1703,6 @@ def patch_rule_to_policy(request):
             raise NotFoundError('%s with id %s does not '
                                 'exist' % (rtype, rid))
         rule.rid = rid
-
-
 
     team.policy.rules[index_id] = rule
 
@@ -1763,7 +1758,7 @@ def delete_rule_from_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
@@ -1856,7 +1851,7 @@ def edit_team_policy(request):
         if (rid is not None and rid is not '') and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
-        if (rid is not None and rid is not ''):
+        if rid is not None and rid is not '':
             if rtype == '':
                 raise PolicyError('If you provide an rid you must also provide '
                                   'the rtype')
