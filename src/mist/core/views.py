@@ -805,6 +805,7 @@ def show_user_organization(request):
                     # user is a member of the team. remove the other members
                     org_dict['teams'][i]['members'] = [auth_context.user.id]
                     i += 1
+
     return org_dict    # TODO exclude _cls
 
 
@@ -1081,7 +1082,7 @@ def invite_member_to_team(request):
 
     # check_if_user_exists
     if User.objects(email=email):
-        raise ForbiddenError()
+        raise BetaForbiddenError()
 
     # if not user, create him (if user, just resend conf email)
     if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
@@ -1829,8 +1830,8 @@ def edit_team_policy(request):
     rules = policy.get('rules', [])
     if type(rules) != list:
         raise PolicyError('Rules should be a list')
-
     new_rule_list = []
+
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
@@ -1849,7 +1850,7 @@ def edit_team_policy(request):
             raise PolicyError('This action is not allowed for this resource '
                               'type')
 
-        rid = str(r.get('rid', None))
+        rid = r.get('rid', None)
         rtags = r.get('rtags')
 
         rtags = {} if rtags is None or rtags == '' else rtags
