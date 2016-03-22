@@ -117,22 +117,21 @@ class MistUserMixin(UserMixin):
         if 'github_url' in kwargs:
             user_url = kwargs['github_url']
 
-        log_event_kwargs = {
-            'email': user.email,
-            'first_name': user.first_name,
-            'last_name': user.last_name,
-            'company': user.feedback.company_name,
-            'request_method': request.method,
-            'request_path': request.path,
-            'request_ip': ip_from_request(request),
-            'user_agent': request.user_agent,
-            'event_type': 'request',
-            'action': 'register',
-            'authentication_provider': fix_unicode_or_none(backend.name),
-            'error': '',
-            'user_url': user_url
-        }
-        log_event(**log_event_kwargs)
+        log_event(
+            owner_id=user.id,
+            user_id=user.id,
+            first_name=user.first_name,
+            last_name=user.last_name,
+            company=user.feedback.company_name,
+            request_method=request.method,
+            request_path=request.path,
+            request_ip=ip_from_request(request),
+            user_agent=request.user_agent,
+            event_type=request,
+            action=register,
+            authentication_provider=fix_unicode_or_none(backend.name),
+            user_url=user_url
+        )
 
         body = "one step closer to world domination!\n%s/%s confirmed from %s" \
                % (mist.core.user.methods.get_users_count(confirmed=True),

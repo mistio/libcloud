@@ -791,14 +791,14 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     }
 
 
-def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
+def _log_alert(owner, rule_id, value, triggered, timestamp, incident_id,
                cloud_id='', machine_id='', action='', **kwargs):
     info = _alert_pretty_details(
-        user, rule_id, value, triggered, timestamp,
+        owner, rule_id, value, triggered, timestamp,
         cloud_id, machine_id, action
     )
     event_kwargs = {
-        'email': user.email,
+        'owner_id': owner.id,
         'event_type': 'incident',
         'action': 'rule_triggered' if triggered else 'rule_untriggered',
         'cloud_id': info['cloud_id'],
@@ -877,7 +877,7 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
-        log_event(user.email, 'incident', 'disable_monitoring',
+        log_event(user.id, 'incident', 'disable_monitoring',
                   cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 

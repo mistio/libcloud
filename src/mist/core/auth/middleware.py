@@ -65,11 +65,15 @@ class CsrfMiddleware(object):
                 log.error("Bad CSRF token '%s'", csrf_token)
                 user = session.get_user()
                 if user is not None:
+                    owner_id = user_id = user.id
                     email = user.email
                 else:
+                    owner_id = user_id = None
                     params = params_from_request(request)
                     email = params.get('email', '')
                 log_event(
+                    owner_id=owner_id,
+                    user_id=user_id,
                     email=email,
                     request_method=request.method,
                     request_path=request.path,

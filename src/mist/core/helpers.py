@@ -116,17 +116,17 @@ def logging_view_decorator(func):
         user = session.get_user(effective=False)
         #    swagIt(request,response,func)
         if user is not None:
-            log_dict['email'] = user.email
+            log_dict['user_id'] = user.id
             sudoer = session.get_user()
             if sudoer != user:
-                log_dict['sudoer'] = sudoer.email
+                log_dict['sudoer'] = sudoer.id
             org = mist.core.user.models.Organization.objects(members=user).first()
             if org:
                 log_dict['owner_id'] = org.id
             else:
                 log_dict['owner_id'] = user.id
         else:
-            log_dict['email'] = None
+            log_dict['user_id'] = None
 
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
@@ -412,8 +412,8 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, error=None, story_id='',
-              _mongo_conn=None, owner_id=None, **kwargs):
+def log_event(owner_id, event_type, action, error=None, story_id='',
+              user_id=None, _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
@@ -423,15 +423,15 @@ def log_event(email, event_type, action, error=None, story_id='',
             return {'_python_object': str(obj)}
 
         event = {
-            'email': str(email),
+            'owner_id': str(owner_id),
             'type': str(event_type),
             'action': str(action),
             'time': time(),
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs, default=_default),
         }
-        if owner_id:
-            event['owner_id'] = owner_id
+        if user_id:
+            event['user_id'] = user_id
         for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
@@ -441,18 +441,18 @@ def log_event(email, event_type, action, error=None, story_id='',
             stories = log_story(event, _mongo_conn=conn)
         except Exception as exc:
             log.error("failed to log story: %s %s %s %s %s Error %r",
-                      email, event_type, error, action, kwargs, exc)
+                      owner_id, event_type, error, action, kwargs, exc)
             stories = []
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
-                  email, event_type, error, action, kwargs, exc)
+                  owner_id, event_type, error, action, kwargs, exc)
         return
     finally:
         if not _mongo_conn:
             conn.close()
 
     # broadcast events to rabbitmq 'events' exchange
-    parts = ['owner_id' if 'owner_id' in event else 'email', 'type', 'action']
+    parts = ['owner_id', 'type', 'action']
     keys = [str(event[key]).lower().replace('.', '^') for key in parts]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
@@ -466,7 +466,8 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 
 def log_story(event, _mongo_conn=None):
-    fields = ('email', 'cloud_id', 'machine_id', 'script_id', 'rule_id',
+    fields = ('owner_id', 'user_id',
+              'cloud_id', 'machine_id', 'script_id', 'rule_id',
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
@@ -497,11 +498,12 @@ def log_story(event, _mongo_conn=None):
     # close any relevant incidents if appropriate
     closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
                   'disable_monitoring')
-    if event.get('email') and eaction in closes_inc:
+    if event.get('owner_id') and eaction in closes_inc:
         log.error('event will close incident(s): %s', event)
         incident_stories = []
         # find all open incidents matching this event
-        query = {'email': event['email'], 'type': 'incident', 'finished_at': 0}
+        query = {'owner_id': event['owner_id'],
+                 'type': 'incident', 'finished_at': 0}
         for key in ('cloud_id', 'machine_id', 'rule_id'):
             if key in event:
                 query[key] = event[key]
@@ -666,15 +668,17 @@ def close_story(story_id):
     conn.close()
 
 
-def get_stories(story_type='', email='', cloud_id='', machine_id='',
-                script_id='', rule_id='',
+def get_stories(story_type='', owner_id='', user_id='',
+                cloud_id='', machine_id='', script_id='', rule_id='',
                 error=False, pending=None, sort='started_at', sort_order=-1,
                 limit=0, **kwargs):
     query = kwargs
     if story_type:
         query['type'] = story_type
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if cloud_id:
         query['cloud_id'] = cloud_id
     if machine_id:
@@ -729,6 +733,7 @@ def get_story(story_id):
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
+    raise NotImplementedError()  # change email to owner.id etc
     def preparse_event_dec(func):
         def wrapped(msg):
             try:
@@ -768,21 +773,25 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
 
 def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
                          error='*'):
+    raise NotImplementedError()  # change email to owner.id etc
     keys = [str(var).lower().replace('.', '^')
             for var in (email, event_type, action, error)]
     routing_key = '.'.join(keys)
     subscribe_log_events_raw(callback, [routing_key])
 
 
-def get_log_events(email='', event_type='', action='', error=None,
-                   start=0, stop=0, limit=0, newest=True, **kwargs):
+def get_log_events(owner_id='', user_id='', event_type='', action='',
+                   error=None, start=0, stop=0, limit=0, newest=True,
+                   **kwargs):
     """Get logging events"""
 
     connection = MongoClient(config.MONGO_URI)   # todo vasilis
     logging = connection['mist'].logging
     query = kwargs
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if event_type:
         if isinstance(event_type, basestring):
             event_type = event_type.split(',')

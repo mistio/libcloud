@@ -1935,7 +1935,7 @@ def login(request):
         block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
 
         # check if rate limiting in place
-        incidents = get_log_events(email=user.email, event_type='incident',
+        incidents = get_log_events(user_id=user.id, event_type='incident',
                                    action='login_rate_limiting',
                                    start=time()-max_logins_period)
         incidents = [inc for inc in incidents
@@ -1947,12 +1947,13 @@ def login(request):
         if not user.check_password(password):
             # check if rate limiting condition just got triggered
             logins = list(get_log_events(
-                email=user.email, event_type='request', action='login',
+                user_id=user.id, event_type='request', action='login',
                 error=True, start=time() - max_logins_period))
             logins = [login for login in logins
                       if login.get('request_ip') == ip_from_request(request)]
             if len(logins) > max_logins:
-                log_event(email=user.email, event_type='incident',
+                log_event(owner_id=user.id, user_id=user.id,
+                          event_type='incident',
                           action='login_rate_limiting',
                           ip=ip_from_request(request))
                 # alert admins something nasty is going on
@@ -3643,6 +3644,7 @@ def get_logs(request):
     Get latest logs
     ---
     """
+    raise NotImplementedError()  # FIXME
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}

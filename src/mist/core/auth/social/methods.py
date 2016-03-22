@@ -163,7 +163,8 @@ def monadic_login_user(request):
             authentication_provider = backend.name
         else:
             authentication_provider = "google"
-        log_event(email=user.email,
+        log_event(owner_id=user.id,
+                  user_id=user.id,
                   request_method=request.method,
                   request_path=request.path,
                   request_ip=ip_from_request(request),
