@@ -684,18 +684,21 @@ def home(request):
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
-        return {
-            'layout': splash_layout(),
-            'privacy_policy': config.PRIVACY_POLICY,
-            'tos': config.TOS,
-            'token': token,
-            'csrf_token': json.dumps(get_csrf_token(request)),
-            'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-            'signup': (token and 1 or 0),
-            'css_build': config.CSS_BUILD,
-            'js_build': config.JS_BUILD,
-            'last_build': config.LAST_BUILD
-        }
+        return render_to_response(
+            'templates/home.pt',
+            {
+                'layout': splash_layout(),
+                'privacy_policy': config.PRIVACY_POLICY,
+                'tos': config.TOS,
+                'token': token,
+                'csrf_token': json.dumps(get_csrf_token(request)),
+                'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+                'signup': (token and 1 or 0),
+                'css_build': config.CSS_BUILD,
+                'js_build': config.JS_BUILD,
+                'last_build': config.LAST_BUILD
+            }
+        )
 
     if params.get('ember'):
         template = 'home.pt'
