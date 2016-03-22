@@ -808,6 +808,7 @@ def show_user_organization(request):
                     # user is a member of the team. remove the other members
                     org_dict['teams'][i]['members'] = [auth_context.user.id]
                     i += 1
+
     return org_dict    # TODO exclude _cls
 
 
@@ -1084,7 +1085,7 @@ def invite_member_to_team(request):
 
     # check_if_user_exists
     if User.objects(email=email):
-        raise ForbiddenError()
+        raise BetaForbiddenError()
 
     # if not user, create him (if user, just resend conf email)
     if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
