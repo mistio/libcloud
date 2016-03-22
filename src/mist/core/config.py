@@ -1,6 +1,8 @@
 """Parses user defined settings from settings.py in top level dir."""
 
 import os
+import socket
+import struct
 import logging
 import urlparse
 import etcd
@@ -27,13 +29,21 @@ except IOError:
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
-ETCD_URI = settings.get("ETCD_URI", "")
+ETCD_BACKEND = os.getenv('ETCD_BACKEND') or settings.get('ETCD_BACKEND')
 
-ETCD_EXISTS = False
+
+def get_default_gateway_ip():
+    with open("/proc/net/route") as fh:
+        for line in fh:
+            fields = line.strip().split()
+            if fields[1] != '00000000' or not int(fields[3], 16) & 2:
+                continue
+
+            return socket.inet_ntoa(struct.pack("<L", int(fields[2], 16)))
 
 def etcd_get(client, key, default_value, type='string'):
     try:
-        key = client.read('/settings/core/%s' % key).value
+        key = client.read('/mist/settings/%s' % key).value
         if type is 'string':
             key = str(key)
         elif type is 'integer':
@@ -47,14 +57,23 @@ def etcd_get(client, key, default_value, type='string'):
 
     return key
 
-try:
-    client = etcd.Client(ETCD_URI, port=2379)
-    machines = client.machines
-    ETCD_EXISTS = True
-except:
-    pass
+if ETCD_BACKEND:
+    if ETCD_BACKEND in ["gce", "gke", "GKE", "GCE"]:
+        ETCD_URI = "etcd"
+    else:
+        ETCD_URI = get_default_gateway_ip()
+    try:
+        client = etcd.Client(ETCD_URI, port=2379)
+        machines = client.machines
+        ETCD_EXISTS = True
+    except:
+        ETCD_EXISTS = False
+        pass
+else:
+    ETCD_EXISTS = False
 
 if ETCD_EXISTS:
+    log.warning("Using etcd backend for settings")
     CORE_URI = etcd_get(client, 'CORE_URI', "http://localhost:8000")
     AMQP_URI = etcd_get(client, 'AMQP_URI', "http://localhost:8000")
     BROKER_URL = etcd_get(client, 'BROKER_URL', "amqp://guest:guest@127.0.0.1/")
@@ -62,11 +81,46 @@ if ETCD_EXISTS:
     MONGO_URI = etcd_get(client, 'MONGO_URI', "localhost:27017")
     MONITOR_URI = etcd_get(client, 'MONITOR_URI', "http://monitor.mist.io:6545")
     COLLECTD_HOST = etcd_get(client, 'COLLECTD_HOST', urlparse.urlparse(MONITOR_URI).hostname)
+    COLLECTD_PORT = etcd_get(client, 'COLLECTD_PORT', "25826")
     MEMCACHED_HOST = etcd_get(client, 'MEMCACHED_HOST', ["127.0.0.1:11211"], type='list')
     CSS_BUILD = etcd_get(client, 'CSS_BUILD', False, type='boolean')
     JS_BUILD = etcd_get(client, 'JS_BUILD', False, type='boolean')
     NO_VERIFY_HOSTS = etcd_get(client, 'NO_VERIFY_HOSTS', [], type='list')
+    SSO_TEST_EMAIL = etcd_get(client, 'SSO_TEST_EMAIL', '', type='string')
+    SSO_TEST_PASSWORD = etcd_get(client, 'SSO_TEST_PASSWORD', '', type='string')
+    mail_host = etcd_get(client, 'MAIL_HOST', 'localhost', type='string')
+    mail_tls = etcd_get(client, 'MAIL_TLS', True, type='boolean')
+    mail_starttls = etcd_get(client, 'MAIL_START_TLS', True, type='boolean')
+    mail_port = etcd_get(client, 'MAIL_PORT', '465', type='string')
+    mail_username = etcd_get(client, 'MAIL_USERNAME', '', type='string')
+    mail_password = etcd_get(client, 'MAIL_PASSWORD', '', type='string')
+    MAILER_SETTINGS = {
+        'mail.host': mail_host,
+        'mail.port': mail_port,
+        'mail.tls': mail_tls,
+        'mail.starttls': mail_starttls,
+        'mail.username': mail_username,
+        'mail.password': mail_password
+    }
+    SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = etcd_get(client, 'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '', type='string')
+    SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = etcd_get(client, 'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '', type='string')
+    SOCIAL_AUTH_GITHUB_KEY = etcd_get(client, 'SOCIAL_AUTH_GITHUB_KEY', '', type='string')
+    SOCIAL_AUTH_GITHUB_SECRET = etcd_get(client, 'SOCIAL_AUTH_GITHUB_SECRET', '', type='string')
+    SOCIAL_AUTH_KEYS = {
+        'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': SOCIAL_AUTH_GOOGLE_OAUTH2_KEY,
+        'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET,
+        'SOCIAL_AUTH_GITHUB_KEY': SOCIAL_AUTH_GITHUB_KEY,
+        'SOCIAL_AUTH_GITHUB_SECRET': SOCIAL_AUTH_GITHUB_SECRET
+    }
+    CUSTOMERIO_SITEID = etcd_get(client, 'CUSTOMERIO_SITEID', '', type='string')
+    CUSTOMERIO_APIKEY = etcd_get(client, 'CUSTOMERIO_APIKEY', '', type='string')
+    STRIPE_SECRET_APIKEY = etcd_get(client, 'STRIPE_SECRET_APIKEY', '', type='string')
+    STRIPE_PUBLIC_APIKEY = etcd_get(client, 'STRIPE_PUBLIC_APIKEY', '', type='string')
+    MIXPANEL_TOKEN = etcd_get(client, 'MIXPANEL_TOKEN', '', type='string')
+    ZOHO_TOKEN = etcd_get(client, 'ZOHO_TOKEN', '', type='string')
+    GOOGLE_ANALYTICS_ID = etcd_get(client, 'GOOGLE_ANALYTICS_ID', '', type='string')
 else:
+    log.warning("Using legacy settings.py import")
     CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
     AMQP_URI = settings.get("AMQP_URI", "localhost:5672")
     BROKER_URL = settings.get("BROKER_URL", "amqp://guest:guest@127.0.0.1/")
@@ -79,12 +133,38 @@ else:
     COLLECTD_HOST = settings.get("COLLECTD_HOST",
                         os.environ.get("COLLECTD_HOST",
                                     urlparse.urlparse(MONITOR_URI).hostname))
+    COLLECTD_PORT = settings.get("COLLECTD_PORT", "25826")
     MEMCACHED_HOST = settings.get("MEMCACHED_HOST", ["127.0.0.1:11211"])
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
     NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [])
     if os.environ.get("DOCKERHOST"):
         NO_VERIFY_HOSTS.append(os.environ.get("DOCKERHOST"))
+    SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
+    SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
+    MAILER_SETTINGS = settings.get(
+        "MAILER_SETTINGS",
+        {
+            'mail.host': 'localhost',
+            'mail.port': '8025',
+            'mail.starttls': True
+        }
+    )
+    SOCIAL_AUTH_KEYS = {
+        'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
+            settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),
+        'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
+            settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
+        'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
+        'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET')
+    }
+    CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "")
+    CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "")
+    STRIPE_SECRET_APIKEY = settings.get("STRIPE_SECRET_APIKEY", "")
+    STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY", "")
+    MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
+    ZOHO_TOKEN = settings.get("ZOHO_TOKEN", "")
+    GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
 if NO_VERIFY_HOSTS:
     def _new_verify_hostname(self, hostname, cert,
@@ -100,27 +180,6 @@ ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)
 ALLOW_LIBVIRT_LOCALHOST = settings.get('ALLOW_LIBVIRT_LOCALHOST', False)
-
-SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
-SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
-
-# necessary change for listening in localhost
-MAILER_SETTINGS = settings.get(
-    "MAILER_SETTINGS",
-    {
-        'mail.host': 'localhost',
-        'mail.port': '8025',
-    }
-)
-
-SOCIAL_AUTH_KEYS = {
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
-        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
-        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
-    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
-    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET')
-}
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS = settings.get("EMAIL_ALERTS", "alert@mist.io")
@@ -147,20 +206,6 @@ NOTIFICATION_EMAIL = {
     'demo': settings.get("NOTIFICATION_EMAIL_DEMO", "demo@mist.io"),
     'support':  settings.get("NOTIFICATION_EMAIL_SUPPORT", "support@mist.io"),
     }
-
-CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "cfbfb51ae14ccdaaa06d")
-CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "7272c8f71c2652a09eb1")
-
-STRIPE_SECRET_APIKEY = settings.get("STRIPE_SECRET_APIKEY",
-                                    "sk_test_ALSdWEVU2WBVh4pdj1EtbouK")
-STRIPE_PUBLIC_APIKEY = settings.get("STRIPE_PUBLIC_APIKEY",
-                                    "pk_test_u7s8dKkyzAPL1Ne5VD6Vljfz")
-
-MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
-
-ZOHO_TOKEN = settings.get("ZOHO_TOKEN", "")
-
-GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 LAST_BUILD = settings.get("LAST_BUILD", '')
