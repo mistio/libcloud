@@ -162,6 +162,5 @@ class PolicyError(BadRequestError):
     msg = "Rule operator must be either allow or deny"
 
 # FORBIDDEN (translated as 403 in views)
-class ForbiddenError(MistError):
+class BetaForbiddenError(ForbiddenError):
     msg = "Forbidden, this is beta version!"
-    http_code = 403
