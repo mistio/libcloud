@@ -1746,7 +1746,6 @@ def delete_rule_from_policy(request):
       required: true
     """
 
-    params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
