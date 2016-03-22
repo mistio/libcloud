@@ -31,7 +31,7 @@ def get_random_team_name(existing_teams):
 #############################################################################
 
 def test_001_show_user_org_without_token(pretty_print, mist_core):
-    print "\n>>> GETing / to get a user org without token"
+    print "\n>>> GETing /org to get a user org without token"
     response = mist_core.show_user_org(api_token='').get()
     assert_response_unauthorized(response)
     print "Success!!!!"
@@ -39,7 +39,7 @@ def test_001_show_user_org_without_token(pretty_print, mist_core):
 
 def test_002_show_user_org_with_token(cache, pretty_print, mist_core,
                                       valid_api_token):
-    print "\n>>> GETing / to get a user org with token"
+    print "\n>>> GETing /org to get a user org with token"
     response = mist_core.show_user_org(api_token=valid_api_token).get()
     assert_response_ok(response)
     rjson = json.loads(response.content)
