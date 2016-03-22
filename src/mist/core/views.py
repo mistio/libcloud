@@ -35,6 +35,8 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
+from mist.core.helpers import validate_policy_rule
+from mist.core.helpers import normalize_policy_rule_fields
 
 from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
@@ -1829,38 +1831,17 @@ def edit_team_policy(request):
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
-        operator = r.get('operator', '').upper()
-        if operator not in ['ALLOW', 'DENY']:
-            raise PolicyError()
-        rtype = r.get('rtype', '').lower()
-        rtype = '' if rtype == 'all' else rtype
-        if rtype != '' and rtype not in PERMISSIONS.keys():
-            raise PolicyError('Resource type must be one off '
-                              '%s' % PERMISSIONS.keys())
 
-        action = r.get('action', '').lower()
-        action = '' if action == 'all' else action
-        if action != '' and action not in PERMISSIONS[rtype]:
-            raise PolicyError('This action is not allowed for this resource '
-                              'type')
+        operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+            r.get('operator'),
+            r.get('rtype'),
+            r.get('action'),
+            r.get('rid'),
+            r.get('rtags')
+        )
 
-        rid = str(r.get('rid', None))
-        rtags = r.get('rtags')
-
-        rtags = {} if rtags is None or rtags == '' else rtags
-        if (rid is not None and rid is not '') and len(rtags) > 0:
-            raise PolicyError('You must provide either a resource id or a tag '
-                              'but not both')
-        if rid is not None and rid is not '':
-            if rtype == '':
-                raise PolicyError('If you provide an rid you must also provide '
-                                  'the rtype')
-            ResourceModel = get_resource_model(rtype)
-            try:
-                ResourceModel.objects.get(owner =auth_context.owner, id=rid)
-            except DoesNotExist:
-                raise NotFoundError('%s with id %s does not '
-                                    'exist' % (rtype, rid))
+        validate_policy_rule(auth_context.owner, operator, rtype, action, rid,
+                             rtags)
 
         # If everything is fine then create and append the new rule to the
         # temporary list

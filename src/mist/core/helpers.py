@@ -11,6 +11,8 @@ import logging
 import smtplib
 import traceback
 
+import mongoengine as me
+
 from time import time, sleep, strftime
 from email.utils import formatdate, make_msgid
 
@@ -33,8 +35,14 @@ import mist.io.helpers
 import mist.core.user.models
 
 from social.exceptions import MissingBackend
-from pyramid.httpexceptions import HTTPNotFound, HTTPError
-from social.apps.pyramid_app.utils import load_backend, load_strategy
+
+from pyramid.httpexceptions import HTTPNotFound
+from pyramid.httpexceptions import HTTPError
+
+from social.apps.pyramid_app.utils import load_backend
+from social.apps.pyramid_app.utils import load_strategy
+
+from mist.core.rbac.models import PERMISSIONS
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -1091,3 +1099,79 @@ def get_resource_model(rtype):
     mod, member = model_path.rsplit('.', 1)
     __import__(mod)
     return getattr(sys.modules[mod], member)
+
+
+def normalize_policy_rule_fields(operator, rtype, action, rid, rtags):
+
+    def normalize_strings(s, error_msg):
+        if s is None:
+            s = ''
+        elif type(s) == unicode:
+            s = s.encode('ascii', 'ignore')
+        elif type(operator) != str:
+            raise PolicyError(error_msg)
+        return s
+
+    operator = normalize_strings(operator, 'Rule operator must be '
+                                           'unicode or string').upper()
+
+    rtype = normalize_strings(rtype,
+                              'Rtype must be unicode or string').lower()
+    rtype = '' if rtype == 'all' or rtype == '*' else rtype
+
+    action = normalize_strings(action,
+                               'Action must be unicode or string').lower()
+    action = '' if action == 'all' or action == '*' else action
+
+    rid = normalize_strings(rid, 'Resource id must be unicode or string')
+
+    if rtags is None:
+        rtags = {}
+    elif rtags == '' or rtags == u'':
+        rtags = {}
+    elif type(rtags) != dict:
+        raise PolicyError('Resource tags must be a dictionary')
+
+    return operator, rtype, action, rid, rtags
+
+
+def validate_policy_rule(owner, operator, rtype, action, rid, rtags):
+    # How the validity of a rule is established in no particular order:
+    # 1) A rule can have just an operator and nothing else.
+    # 2) The operator must be uppercase.
+    # 3) The operator must be either ALLOW or DENY.
+    # 4) If a rule has a resource type it must be one of:
+    #       [cloud, machine, script, key].
+    # 5) The action of a rule must be one of the actions in the PERMISSIONS.
+    # 6) A rule may have either a resource id or a resource tag, none of
+    #       them but not both of them.
+    # 7) If a rule has a resource id then a resource type must also be provided.
+    # 8) If a rule has a resource id the object with that id must exist and must
+    #       be owned by the user.
+    # 9) If a rule has a resource tag it must be a dict.
+
+    if operator not in ['ALLOW', 'DENY']:
+        raise PolicyError('Operator must be either ALLOW or DENY')
+
+    if rtype != '' and rtype not in PERMISSIONS.keys():
+        raise PolicyError('Resource type must be one off '
+                          '%s' % PERMISSIONS.keys())
+
+    if action != '' and action not in PERMISSIONS[rtype]:
+        raise PolicyError('This action is not allowed for this resource '
+                          'type')
+
+    if rid is not '' and len(rtags) > 0:
+        raise PolicyError('You must provide either a resource id or a tag '
+                          'but not both')
+
+    if rid != '':
+        if rtype == '':
+            raise PolicyError('If you provide an rid you must also provide '
+                              'the rtype')
+        ResourceModel = get_resource_model(rtype)
+        try:
+            ResourceModel.objects.get(owner=owner, id=rid)
+        except me.DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist' % (rtype, rid))
