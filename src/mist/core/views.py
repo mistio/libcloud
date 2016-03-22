@@ -1835,7 +1835,6 @@ def edit_team_policy(request):
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
-
         operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
             auth_context.owner,
             r.get('operator'),

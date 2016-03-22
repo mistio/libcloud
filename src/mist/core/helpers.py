@@ -1122,7 +1122,8 @@ def selectively_normalize_and_validate_policy_rules(validate,
         'rtags': False,
         'rid': False,
         'tag_and_rid': False,
-    }.update(validate)
+    }
+    defaults.update(validate)
     operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
         operator, rtype, action, rid, rtags, defaults
     )
@@ -1149,7 +1150,7 @@ def normalize_and_validate_policy_rules(owner=None,
     operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
         operator, rtype, action, rid, rtags, validate
     )
-    validate_policy_rule(owner, operator, rtype, rtags, action, rid, validate)
+    validate_policy_rule(owner, operator, rtype, action, rid, rtags, validate)
     return operator, rtype, action, rid, rtags
 
 
@@ -1176,7 +1177,8 @@ def normalize_policy_rule_fields(operator, rtype, action, rid, rtags, settings):
         'action': True,
         'rtags': True,
         'rid': True,
-    }.update(settings)
+    }
+    normalize.update(settings)
 
     if normalize['operator']:
         operator = normalize_strings(operator, 'Rule operator must be '
@@ -1223,6 +1225,8 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             be owned by the user.
       9) If a rule has a resource tag it must be a dict.
       10)If an rid is given then an rtype must also be given.
+      11)If an action is given but no resource type, allowed values other than
+            all are read and edit.
 
     You can optionally turn on/off a portion of the process using the settings
     dict. Tag and rid validation means that the combination of the values
@@ -1235,16 +1239,20 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
         'rtags': True,
         'rid': True,
         'tag_and_rid': True,
-    }.update(settings)
+    }
+    validate.update(settings)
 
     if validate['operator']:
         if operator not in ['ALLOW', 'DENY']:
             raise PolicyError('Operator must be either ALLOW or DENY')
 
     if validate['action']:
-        if action != '' and action not in PERMISSIONS[rtype]:
-            raise PolicyError('This action is not allowed for this resource '
-                              'type')
+        if action != '':
+            if rtype == '' and action not in ['read', 'edit']:
+                raise PolicyError('Allowed actions are: All, Read and Edit')
+            elif action not in PERMISSIONS[rtype]:
+                raise PolicyError('This action is not allowed for this'
+                                  ' resource type')
 
     if validate['rtype']:
         if rtype != '' and rtype not in PERMISSIONS.keys():
@@ -1254,8 +1262,8 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
     if validate['rid']:
         if rid != '':
             if rtype == '':
-                raise PolicyError('If you provide an rid you must also provide '
-                                  'the rtype')
+                raise PolicyError('If you provide the id of the resource you'
+                                  'must also provide the type of the resource')
             ResourceModel = get_resource_model(rtype)
             try:
                 ResourceModel.objects.get(owner=owner, id=rid)

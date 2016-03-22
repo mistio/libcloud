@@ -158,8 +158,10 @@ class TeamFailure(UnauthorizedError):
 class MemberNotFound(NotFoundError):
     msg = 'Member not found'
 
+
 class PolicyError(BadRequestError):
-    msg = "Rule operator must be either allow or deny"
+    msg = "Policy Rule Error"
+
 
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
