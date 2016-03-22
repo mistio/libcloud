@@ -35,6 +35,9 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
+from mist.core.helpers import validate_policy_rule
+from mist.core.helpers import normalize_and_validate_policy_rules
+from mist.core.helpers import selectively_normalize_and_validate_policy_rules
 
 from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
@@ -1423,11 +1426,11 @@ def insert_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    #validate fields of rule
+    # validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
         raise PolicyError('Rule operator must be either allow or deny')
@@ -1541,11 +1544,11 @@ def edit_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id< 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    #validate fields of rule
+    # validate fields of rule
     operator = params.get('operator', '').upper()
     if operator not in ['ALLOW', 'DENY']:
         raise PolicyError('Rule operator must be either allow or deny')
@@ -1656,8 +1659,10 @@ def patch_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
-    if index_id<0 or index_id > len(team.policy.rules):
+    # Check if index_id is in list length
+    if index_id < 0:
+        raise PolicyError('Index id must be greater than zero!')
+    elif index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
     rule = Rule()
@@ -1668,7 +1673,6 @@ def patch_rule_to_policy(request):
         if policy_operator not in ['ALLOW', 'DENY']:
             raise PolicyError('No policy operator provided')
         rule.operator = policy_operator
-
 
     if params.get('rtype'):
         #check rtype
@@ -1686,8 +1690,6 @@ def patch_rule_to_policy(request):
             raise PolicyError('This action is not allowed for this resource '
                               'type')
         rule.action = params.get('action')
-
-
 
     rid = params.get('rid', None)
     rtags = params.get('rtags')
@@ -1707,8 +1709,6 @@ def patch_rule_to_policy(request):
             raise NotFoundError('%s with id %s does not '
                                 'exist' % (rtype, rid))
         rule.rid = rid
-
-
 
     team.policy.rules[index_id] = rule
 
@@ -1746,7 +1746,6 @@ def delete_rule_from_policy(request):
       required: true
     """
 
-    params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
     org_id = request.matchdict['org_id']
@@ -1764,7 +1763,7 @@ def delete_rule_from_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    #Check if index_id is in list length
+    # Check if index_id is in list length
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
@@ -1830,43 +1829,19 @@ def edit_team_policy(request):
     rules = policy.get('rules', [])
     if type(rules) != list:
         raise PolicyError('Rules should be a list')
-    new_rule_list = []
 
+    new_rule_list = []
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
-        operator = r.get('operator', '').upper()
-        if operator not in ['ALLOW', 'DENY']:
-            raise PolicyError()
-        rtype = r.get('rtype', '').lower()
-        rtype = '' if rtype == 'all' else rtype
-        if rtype != '' and rtype not in PERMISSIONS.keys():
-            raise PolicyError('Resource type must be one off '
-                              '%s' % PERMISSIONS.keys())
-
-        action = r.get('action', '').lower()
-        action = '' if action == 'all' else action
-        if action != '' and action not in PERMISSIONS[rtype]:
-            raise PolicyError('This action is not allowed for this resource '
-                              'type')
-
-        rid = r.get('rid', None)
-        rtags = r.get('rtags')
-
-        rtags = {} if rtags is None or rtags == '' else rtags
-        if (rid is not None and rid is not '') and len(rtags) > 0:
-            raise PolicyError('You must provide either a resource id or a tag '
-                              'but not both')
-        if (rid is not None and rid is not ''):
-            if rtype == '':
-                raise PolicyError('If you provide an rid you must also provide '
-                                  'the rtype')
-            ResourceModel = get_resource_model(rtype)
-            try:
-                ResourceModel.objects.get(owner =auth_context.owner, id=rid)
-            except DoesNotExist:
-                raise NotFoundError('%s with id %s does not '
-                                    'exist' % (rtype, rid))
+        operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            r.get('operator'),
+            r.get('rtype'),
+            r.get('action'),
+            r.get('rid'),
+            r.get('rtags')
+        )
 
         # If everything is fine then create and append the new rule to the
         # temporary list

@@ -70,10 +70,30 @@ def user_with_empty_password(request):
 
 @pytest.fixture(scope='module')
 def valid_api_token(request):
+
+    return common_valid_api_token(request, email=email(), password=password1())
+
+
+@pytest.fixture(scope='module')
+def owner_valid_api_token(request):
+    email = owner_email()
+    password = owner_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+
+@pytest.fixture(scope='module')
+def member_valid_api_token(request):
+    email = member_email()
+    password = member_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+def common_valid_api_token(request, email, password):
     _mist_core = mist_core()
-    _email = email()
-    _password = password1()
-    response = _mist_core.check_auth(email=_email, password=_password).post()
+    response = _mist_core.check_auth(email=email, password=password).post()
     assert response.status_code == requests.codes.ok, response.content
     assert response.json().get('token', None) is not None
     assert response.json().get('id', None) is not None
