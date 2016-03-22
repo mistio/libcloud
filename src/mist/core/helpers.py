@@ -1101,7 +1101,63 @@ def get_resource_model(rtype):
     return getattr(sys.modules[mod], member)
 
 
-def normalize_policy_rule_fields(operator, rtype, action, rid, rtags):
+def selectively_validate_and_normalize_policy_rules(validate,
+                                                    owner=None,
+                                                    operator=None,
+                                                    rtype=None,
+                                                    action=None,
+                                                    rid=None,
+                                                    rtags=None):
+    """
+    This function by default turns off all normalization and validation so that
+    the user can turn on the procedure for only the fields that he needs.
+
+    You can optionally turn on/off a portion of the process using the settings
+    dict
+    """
+    defaults = {
+        'operator': False,
+        'rtype': False,
+        'action': False,
+        'rid': False,
+        'rtags': False,
+    }.update(validate)
+    operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+        operator, rtype, action, rid, rtags, defaults
+    )
+    validate_policy_rule(owner, operator, rtype, rtags, action, rid, defaults)
+    return operator, rtype, action, rid, rtags
+
+
+def validate_and_normalize_policy_rules(owner=None,
+                                        operator=None,
+                                        rtype=None,
+                                        action=None,
+                                        rid=None,
+                                        rtags=None,
+                                        validate=None):
+    """
+    By passing the name of the value and a boolean you can turn off the process
+    for any of the values. By default everything will be normalized and
+    validated.
+    :return: all the fields
+    """
+    if not validate:
+        validate = {}
+    operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+        operator, rtype, action, rid, rtags, validate
+    )
+    validate_policy_rule(owner, operator, rtype, rtags, action, rid, validate)
+    return operator, rtype, action, rid, rtags
+
+
+def normalize_policy_rule_fields(operator, rtype, action, rid, rtags, settings):
+    """
+    Process all the policy rule fields into acceptable values.
+
+    You can optionally turn on/off a portion of the process using the settings
+    dict
+    """
 
     def normalize_strings(s, error_msg):
         if s is None:
@@ -1112,66 +1168,97 @@ def normalize_policy_rule_fields(operator, rtype, action, rid, rtags):
             raise PolicyError(error_msg)
         return s
 
-    operator = normalize_strings(operator, 'Rule operator must be '
-                                           'unicode or string').upper()
+    normalize = {
+        'operator': True,
+        'rtype': True,
+        'action': True,
+        'rid': True,
+        'rtags': True,
+    }.update(settings)
 
-    rtype = normalize_strings(rtype,
-                              'Rtype must be unicode or string').lower()
-    rtype = '' if rtype == 'all' or rtype == '*' else rtype
+    if normalize['operator']:
+        operator = normalize_strings(operator, 'Rule operator must be '
+                                               'unicode or string').upper()
 
-    action = normalize_strings(action,
-                               'Action must be unicode or string').lower()
-    action = '' if action == 'all' or action == '*' else action
+    if normalize['rtype']:
+        rtype = normalize_strings(rtype,
+                                  'Rtype must be unicode or string').lower()
+        rtype = '' if rtype == 'all' or rtype == '*' else rtype
 
-    rid = normalize_strings(rid, 'Resource id must be unicode or string')
+    if normalize['action']:
+        action = normalize_strings(action,
+                                   'Action must be unicode or string').lower()
+        action = '' if action == 'all' or action == '*' else action
 
-    if rtags is None:
-        rtags = {}
-    elif rtags == '' or rtags == u'':
-        rtags = {}
-    elif type(rtags) != dict:
-        raise PolicyError('Resource tags must be a dictionary')
+    if normalize['rid']:
+        rid = normalize_strings(rid, 'Resource id must be unicode or string')
+
+    if normalize['rtags']:
+        if rtags is None:
+            rtags = {}
+        elif rtags == '' or rtags == u'':
+            rtags = {}
+        elif type(rtags) != dict:
+            raise PolicyError('Resource tags must be a dictionary')
 
     return operator, rtype, action, rid, rtags
 
 
-def validate_policy_rule(owner, operator, rtype, action, rid, rtags):
-    # How the validity of a rule is established in no particular order:
-    # 1) A rule can have just an operator and nothing else.
-    # 2) The operator must be uppercase.
-    # 3) The operator must be either ALLOW or DENY.
-    # 4) If a rule has a resource type it must be one of:
-    #       [cloud, machine, script, key].
-    # 5) The action of a rule must be one of the actions in the PERMISSIONS.
-    # 6) A rule may have either a resource id or a resource tag, none of
-    #       them but not both of them.
-    # 7) If a rule has a resource id then a resource type must also be provided.
-    # 8) If a rule has a resource id the object with that id must exist and must
-    #       be owned by the user.
-    # 9) If a rule has a resource tag it must be a dict.
+def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
+    """
+    Validate the policy rule fields
+    How the validity of a rule is established in no particular order:
+      1) A rule can have just an operator and nothing else.
+      2) The operator must be uppercase.
+      3) The operator must be either ALLOW or DENY.
+      4) If a rule has a resource type it must be one of:
+            [cloud, machine, script, key].
+      5) The action of a rule must be one of the actions in the PERMISSIONS.
+      6) A rule may have either a resource id or a resource tag, none of
+            them but not both of them.
+      7) If a rule has a resource id then a resource type must also be provided.
+      8) If a rule has a resource id the object with that id must exist and must
+            be owned by the user.
+      9) If a rule has a resource tag it must be a dict.
 
-    if operator not in ['ALLOW', 'DENY']:
-        raise PolicyError('Operator must be either ALLOW or DENY')
+    You can optionally turn on/off a portion of the process using the settings
+    dict
+    """
+    validate = {
+        'operator': True,
+        'rtype': True,
+        'action': True,
+        'rid': True,
+        'rtags': True,
+    }.update(settings)
 
-    if rtype != '' and rtype not in PERMISSIONS.keys():
-        raise PolicyError('Resource type must be one off '
-                          '%s' % PERMISSIONS.keys())
+    if validate['operator']:
+        if operator not in ['ALLOW', 'DENY']:
+            raise PolicyError('Operator must be either ALLOW or DENY')
 
-    if action != '' and action not in PERMISSIONS[rtype]:
-        raise PolicyError('This action is not allowed for this resource '
-                          'type')
+    if validate['rtype']:
+        if rtype != '' and rtype not in PERMISSIONS.keys():
+            raise PolicyError('Resource type must be one off '
+                              '%s' % PERMISSIONS.keys())
 
-    if rid is not '' and len(rtags) > 0:
-        raise PolicyError('You must provide either a resource id or a tag '
-                          'but not both')
+    if validate['action']:
+        if action != '' and action not in PERMISSIONS[rtype]:
+            raise PolicyError('This action is not allowed for this resource '
+                              'type')
 
-    if rid != '':
-        if rtype == '':
-            raise PolicyError('If you provide an rid you must also provide '
-                              'the rtype')
-        ResourceModel = get_resource_model(rtype)
-        try:
-            ResourceModel.objects.get(owner=owner, id=rid)
-        except me.DoesNotExist:
-            raise NotFoundError('%s with id %s does not '
-                                'exist' % (rtype, rid))
+    if validate['rid'] and validate['rtags']:
+        if rid is not '' and len(rtags) > 0:
+            raise PolicyError('You must provide either a resource id or a tag '
+                              'but not both')
+
+    if validate['rid']:
+        if rid != '':
+            if rtype == '':
+                raise PolicyError('If you provide an rid you must also provide '
+                                  'the rtype')
+            ResourceModel = get_resource_model(rtype)
+            try:
+                ResourceModel.objects.get(owner=owner, id=rid)
+            except me.DoesNotExist:
+                raise NotFoundError('%s with id %s does not '
+                                    'exist' % (rtype, rid))
