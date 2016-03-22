@@ -33,5 +33,5 @@ class IntralotOAuth2(BaseOAuth2):
         # ipdb.set_trace()
         # jti = kwargs['response']['jti']
         key = config.SOCIAL_AUTH_KEYS['SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET']
-        data = jwt.decode(access_token, key, algorithms=['HS256', 'RS256'])
+        data = jwt.decode(access_token, key)
         return data
