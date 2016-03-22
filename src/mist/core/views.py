@@ -36,7 +36,8 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import validate_policy_rule
-from mist.core.helpers import normalize_policy_rule_fields
+from mist.core.helpers import normalize_and_validate_policy_rules
+from mist.core.helpers import selectively_normalize_and_validate_policy_rules
 
 from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
@@ -1658,7 +1659,9 @@ def patch_rule_to_policy(request):
         raise TeamNotFound()
 
     # Check if index_id is in list length
-    if index_id<0 or index_id > len(team.policy.rules):
+    if index_id < 0:
+        raise PolicyError('Index id must be greater than zero!')
+    elif index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
     rule = Rule()
@@ -1832,16 +1835,13 @@ def edit_team_policy(request):
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
 
-        operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+        operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
             r.get('operator'),
             r.get('rtype'),
             r.get('action'),
             r.get('rid'),
             r.get('rtags')
         )
-
-        validate_policy_rule(auth_context.owner, operator, rtype, action, rid,
-                             rtags)
 
         # If everything is fine then create and append the new rule to the
         # temporary list
