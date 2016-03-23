@@ -15,7 +15,9 @@ from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
+from social.actions import do_auth
 from social.actions import do_complete
+
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
@@ -37,7 +39,6 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
-from mist.core.helpers import request_demo as request_demo_helper
 from mist.core.helpers import initiate_social_auth_login
 
 from mist.core.model import User, Promo, Plan, Cloud
@@ -49,8 +50,6 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
 from mongoengine import DoesNotExist
-
-from social.actions import do_auth
 
 from mist.core.social_auth import monadic_login_user
 from mist.core.auth.methods import user_from_request, session_from_request
@@ -911,14 +910,13 @@ def register(request):
     try:
         user = user_from_email(email)
 
-        # if user requested a demo send notification email
         if request_demo:
-            if not user.requested_demo:
-                sent_demo_request = request_demo_helper(user)
-            else:
-                raise ConflictError("User has already requested for a demo")
-        else:
-            sent_demo_request = False
+            subject = "Demo request"
+            body = "User %s has requested a demo\n" % user.email
+            from mist.core import tasks
+            tasks.send_email.delay(subject,
+                                   body,
+                                   config.NOTIFICATION_EMAIL['demo'])
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
@@ -930,27 +928,14 @@ def register(request):
                                                      config.CORE_URI)
             if send_email(subject, body, user.email):
                 return {'user_ga_id': user.get_external_id('ga')}
-            else:
-                # otherwise inform the user about what kind of problem occurred
-                if sent_demo_request:
-                    raise ServiceUnavailableError("Sent request for demo but "
-                                                  "could not send notification"
-                                                  " email to user")
-                else:
-                    raise ServiceUnavailableError("Could not send notification"
-                                                  " email user")
         else:
             # if user has confirmed his registration
             if not request_demo:
                 raise ConflictError("User already registered and confirmed "
                                     "email.")
             else:
-                if not sent_demo_request:
-                    raise ServiceUnavailableError("Could not send notification"
-                                                  " email to request a demo")
-                else:
-                    # user is confirmed and requested a demo for the first time
-                    return {'user_ga_id': user.get_external_id('ga')}
+                # user is confirmed and requested a demo
+                return {'user_ga_id': user.get_external_id('ga')}
     except UserNotFoundError:
         pass
 
