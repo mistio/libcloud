@@ -6,7 +6,6 @@ from pyramid.renderers import JSON
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
-# from mist.io import add_routes as add_routes_io
 from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
 from mist.core.helpers import log_event, ip_from_request, params_from_request
@@ -76,12 +75,14 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('confirm', '/confirm')
+
     config.add_route('ping', '/ping')
+
     config.add_route('api_v1_tokens', '/api/v1/tokens')
     config.add_route('tokens', '/tokens')
     config.add_route('api_v1_sessions', '/api/v1/sessions')
     config.add_route('sessions', '/sessions')
-    config.add_route('confirm', '/confirm')
     config.add_route('api_v1_update_monitoring', '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
     config.add_route('update_monitoring', '/clouds/{cloud}/machines/{machine}/monitoring')
     config.add_route('api_v1_stats', '/api/v1/clouds/{cloud}/machines/{machine}/stats')
@@ -138,6 +139,9 @@ def main(global_config, **settings):
     config.add_route('api_v1_scripts', '/api/v1/scripts')
     config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
     config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
+
+    config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
+    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')

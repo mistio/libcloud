@@ -46,7 +46,8 @@
     "imagesloaded": "~3.1.8",
     "iron-routes": "*",
     "swagger-ui": "~2.1.4",
-    "vaadin-grid": "vaadin/vaadin-grid"
+    "vaadin-grid": "vaadin/vaadin-grid",
+    "swiftSet": "jabney/swiftSet#^0.9.15"
   },
   "resolutions": {
     "jquery": "~2.1.4",

@@ -35,8 +35,6 @@ def before_all(context):
     context.mist_config['JS_CONSOLE_LOG'] = config.JS_CONSOLE_LOG
     context.mist_config['BROWSER_FLAVOR'] = config.BROWSER_FLAVOR
     context.mist_config['CREDENTIALS'] = config.CREDENTIALS
-    context.mist_config['MACHINE_NAME'] = "TESTMACHINE" + str(random.randint(1, 10000))
-    context.mist_config['KEY_NAME'] = "TESTKEY" + str(random.randint(1, 10000))
     context.mist_config['GOOGLE_TEST_EMAIL'] = config.GOOGLE_TEST_EMAIL
     context.mist_config['GOOGLE_TEST_PASSWORD'] = config.GOOGLE_TEST_PASSWORD
     context.mist_config['GITHUB_TEST_EMAIL'] = config.GITHUB_TEST_EMAIL

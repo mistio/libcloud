@@ -144,6 +144,7 @@ NOTIFICATION_EMAIL = {
     'dev': settings.get("NOTIFICATION_EMAIL_DEV", "dev@mist.io"),
     'ops': settings.get("NOTIFICATION_EMAIL_OPS", "ops@mist.io"),
     'sales': settings.get("NOTIFICATION_EMAIL_SALES", "sales@mist.io"),
+    'demo': settings.get("NOTIFICATION_EMAIL_DEMO", "demo@mist.io"),
     'support':  settings.get("NOTIFICATION_EMAIL_SUPPORT", "support@mist.io"),
     }
 
@@ -177,8 +178,16 @@ CELERY_SETTINGS = {
     'CELERYD_TASK_LOG_FORMAT': PY_LOG_FORMAT,
     'CELERYD_CONCURRENCY': 16,
     'CELERYD_MAX_TASKS_PER_CHILD': 32,
+
+    'CELERY_MONGODB_SCHEDULER_DB': "mist2",
+    'CELERY_MONGODB_SCHEDULER_COLLECTION': "schedules",
+    'CELERY_MONGODB_SCHEDULER_URL': MONGO_URI,
+    'CELERY_RESULT_BACKEND': 'rpc://',
     'CELERY_ROUTES': {
+        'mist.core.tasks.group_run_script': {'queue': 'scripts'},
         'mist.core.tasks.run_script': {'queue': 'scripts'},
+        'mist.core.tasks.group_machines_actions': {'queue': 'scripts'}, # actions
+        'mist.core.tasks.machine_action': {'queue': 'scripts'},
         'mist.io.tasks.ssh_command': {'queue': 'command'},
         'mist.io.tasks.ListMachines': {'queue': 'machines'},
         'mist.io.tasks.ProbeSSH': {'queue': 'probe'},
