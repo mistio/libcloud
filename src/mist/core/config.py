@@ -336,13 +336,20 @@ SOCIAL_AUTH_KEYS = {
 
 INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
                                           'http://localhost:9999/')
+INTRALOT_OAUTH2_AUTHORIZATION_URL = settings.get(
+    'INTRALOT_OAUTH2_AUTHORIZATION_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/authorize")
 
-INTRALOT_OAUTH2_AUTHORIZATION_URL = INTRALOT_OAUTH2_SERVER_URL + \
-                                    "uaa/oauth/authorize"
-INTRALOT_OAUTH2_ACCESS_TOKEN_URL = INTRALOT_OAUTH2_SERVER_URL + \
-                                   "uaa/oauth/token"
+INTRALOT_OAUTH2_ACCESS_TOKEN_URL = settings.get(
+    'INTRALOT_OAUTH2_ACCESS_TOKEN_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token")
 
-INTRALOT_JWT_KEY_URL = INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key"
+INTRALOT_JWT_KEY_URL = settings.get(
+    'INTRALOT_JWT_KEY_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key")
+
+INTRALOT_OAUTH2_COMPLETE_PASSWORD = settings.get(
+    'INTRALOT_OAUTH2_COMPLETE_PASSWORD', 'a')
 
 SOCIAL_AUTH_SETTINGS = {
 
