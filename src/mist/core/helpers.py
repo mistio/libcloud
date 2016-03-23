@@ -135,6 +135,7 @@ def logging_view_decorator(func):
                 log_dict['owner_id'] = user.id
         else:
             log_dict['user_id'] = None
+            log_dict['owner_id'] = None
 
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
