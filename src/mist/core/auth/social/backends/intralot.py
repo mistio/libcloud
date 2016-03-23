@@ -1,9 +1,13 @@
 from jose import jwt
+from jose import constants
+
+from requests import get
+from requests import codes
+from requests.auth import HTTPBasicAuth
 
 from mist.core import config
 
-from requests.auth import *
-
+from social.exceptions import AuthFailed
 from social.backends.oauth import BaseOAuth2
 
 
@@ -15,6 +19,9 @@ class IntralotOAuth2(BaseOAuth2):
     ACCESS_TOKEN_METHOD = 'POST'
     AUTHORIZATION_URL = config.INTRALOT_OAUTH2_AUTHORIZATION_URL
     ACCESS_TOKEN_URL = config.INTRALOT_OAUTH2_ACCESS_TOKEN_URL
+    EXTRA_DATA = [
+        ('expires', 'expires'),
+    ]
 
     def auth_complete_credentials(self):
         username = config.SOCIAL_AUTH_KEYS['SOCIAL_AUTH_INTRALOT_OAUTH2_KEY']
@@ -29,9 +36,43 @@ class IntralotOAuth2(BaseOAuth2):
 
     def user_data(self, access_token, *args, **kwargs):
         """Loads user data from service"""
-        # import ipdb
-        # ipdb.set_trace()
-        # jti = kwargs['response']['jti']
-        key = config.SOCIAL_AUTH_KEYS['SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET']
-        data = jwt.decode(access_token, key)
-        return data
+        if 'jti' not in kwargs['response']:
+            raise AuthFailed('No jti provided with the JWToken')
+        jti = kwargs['response']['jti']
+        alg, key = self._get_jwt_verification_alg_and_key()
+        alg = self._translate_algorithm(alg)
+        data = jwt.decode(access_token, key, algorithms=[alg])
+        if jti != data['jti']:
+            raise AuthFailed('Jti in the JWToken was different than the one '
+                             'returned from the oauth server')
+
+        return {'jwt_data': data}
+
+    def _get_jwt_verification_alg_and_key(self):
+        url = config.INTRALOT_JWT_KEY_URL
+        response = get(url)
+        if response.status_code != codes.ok:
+            raise AuthFailed('Jws key url did not work'
+                             '(%s)' % repr(response.content))
+        rjson = response.json()
+        return rjson['alg'], rjson['value']
+
+    def _translate_algorithm(self, alg):
+        """
+        Translate algorithm from Intralot API into something recognisable from
+        jwt verification library
+        """
+        if alg == 'SHA256withRSA':
+            alg = constants.ALGORITHMS.RS256
+        elif alg == 'SHA384withRSA':
+            alg = constants.ALGORITHMS.RS384
+        elif alg == 'SHA512withRSA':
+            alg = constants.ALGORITHMS.RS512
+        return alg
+
+    def get_user_details(self, response, *args, **kwargs):
+        return {
+            'username': response['jwt_data']['user_name'],
+            'authorities': response['jwt_data']['authorities'],
+            'expires': response['jwt_data']['exp']
+        }

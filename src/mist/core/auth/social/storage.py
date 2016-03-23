@@ -22,6 +22,7 @@ log = logging.getLogger(__name__)
 
 
 class MistUserMixin(UserMixin):
+
     @classmethod
     def changed(cls, user):
         """The given user instance is ready to be saved"""
