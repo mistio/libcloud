@@ -1275,11 +1275,21 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                 raise PolicyError('If you provide the id of the resource you'
                                   'must also provide the type of the resource')
             ResourceModel = get_resource_model(rtype)
-            try:
-                ResourceModel.objects.get(owner=owner, id=rid)
-            except me.DoesNotExist:
-                raise NotFoundError('%s with id %s does not '
-                                    'exist' % (rtype, rid))
+            if rtype == 'script' or rtype == 'key'or rtype == 'keypair':
+                from mongoengine import Q
+                import ipdb
+                ipdb.set_trace()
+                try:
+                    ResourceModel.objects.get(Q(owner=owner) & (Q(id=rid) | Q(name=rid)))
+                except me.DoesNotExist:
+                    raise NotFoundError('%s with id %s does not '
+                                        'exist' % (rtype, rid))
+            else:
+                try:
+                    ResourceModel.objects.get(owner=owner, id=rid)
+                except me.DoesNotExist:
+                    raise NotFoundError('%s with id %s does not '
+                                        'exist' % (rtype, rid))
 
     if validate['tag_and_rid']:
         if rid is not '' and len(rtags) > 0:
