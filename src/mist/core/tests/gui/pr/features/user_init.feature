@@ -25,14 +25,14 @@ Feature: Login Scenarios
     And I click the submit button in the landing page popup
     And I wait for the mist.io splash page to load
     Then I logout
-    Given I am not logged in to mist.core
-    When I open the signup popup
-    Then I click the sign up button in the landing page popup
-    Then I click the email button in the landing page popup
-    And I enter my standard credentials for signup
-    And I click the sign up button in the landing page popup
-    Then I should get an already registered error
-    Then I close the "Register" popup
+#    Given I am not logged in to mist.core
+#    When I open the signup popup
+#    Then I click the sign up button in the landing page popup
+#    Then I click the email button in the landing page popup
+#    And I enter my standard credentials for signup
+#    And I click the sign up button in the landing page popup
+#    Then I should get an already registered error
+#    Then I close the "Register" popup
 
   @forgot-password
   Scenario: Forgot password
