@@ -48,7 +48,6 @@
     <script tal:content="string: var EMAIL=${email}" />
     <script tal:content="string: var HAS_PASS=${has_pass}" />
     <script tal:content="string: var LOGLEVEL=${js_log_level}" />
-    <script tal:content="string: var MON_COUNT=${mon_machines}" />
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
     <script tal:content="string: var SESSIONS=${sessions}" />
     <script tal:content="string: var TOKENS=${tokens}" />
