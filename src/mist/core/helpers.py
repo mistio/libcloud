@@ -1277,8 +1277,6 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key'or rtype == 'keypair':
                 from mongoengine import Q
-                import ipdb
-                ipdb.set_trace()
                 try:
                     ResourceModel.objects.get(Q(owner=owner) & (Q(id=rid) | Q(name=rid)))
                 except me.DoesNotExist:
