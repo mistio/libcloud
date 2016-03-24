@@ -1,24 +1,23 @@
 import os
-import re
 import json
-import yaml
+import copy
 import urllib
 import traceback
-import copy
+
 from time import time
-from datetime import date
+from datetime import date, timedelta, datetime
 
 import stripe
+from stripe.error import StripeError
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
-from stripe.error import StripeError
-
+from social.actions import do_auth
 from social.actions import do_complete
-from social.apps.pyramid_app.utils import psa
+
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
@@ -32,7 +31,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt, clear_cache
 from mist.core.helpers import log_event, get_log_events
-
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field, user_from_uuid
@@ -41,6 +39,7 @@ from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
+from mist.core.helpers import initiate_social_auth_login
 
 from mist.core.model import User, Promo, Plan, Cloud
 from mist.core.model import get_all_users, get_users_count, get_all_promos
@@ -52,11 +51,12 @@ from bson.objectid import ObjectId
 
 from mongoengine import DoesNotExist
 
-from mist.core.social_auth import monadic_login_user, deferred_do_auth_call
+from mist.core.social_auth import monadic_login_user
 from mist.core.auth.methods import user_from_request, session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
+
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
 
@@ -69,6 +69,9 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
+from mongoengine import connect
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -758,7 +761,7 @@ def login(request):
         # check if rate limiting in place
         incidents = get_log_events(email=user.email, event_type='incident',
                                    action='login_rate_limiting',
-                                   start=time()-max_logins_period)
+                                   start=time() - max_logins_period)
         incidents = [inc for inc in incidents
                      if inc.get('ip') == ip_from_request(request)]
         if len(incidents):
@@ -887,11 +890,14 @@ def register(request):
     name = params.get('name').encode('utf-8')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
+    request_demo = params.get('request_demo')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
     if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+    if type(request_demo) != bool:
+        raise BadRequestError('Request demo must be a boolean value')
 
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
@@ -899,43 +905,68 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8')
 
+    subject = config.CONFIRMATION_EMAIL_SUBJECT
+
     try:
         user = user_from_email(email)
+
+        if request_demo:
+            subject = "Demo request"
+            body = "User %s has requested a demo\n" % user.email
+            from mist.core import tasks
+            tasks.send_email.delay(subject,
+                                   body,
+                                   config.NOTIFICATION_EMAIL['demo'])
+
+        if user.status == 'pending':
+            # if user is not confirmed yet resend the email
+            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                      user.last_name),
+                                                     config.CORE_URI,
+                                                     user.activation_key,
+                                                     ip_from_request(request),
+                                                     config.CORE_URI)
+            if send_email(subject, body, user.email):
+                return {'user_ga_id': user.get_external_id('ga')}
+        else:
+            # if user has confirmed his registration
+            if not request_demo:
+                raise ConflictError("User already registered and confirmed "
+                                    "email.")
+            else:
+                # user is confirmed and requested a demo
+                return {'user_ga_id': user.get_external_id('ga')}
     except UserNotFoundError:
-        user = None
-    if user and user.status != 'pending':
-        raise ConflictError("User already registered.")
+        pass
 
-    if not user:
-        # if not user, create him (if user, just resend conf email)
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
+    # if not user, create him (if user, just resend conf email)
+    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+        raise MethodNotAllowedError("Email provider is banned.")
 
-        user = User()
-        user.email = email
-        user.first_name = name[0]
-        user.last_name = name[1] if len(name) > 1 else ''
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.selected_plan = selected_plan
-        user.create()
+    user = User()
+    user.email = email
+    user.first_name = name[0]
+    user.last_name = name[1] if len(name) > 1 else ""
+    user.registration_date = time()
+    user.status = 'pending'
+    user.activation_key = get_secure_rand_token()
+    user.selected_plan = selected_plan
+    user.create()
 
-        # assign promo if applicable
-        if promo_code or token:
-            mist.core.methods.assign_promo(user, promo_code, token)
+    # assign promo if applicable
+    if promo_code or token:
+        mist.core.methods.assign_promo(user, promo_code, token)
 
-    if user.status != 'pending':
-        raise ConflictError("User already registered and confirmed email.")
+    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                              user.last_name),
+                             config.CORE_URI,
+                             user.activation_key,
+                             ip_from_request(request),
+                             config.CORE_URI)
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
+
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
@@ -1904,8 +1935,8 @@ def set_machine_tags(request):
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    tags = mist.core.methods.set_tags(user, tags, resource_type='machine', **kwargs)
-
+    tags = mist.core.methods.set_tags(
+        user, tags, resource_type='machine', **kwargs)
     return tags
 
 
@@ -1943,8 +1974,8 @@ def set_machine_tag(request):
     kwargs['cloud_id'] = cloud_id
     kwargs['machine_id'] = machine_id
 
-    response = mist.core.methods.set_tag(user, tag, tag_value,
-                                         resource_type='machine', **kwargs)
+    response = mist.core.methods.set_tag(
+        user, tag, tag_value, resource_type='machine', **kwargs)
 
     return response
 
@@ -1978,9 +2009,8 @@ def delete_machine_tag(request):
     kwargs['machine_id'] = machine_id
 
     try:
-        response = mist.core.methods.delete_tag(user, tag,
-                                                resource_type='machine',
-                                                **kwargs)
+        response = mist.core.methods.delete_tag(
+            user, tag, resource_type='machine', **kwargs)
     except:
         response = True
         pass
@@ -2024,9 +2054,8 @@ def list_machines(request):
         kwargs = {}
         kwargs['cloud_id'] = cloud_id
         kwargs['machine_id'] = machine.get('id')
-        mistio_tags = mist.core.methods.list_tags(user,
-                                                  resource_type='machine',
-                                                  **kwargs)
+        mistio_tags = mist.core.methods.list_tags(
+            user, resource_type='machine', **kwargs)
         mistio_tags = [json.dumps(tag) for tag in mistio_tags]
         for tag in mistio_tags:
             machine['tags'].append(tag)
@@ -2363,6 +2392,172 @@ def run_script(request):
     return {'job_id': job_id}
 
 
+@view_config(route_name='api_v1_cronjobs', request_method='POST',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='POST', renderer='json')
+def add_cronjob_entry(request):
+    """
+    Add an entry to user cronjobs
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    ptask = mist.core.methods.add_cronjob_entry(user, params)
+    return ptask
+
+
+@view_config(route_name='api_v1_cronjobs', request_method='GET',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='GET', renderer='json')
+def list_cronjobs_entries(request):
+    """
+    List user cronjobs entries, order by _id
+    ---
+    user:
+      required: true
+      type: string
+    """
+
+    user = user_from_request(request)
+    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
+    return [ptask for ptask in users_ptasks_sorted]
+
+
+@view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
+@view_config(route_name='cronjob', request_method='GET', renderer='json')
+def show_cronjob_entry(request):
+    """
+    Show a cronjob details of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    try:
+        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+
+
+@view_config(route_name='api_v1_cronjob', request_method='DELETE',
+             renderer='json')
+@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
+def delete_cronjob(request):
+    """Delete a cronjob entry of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        if ptask.user != user.email:
+            raise PeriodicTaskAuthorizationFailure
+        ptask.delete()
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+    return OK
+
+
+@view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
+@view_config(route_name='cronjob', request_method='PUT', renderer='json')
+def edit_cronjob_entry(request):
+    """Edit a cronjob entry
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    cronjob_id:
+      type: string
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
+    return ptask
+
+
 @view_config(route_name='api_v1_job', request_method='GET', renderer='json')
 @view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
@@ -2504,7 +2699,8 @@ def open_id_login(request):
             # OpenIDAuthentication class
             return post_response_for_redirection
         except DiscoveryFailure:
-            raise InternalServerError('Could not discover open id identity server')
+            raise InternalServerError(
+                'Could not discover open id identity server')
     else:
         raise ValueError("No open id url value given")
 
@@ -2549,24 +2745,19 @@ def open_id_login_success(request):
 
 
 @view_config(route_name='social.auth.login', request_method='GET')
-@psa('social.auth.complete')
 def psa_login(request):
+    initiate_social_auth_login(request)
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    return deferred_do_auth_call(request)
+    return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
-@psa('social.auth.complete')
-def complete(request, *args, **kwargs):
-    try:
-        user_from_request(request)
-        raise RedirectError('/')
-    except UserUnauthorizedError:
-        pass
+def complete(request):
+    initiate_social_auth_login(request)
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,

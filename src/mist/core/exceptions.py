@@ -117,5 +117,28 @@ class SocialAuthUserNotFound(NotFoundError):
     msg = 'Social Auth User not found'
 
 
+# UNAUTHORIZED (translated as 401 in views)
+class PeriodicTaskAuthorizationFailure(UnauthorizedError):
+    msg = "You are not authorised to view the cronjob entry"
+
+
+# NOT FOUND (translated as 404 in views)
+class PeriodicTaskNotFound(NotFoundError):
+    msg = "Couldn't find task"
+
+
+# CONFLICT (translated as 409 in views)
+class CronjobNameExistsError(ConflictError):
+    msg = "Cronjob name exists"
+
+
+class CronjobOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+class InvalidCron(BadRequestError):
+    msg ="Cron is not valid"
+
+
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'

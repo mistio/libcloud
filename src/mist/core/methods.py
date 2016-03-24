@@ -22,6 +22,9 @@ import datetime
 from time import time
 
 import stripe
+from mongoengine import ValidationError, NotUniqueError, OperationError
+
+from celery.schedules import crontab_parser
 
 import yaml
 from yaml.parser import ParserError as YamlParserError
@@ -47,7 +50,12 @@ from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
 from mist.core.exceptions import ScriptNotFoundError
 from mist.core.exceptions import ScriptNameExistsError
+from mist.core.exceptions import CronjobNameExistsError
+from mist.core.exceptions import CronjobOperationError
+from mist.core.exceptions import PeriodicTaskAuthorizationFailure
+from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
+from mist.core.exceptions import InvalidCron
 
 import mist.io.methods
 from mist.io.methods import ssh_command
@@ -68,6 +76,9 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
 
 
 def enable_monitoring(user, cloud_id, machine_id,
@@ -1244,9 +1255,9 @@ def set_tags(user, tags, resource_type, **kwargs):
     for tag in tags:
         # set in the db
         for tag_key, tag_value in tag.items():
-            if type(tag_key) ==  unicode:
+            if type(tag_key) == unicode:
                 tag_key = tag_key.encode('utf-8')
-            if type(tag_value) ==  unicode:
+            if type(tag_value) == unicode:
                 tag_value = tag_value.encode('utf-8')
             try:
                 set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
@@ -1472,3 +1483,216 @@ def fetch_xml_field(route, xml_fragment):
             for element in elements:
                 texts += fetch_xml_field(next_route, element)
         return texts
+
+
+def validate_cronjob_entry(cronj_entry):
+    try:
+        for k, v in cronj_entry.items():
+            if k == 'minute':
+                crontab_parser(60).parse(v)
+            elif k == 'hour':
+                crontab_parser(24).parse(v)
+            elif k == 'day_of_week':
+                crontab_parser(7).parse(v)
+            elif k == 'day_of_month':
+                crontab_parser(31, 1).parse(v)
+            elif k == 'month_of_year':
+                crontab_parser(12, 1).parse(v)
+    except Exception:
+        raise InvalidCron()
+
+
+def add_cronjob_entry(user, params):
+    """Add an entry to user cronjobs in the db"""
+    name = params.get('name')
+    if name is None or name == '':
+        raise RequiredParameterMissingError('name')
+
+    script_id = params.get('script_id','')
+    if script_id:
+        if script_id not in user.script_ids:
+            raise BadRequestError("Script id is not one of user's scripts")
+
+    action = params.get('action','')
+
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+    pt_args.update({
+        'user': user.email,
+        'kwargs': {},
+    })
+
+    if params.get('action'):
+        pt_args.update({
+            'task': 'mist.core.tasks.group_machines_actions',
+            'args': [user.email, params.get('action'),
+                     params.get('name'),
+                     params.get('machines_per_cloud')],
+        })
+    else:
+        pt_args.update({
+            'task': 'mist.core.tasks.group_run_script',
+            'args': [user.email,
+                     script_id,
+                     params.get('machines_per_cloud')],
+        })
+
+    cronjob_type = params.get('cronjob_type')
+    if cronjob_type not in ['crontab', 'interval', 'one_off']:
+        raise BadRequestError('Cronjob type must be one off these '
+                              '(crontab, interval, one_off)]')
+
+    if cronjob_type == 'crontab' or cronjob_type == 'interval':
+        future_date = params.get('expires')
+    elif cronjob_type == 'one_off':
+        future_date = params.get('cronjob_entry')
+
+    try:
+        future_date = datetime.datetime.strptime(future_date,
+                                                 '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        raise BadRequestError('Expiration date value was not valid')
+    now = datetime.datetime.now()
+    if future_date < now:
+        raise BadRequestError('Date of future task is in the past. Please'
+                              ' contact Marty McFly')
+
+    if cronjob_type == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        validate_cronjob_entry(cronj_entry)
+        pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
+
+    elif cronjob_type == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update(
+            {'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
+
+    elif cronjob_type == 'one_off':
+        delta = future_date - now
+        future_date += datetime.timedelta(minutes=1)
+        interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
+                                                    'every': delta.seconds})
+        pt_args.update({'interval': interval,
+                        'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
+                        })
+
+    ptask = UserPeriodicTask(**pt_args)
+
+    # Check if the action succeeded and saved
+    try:
+        ptask.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+        raise CronjobNameExistsError()
+    except OperationError:
+        raise CronjobOperationError()
+    return ptask
+
+
+def edit_cronjob_entry(user, cronjob_id, params):
+    """Edit a cronjob entry in the db"""
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound()
+
+    # Check if the user is authorized
+    if ptask.user != user.email:
+        raise PeriodicTaskAuthorizationFailure()
+
+    script_id = params.get('script_id','')
+    if script_id:
+        if script_id not in user.script_ids:
+            raise BadRequestError("Script id is not one of user's scripts")
+
+    action = params.get('action','')
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
+
+    #check what the user previous has, script or action
+    if ptask.script_id and params.get('action'):
+        raise BadRequestError("You cannot change from script to action")
+    if ptask.action and script_id:
+        raise BadRequestError("You cannot change from action to script")
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+
+    name = params.get('name')
+    if name is not None and name != '':
+        pt_args.update({'name': name})
+
+    if params.get('description'):
+        pt_args.update({'description': params.get('description')})
+
+    if params.get('enabled'):
+        pt_args.update({'enabled': params.get('enabled')})
+
+    if params.get('run_immediately'):
+        pt_args.update({'run_immediately': params.get('run_immediately')})
+
+    cronjob_type = params.get('cronjob_type')
+    if cronjob_type not in ['crontab', 'interval', 'one_off']:
+        raise BadRequestError('Cronjob type must be one off these '
+                              '(crontab, interval, one_off)]')
+
+    if cronjob_type == 'crontab' or cronjob_type == 'interval':
+        future_date = params.get('expires')
+    elif cronjob_type == 'one_off':
+        future_date = params.get('cronjob_entry')
+
+    try:
+        future_date = datetime.datetime.strptime(future_date,
+                                                 '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        raise BadRequestError('Expiration date value was not valid')
+    now = datetime.datetime.now()
+    if future_date < now:
+        raise BadRequestError('Date of future task is in the past. Please'
+                              ' contact Marty McFly')
+
+    if params.get('action') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [user.email, params.get('action', ptask.action),
+                                 params.get('machines_per_cloud',
+                                            ptask.machines_per_cloud)]})
+
+    if params.get('script_id') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [user.email, params.get('script_id',
+                                                        ptask.script_id),
+                                 params.get('machines_per_cloud',
+                                            ptask.machines_per_cloud)]})
+
+    if cronjob_type == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        validate_cronjob_entry(cronj_entry)
+        pt_args.update({'expires': future_date.strftime('%Y-%m-%d %H:%M:%S'),
+                        'interval': None,
+                        'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
+
+    elif cronjob_type == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update({'crontab': None,
+                        'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
+
+    elif cronjob_type == 'one_off':
+        delta = future_date - datetime.datetime.now()
+        future_date += datetime.timedelta(minutes=1)
+        interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
+                                                    'every': delta.seconds})
+        pt_args.update({'interval': interval,
+                        'crontab': None,
+                        'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
+                        })
+
+    try:
+        ptask.update_validate(pt_args)
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+
+    return ptask

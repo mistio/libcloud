@@ -3,6 +3,7 @@ from behaving.mail.steps import *
 from mist.io.tests.gui.features.steps.general import *
 from mist.io.tests.helpers.selenium_utils import choose_driver
 from mist.core.tests.gui.steps.machines import focus_on_element
+import shutil
 
 
 @when(u'I open the {kind} popup')
@@ -30,30 +31,49 @@ def open_login_popup(context, kind):
         click_button_from_collection(context, "sign in", button_collection,
                                      error_message="Could not find sign in "
                                                    "button in the landing page")
+
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign in popup did not appear after 10 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not appear after 4 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not become clickable after "
+                                   "4 seconds")
     else:
         button_collection = context.browser.find_elements_by_class_name("btn-large")
         click_button_from_collection(context, "get started", button_collection,
                                      error_message="Could not find get started "
                                                    "button in the landing page")
 
-    try:
-        WebDriverWait(context.browser, 10).until(
-            EC.visibility_of_element_located((By.ID, popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Sign in popup did not appear after 10 seconds")
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign up popup did not appear after 10 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not appear after 4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not appear after 4 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not become clickable after "
-                               "4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not become clickable after "
+                                   "4 seconds")
     sleep(1)
 
 
@@ -260,6 +280,19 @@ def given_not_logged_in(context):
         pass
 
 
+@then(u'I refresh the browser')
+def refresh(context):
+    context.browser.refresh()
+
+
+@then(u'I save the confirmation link and delete the email')
+def dispose_registration_email(context):
+    context.execute_steps(u"""
+            Then I save the confirmation link
+            And I delete the confirmation email
+    """)
+
+
 @then(u'I logout')
 def logout(context):
     click_the_gravatar(context)
@@ -307,6 +340,57 @@ def follow_link_inside_email(context, address, subject):
     link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
     context.browser.get(link_to_follow)
     sleep(2)
+
+
+@step(u'I save the confirmation link')
+def save_link_inside_email(context):
+    def get_subject_from_mail(mail):
+        text, encoding = decode_header(mail.get('Subject'))[0]
+        return text.decode(encoding) if encoding else text
+
+    def filter_contents(mail):
+        mail = email.message_from_string(mail)
+        return '[mist.io] Confirm your registration' == get_subject_from_mail(mail)
+
+    mail = context.mail.user_messages(context.mist_config['EMAIL'], filter_contents)
+    assert len(mail) == 1, "User has either more than one or no confirmation " \
+                           "email"
+    message = email.message_from_string(mail[0]).get_payload()
+    str_end = message.find('\n\nIn the meantime')
+    if str_end == -1:
+        str_end = message.find('\n\nThis request originated')
+    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
+    context.mist_config['CONFIRMATION_LINK'] = link_to_follow
+
+
+@step('I make sure that this link is the same as before at email address'
+      ' "{email_address}"')
+def check_links_in_confirmation_emails(context, email_address):
+    def get_subject_from_mail(mail):
+        text, encoding = decode_header(mail.get('Subject'))[0]
+        return text.decode(encoding) if encoding else text
+
+    def filter_contents(mail):
+        mail = email.message_from_string(mail)
+        return '[mist.io] Confirm your registration' == get_subject_from_mail(mail)
+
+    mail = context.mail.user_messages(context.mist_config['EMAIL'], filter_contents)
+    assert len(mail) == 1, "User has either more than one or no confirmation " \
+                           "email"
+    message = email.message_from_string(mail[0]).get_payload()
+    str_end = message.find('\n\nIn the meantime')
+    if str_end == -1:
+        str_end = message.find('\n\nThis request originated')
+    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
+    assert link_to_follow == context.mist_config['CONFIRMATION_LINK'], \
+        "Confirmation links %s and %s do not " \
+        "match" % (link_to_follow, context.mist_config['CONFIRMATION_LINK'])
+
+
+@step('I delete the confirmation email')
+def delete_confirmation_email(context):
+    mailpath = context.mail.path + context.mist_config['EMAIL']
+    shutil.rmtree(mailpath)
 
 
 @when(u'I click the Gravatar')
@@ -397,10 +481,17 @@ def check_error_message(context, error_message, type_of_error):
                                                   "but instead %s" % \
                                                   (error_message, text)
 
+@then(u'I should get an already registered error')
+def already_registered(context):
+    text = safe_get_element_text(context.browser.find_element_by_id('registerForm').find_elements_by_class_name('center')[0])
+    if text != 'Already registered!':
+        raise ValueError("Expecting an Already registered! error message and didn't get it")
 
-@then(u'I close the login popup')
-def close_popup(context):
-    close_button = context.browser.find_element_by_id('modalLogin').find_element_by_class_name('modal-close').click()
+
+@then(u'I close the "{object_id}" popup')
+def close_popup(context, object_id):
+    objectId = 'modal' + object_id
+    close_button = context.browser.find_element_by_id(objectId).find_element_by_class_name('modal-close').click()
 
 
 @then(u'I wait for some reaction for max {seconds} seconds')
@@ -443,6 +534,21 @@ def wait_for_some_answer(context, seconds):
 
 
 @step(u'I should receive an email at the address "{email_address}" with subject'
+      u' "{subject}" within {seconds} seconds')
+def check_if_email_arrived_with_delay(context, email_address, subject, seconds):
+    timeout = time() + int(seconds)
+    while time() < timeout:
+        try:
+            check_if_email_arrived(context, email_address, subject)
+            return True
+        except:
+            pass
+        sleep(1)
+    assert False, "Email has not arrived after %s seconds"\
+              % seconds
+
+
+@step(u'I should receive an email at the address "{email_address}" with subject'
       u' "{subject}"')
 def check_if_email_arrived(context, email_address, subject):
     if context.mist_config.get(email_address):
@@ -450,7 +556,7 @@ def check_if_email_arrived(context, email_address, subject):
     if context.mist_config.get(subject):
         subject = context.mist_config.get(subject)
     context.execute_steps(u'Then I should receive an email at "%s" with subject'
-                          u' "%s"' % (email_address, subject))
+                          u' "%s"'% (email_address, subject))
 
 
 @step(u'I follow the link contained in the email sent at the address '
