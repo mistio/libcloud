@@ -165,4 +165,5 @@ class PolicyError(BadRequestError):
 
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
-    msg = "Forbidden, this is beta version!"
+    msg = "Not implemented. Inviting current Mist.io users to the RBAC beta " \
+          "is not yet possible. Try inviting someone else.!"
