@@ -190,15 +190,6 @@ def account(request):
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
 
-    monitored_machines = []
-    clouds = Cloud.objects(owner=user)
-    machines = Machine.objects(cloud__in=clouds, hasMonitoring=True)
-    # for cloud_id, cloud in user.clouds_dict.iteritems():
-    for machine in machines:
-        # for machine_id, machine in cloud.machines.iteritems():
-        if machine.hasMonitoring:
-            monitored_machines.append([machine.cloud.id, machine.machine_id])
-
     curr_plan, promos = get_all_user_plan_info(user)
 
     plans = copy.deepcopy(config.PLANS)
@@ -229,7 +220,6 @@ def account(request):
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
-        'mon_machines': json.dumps(monitored_machines),
         'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
