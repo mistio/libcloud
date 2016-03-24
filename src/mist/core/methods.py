@@ -1746,13 +1746,44 @@ def filter_list_clouds(auth_context, clouds=None):
 def filter_list_keys(auth_context, keypairs=None):
 
     if keypairs is None:
-        keypairs = list_keys(auth_context.owner)
-    for i in reversed(range(len(keypairs))):
-        keypair_id = keypairs[i]['_real_id']  # fuck backwards compatibility
+       keypairs = list_keys(auth_context.owner)
+    i = 0
+    while i < len(keypairs):
+        keypair = keypairs[i]
+        keypair_id = keypair['_real_id']
+        keypair_name = keypair['id']
         tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-        if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
+               for tag in Tag.objects(resource=Keypair(id=keypair_id))}
+
+        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+
+        # perm_check |= auth_context.has_perm('keypair', 'edit', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('key', 'edit', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('keypair','edit', keypair_name, tags)
+        # perm_check |= auth_context.has_perm('key', 'edit', keypair_name, tags)
+        #
+        # perm_check |= auth_context.has_perm('keypair', 'read_private', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('key', 'read_private', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('keypair','read_private', keypair_name, tags)
+        # perm_check |= auth_context.has_perm('key', 'read_private', keypair_name, tags)
+        #
+        # perm_check |= auth_context.has_perm('keypair', 'remove', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('key', 'remove', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('keypair','remove', keypair_name, tags)
+        # perm_check |= auth_context.has_perm('key', 'remove', keypair_name, tags)
+        #
+        # perm_check |= auth_context.has_perm('keypair', 'add', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('key', 'add', keypair_id, tags)
+        # perm_check |= auth_context.has_perm('keypair','add', keypair_name, tags)
+        # perm_check |= auth_context.has_perm('key', 'add', keypair_name, tags)
+
+        if not perm_check:
             keypairs.pop(i)
+        else:
+            i += 1
     return keypairs
 
 
@@ -1776,8 +1807,7 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
             uuid = machine_model.id
             tags = {tag.key: tag.value
                     for tag in Tag.objects(resource=machine_model)}
-        if not auth_context.has_perm('machine', 'read',
-                                     uuid, tags):
+        if not auth_context.has_perm('machine', 'read', uuid, tags):
             machines.pop(i)
     return machines
 
