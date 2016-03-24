@@ -43,6 +43,7 @@ from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
 
 from mist.core.cloud.models import Cloud, Machine
+from mist.core.keypair.models import Keypair
 from mist.core.script.models import Script
 
 from mist.core.rbac.models import Rule
@@ -414,7 +415,6 @@ def update_user_settings(request):
 @view_config(route_name='users', renderer='json')
 def users(request):
     """Return all users. (used in manage app, available only to admins."""
-
     user = user_from_request(request, admin=True)
     ret = []
     for user in get_all_users():
@@ -453,7 +453,7 @@ def users(request):
             'status': user.status,
             'role': user.role,
             'clouds': clouds_ret,
-            'keypairs': len(user.keypairs)
+            'keypairs': Keypair.objects.filter(owner=user).count()
         })
     return ret
 
