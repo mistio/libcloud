@@ -1320,40 +1320,18 @@ def append_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-     #validate fields of rule
-    operator = params.get('operator', '').upper()
-    if operator not in ['ALLOW', 'DENY']:
-        raise PolicyError('Rule operator must be either allow or deny')
-    rtype = params.get('rtype', '').lower()
-    rtype = '' if rtype == 'all' else rtype
-    if rtype != '' and rtype not in PERMISSIONS.keys():
-        raise PolicyError('Resource type must be one off '
-                          '%s' % PERMISSIONS.keys())
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
 
-    action = params.get('action', '').lower()
-    action = '' if action == 'all' else action
-    if action != '' and action not in PERMISSIONS[rtype]:
-        raise PolicyError('This action is not allowed for this resource '
-                          'type')
-
-    rid = params.get('rid', None)
-    rtags = params.get('rtags')
-    rtags = {} if rtags is None or rtags == '' else rtags
-    if rid is not None and len(rtags) > 0:
-        raise PolicyError('You must provide either a resource id or a tag '
-                          'but not both')
-    if rid is not None:
-        if rtype == '':
-            raise PolicyError('If you provide an rid you must also provide '
-                              'the rtype')
-        ResourceModel = get_resource_model(rtype)
-        try:
-            ResourceModel.objects.get(id=rid)
-        except DoesNotExist:
-            raise NotFoundError('%s with id %s does not '
-                                'exist' % (rtype, rid))
-
-    # If everything is fine then create and append the new rule.
+    # If everything is fine then create and append the new rule to the
+    # temporary list
     rule = Rule()
     rule.operator = operator
     rule.rtype = rtype
@@ -1430,40 +1408,18 @@ def insert_rule_to_policy(request):
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # validate fields of rule
-    operator = params.get('operator', '').upper()
-    if operator not in ['ALLOW', 'DENY']:
-        raise PolicyError('Rule operator must be either allow or deny')
-    rtype = params.get('rtype', '').lower()
-    rtype = '' if rtype == 'all' else rtype
-    if rtype != '' and rtype not in PERMISSIONS.keys():
-        raise PolicyError('Resource type must be one off '
-                          '%s' % PERMISSIONS.keys())
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
 
-    action = params.get('action', '').lower()
-    action = '' if action == 'all' else action
-    if action != '' and action not in PERMISSIONS[rtype]:
-        raise PolicyError('This action is not allowed for this resource '
-                          'type')
-
-    rid = params.get('rid', None)
-    rtags = params.get('rtags')
-    rtags = {} if rtags is None or rtags == '' else rtags
-    if rid is not None and len(rtags) > 0:
-        raise PolicyError('You must provide either a resource id or a tag '
-                          'but not both')
-    if rid is not None:
-        if rtype == '':
-            raise PolicyError('If you provide an rid you must also provide '
-                              'the rtype')
-        ResourceModel = get_resource_model(rtype)
-        try:
-            ResourceModel.objects.get(id=rid)
-        except DoesNotExist:
-            raise NotFoundError('%s with id %s does not '
-                                'exist' % (rtype, rid))
-
-    # If everything is fine then create and append the new rule.
+    # If everything is fine then create and append the new rule to the
+    # temporary list
     rule = Rule()
     rule.operator = operator
     rule.rtype = rtype
@@ -1548,40 +1504,18 @@ def edit_rule_to_policy(request):
     if index_id< 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # validate fields of rule
-    operator = params.get('operator', '').upper()
-    if operator not in ['ALLOW', 'DENY']:
-        raise PolicyError('Rule operator must be either allow or deny')
-    rtype = params.get('rtype', '').lower()
-    rtype = '' if rtype == 'all' else rtype
-    if rtype != '' and rtype not in PERMISSIONS.keys():
-        raise PolicyError('Resource type must be one off '
-                          '%s' % PERMISSIONS.keys())
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
 
-    action = params.get('action', '').lower()
-    action = '' if action == 'all' else action
-    if action != '' and action not in PERMISSIONS[rtype]:
-        raise PolicyError('This action is not allowed for this resource '
-                          'type')
-
-    rid = params.get('rid', None)
-    rtags = params.get('rtags')
-    rtags = {} if rtags is None or rtags == '' else rtags
-    if rid is not None and len(rtags) > 0:
-        raise PolicyError('You must provide either a resource id or a tag '
-                          'but not both')
-    if rid is not None:
-        if rtype == '':
-            raise PolicyError('If you provide an rid you must also provide '
-                              'the rtype')
-        ResourceModel = get_resource_model(rtype)
-        try:
-            ResourceModel.objects.get(id=rid)
-        except DoesNotExist:
-            raise NotFoundError('%s with id %s does not '
-                                'exist' % (rtype, rid))
-
-    # If everything is fine then create and append the new rule.
+    # If everything is fine then create and append the new rule to the
+    # temporary list
     rule = Rule()
     rule.operator = operator
     rule.rtype = rtype
@@ -1665,50 +1599,24 @@ def patch_rule_to_policy(request):
     elif index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
+
+    # If everything is fine then create and append the new rule to the
+    # temporary list
     rule = Rule()
-
-    if params.get('operator'):
-        # check policy operator
-        policy_operator = params.get('operator', '').upper()
-        if policy_operator not in ['ALLOW', 'DENY']:
-            raise PolicyError('No policy operator provided')
-        rule.operator = policy_operator
-
-    if params.get('rtype'):
-        #check rtype
-        rtype = params.get('rtype', '').lower()
-        rtype = '' if rtype == 'all' else rtype
-        if rtype != '' and rtype not in PERMISSIONS.keys():
-            raise PolicyError('Resource type must be one off '
-                              '%s' % PERMISSIONS.keys())
-        rule.rtype = rtype
-
-    if params.get('action'):
-        action = params.get('action', '').lower()
-        action = '' if action == 'all' else action
-        if action != '' and action not in PERMISSIONS[rtype]:
-            raise PolicyError('This action is not allowed for this resource '
-                              'type')
-        rule.action = params.get('action')
-
-    rid = params.get('rid', None)
-    rtags = params.get('rtags')
-    rtags = {} if rtags is None or rtags == '' else rtags
-    if rid is not None and len(rtags) > 0:
-        raise PolicyError('You must provide either a resource id or a tag '
-                          'but not both')
-    rule.tags = rtags
-    if rid is not None:
-        if rtype == '':
-            raise PolicyError('If you provide an rid you must also provide '
-                              'the rtype')
-        ResourceModel = get_resource_model(rtype)
-        try:
-            ResourceModel.objects.get(id=rid)
-        except DoesNotExist:
-            raise NotFoundError('%s with id %s does not '
-                                'exist' % (rtype, rid))
-        rule.rid = rid
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
 
     team.policy.rules[index_id] = rule
 
