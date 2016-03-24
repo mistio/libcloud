@@ -61,7 +61,7 @@ def user_with_empty_password(request):
     _user.save()
 
     def fin():
-        print "\n>>>  Readding password to user %s" % _user.email
+        print "\n>>>  Reading password to user %s" % _user.email
         _user.set_password(_password1)
         _user.save()
     request.addfinalizer(fin)
@@ -75,7 +75,7 @@ def valid_api_token(request):
 
 
 @pytest.fixture(scope='module')
-def owner_valid_api_token(request):
+def owner_api_token(request):
     email = owner_email()
     password = owner_password()
 
@@ -84,7 +84,7 @@ def owner_valid_api_token(request):
 
 
 @pytest.fixture(scope='module')
-def member_valid_api_token(request):
+def member_api_token(request):
     email = member_email()
     password = member_password()
 
