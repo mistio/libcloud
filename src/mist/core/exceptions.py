@@ -165,5 +165,4 @@ class PolicyError(BadRequestError):
 
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
-    msg = "Not implemented. Inviting current Mist.io users to the RBAC beta " \
-          "is not yet possible. Try inviting someone else.!"
+    msg = "The email is already a member. Please try a different email."
