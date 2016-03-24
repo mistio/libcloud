@@ -186,6 +186,7 @@ def get_all_user_plan_info(user):
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
     """Account view."""
+
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
@@ -995,7 +996,7 @@ def delete_team(request):
       type: string
       required: true
     """
-    auth_context = mist.core.auth.methods.auth_context_from_request(request)
+    auth_context = auth_context_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
