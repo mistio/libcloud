@@ -1744,15 +1744,31 @@ def filter_list_clouds(auth_context, clouds=None):
 
 
 def filter_list_keys(auth_context, keypairs=None):
-
+    """
+    This function will make sure to check every keypair in the list provided
+    from the arguments or the one returned from list_keys and filter out any
+    keypair that the user is not authorized to view. To ensure maximum
+    compatibility with the way that keys are saved in the database for now
+    the query for credentials will be based both on the name of the key (the
+    old id) and the _real_id (the id of every object in the database).
+    """
     if keypairs is None:
         keypairs = list_keys(auth_context.owner)
-    for i in reversed(range(len(keypairs))):
-        keypair_id = keypairs[i]['_real_id']  # fuck backwards compatibility
+    i = 0
+    while i < len(keypairs):
+        keypair = keypairs[i]
+        keypair_id = keypair['_real_id']
+        keypair_name = keypair['id']
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-        if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
+        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+        if not perm_check:
             keypairs.pop(i)
+        else:
+            i += 1
     return keypairs
 
 
