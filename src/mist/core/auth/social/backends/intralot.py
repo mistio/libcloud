@@ -71,8 +71,4 @@ class IntralotOAuth2(BaseOAuth2):
         return alg
 
     def get_user_details(self, response, *args, **kwargs):
-        return {
-            'username': response['jwt_data']['user_name'],
-            'authorities': response['jwt_data']['authorities'],
-            'expires': response['jwt_data']['exp']
-        }
+        return {}

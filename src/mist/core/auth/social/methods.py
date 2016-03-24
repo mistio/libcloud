@@ -20,6 +20,7 @@ from social.exceptions import MissingBackend
 
 from social.backends.google import GoogleOAuth2
 from social.backends.github import GithubOAuth2
+from mist.core.auth.social.backends.intralot import IntralotOAuth2
 
 import logging
 
@@ -90,6 +91,16 @@ def get_user_info(backend, details, *args, **kwargs):
             'verified_emails': verified_emails,
             'first_name': first_name,
             'last_name': last_name,
+        })
+    elif backend.name == IntralotOAuth2.name:
+        user_groups = []
+        authorities = kwargs['response']['jwt_data']['authorities']
+        for authority in authorities:
+            user_groups.append('_'.join(reversed(authority.split('@'))) + 's')
+        return_dict.update({
+            'user_groups': user_groups,
+            'username': kwargs['response']['jwt_data']['user_name'],
+            'expires': kwargs['response']['jwt_data']['exp']
         })
     else:
         raise MissingBackend('The provider %s is not supported by '
