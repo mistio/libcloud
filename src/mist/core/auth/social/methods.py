@@ -97,9 +97,11 @@ def get_user_info(backend, details, *args, **kwargs):
         authorities = kwargs['response']['jwt_data']['authorities']
         for authority in authorities:
             user_groups.append('_'.join(reversed(authority.split('@'))) + 's')
+        username = kwargs['response']['jwt_data']['user_name']
         return_dict.update({
+            'verified_emails': [username + '@intralot.com'],
             'user_groups': user_groups,
-            'username': kwargs['response']['jwt_data']['user_name'],
+            'username': username,
             'expires': kwargs['response']['jwt_data']['exp']
         })
     else:
