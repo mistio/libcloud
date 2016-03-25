@@ -472,7 +472,7 @@ class Organization(Owner):
                 team.members.pop(i)
                 break
 
-    def remove_member_from_team(self, team_id, user):
+    def remove_member_from_team_by_id(self, team_id, user):
         team = self.get_team_by_id(team_id)
         for i, member in enumerate(team.members):
             if user == member:
