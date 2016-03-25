@@ -165,4 +165,4 @@ class PolicyError(BadRequestError):
 
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
-    msg = "The email is already a member. Please try a different email."
+    msg = "Please try a different email"
