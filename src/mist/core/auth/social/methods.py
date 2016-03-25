@@ -1,7 +1,8 @@
-import mongoengine as me
-
 from time import time
 from urllib2 import HTTPError
+from mongoengine import DoesNotExist
+
+from mist.core import config
 
 from mist.core.helpers import log_event
 
@@ -21,6 +22,9 @@ from social.exceptions import MissingBackend
 from social.backends.google import GoogleOAuth2
 from social.backends.github import GithubOAuth2
 from mist.core.auth.social.backends.intralot import IntralotOAuth2
+
+from mist.core.user.models import Team
+from mist.core.user.models import Organization
 
 import logging
 
@@ -96,7 +100,9 @@ def get_user_info(backend, details, *args, **kwargs):
         user_groups = []
         authorities = kwargs['response']['jwt_data']['authorities']
         for authority in authorities:
-            user_groups.append('_'.join(reversed(authority.split('@'))) + 's')
+            user_groups.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
+        if 'owners' in authorities:
+            authorities.remove('owners')
         username = kwargs['response']['jwt_data']['user_name']
         return_dict.update({
             'verified_emails': [username + '@intralot.com'],
@@ -136,7 +142,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
                 return {
                     'user': user
                 }
-            except me.DoesNotExist:
+            except DoesNotExist:
                 pass
         log.info('User with one of %s has not been found' % verified_emails)
 
@@ -213,6 +219,44 @@ def user_details(*args, **kwargs):
             'image': kwargs.get('response', {}).get('image', {}).get('url', ''),
             'name': kwargs.get('response', {}).get('displayName', ''),
         })
+
+
+def fix_user_groups(backend, user, *args, **kwargs):
+    """
+    If there are teams that do not exist, create them and add the user
+    If user is in a team that is not listed then remove him from said team
+    Then ensure that the user is added to all the teams
+    """
+    user_groups = kwargs.get('user_groups', [])
+    if backend.name == IntralotOAuth2.name:
+        import ipdb
+        ipdb.set_trace()
+        try:
+            organization = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
+        except DoesNotExist:
+            raise AuthException('Organization of Intralot does not exist in'
+                                ' the database')
+        if user in organization.members:
+            # User is in some teams.
+
+            # First remove from those that he is not a member
+            # of according to Intralot SSO. Also remove from the catalogue
+            # any team that the user is no longer a member of.
+            teams_with_user = filter(lambda team: user in team.members,
+                                     organization.teams)
+            i = 0
+            while i < len(teams_with_user):
+                team = teams_with_user[i]
+                if team.name not in user_groups:
+                    organization.remove_member_from_team(team.id, user)
+                    teams_with_user.pop(i)
+                else:
+                    i += 1
+
+            # Filter list of user groups so that now only the teams that must
+            # be created are in that list.
+            user_groups = [team.name for team in teams_with_user if
+                           team.name not in user_groups]
 
 
 def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
