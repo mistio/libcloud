@@ -97,16 +97,16 @@ def get_user_info(backend, details, *args, **kwargs):
             'last_name': last_name,
         })
     elif backend.name == IntralotOAuth2.name:
-        user_groups = []
+        user_teams = []
         authorities = kwargs['response']['jwt_data']['authorities']
         for authority in authorities:
-            user_groups.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
+            user_teams.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
         if 'owners' in authorities:
             authorities.remove('owners')
         username = kwargs['response']['jwt_data']['user_name']
         return_dict.update({
             'verified_emails': [username + '@intralot.com'],
-            'user_groups': user_groups,
+            'user_teams': user_teams,
             'username': username,
             'expires': kwargs['response']['jwt_data']['exp']
         })
@@ -227,36 +227,60 @@ def fix_user_groups(backend, user, *args, **kwargs):
     If user is in a team that is not listed then remove him from said team
     Then ensure that the user is added to all the teams
     """
-    user_groups = kwargs.get('user_groups', [])
+    user_teams = kwargs.get('user_teams', [])
     if backend.name == IntralotOAuth2.name:
-        import ipdb
-        ipdb.set_trace()
         try:
-            organization = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
+            organization = Organization.objects.get(
+                name=config.INTRALOT_ORG_NAME)
         except DoesNotExist:
             raise AuthException('Organization of Intralot does not exist in'
                                 ' the database')
         if user in organization.members:
             # User is in some teams.
 
-            # First remove from those that he is not a member
-            # of according to Intralot SSO. Also remove from the catalogue
+            # First remove user from those that he is not a member
+            # of according to data received. Also remove from the list
             # any team that the user is no longer a member of.
             teams_with_user = filter(lambda team: user in team.members,
                                      organization.teams)
+            remove_user = config.INTRALOT_AUTOREMOVE_USER_FROM_TEAMS
             i = 0
             while i < len(teams_with_user):
                 team = teams_with_user[i]
-                if team.name not in user_groups:
-                    organization.remove_member_from_team(team.id, user)
+                if team.name not in user_teams:
+                    if remove_user:
+                        organization.remove_member_from_team(team.id, user)
                     teams_with_user.pop(i)
                 else:
                     i += 1
 
+        if config.INTRALOT_AUTOUPDATE_USERS_TEAMS:
             # Filter list of user groups so that now only the teams that must
             # be created are in that list.
-            user_groups = [team.name for team in teams_with_user if
-                           team.name not in user_groups]
+            i = 0
+            while i < len(teams_with_user):
+                team = organization.get_team(teams_with_user[i])
+                if user in team.members:
+                    teams_with_user.pop(i)
+                else:
+                    i += 1
+
+            user_teams = [team.name for team in teams_with_user if
+                          team.name not in user_teams]
+
+            # Create the user's teams that are not in the organization and add
+            # the user to the them
+            new_teams = []
+            for team_name in user_teams:
+                new_team = Team()
+                new_team.name = team_name
+                new_teams.append(new_team)
+
+            organization.teams.extend(new_teams)
+            for team in user_teams:
+                organization.add_member_to_team(team, user)
+
+            organization.save()
 
 
 def allowed_to_disconnect(user, association_id=None, *args, **kwargs):
