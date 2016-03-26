@@ -238,8 +238,6 @@ def fix_user_groups(backend, user, *args, **kwargs):
         except DoesNotExist:
             raise AuthException('Organization of Intralot does not exist in'
                                 ' the database')
-        import ipdb
-        ipdb.set_trace()
         # Remove or add user to existing teams
         remove_user = config.INTRALOT_AUTOREMOVE_USER_FROM_TEAMS
         add_user = config.INTRALOT_AUTOUPDATE_USERS_TEAMS
