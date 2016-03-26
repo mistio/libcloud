@@ -353,6 +353,12 @@ INTRALOT_OAUTH2_COMPLETE_PASSWORD = settings.get(
 
 INTRALOT_ORG_NAME = settings.get('INTRALOT_ORG_NAME', "intralot")
 
+INTRALOT_AUTOREMOVE_USER_FROM_TEAMS = settings.get(
+    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+
+INTRALOT_AUTOUPDATE_USERS_TEAMS = settings.get(
+    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+
 SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PREFIX': 'social_auth',
@@ -433,6 +439,9 @@ SOCIAL_AUTH_SETTINGS = {
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
         , 'mist.core.auth.social.methods.user_details'
+
+        # Update the user's teams
+        , 'mist.core.auth.social.methods.fix_user_groups'
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
