@@ -187,7 +187,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         raise BadRequestError("Machine already has monitoring enabled.")
 
     # check if plan allows to enable monitoring
-    plan = user.plans.get_curr_plan()
+    plan = user.plans[-1] if user.plans else None
     mon_count = user.count_mon_machines()
     if plan is None and mon_count:
         raise PaymentRequiredError("Please upgrade to a plan to enable"
@@ -212,7 +212,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     machine.owner = user
 
     if not machine.monitor_server:
-        machine.monitor_server = choose_monitor_server()
+        machine.monitor_server = config.MONITOR_URI
     if not machine.collectd_password:
         machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
@@ -235,10 +235,10 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.email)
     return {
-        'uuid': machine.uuid,
+        'uuid': machine.id,
         'password': machine.collectd_password,
         'monitor': config.COLLECTD_HOST,
-        'port': config.COLLECTD_PORT,
+        'port': config.COLLECTD_PORT if hasattr(config, 'COLLETD_PORT') else 25826,
     }
 
 
@@ -254,7 +254,7 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
-        uri = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        uri = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.put(uri, params=payload)
         if ret.status_code == 200:
             log.info("Added machine to monitor server.")
@@ -289,7 +289,7 @@ def check_monitoring(user):
     for machine in machines:
         if machine.hasMonitoring:
             monitored_machines.append([machine.cloud.id, machine.machine_id])
-            monitored_machines_2[machine.uuid] = {
+            monitored_machines_2[machine.id] = {
                 'cloud_id': machine.cloud.id,
                 'machine_id': machine.machine_id,
                 'installation_status':
@@ -350,7 +350,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
 
     # tell monitor server to no longer monitor this uuid
     try:
-        url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        url = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.delete(url)
         if ret.status_code == 404:
             log.warning("Monitor server couldn't find uuid, continuing..")
@@ -383,7 +383,7 @@ def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
     machines = Machine.objects(cloud=cloud, hasMonitoring=True).only("id")
     for machine in machines:
         try:
-            disable_monitoring(user, cloud_id, machine.uuid,
+            disable_monitoring(user, cloud_id, machine.id,
                                no_ssh=no_ssh)
         except Exception as exc:
             log.error("While disabling all monitoring for %s, we got "
@@ -558,7 +558,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
 
     params = {'metrics': metrics, 'start': start, 'stop': stop, 'step': step}
-    uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
+    uri = "%s/machines/%s/stats" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(uri, data=json.dumps(params), timeout=8)
     except Exception as exc:
@@ -621,7 +621,7 @@ def find_metrics(user, cloud_id, machine_id):
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
-    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.uuid)
+    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.id)
     try:
         resp = requests.get(url)
     except Exception as exc:
@@ -920,7 +920,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
         log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.uuid, user.email)
+                 "%s", rule.command, machine.id, user.email)
         action = "Command: '%s'" % rule.command
         if triggered:
             if notification_level == 0:
@@ -945,14 +945,14 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                         machine.id, user.email)
                 try:
                     reboot_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s'"
-                              " for user '%s'.", exc, machine.uuid, user.email)
+                              " for user '%s'.", exc, machine.id, user.email)
                     raise InternalServerError()
                 action = rule.action
                 _log_alert(user, rule_id, value, triggered, timestamp,
@@ -966,14 +966,14 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 log.info("Destroying machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                         machine.id, user.email)
                 try:
                     destroy_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
-                              "user '%s'.", exc, machine.uuid, user.email)
+                              "user '%s'.", exc, machine.id, user.email)
                     raise InternalServerError()
                 _log_alert(user, rule_id, value, triggered, timestamp,
                            incident_id)
@@ -996,7 +996,7 @@ def delete_rule(user, rule_id):
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     req = requests.delete(uri)
     # TODO: check response?
 
@@ -1084,7 +1084,7 @@ def _push_rule(user, rule_id):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     try:
         resp = requests.put(uri, headers=headers, data=json_data)
