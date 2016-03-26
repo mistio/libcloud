@@ -168,7 +168,7 @@ def get_all_user_plan_info(user):
         }
     promos = []
     promo_objects = Promo.objects(code__in=user.promo_codes,
-                                  expiration__gt=time())   #was expitation
+                                  expiration__gt=time())   #was expiration
     for promo in promo_objects:
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
@@ -1091,21 +1091,23 @@ def invite_member_to_team(request):
             raise MethodNotAllowedError("Email provider is banned.")
 
         user = User()
-        user.email = email
+        user.email = email    # .encode('utf-8','ignore')
         user.registration_date = time()
         user.status = 'pending'
         user.activation_key = get_secure_rand_token()
         user.save()
 
-        subject = config.CONFIRMATION_EMAIL_SUBJECT
-        body = config.CONFIRMATION_EMAIL_BODY % ("",
+        subject = config.ORG_INVITATION_EMAIL_SUBJECT
+        body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                   auth_context.org.name,
+                                                   team.name,
                                                  config.CORE_URI,
                                                  user.activation_key,
                                                  ip_from_request(request),
                                                  config.CORE_URI)
         if not send_email(subject, body, user.email):
             # return {'user_ga_id': user.get_external_id('ga')}
-            raise ServiceUnavailableError("Could not send confirmation email.")
+            raise ServiceUnavailableError("Could not send invitation email.")
 
         auth_context.org.add_member_to_team_by_id(team_id, user)
 
@@ -1963,9 +1965,9 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email')
+    email = params.get('email').encode('utf-8', 'ignore')
     promo_code = params.get('promo_code')
-    name = params.get('name').encode('utf-8')
+    name = params.get('name').encode('utf-8', 'ignore')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
@@ -1978,7 +1980,7 @@ def register(request):
     email = email.strip().lower()
 
     if type(name) == unicode:
-        name = name.encode('utf-8')
+        name = name.encode('utf-8', 'ignore')
 
     try:
         user = user_from_email(email)
