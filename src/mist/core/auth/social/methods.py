@@ -262,9 +262,15 @@ def fix_user_groups(backend, user, *args, **kwargs):
 
         if config.INTRALOT_AUTOUPDATE_USERS_TEAMS:
             # Filter list of user teams so that now only the teams that must
-            # be created are in that list.
+            # be updated or created are in that list.
             for team in teams_with_user:
                 if team.name in user_teams:
+                    user_teams.remove(team.name)
+
+            # Add user to existing teams that he must become a part of
+            for team in organization.teams:
+                if team.name in user_teams and user not in team.members:
+                    organization.add_member_to_team_by_id(team.id, user)
                     user_teams.remove(team.name)
 
             # Create the user's teams that are not in the organization and add
@@ -273,12 +279,12 @@ def fix_user_groups(backend, user, *args, **kwargs):
             for team_name in user_teams:
                 new_team = Team()
                 new_team.name = team_name
+                new_team.members.append(user)
                 new_teams.append(new_team)
 
             organization.teams.extend(new_teams)
-            for team in user_teams:
-                organization.add_member_to_team(team, user)
-
+            if user not in organization.members:
+                organization.members.append(user)
             organization.save()
 
 
