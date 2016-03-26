@@ -111,13 +111,13 @@ class MistUserMixin(UserMixin):
         user.plans.append(plan)
         user.save()
 
-        user_url = ''
-        if 'g_plus_url' in kwargs:
-            user_url = kwargs['g_plus_url']
-
-        if 'github_url' in kwargs:
-            user_url = kwargs['github_url']
-
+        # user_url = ''
+        # if 'g_plus_url' in kwargs:
+        #     user_url = kwargs['g_plus_url']
+        #
+        # if 'github_url' in kwargs:
+        #     user_url = kwargs['github_url']
+        #
         # log_event(
         #     owner_id=user.id,
         #     user_id=user.id,
@@ -163,9 +163,12 @@ class MistUserMixin(UserMixin):
         provider = fix_unicode_or_none(provider)
         uid = fix_unicode_or_none(uid)
         try:
-            return mist.core.user.models.SocialAuthUser.objects.get(
+            social_auth_user = mist.core.user.models.SocialAuthUser.objects.get(
                 provider=provider,
                 uid=uid)
+            log.info('Social auth user id %s from provider %s has been '
+                     'found' % (uid, provider))
+            return social_auth_user
         except me.DoesNotExist:
             pass
         return None
