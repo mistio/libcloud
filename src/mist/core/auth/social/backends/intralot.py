@@ -25,7 +25,7 @@ class IntralotOAuth2(BaseOAuth2):
 
     def auth_complete_credentials(self):
         username = config.SOCIAL_AUTH_KEYS['SOCIAL_AUTH_INTRALOT_OAUTH2_KEY']
-        password = config.SOCIAL_AUTH_KEYS['INTRALOT_OAUTH2_COMPLETE_PASSWORD']
+        password = config.INTRALOT_OAUTH2_COMPLETE_PASSWORD
         return HTTPBasicAuth(username=username, password=password)
 
     def auth_complete_params(self, state=None):
@@ -74,4 +74,4 @@ class IntralotOAuth2(BaseOAuth2):
         return {}
 
     def get_user_id(self, details, response, *args, **kwargs):
-        return {response['jwt_data']['user_name']}
+        return response['jwt_data']['user_name']
