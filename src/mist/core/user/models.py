@@ -367,6 +367,9 @@ class User(Owner):
                     ref._changed_fields = []
         self.save()
 
+    def __eq__(self, other):
+        return self.id == other.id
+
 
 class Promo(me.Document):
     code = me.StringField()
@@ -417,7 +420,7 @@ class Promo(me.Document):
 
 
 class Team(me.EmbeddedDocument):
-    id = me.StringField(default=lambda:uuid.uuid4().hex)
+    id = me.StringField(default=lambda: uuid.uuid4().hex)
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
@@ -472,7 +475,7 @@ class Organization(Owner):
                 team.members.pop(i)
                 break
 
-    def remove_member_from_team(self, team_id, user):
+    def remove_member_from_team_by_id(self, team_id, user):
         team = self.get_team_by_id(team_id)
         for i, member in enumerate(team.members):
             if user == member:
@@ -480,7 +483,7 @@ class Organization(Owner):
                 break
 
     def remove_member_from_members(self, user):
-        for i, member  in enumerate(self.members):
+        for i, member in enumerate(self.members):
             if user == member:
                 self.members.pop(i)
                 break
