@@ -178,10 +178,10 @@ def monadic_login_user(request):
         social_user.logged_in = True
         social_user.save()
 
-        if backend.name != "google-oauth2":
-            authentication_provider = backend.name
-        else:
-            authentication_provider = "google"
+        # if backend.name != "google-oauth2":
+        #     authentication_provider = backend.name
+        # else:
+        #     authentication_provider = "google"
         # log_event(owner_id=user.id,
         #           user_id=user.id,
         #           request_method=request.method,
@@ -199,7 +199,8 @@ def monadic_login_user(request):
 
 
 def user_details(*args, **kwargs):
-    log.info("Updating user details if there are any to be updated %s" % kwargs.keys())
+    log.info("Updating user details if there are any to be updated "
+             "%s" % kwargs.keys())
     social_user = kwargs['social']
     backend = kwargs['backend']
     if backend.name == GithubOAuth2.name:
@@ -229,6 +230,8 @@ def fix_user_groups(backend, user, *args, **kwargs):
     """
     user_teams = kwargs.get('user_teams', [])
     if backend.name == IntralotOAuth2.name:
+        if 'Owners' in user_teams:
+            user_teams.remove('Owners')
         try:
             organization = Organization.objects.get(
                 name=config.INTRALOT_ORG_NAME)
@@ -241,7 +244,8 @@ def fix_user_groups(backend, user, *args, **kwargs):
             # First remove user from those that he is not a member
             # of according to data received. Also remove from the list
             # any team that the user is no longer a member of.
-            teams_with_user = filter(lambda team: user in team.members,
+            teams_with_user = filter(lambda team: user in team.members and
+                                                  team.name != 'Owners',
                                      organization.teams)
             remove_user = config.INTRALOT_AUTOREMOVE_USER_FROM_TEAMS
             i = 0
@@ -249,24 +253,19 @@ def fix_user_groups(backend, user, *args, **kwargs):
                 team = teams_with_user[i]
                 if team.name not in user_teams:
                     if remove_user:
-                        organization.remove_member_from_team(team.id, user)
+                        organization.remove_member_from_team_by_id(team.id, user)
                     teams_with_user.pop(i)
                 else:
                     i += 1
+        else:
+            teams_with_user = []
 
         if config.INTRALOT_AUTOUPDATE_USERS_TEAMS:
-            # Filter list of user groups so that now only the teams that must
+            # Filter list of user teams so that now only the teams that must
             # be created are in that list.
-            i = 0
-            while i < len(teams_with_user):
-                team = organization.get_team(teams_with_user[i])
-                if user in team.members:
-                    teams_with_user.pop(i)
-                else:
-                    i += 1
-
-            user_teams = [team.name for team in teams_with_user if
-                          team.name not in user_teams]
+            for team in teams_with_user:
+                if team.name in user_teams:
+                    user_teams.remove(team.name)
 
             # Create the user's teams that are not in the organization and add
             # the user to the them
