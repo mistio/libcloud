@@ -390,8 +390,9 @@ SOCIAL_AUTH_SETTINGS = {
         # sometimes this could hit a provider API.
         'social.pipeline.social_auth.social_details'
 
-        # Get the social uid from whichever service we're authing thru. The
-        # uid is the unique identifier of the given user in the provider.
+        # Get the social uid from whichever service we're authenticating
+        # through. The uid is the unique identifier of the given user in the
+        # provider.
         , 'social.pipeline.social_auth.social_uid'
 
         # Verifies that the current auth process is valid within the current
