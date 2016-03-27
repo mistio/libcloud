@@ -1071,7 +1071,6 @@ def invite_member_to_team(request):
         raise RequiredParameterMissingError('email')
 
     email = email.strip().lower()
-
     # check_if_user_exists and not org member
     user = User.objects(email=email).first()
     if user and user not in auth_context.org.members:
@@ -1100,11 +1099,11 @@ def invite_member_to_team(request):
         subject = config.ORG_INVITATION_EMAIL_SUBJECT
         body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
                                                    auth_context.org.name,
+                                                   team.name, config.CORE_URI,
+                                                   user.activation_key,
                                                    team.name,
-                                                 config.CORE_URI,
-                                                 user.activation_key,
-                                                 ip_from_request(request),
-                                                 config.CORE_URI)
+                                                   ip_from_request(request),
+                                                   config.CORE_URI)
         if not send_email(subject, body, user.email):
             # return {'user_ga_id': user.get_external_id('ga')}
             raise ServiceUnavailableError("Could not send invitation email.")
