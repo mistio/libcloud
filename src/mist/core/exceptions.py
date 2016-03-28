@@ -163,6 +163,11 @@ class PolicyError(BadRequestError):
     msg = "Policy Rule Error"
 
 
+# UNAUTHORIZED (translated as 401 in views)
+class PolicyUnauthorizedError(UnauthorizedError):
+    msg = "You are not authorized"
+
+
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
     msg = "Please try a different email"
