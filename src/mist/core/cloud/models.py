@@ -60,17 +60,6 @@ class InstallationStatus(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
 
-class MonitorServer(me.EmbeddedDocument):
-    """A monitor server's details in a machine in a cloud."""
-
-    status = me.StringField()
-    uri = me.StringField()
-    users = me.IntField()
-
-    def as_dict(self):
-        return json.loads(self.to_json())
-
-
 class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
     id = me.StringField(primary_key=True,
@@ -128,7 +117,7 @@ class Machine(me.Document):
     machine_id = me.StringField(required=True, unique_with="cloud")
     hasMonitoring = me.BooleanField()
 
-    monitor_server = me.EmbeddedDocumentField(MonitorServer)
+    monitor_server = me.StringField()
     collectd_password = me.StringField()
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
@@ -141,7 +130,7 @@ class Machine(me.Document):
 
 
 class ShellCapture(me.Document):
-    email = me.StringField()
+    owner = me.ReferenceField(Owner, required=True)
     capture_id = me.StringField()
     cloud_id = me.StringField()
     machine_id = me.StringField()

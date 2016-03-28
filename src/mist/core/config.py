@@ -468,6 +468,38 @@ SOCIAL_AUTH_SETTINGS = {
 # END OF SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################
 
+###############################################################
+# INVITE MEMBER TO ORGANIZATION
+###############################################################
+ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
+
+ORG_INVITATION_EMAIL_BODY = \
+"""Hi %s,
+
+You have been invited to join the %s organization
+as a member of the %s team.
+
+To activate your account, please click on the following link:
+
+%s/confirm?key=%s
+
+Once you are done with the registration process,
+you will be able to login to your Mist.io user account
+as a member of the %s team.
+
+This request originated from the IP address %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+###############################################################
+# END OF INVITE MEMBER TO ORGANIZATION
+###############################################################
+
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"

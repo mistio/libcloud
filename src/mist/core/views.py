@@ -43,6 +43,7 @@ from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
 
 from mist.core.cloud.models import Cloud, Machine
+from mist.core.keypair.models import Keypair
 from mist.core.script.models import Script
 
 from mist.core.rbac.models import Rule
@@ -167,7 +168,7 @@ def get_all_user_plan_info(user):
         }
     promos = []
     promo_objects = Promo.objects(code__in=user.promo_codes,
-                                  expiration__gt=time())   #was expitation
+                                  expiration__gt=time())   #was expiration
     for promo in promo_objects:
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
@@ -414,7 +415,6 @@ def update_user_settings(request):
 @view_config(route_name='users', renderer='json')
 def users(request):
     """Return all users. (used in manage app, available only to admins."""
-
     user = user_from_request(request, admin=True)
     ret = []
     for user in get_all_users():
@@ -453,7 +453,7 @@ def users(request):
             'status': user.status,
             'role': user.role,
             'clouds': clouds_ret,
-            'keypairs': len(user.keypairs)
+            'keypairs': Keypair.objects.filter(owner=user).count()
         })
     return ret
 
@@ -1065,41 +1065,51 @@ def invite_member_to_team(request):
     except DoesNotExist:
         raise TeamNotFound
 
-    # ################################
-    """Just like -- New user signs up."""
     email = params.get('email')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
 
     email = email.strip().lower()
+    # check_if_user_exists and not org member
+    user = User.objects(email=email).first()
+    if user and user not in auth_context.org.members:
+        raise BetaForbiddenError("%s is already a member." %email)
 
-    # check_if_user_exists
-    if User.objects(email=email):
-        raise BetaForbiddenError()
+    # if user is an org member add him to another team
+    if user in auth_context.org.members:
+        if user in team.members:
+            raise BetaForbiddenError("%s is already this team's member." %email)
+        else:
+            auth_context.org.add_member_to_team_by_id(team_id, user)
+    else:
+        # if not user, create him and add him to team
+        # ################################
+        """Just like -- New user signs up."""
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
 
-    # if not user, create him (if user, just resend conf email)
-    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-        raise MethodNotAllowedError("Email provider is banned.")
+        user = User()
+        user.email = email    # .encode('utf-8','ignore')
+        user.registration_date = time()
+        user.status = 'pending'
+        user.activation_key = get_secure_rand_token()
+        user.save()
 
-    user = User()
-    user.email = email
-    user.registration_date = time()
-    user.status = 'pending'
-    user.activation_key = get_secure_rand_token()
-    user.save()
+        subject = config.ORG_INVITATION_EMAIL_SUBJECT
+        body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                   auth_context.org.name,
+                                                   team.name, config.CORE_URI,
+                                                   user.activation_key,
+                                                   team.name,
+                                                   ip_from_request(request),
+                                                   config.CORE_URI)
+        if not send_email(subject, body, user.email):
+            # return {'user_ga_id': user.get_external_id('ga')}
+            raise ServiceUnavailableError("Could not send invitation email.")
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % ("",
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
-    if not send_email(subject, body, user.email):
-        # return {'user_ga_id': user.get_external_id('ga')}
-        raise ServiceUnavailableError("Could not send confirmation email.")
+        auth_context.org.add_member_to_team_by_id(team_id, user)
 
-    auth_context.org.add_member_to_team_by_id(team_id, user)
     team_dict = team.as_dict()
     try:
         auth_context.org.save()
@@ -1150,16 +1160,27 @@ def delete_member_from_team(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    # check_if_user_Id exists as member of a team
+    # check if user exists
     try:
         user = User.objects.get(id=user_id)
     except DoesNotExist:
-        raise  UserNotFoundError()
+        raise UserNotFoundError()
+
+    # check_if_user_Id exists as member of a team
     if user not in team.members:
         raise MemberNotFound()
 
-    auth_context.org.remove_member_from_team(team_id, user)
-    auth_context.org.remove_member_from_members(user)
+    # if user belongs in more than this team, remove him from this team only
+    # else delete him from org
+    count = 0
+    for team in auth_context.org.teams:
+        if user in team.members:
+            count += count
+    if count > 1:
+        auth_context.org.remove_member_from_team_by_id(team_id, user)
+    else:
+        auth_context.org.remove_member_from_members(user)
+
 
     try:
         auth_context.org.save()
@@ -1943,9 +1964,9 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email')
+    email = params.get('email').encode('utf-8', 'ignore')
     promo_code = params.get('promo_code')
-    name = params.get('name').encode('utf-8')
+    name = params.get('name').encode('utf-8', 'ignore')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
 
@@ -1958,7 +1979,7 @@ def register(request):
     email = email.strip().lower()
 
     if type(name) == unicode:
-        name = name.encode('utf-8')
+        name = name.encode('utf-8', 'ignore')
 
     try:
         user = user_from_email(email)
