@@ -16,7 +16,6 @@ from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 
 import mist.core.tag
-import mist.core.cloud
 
 from mist.core import config
 
@@ -297,6 +296,7 @@ class User(Owner):
         return self.email
 
     def count_mon_machines(self):
+        import mist.core.cloud.models
         clouds = mist.core.cloud.models.Cloud.objects(owner=self)
         count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
                                                        hasMonitoring=True).count()
