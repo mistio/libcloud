@@ -1769,27 +1769,6 @@ def filter_list_keys(auth_context, keypairs=None):
         perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
         perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
 
-
-        # perm_check |= auth_context.has_perm('keypair', 'edit', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('key', 'edit', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('keypair','edit', keypair_name, tags)
-        # perm_check |= auth_context.has_perm('key', 'edit', keypair_name, tags)
-        #
-        # perm_check |= auth_context.has_perm('keypair', 'read_private', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('key', 'read_private', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('keypair','read_private', keypair_name, tags)
-        # perm_check |= auth_context.has_perm('key', 'read_private', keypair_name, tags)
-        #
-        # perm_check |= auth_context.has_perm('keypair', 'remove', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('key', 'remove', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('keypair','remove', keypair_name, tags)
-        # perm_check |= auth_context.has_perm('key', 'remove', keypair_name, tags)
-        #
-        # perm_check |= auth_context.has_perm('keypair', 'add', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('key', 'add', keypair_id, tags)
-        # perm_check |= auth_context.has_perm('keypair','add', keypair_name, tags)
-        # perm_check |= auth_context.has_perm('key', 'add', keypair_name, tags)
-
         if not perm_check:
             keypairs.pop(i)
         else:
