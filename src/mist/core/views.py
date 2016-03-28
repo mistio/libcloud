@@ -927,7 +927,12 @@ def register(request):
                                                      ip_from_request(request),
                                                      config.CORE_URI)
             if send_email(subject, body, user.email):
-                return {'user_ga_id': user.get_external_id('ga')}
+                msg = "Dear %s %s, you will soon receive an activation email. If it doesn\'t appear in your Inbox within a few minutes, please check your spam folder." % (user.first_name, user.last_name)
+
+                return {
+                    'msg': msg,
+                    'user_ga_id': user.get_external_id('ga')
+                }
         else:
             # if user has confirmed his registration
             if not request_demo:
@@ -935,7 +940,12 @@ def register(request):
                                     "email.")
             else:
                 # user is confirmed and requested a demo
-                return {'user_ga_id': user.get_external_id('ga')}
+                msg = "Dear %s %s, we will contact you within 24 hours to schedule a demo." % (user.first_name, user.last_name)
+
+                return {
+                    'msg': msg,
+                    'user_ga_id': user.get_external_id('ga')
+                }
     except UserNotFoundError:
         pass
 
@@ -965,7 +975,15 @@ def register(request):
                              config.CORE_URI)
 
     if send_email(subject, body, user.email):
-        return {'user_ga_id': user.get_external_id('ga')}
+        if request_demo:
+            msg = "Dear %s %s, we will contact you within 24 hours to schedule a demo. In the meantime, we sent you an activation email so you can create an account to test Mist.io. If the email doesn\'t appear in your inbox, check your spam folder." % (user.first_name, user.last_name)
+        else:
+            msg = "Dear %s %s, you will soon receive an activation email. If it doesn\'t appear in your Inbox within a few minutes, please check your spam folder." % (user.first_name, user.last_name)
+
+        return {
+            'msg': msg,
+            'user_ga_id': user.get_external_id('ga')
+        }
 
     raise ServiceUnavailableError("Could not send confirmation email.")
 
