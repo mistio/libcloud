@@ -1079,7 +1079,8 @@ def invite_member_to_team(request):
     # if user is an org member add him to another team
     if user in auth_context.org.members:
         if user in team.members:
-            raise BetaForbiddenError("%s is already this team's member." %email)
+            raise BetaForbiddenError("%s is already a member of this team."
+                                     %email)
         else:
             auth_context.org.add_member_to_team_by_id(team_id, user)
     else:
@@ -1099,7 +1100,8 @@ def invite_member_to_team(request):
         subject = config.ORG_INVITATION_EMAIL_SUBJECT
         body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
                                                    auth_context.org.name,
-                                                   team.name, config.CORE_URI,
+                                                   team.name,
+                                                   config.CORE_URI,
                                                    user.activation_key,
                                                    team.name,
                                                    ip_from_request(request),
@@ -1175,7 +1177,7 @@ def delete_member_from_team(request):
     count = 0
     for team in auth_context.org.teams:
         if user in team.members:
-            count += count
+            count += 1
     if count > 1:
         auth_context.org.remove_member_from_team_by_id(team_id, user)
     else:
