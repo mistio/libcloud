@@ -918,34 +918,33 @@ def register(request):
                                    body,
                                    config.NOTIFICATION_EMAIL['demo'])
 
-        if user.status == 'pending':
-            # if user is not confirmed yet resend the email
-            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                                      user.last_name),
-                                                     config.CORE_URI,
-                                                     user.activation_key,
-                                                     ip_from_request(request),
-                                                     config.CORE_URI)
-            if send_email(subject, body, user.email):
-                msg = "Dear %s %s, you will soon receive an activation email. If it doesn\'t appear in your Inbox within a few minutes, please check your spam folder." % (user.first_name, user.last_name)
+            # user is confirmed and requested a demo
+            msg = "Dear %s %s, we will contact you within 24 hours to schedule a demo." % (user.first_name, user.last_name)
 
-                return {
-                    'msg': msg,
-                    'user_ga_id': user.get_external_id('ga')
-                }
+            return {
+                'msg': msg,
+                'user_ga_id': user.get_external_id('ga')
+            }
         else:
-            # if user has confirmed his registration
-            if not request_demo:
-                raise ConflictError("User already registered and confirmed "
-                                    "email.")
-            else:
-                # user is confirmed and requested a demo
-                msg = "Dear %s %s, we will contact you within 24 hours to schedule a demo." % (user.first_name, user.last_name)
+            if user.status == 'pending':
+                # if user is not confirmed yet resend the email
+                body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                          user.last_name),
+                                                         config.CORE_URI,
+                                                         user.activation_key,
+                                                         ip_from_request(request),
+                                                         config.CORE_URI)
+                if send_email(subject, body, user.email):
+                    msg = "Dear %s %s, you will soon receive an activation email. If it doesn\'t appear in your Inbox within a few minutes, please check your spam folder." % (user.first_name, user.last_name)
 
-                return {
-                    'msg': msg,
-                    'user_ga_id': user.get_external_id('ga')
-                }
+                    return {
+                        'msg': msg,
+                        'user_ga_id': user.get_external_id('ga')
+                    }
+            else:
+                # if user has confirmed his registration
+                if not request_demo:
+                    raise ConflictError("User already registered and confirmed email.")
     except UserNotFoundError:
         pass
 
