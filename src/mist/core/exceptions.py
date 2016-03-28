@@ -164,7 +164,7 @@ class PolicyError(BadRequestError):
 
 
 # UNAUTHORIZED (translated as 401 in views)
-class PolicyUnauthorizedError(UnauthorizedError):
+class PolicyUnauthorizedError(ForbiddenError):
     msg = "You are not authorized"
 
 
