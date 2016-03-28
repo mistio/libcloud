@@ -941,8 +941,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
                                          machine.public_ips[0], rule.command)
                 except:
                     _log_alert(user, rule_id, value, triggered, timestamp,
-                               action=action, output=output,
-                               error="Couldn't execute command.",
+                               action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
                 _log_alert(user, rule_id, value, triggered, timestamp,
