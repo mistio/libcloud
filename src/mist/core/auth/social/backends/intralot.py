@@ -20,7 +20,8 @@ class IntralotOAuth2(BaseOAuth2):
     AUTHORIZATION_URL = config.INTRALOT_OAUTH2_AUTHORIZATION_URL
     ACCESS_TOKEN_URL = config.INTRALOT_OAUTH2_ACCESS_TOKEN_URL
     EXTRA_DATA = [
-        ('expires', 'expires'),
+        ('expires_in'),
+        ('refresh_token'),
     ]
 
     def auth_complete_credentials(self):
