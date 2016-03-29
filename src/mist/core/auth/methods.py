@@ -172,7 +172,7 @@ def auth_context_from_auth_token(token):
     # TODO: Currently we only allow one organization and in that case only
     # organizational context. We must allow user to switch between multiple
     # organizational and a personal context.
-    org = Organization.objects(members=user).first()
+    org = Organization.objects(members=user).first().reload()
     return AuthContext(user, org, token)
 
 
