@@ -21,7 +21,11 @@ from time import time
 
 import stripe
 import mongoengine as me
-from mongoengine import ValidationError, NotUniqueError, OperationError
+
+from mongoengine import Q
+from mongoengine import ValidationError
+from mongoengine import NotUniqueError
+from mongoengine import OperationError
 
 from celery.schedules import crontab_parser
 
@@ -1849,12 +1853,16 @@ def add_cronjob_entry(user, params):
     if name is None or name == '':
         raise RequiredParameterMissingError('name')
 
-    script_id = params.get('script_id','')
+    script_id = params.get('script_id', '')
     if script_id:
-        if script_id not in user.script_ids:
-            raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=user.id) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
 
-    action = params.get('action','')
+    action = params.get('action', '')
 
     if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
         raise BadRequestError("Action is not correct")
@@ -1949,14 +1957,18 @@ def edit_cronjob_entry(user, cronjob_id, params):
 
     script_id = params.get('script_id','')
     if script_id:
-        if script_id not in user.script_ids:
-            raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=user.id) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
 
     action = params.get('action','')
     if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
         raise BadRequestError("Action is not correct")
 
-    #check what the user previous has, script or action
+    # check what the user previous has, script or action
     if ptask.script_id and params.get('action'):
         raise BadRequestError("You cannot change from script to action")
     if ptask.action and script_id:

@@ -13,6 +13,8 @@ import traceback
 
 import mongoengine as me
 
+from mongoengine import Q
+
 from time import time, sleep, strftime
 from email.utils import formatdate, make_msgid
 
@@ -1288,7 +1290,6 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                                   'must also provide the type of the resource')
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key'or rtype == 'keypair':
-                from mongoengine import Q
                 try:
                     ResourceModel.objects.get(Q(owner=owner) & (Q(id=rid) | Q(name=rid)))
                 except me.DoesNotExist:
