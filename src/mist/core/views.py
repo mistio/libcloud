@@ -3587,7 +3587,6 @@ def list_cronjobs_entries(request):
     """
 
     auth_context = auth_context_from_request(request)
-    owner= auth_context.owner
     users_ptasks_sorted = UserPeriodicTask.objects(owner=auth_context.owner).\
         order_by('-_id')
     return [ptask for ptask in users_ptasks_sorted]
