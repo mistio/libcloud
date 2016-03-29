@@ -158,7 +158,7 @@ class OrganizationOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class OrganizationAuthorizationFailure(UnauthorizedError):
-    msg = "You are not authorized to save organization entry"
+    msg = "You are not authorized to view or edit the organization"
 
 
 class TeamNotFound(NotFoundError):
