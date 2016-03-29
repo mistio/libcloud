@@ -92,9 +92,17 @@ def owner_api_token(request):
 
 
 @pytest.fixture(scope='module')
-def member_api_token(request):
-    email = member_email()
-    password = member_password()
+def member1_api_token(request):
+    email = member1_email()
+    password = member1_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+@pytest.fixture(scope='module')
+def member2_api_token(request):
+    email = member2_email()
+    password = member2_password()
 
     return common_valid_api_token(request, email=email, password=password)
 
