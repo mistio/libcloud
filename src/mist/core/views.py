@@ -3376,36 +3376,6 @@ def delete_script(request):
     return OK
 
 
-@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
-@view_config(route_name='script', request_method='PUT', renderer='json')
-def edit_script(request):
-    """
-    Edit script (rename only as for now)
-    ---
-    script_id:
-      in: path
-      required: true
-      type: string
-    new_name:
-      type: string
-      required: true
-    new_description:
-      type: string
-    """
-    script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name')
-    new_description = params_from_request(request).get('new_description')
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
-
-    user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name, new_description)
-    ret = {'new_name': new_name}
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        ret['new_description'] = new_description
-    return ret
-
-
 @view_config(route_name='api_v1_scripts', request_method='DELETE', renderer='json')
 @view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
@@ -3466,9 +3436,22 @@ def delete_scripts(request):
     return report
 
 
+@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
 @view_config(route_name='script', request_method='PUT', renderer='json')
 def edit_script(request):
-    """Edit script (rename only as for now)"""
+    """
+    Edit script (rename only as for now)
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    new_name:
+      type: string
+      required: true
+    new_description:
+      type: string
+    """
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
     new_name = params.get('new_name')
