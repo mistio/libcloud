@@ -1,19 +1,26 @@
 import os
 import copy
 import json
+import copy
 import urllib
 import traceback
+
 from time import time
-from datetime import date
+from datetime import date, timedelta, datetime
 
 import stripe
+from stripe.error import StripeError
 
 from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
-from stripe.error import StripeError
+from social.actions import do_auth
+from social.actions import do_complete
+
+from social.exceptions import AuthException, AuthForbidden, AuthCanceled
+from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
 import mist.io.views
 import mist.io.methods
@@ -25,7 +32,6 @@ from mist.core.exceptions import *
 
 from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
-
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field
@@ -90,6 +96,9 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
+from mongoengine import connect
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -1834,7 +1843,7 @@ def login(request):
         # check if rate limiting in place
         incidents = get_log_events(user_id=user.id, event_type='incident',
                                    action='login_rate_limiting',
-                                   start=time()-max_logins_period)
+                                   start=time() - max_logins_period)
         incidents = [inc for inc in incidents
                      if inc.get('ip') == ip_from_request(request)]
         if len(incidents):
@@ -1971,11 +1980,14 @@ def register(request):
     name = params.get('name').encode('utf-8', 'ignore')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
+    request_demo = params.get('request_demo')
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
     if not name or not name.strip():
         raise RequiredParameterMissingError('name')
+    if type(request_demo) != bool:
+        raise BadRequestError('Request demo must be a boolean value')
 
     name = name.strip().split(" ", 1)
     email = email.strip().lower()
@@ -1983,43 +1995,68 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8', 'ignore')
 
+    subject = config.CONFIRMATION_EMAIL_SUBJECT
+
     try:
         user = user_from_email(email)
-    except (UserNotFoundError, DoesNotExist):
-        user = None
-    if user and user.status != 'pending':
-        raise ConflictError("User already registered.")
 
-    if not user:
-        # if not user, create him (if user, just resend conf email)
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
+        if request_demo:
+            subject = "Demo request"
+            body = "User %s has requested a demo\n" % user.email
+            from mist.core import tasks
+            tasks.send_email.delay(subject,
+                                   body,
+                                   config.NOTIFICATION_EMAIL['demo'])
 
-        user = User()
-        user.email = email
-        user.first_name = name[0]
-        user.last_name = name[1] if len(name) > 1 else ''
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.selected_plan = selected_plan
-        user.save()
+        if user.status == 'pending':
+            # if user is not confirmed yet resend the email
+            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                      user.last_name),
+                                                     config.CORE_URI,
+                                                     user.activation_key,
+                                                     ip_from_request(request),
+                                                     config.CORE_URI)
+            if send_email(subject, body, user.email):
+                return {'user_ga_id': user.get_external_id('ga')}
+        else:
+            # if user has confirmed his registration
+            if not request_demo:
+                raise ConflictError("User already registered and confirmed "
+                                    "email.")
+            else:
+                # user is confirmed and requested a demo
+                return {'user_ga_id': user.get_external_id('ga')}
+    except UserNotFoundError:
+        pass
 
-        # assign promo if applicable
-        if promo_code or token:
-            mist.core.methods.assign_promo(user, promo_code, token)
+    # if not user, create him (if user, just resend conf email)
+    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+        raise MethodNotAllowedError("Email provider is banned.")
 
-    if user.status != 'pending':
-        raise ConflictError("User already registered and confirmed email.")
+    user = User()
+    user.email = email
+    user.first_name = name[0]
+    user.last_name = name[1] if len(name) > 1 else ""
+    user.registration_date = time()
+    user.status = 'pending'
+    user.activation_key = get_secure_rand_token()
+    user.selected_plan = selected_plan
+    user.save()
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-    body = config.CONFIRMATION_EMAIL_BODY % (name[0] + " " + (name[1] if len(name) > 1 else ""),
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
+    # assign promo if applicable
+    if promo_code or token:
+        mist.core.methods.assign_promo(user, promo_code, token)
+
+    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                              user.last_name),
+                             config.CORE_URI,
+                             user.activation_key,
+                             ip_from_request(request),
+                             config.CORE_URI)
+
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
+
     raise ServiceUnavailableError("Could not send confirmation email.")
 
 
@@ -3502,6 +3539,172 @@ def run_script(request):
         cloud_id, machine_id, params.get('params', '')
     )
     return {'job_id': job_id}
+
+
+@view_config(route_name='api_v1_cronjobs', request_method='POST',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='POST', renderer='json')
+def add_cronjob_entry(request):
+    """
+    Add an entry to user cronjobs
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    ptask = mist.core.methods.add_cronjob_entry(user, params)
+    return ptask
+
+
+@view_config(route_name='api_v1_cronjobs', request_method='GET',
+             renderer='json')
+@view_config(route_name='cronjobs', request_method='GET', renderer='json')
+def list_cronjobs_entries(request):
+    """
+    List user cronjobs entries, order by _id
+    ---
+    user:
+      required: true
+      type: string
+    """
+
+    user = user_from_request(request)
+    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
+    return [ptask for ptask in users_ptasks_sorted]
+
+
+@view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
+@view_config(route_name='cronjob', request_method='GET', renderer='json')
+def show_cronjob_entry(request):
+    """
+    Show a cronjob details of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    try:
+        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+
+
+@view_config(route_name='api_v1_cronjob', request_method='DELETE',
+             renderer='json')
+@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
+def delete_cronjob(request):
+    """Delete a cronjob entry of a user
+    ---
+    user:
+      required: true
+      type: string
+    cronjob_id:
+      type: string
+    """
+
+    user = user_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        if ptask.user != user.email:
+            raise PeriodicTaskAuthorizationFailure
+        ptask.delete()
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound
+    return OK
+
+
+@view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
+@view_config(route_name='cronjob', request_method='PUT', renderer='json')
+def edit_cronjob_entry(request):
+    """Edit a cronjob entry
+    ---
+    user:
+      required: true
+      type: string
+    script_id:
+      type: string
+    action:
+      type: string
+    machines_per_cloud
+      required: true
+      type: array
+      description: list of lists with first arg cloud_id, second arg machine_id
+    name:
+      required:true
+      type:string
+      description: cronjob name
+    enabled:
+      type: boolean
+      description: cronjob is ready to run
+    run_immediately:
+      type: boolean
+      description: run immediately only  the first time
+    expires:
+      type: string
+      description: expiration date
+    description:
+      type: string
+      description: describe cronjob
+    cronjob_type:
+      type: string
+      description: three different types, interval, crontab, one_off
+    cronjob_entry:
+      type: object
+      description: period of time
+    cronjob_id:
+      type: string
+    params:
+      type: string
+    """
+
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cronjob_id = request.matchdict['cronjob_id']
+    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
+    return ptask
 
 
 @view_config(route_name='api_v1_job', request_method='GET', renderer='json')

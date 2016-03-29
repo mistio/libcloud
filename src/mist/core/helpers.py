@@ -74,7 +74,7 @@ def logging_view_decorator(func):
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
 
-        # send request to view and get response
+        # check if exception occurred
         try:
             response = func(context, request)
         except HTTPError as e:
@@ -892,6 +892,18 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 log.warn("Could not send email! Error: %r", exc)
                 log.warn("Retrying in 5 seconds...")
                 sleep(5)
+
+
+def request_demo(user):
+    subject = "Demo request"
+    body = "User %s has requested a demo\n" % user.email
+    if not send_email(subject, body, config.NOTIFICATION_EMAIL['demo']):
+        return False
+
+    with user.lock_n_load():
+        user.requested_demo = True
+        user.demo_request_date = time()
+        user.save()
 
 
 def ip_from_request(request):

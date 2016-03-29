@@ -58,3 +58,4 @@ user.json
 *.log
 test_settings.py
 .cache
+celerybeat.pid
