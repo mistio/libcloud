@@ -54,17 +54,13 @@ def get_random_script_name(existing_scripts):
             return random_script_name
 
 
-def add_bash_script(pretty_print, cache, mist_core,
-                    valid_api_token):
+def add_bash_script(mist_core, valid_api_token):
     response = mist_core.list_scripts(api_token=valid_api_token).get()
     assert_response_ok(response)
     script_list = json.loads(response.content)
-    cache.set('script_tests/bash_script_name',
-              get_random_script_name(script_list))
+    script_name = get_random_script_name(script_list)
     response = mist_core.add_script(api_token=valid_api_token,
-                                    name=cache.get(
-                                        'script_tests/bash_script_name',
-                                        ''),
+                                    name=script_name,
                                     location_type='inline',
                                     exec_type='executable',
                                     script=bash_script).post()
@@ -72,13 +68,13 @@ def add_bash_script(pretty_print, cache, mist_core,
     response = mist_core.list_scripts(api_token=valid_api_token).get()
     assert_response_ok(response)
     script = get_scripts_with_name(
-        cache.get('script_tests/bash_script_name', ''),
+        script_name,
         json.loads(response.content))
     assert_list_not_empty(script, "Script was added but is not visible in"
                                   " the list of scripts")
     script = script[0]
-    cache.set('script_tests/bash_script_id', script['script_id'])
-    print "Success!!!"
+
+    return script['script_id'], script_name
 
 
 #############################################################################
@@ -286,8 +282,10 @@ def test_017_delete_multiple_wrong_script_ids(pretty_print, cache,
 class TestSimpleUserScript:
     def test_add_bash_script(self, pretty_print, cache, mist_core,
                              valid_api_token):
-        add_bash_script(pretty_print, cache, mist_core,
-                        valid_api_token)
+        script_id, script_name = add_bash_script(mist_core, valid_api_token)
+        cache.set('script_tests/bash_script_name', script_name)
+        cache.set('script_tests/bash_script_id', script_id)
+        print "Success!!!"
 
     def test_add_duplicate_bash_script(self, pretty_print, cache, mist_core,
                                        valid_api_token):
