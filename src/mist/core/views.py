@@ -3378,36 +3378,6 @@ def delete_script(request):
     return OK
 
 
-@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
-@view_config(route_name='script', request_method='PUT', renderer='json')
-def edit_script(request):
-    """
-    Edit script (rename only as for now)
-    ---
-    script_id:
-      in: path
-      required: true
-      type: string
-    new_name:
-      type: string
-      required: true
-    new_description:
-      type: string
-    """
-    script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name')
-    new_description = params_from_request(request).get('new_description')
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
-
-    user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name, new_description)
-    ret = {'new_name': new_name}
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        ret['new_description'] = new_description
-    return ret
-
-
 @view_config(route_name='api_v1_scripts', request_method='DELETE', renderer='json')
 @view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
@@ -3468,9 +3438,22 @@ def delete_scripts(request):
     return report
 
 
+@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
 @view_config(route_name='script', request_method='PUT', renderer='json')
 def edit_script(request):
-    """Edit script (rename only as for now)"""
+    """
+    Edit script (rename only as for now)
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    new_name:
+      type: string
+      required: true
+    new_description:
+      type: string
+    """
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
     new_name = params.get('new_name')
@@ -3521,7 +3504,7 @@ def run_script(request):
     auth_context = auth_context_from_request(request)
     cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
+        raise PolicyUnauthorizedError("To read cloud")
     machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
                                                       cloud_id, machine_id)
     try:
@@ -3531,11 +3514,11 @@ def run_script(request):
         machine_uuid = ""
     if not auth_context.has_perm("machine", "run_script", machine_uuid,
                                  machine_tags):
-        raise UnauthorizedError()
+        raise PolicyUnauthorizedError("To run script action")
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
                                                     script_id)
     if not auth_context.has_perm('script', 'run', script_id, script_tags):
-        raise UnauthorizedError()
+        raise PolicyUnauthorizedError("To run script")
     job_id = mist.core.methods.run_script(
         auth_context.owner, script_id,
         cloud_id, machine_id, params.get('params', '')
@@ -3587,9 +3570,9 @@ def add_cronjob_entry(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    ptask = mist.core.methods.add_cronjob_entry(user, params)
+    ptask = mist.core.methods.add_cronjob_entry(auth_context.owner, params)
     return ptask
 
 
@@ -3605,8 +3588,9 @@ def list_cronjobs_entries(request):
       type: string
     """
 
-    user = user_from_request(request)
-    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
+    auth_context = auth_context_from_request(request)
+    users_ptasks_sorted = UserPeriodicTask.objects(owner=auth_context.owner).\
+        order_by('-_id')
     return [ptask for ptask in users_ptasks_sorted]
 
 
@@ -3623,10 +3607,11 @@ def show_cronjob_entry(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
     try:
-        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
+        return UserPeriodicTask.objects.get(id=cronjob_id,
+                                            owner=auth_context.owner)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
 
@@ -3644,13 +3629,13 @@ def delete_cronjob(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
     try:
         ptask = UserPeriodicTask.objects.get(id=cronjob_id)
-        if ptask.user != user.email:
+        if ptask.owner != auth_context.owner:
             raise PeriodicTaskAuthorizationFailure
         ptask.delete()
     except UserPeriodicTask.DoesNotExist:
@@ -3702,10 +3687,11 @@ def edit_cronjob_entry(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
-    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
+    ptask = mist.core.methods.edit_cronjob_entry(auth_context.owner,
+                                                 cronjob_id, params)
     return ptask
 
 

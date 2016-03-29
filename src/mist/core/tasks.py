@@ -124,7 +124,7 @@ def undeploy_collectd(owner, cloud_id, machine_id):
 
 
 @app.task
-def group_machines_actions(user_email, action, name, machines_per_cloud):
+def group_machines_actions(owner, action, name, machines_per_cloud):
     """
     Accepts a list of lists in form  cloud_id,machine_id and pass them
     to run_machine_action like a group
@@ -138,13 +138,13 @@ def group_machines_actions(user_email, action, name, machines_per_cloud):
     glist = []
 
     for cloud_id, machine_id in machines_per_cloud:
-        glist.append(run_machine_action.s(user_email, action, name,
+        glist.append(run_machine_action.s(owner, action, name,
                                           cloud_id, machine_id))
     return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_machine_action(email, action, name, cloud_id, machine_id):
+def run_machine_action(owner, action, name, cloud_id, machine_id):
     """
     Calls specific action for a machine and log the info
     :param email:
@@ -154,12 +154,12 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
     :param machine_id:
     :return:
     """
-    user = mist.core.helpers.user_from_email(email)
+    # user = mist.core.helpers.user_from_email(email)
     cronjob_id = mist.core.cronjobs.models.\
-        UserPeriodicTask.objects.get(user=email, name=name).id
+        UserPeriodicTask.objects.get(owner=owner, name=name).id
 
     log_dict = {
-        'email': email,
+        'owner_id': owner.id,
         'event_type': 'cronjob',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
@@ -170,7 +170,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         if action == 'start':
             mist.core.helpers.log_event(action='Start', **log_dict)
             try:
-                mist.io.methods.start_machine(user, cloud_id, machine_id)
+                mist.io.methods.start_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Start failed',
                                             error=str(exc), **log_dict)
@@ -180,7 +180,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'stop':
             mist.core.helpers.log_event(action='Stop', **log_dict)
             try:
-                mist.io.methods.stop_machine(user, cloud_id, machine_id)
+                mist.io.methods.stop_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Stop failed', error=str(exc),
                                             **log_dict)
@@ -189,7 +189,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'reboot':
             mist.core.helpers.log_event(action='Reboot', **log_dict)
             try:
-                mist.io.methods.reboot_machine(user, cloud_id, machine_id)
+                mist.io.methods.reboot_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Reboot failed',
                                             error=str(exc), **log_dict)
@@ -199,7 +199,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'destroy':
             mist.core.helpers.log_event(action='Destroy', **log_dict)
             try:
-                mist.io.methods.destroy_machine(user, cloud_id, machine_id)
+                mist.io.methods.destroy_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Destroy failed',
                                             error=str(exc),
@@ -210,7 +210,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
 
 
 @app.task
-def group_run_script(user_email, script_id, machines_per_cloud):
+def group_run_script(owner, script_id, machines_per_cloud):
     """
     Accepts a list of lists in form  cloud_id,machine_id and pass them
     to run_machine_action like a group
@@ -222,7 +222,7 @@ def group_run_script(user_email, script_id, machines_per_cloud):
     """
     glist = []
     for cloud_id, machine_id in machines_per_cloud:
-            glist.append(run_script.s(user_email, script_id,
+            glist.append(run_script.s(owner, script_id,
                                       cloud_id, machine_id))
     return group(glist)()
 

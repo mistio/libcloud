@@ -1847,7 +1847,7 @@ def validate_cronjob_entry(cronj_entry):
         raise InvalidCron()
 
 
-def add_cronjob_entry(user, params):
+def add_cronjob_entry(owner, params):
     """Add an entry to user cronjobs in the db"""
     name = params.get('name')
     if name is None or name == '':
@@ -1855,9 +1855,11 @@ def add_cronjob_entry(user, params):
 
     script_id = params.get('script_id', '')
     if script_id:
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
         try:
             Script.objects.get(
-                Q(owner=user.id) & (Q(id=script_id) | Q(name=script_id)))
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
         except me.DoesNotExist:
             raise ScriptNotFoundError('Script with id %s does not '
                                       'exist' % script_id)
@@ -1870,21 +1872,21 @@ def add_cronjob_entry(user, params):
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
     pt_args.update({
-        'user': user.email,
+        'user': owner,
         'kwargs': {},
     })
 
     if params.get('action'):
         pt_args.update({
             'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, params.get('action'),
+            'args': [owner, params.get('action'),
                      params.get('name'),
                      params.get('machines_per_cloud')],
         })
     else:
         pt_args.update({
             'task': 'mist.core.tasks.group_run_script',
-            'args': [user.email,
+            'args': [owner,
                      script_id,
                      params.get('machines_per_cloud')],
         })
@@ -1942,24 +1944,26 @@ def add_cronjob_entry(user, params):
     return ptask
 
 
-def edit_cronjob_entry(user, cronjob_id, params):
+def edit_cronjob_entry(owner, cronjob_id, params):
     """Edit a cronjob entry in the db"""
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id, owner=owner)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound()
 
     # Check if the user is authorized
-    if ptask.user != user.email:
+    if ptask.owner != owner:
         raise PeriodicTaskAuthorizationFailure()
 
     script_id = params.get('script_id','')
     if script_id:
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
         try:
             Script.objects.get(
-                Q(owner=user.id) & (Q(id=script_id) | Q(name=script_id)))
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
         except me.DoesNotExist:
             raise ScriptNotFoundError('Script with id %s does not '
                                       'exist' % script_id)
@@ -2011,12 +2015,12 @@ def edit_cronjob_entry(user, cronjob_id, params):
                               ' contact Marty McFly')
 
     if params.get('action') or params.get('machines_per_cloud'):
-        pt_args.update({'args': [user.email, params.get('action', ptask.action),
+        pt_args.update({'args': [owner, params.get('action', ptask.action),
                                  params.get('machines_per_cloud',
                                             ptask.machines_per_cloud)]})
 
     if params.get('script_id') or params.get('machines_per_cloud'):
-        pt_args.update({'args': [user.email, params.get('script_id',
+        pt_args.update({'args': [owner, params.get('script_id',
                                                         ptask.script_id),
                                  params.get('machines_per_cloud',
                                             ptask.machines_per_cloud)]})

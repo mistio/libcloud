@@ -175,7 +175,7 @@ class TeamOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class TeamFailure(UnauthorizedError):
-    msg = "You are not authorised to view team entry"
+    msg = "You are not authorized to view team entry"
 
 
 class MemberNotFound(NotFoundError):
