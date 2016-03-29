@@ -1,63 +1,59 @@
-#import json
-#import string
-#import random
-#<<<<<<< HEAD
-#import pytest
-#=======
-#>>>>>>> staging
-#
-#from mist.io.tests.api.utils import *
-#
-#bash_script_no_shebang = """
-#touch ~/bla
-#echo "whatever" > ~/bla
-#echo "what else" >> ~/bla
-#"""
-#
-#bash_script = """#!/bin/bash
-#touch ~/bla
-#echo "whatever" > ~/bla
-#echo "what else" >> ~/bla
-#"""
-#
-#ansible_script_with_error = """
-#- name: Dummy ansible playbook
-#hosts: localhost
-#  tasks:
-#   - name: Dummy task
-#     debug:
-#       msg: "Hello World"
-#"""
-#
-#ansible_script = """
-#- name: Dummy ansible playbook
-#  hosts: localhost
-#  tasks:
-#   - name: Dummy task
-#     debug:
-#       msg: "Hello World"
-#"""
-#
-#
-##############################################################################
-## Helpers
-##############################################################################
-#
-#
-#def get_scripts_with_name(name, scripts):
-#    return filter(lambda x: x['name'] == name, scripts)
-#
-#
-#def get_random_script_name(existing_scripts):
-#    while True:
-#        random_script_name = ''.join([random.choice(string.ascii_letters +
-#                                                    string.digits) for _ in
-#                                      range(6)])
-#        scripts = get_scripts_with_name(random_script_name, existing_scripts)
-#        if len(scripts) == 0:
-#            return random_script_name
-#
-#
+import json
+import string
+import random
+import pytest
+
+from mist.io.tests.api.utils import *
+
+bash_script_no_shebang = """
+touch ~/bla
+echo "whatever" > ~/bla
+echo "what else" >> ~/bla
+"""
+
+bash_script = """#!/bin/bash
+touch ~/bla
+echo "whatever" > ~/bla
+echo "what else" >> ~/bla
+"""
+
+ansible_script_with_error = """
+- name: Dummy ansible playbook
+hosts: localhost
+  tasks:
+   - name: Dummy task
+     debug:
+       msg: "Hello World"
+"""
+
+ansible_script = """
+- name: Dummy ansible playbook
+  hosts: localhost
+  tasks:
+   - name: Dummy task
+     debug:
+       msg: "Hello World"
+"""
+
+
+#############################################################################
+# Helpers
+#############################################################################
+
+def get_scripts_with_name(name, scripts):
+    return filter(lambda x: x['name'] == name, scripts)
+
+
+def get_random_script_name(existing_scripts):
+    while True:
+        random_script_name = ''.join([random.choice(string.ascii_letters +
+                                                    string.digits) for _ in
+                                      range(6)])
+        scripts = get_scripts_with_name(random_script_name, existing_scripts)
+        if len(scripts) == 0:
+            return random_script_name
+
+
 #def add_bash_script(pretty_print, cache, mist_core,
 #                             valid_api_token):
 #        response = mist_core.list_scripts(api_token=valid_api_token).get()
