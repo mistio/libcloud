@@ -126,7 +126,7 @@ def test_007_check_add_cronjob_entry_wrong_script_id(pretty_print,
     response = mist_core.add_cronjob_entry(user=email,
                                            name='check_failure',
                                            script_id=random_bash_script[
-                                                         'script_id'][:-1],
+                                                         'script_id'],
                                            machines_per_cloud=machines_per_cloud,
                                            enabled=True,
                                            cronjob_type='one_off',
@@ -164,7 +164,7 @@ def test_009_show_cronjob_entry_wrong_api_token(pretty_print, mist_core,
     response = mist_core.show_cronjobs_entry(
         cronjob_id='',
         api_token=valid_api_token[:-1]).get()
-    assert_response_ok(response)
+    assert_response_unauthorized(response)
     print "Success!!!!"
 
 
