@@ -679,6 +679,7 @@ def list_plans(request):
         }
     ]
 
+
 # organization
 # flag org_create boolean  #toDO
 @view_config(route_name='home', renderer='templates/home.pt')
@@ -784,6 +785,7 @@ def create_organization(request):
         raise OrganizationOperationError()
     return org.as_dict()
 
+
 @view_config(route_name='org', request_method='GET', renderer='json')
 def show_user_organization(request):
     """
@@ -809,7 +811,7 @@ def show_user_organization(request):
                     org_dict['teams'][i]['members'] = [auth_context.user.id]
                     i += 1
 
-    return org_dict    # TODO exclude _cls
+    return org_dict
 
 
 @view_config(route_name='org_info', request_method='GET', renderer='json')
@@ -896,10 +898,10 @@ def show_team(request):
     """
 
     auth_context = auth_context_from_request(request)
-
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
+    # check if user is authorized
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
@@ -923,8 +925,8 @@ def list_teams(request):
       type: string
       required: true
     """
-    auth_context = auth_context_from_request(request)
 
+    auth_context = auth_context_from_request(request)
     org_id = request.matchdict['org_id']
 
     # check if user is authorized
