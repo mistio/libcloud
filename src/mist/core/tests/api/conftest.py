@@ -91,7 +91,6 @@ def owner_api_token(request):
     return common_valid_api_token(request, email=email, password=password)
 
 
-
 @pytest.fixture(scope='module')
 def member_api_token(request):
     email = member_email()
@@ -103,9 +102,9 @@ def member_api_token(request):
 def common_valid_api_token(request, email, password):
     _mist_core = mist_core()
     response = _mist_core.check_auth(email=email, password=password).post()
-    assert response.status_code == requests.codes.ok, response.content
-    assert response.json().get('token', None) is not None
-    assert response.json().get('id', None) is not None
+    assert_response_ok(response)
+    assert_is_not_none(response.json().get('token'))
+    assert_is_not_none(response.json().get('id'))
     api_token = response.json().get('token', None)
     api_token_id = response.json().get('id', None)
 
