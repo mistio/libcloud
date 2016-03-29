@@ -1,8 +1,11 @@
 import mongoengine as me
 
+from uuid import uuid4
+
 from celerybeatmongo.models import PeriodicTask
 
 from mist.core import config
+from mist.core.user.models import Owner
 
 try:
     me.connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
@@ -16,7 +19,7 @@ class UserPeriodicTask(PeriodicTask):
        and create new fields for our cronjob scheduler
 
     Attributes:
-        attr1 (StringField): user email
+        attr1 (ReferenceField): owner
         attr2(StringField): script id
         attr3(ListField): machines_per_cloud
         attr4(StringField): cronjob name
@@ -47,11 +50,16 @@ class UserPeriodicTask(PeriodicTask):
     machines_per_cloud = \
         me.ListField(me.ListField(me.StringField(required=True), required=True),
                      required=True)
-    user = me.StringField(required=True)
+
+    id = me.StringField(primary_key=True,
+                        default=lambda: uuid4().hex)
+    # user = me.StringField(required=True)
+    owner = me.ReferenceField(Owner, required=True)
+
     script_id = me.StringField()
     action = me.StringField()
     name = me.StringField(required=True,
-                          unique_with='user')  # empty string pass
+                          unique_with='owner')  # empty string pass
     expires = me.DateTimeField()
     enabled = me.BooleanField(default=False)
     description = me.StringField()
