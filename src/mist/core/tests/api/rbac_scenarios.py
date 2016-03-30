@@ -312,13 +312,12 @@ class TestRBACWithMultipleUsers:
         assert_list_empty(get_scripts_with_name(owner_script_name,
                                                 json.loads(response.content)))
 
-        script_allow_read_policy = {"operator": "ALLOW",
-                                    "action": "read",
-                                    "rtype": "script",
-                                    "rid": owner_script_id,
-                                    "rtags": {}
+        script_allow_read_policy = {'operator': 'ALLOW',
+                                    'action': 'read',
+                                    'rtype': 'script',
+                                    'rid': '',
+                                    'rtags': {}
                                     }
-
         # member1 adds policy in member1_team to be able to see the new script
         # it should fail
         response = mist_core.append_rule_to_policy(api_token=member1_api_token,
@@ -349,7 +348,49 @@ class TestRBACWithMultipleUsers:
         assert_list_empty(get_scripts_with_name(owner_script_name,
                                                 json.loads(response.content)))
 
-        # TODO: member1 tries to add a script. it should fail with forbidden
+        # member1 tries to add a script. it should fail with forbidden
+        member1_script_name = get_random_script_name(json.loads(response.content))
+        response = mist_core.add_script(api_token=member1_api_token,
+                                        name=member1_script_name,
+                                        location_type='inline',
+                                        exec_type='executable',
+                                        script=bash_script).post()
+        assert_response_forbidden(response)
+
+        script_allow_add_policy = {'operator': 'ALLOW',
+                                   'action': 'add',
+                                   'rtype': 'script',
+                                   'rid': '',
+                                   'rtags': {'bla': 'bla'}
+                                   }
+        # owner adds policy in member1_team to be able to allow add script
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **script_allow_add_policy).post()
+        assert_response_ok(response)
+
+        # member1 should succeed in adding script, member2 should fail
+        response = mist_core.add_script(api_token=member1_api_token,
+                                        name=member1_script_name,
+                                        location_type='inline',
+                                        exec_type='executable',
+                                        script=bash_script).post()
+        assert_response_ok(response)
+        response = mist_core.list_scripts(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        script = get_scripts_with_name(
+            member1_script_name,
+            json.loads(response.content))
+        assert_list_not_empty(script, "Script was added but is not visible in"
+                                      " the list of scripts")
+
+        response = mist_core.add_script(api_token=member2_api_token,
+                                        name=member1_script_name,
+                                        location_type='inline',
+                                        exec_type='executable',
+                                        script=bash_script).post()
+        assert_response_forbidden(response)
 
         print "Success!!!!"
 
@@ -372,6 +413,8 @@ class TestRBACWithMultipleUsers:
                                          api_token=owner_api_token).delete()
         assert_response_unauthorized(response)
 
+        import ipdb
+        ipdb.set_trace()
         # owner tries to delete a team with wrong team id. it should fail
         response = mist_core.delete_team(org_id=org_id,
                                          team_id=member1_team_id[:-1],

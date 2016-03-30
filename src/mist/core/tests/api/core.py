@@ -352,6 +352,8 @@ class MistCoreApi(MistIoApi):
 
     def append_rule_to_policy(self, api_token, org_id, team_id, operator,
                               action, rtype, rid, rtags):
+        if isinstance(rtags, dict):
+            rtags = json.dumps(rtags)
         data = {'operator': operator,
                 'action': action,
                 'rtype': rtype,
@@ -359,7 +361,8 @@ class MistCoreApi(MistIoApi):
                 'rtags': rtags
                 }
         req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules'
-                                          % (org_id, team_id), data=data,
+                                          '' % (org_id, team_id),
+                           data=data,
                            api_token=api_token)
 
         req.put = req.unavailable_api_call
