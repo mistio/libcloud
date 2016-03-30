@@ -174,8 +174,6 @@ def auth_context_from_auth_token(token):
     # organizational and a personal context.
     org = Organization.objects(members=user).first()
     if org:
-        import ipdb
-        ipdb.set_trace()
         org = org.reload('teams', 'members')
     return AuthContext(user, org, token)
 
