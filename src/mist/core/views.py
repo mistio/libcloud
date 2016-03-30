@@ -3595,9 +3595,6 @@ def add_cronjob_entry(request):
     """
     Add an entry to user cronjobs
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
@@ -3645,9 +3642,6 @@ def list_cronjobs_entries(request):
     """
     List user cronjobs entries, order by _id
     ---
-    user:
-      required: true
-      type: string
     """
 
     auth_context = auth_context_from_request(request)
@@ -3662,9 +3656,6 @@ def show_cronjob_entry(request):
     """
     Show a cronjob details of a user
     ---
-    user:
-      required: true
-      type: string
     cronjob_id:
       type: string
     """
@@ -3710,9 +3701,6 @@ def delete_cronjob(request):
 def edit_cronjob_entry(request):
     """Edit a cronjob entry
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
