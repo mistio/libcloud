@@ -1,5 +1,4 @@
 import os
-import copy
 import json
 import copy
 import urllib
@@ -15,12 +14,6 @@ from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
-
-from social.actions import do_auth
-from social.actions import do_complete
-
-from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
 import mist.io.views
 import mist.io.methods
@@ -63,7 +56,8 @@ from bson.objectid import ObjectId
 
 import mongoengine as me
 from mongoengine import DoesNotExist
-from mongoengine import ValidationError, OperationError
+from mongoengine import ValidationError
+from mongoengine import OperationError
 
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
@@ -72,7 +66,11 @@ from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
 
-from mist.core.auth.models import SessionToken, ApiToken, AuthToken
+from mist.core.auth.models import ApiToken
+from mist.core.auth.models import AuthToken
+from mist.core.auth.models import SessionToken
+
+from mist.core.cronjobs.models import UserPeriodicTask
 
 from social.actions import do_complete
 from social.actions import do_auth
@@ -85,8 +83,6 @@ from social.exceptions import AuthAlreadyAssociated
 
 from mist.core.auth.social.methods import monadic_login_user
 
-from mist.core.rbac.models import PERMISSIONS
-
 import logging
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -96,9 +92,6 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
-from mist.io.exceptions import BadRequestError
-from mist.core.cronjobs.models import UserPeriodicTask
-from mongoengine import connect
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
@@ -992,7 +985,6 @@ def edit_team(request):
     log.info("Editing team with name '%s'.", name )
     return team.as_dict()
 
-import mist.core.methods
 
 @view_config(route_name='team', request_method='DELETE', renderer='json')
 def delete_team(request):
@@ -1017,14 +1009,16 @@ def delete_team(request):
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    # Check if team entry exists
-    try:
-        team = auth_context.org.get_team_by_id(team_id)
-    except DoesNotExist:
-        raise TeamNotFound()
+    if auth_context.org.get_team('Owners').id == team_id:
+        raise ForbiddenError
 
     try:
-        Organization.objects(id=org_id).modify(pull__teams=team)
+        auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise NotFoundError
+
+    try:
+        auth_context.org.update(pull__teams__id=team_id)
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
@@ -1407,6 +1401,13 @@ def append_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    rtags = params.get('rtags')
+    if rtags and not isinstance(rtags, dict) and rtags != '':
+        try:
+            rtags = json.loads(rtags)
+        except:
+            raise BadRequestError('Rtags are not in an acceptable form')
+
     # Normalize, validate attributes of policy rule
     operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
             auth_context.owner,
@@ -1414,7 +1415,7 @@ def append_rule_to_policy(request):
             params.get('rtype'),
             params.get('action'),
             params.get('rid'),
-            params.get('rtags')
+            rtags
         )
 
     # If everything is fine then create and append the new rule to the
@@ -1562,7 +1563,6 @@ def edit_rule_to_policy(request):
       description: where the rule acts on
       type: string
     """
-
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
