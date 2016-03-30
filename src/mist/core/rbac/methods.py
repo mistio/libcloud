@@ -1,6 +1,8 @@
-from mist.core.exceptions import UserUnauthorizedError
 import mist.core.user.models
 import mist.core.auth.models
+
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import ForbiddenError
 
 
 class AuthContext(object):
@@ -54,13 +56,36 @@ class AuthContext(object):
         return allowed
 
     def get_tags(self, rtype, action):
+        """
+        This method will return a dict with the tags that ALLOW a user to
+        perform the action for a resource of type rtype. If the user is in a
+        personal context then the dict returned will be empty. If user is
+        within an organizational context and there are is no policy for allowing
+        that action, then the result will be based on the default operator. If
+        the operator is ALLOW then an empty dict will be returned otherwise
+        a ForbiddenError exception will be thrown. For now only the first rtags
+        found in a rule allowing the action will be returned even if there are
+        more than one rules matching in a team or more than one teams with
+        rules allowing the action.
+        """
+
+        # if user is in personal context then he is allowed everything
         if not self.org:
             return {}
+
+        # check teams where user is a member if there is one rule allowing
+        # the action
         for team in self.org.teams:
             if self.user in team.members:
                 matches = team.policy.get_allow_matches(rtype, action)
                 if matches:
                     return matches[0].rtags or {}
+
+        # check if there is a team with the allow default operator
+        # for team in self.org.teams:
+        #     if self.user in team.members and team.:
+        raise ForbiddenError('You do not have sufficient privileges to %s a'
+                             ' %s' % (action, rtype))
 
     def serialize(self):
         """This returns the basic context info in a dict of strings and can
