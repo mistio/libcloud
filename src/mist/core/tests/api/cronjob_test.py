@@ -24,7 +24,7 @@ def test_002_get_list_cronjobs_with_token(pretty_print, mist_core,
 
 
 def test_003_check_add_cronjob_entry_no_name(pretty_print,
-                                             mist_core, email,
+                                             mist_core, owner,
                                              random_bash_script,
                                              expires,
                                              machines_per_cloud,
@@ -32,7 +32,7 @@ def test_003_check_add_cronjob_entry_no_name(pretty_print,
     print "\n>>> POSTing /cronjobs to add a cronjob without name"
     entry = {"every": 5, "period": "minutes"}
 
-    response = mist_core.add_cronjob_entry(user=email,
+    response = mist_core.add_cronjob_entry(user=owner,
                                            name='',
                                            script_id=random_bash_script[
                                                'script_id'],

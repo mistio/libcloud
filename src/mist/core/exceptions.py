@@ -178,6 +178,10 @@ class TeamFailure(UnauthorizedError):
     msg = "You are not authorized to view team entry"
 
 
+class TeamForbidden(ForbiddenError):
+    msg = "You cannot delete Owners team"
+
+
 class MemberNotFound(NotFoundError):
     msg = 'Member not found'
 
