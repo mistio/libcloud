@@ -368,8 +368,7 @@ class MistCoreApi(MistIoApi):
         return req
 
     def insert_rule_to_policy(self, api_token, org_id, team_id, index_id,
-                              operator,
-                              action, rtype, rid, rtags):
+                              operator, action, rtype, rid, rtags):
         data = {'operator': operator,
                 'action': action,
                 'rtype': rtype,

@@ -212,7 +212,6 @@ class TestRBACWithMultipleUsers:
         member_id = json.loads(response.content)
         assert_is_not_none(member_id,
                            "Did not get an id back in the response")
-        cache.set('rbac/member1_other_id', member_id)
 
         # add member2 to other team
         response = mist_core.invite_member_to_team(org_id=org_id,
@@ -236,7 +235,7 @@ class TestRBACWithMultipleUsers:
               " org's team"
         org_id = cache.get('rbac/org_id', '')
         team_id = cache.get('rbac/other_team_id', '')
-        user_id = cache.get('rbac/member1_other_id', '')
+        user_id = cache.get('rbac/member1_id', '')
 
         # delete member1 from other team
         response = mist_core.delete_member_from_team(org_id=org_id,
@@ -257,8 +256,96 @@ class TestRBACWithMultipleUsers:
     def test_rule_addition_and_enforcement(self, pretty_print, mist_core, cache,
                                            owner_api_token, member1_api_token,
                                            member2_api_token):
-        response = mist_core.add_script
-        pass
+
+        # owner adds a bash script
+        response = mist_core.list_scripts(api_token=owner_api_token).get()
+        assert_response_ok(response)
+        owner_script_id, owner_script_name = add_bash_script(mist_core,
+                                                             owner_api_token)
+
+        # member1 should not be able to see the script
+        response = mist_core.list_scripts(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_empty(get_scripts_with_name(owner_script_name,
+                                                json.loads(response.content)))
+
+        org_id = cache.get('rbac/org_id', '')
+        member1_team_id = cache.get('rbac/new_team_id', '')
+
+        # try to change the member1 team default policy to ALLOW as member1.
+        # it should fail
+        response = mist_core.edit_team_policy_operator(org_id=org_id,
+                                                       team_id=member1_team_id,
+                                                       policy_operator='ALLOW',
+                                                       api_token=member1_api_token).post()
+        assert_response_unauthorized(response)
+
+        # try to change the member1 team default policy to ALLOW as owner.
+        # it should succeed
+        response = mist_core.edit_team_policy_operator(org_id=org_id,
+                                                       team_id=member1_team_id,
+                                                       policy_operator='ALLOW',
+                                                       api_token=owner_api_token).post()
+        assert_response_ok(response)
+
+        # member1 should now be able to see the script
+        response = mist_core.list_scripts(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_not_empty(get_scripts_with_name(owner_script_name,
+                                                    json.loads(response.content)))
+
+        # change the member1 team default policy back to DENY.
+        response = mist_core.edit_team_policy_operator(org_id=org_id,
+                                                       team_id=member1_team_id,
+                                                       policy_operator='DENY',
+                                                       api_token=owner_api_token).post()
+
+        assert_response_ok(response)
+
+        # member1 should not be able to see the script again
+        response = mist_core.list_scripts(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_empty(get_scripts_with_name(owner_script_name,
+                                                json.loads(response.content)))
+
+        script_allow_read_policy = {"operator": "ALLOW",
+                                    "action": "read",
+                                    "rtype": "script",
+                                    "rid": owner_script_id,
+                                    "rtags": {}
+                                    }
+
+        # member1 adds policy in member1_team to be able to see the new script
+        # it should fail
+        response = mist_core.append_rule_to_policy(api_token=member1_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **script_allow_read_policy).post()
+
+        assert_response_unauthorized(response)
+
+        # owner adds policy in member1_team to be able to see the new script
+        # it should succeed
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **script_allow_read_policy).post()
+
+        assert_response_ok(response)
+
+        # member1 should be able to see the script, member2 should be unable
+        response = mist_core.list_scripts(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_not_empty(get_scripts_with_name(owner_script_name,
+                                                    json.loads(response.content)))
+
+        response = mist_core.list_scripts(api_token=member2_api_token).get()
+        assert_response_ok(response)
+        assert_list_empty(get_scripts_with_name(owner_script_name,
+                                                json.loads(response.content)))
+
+        print "Success!!!!"
+
 # ###############################################################################
 # #######################check the policy rules##################################
 # # first an owner add some policy rules
@@ -339,21 +426,6 @@ class TestRBACWithMultipleUsers:
 #     assert_equal(key_rid, key_rid2)
 #     print "Success!!!!"
 
-
-
-# def test_009_edit_team_policy_operator(cache, pretty_print,
-#                               mist_core, owner_api_token):
-#     print "\n>>> Posting /team_policy to edit team policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#
-#     policy_operator = random.choice(["ALLOW","DENY"])
-#     response = mist_core.edit_team_policy_operator(org_id=org_id,
-#                                     team_id=team_id,
-#                                     policy_operator=policy_operator,
-#                                     api_token=owner_api_token).post()
-#     assert_response_ok(response)
-#     print "Success!!!!"
 #
 #
 # def test_010_append_rule_to_policy(cache, pretty_print,
