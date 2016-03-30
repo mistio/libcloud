@@ -1960,6 +1960,20 @@ def login(request):
     }
 
 
+@view_config(route_name='switch_org', request_method='GET')
+def switch_org(request):
+    org_id = request.matchdict['org_id']
+    user = user_from_request(request)
+    try:
+        org = Organization.objects.get(id=org_id)
+    except me.DoesNotExist:
+        raise ForbiddenError()
+    if user not in org.members:
+        raise ForbiddenError()
+    reissue_cookie_session(request, user, org=org)
+    raise RedirectError('/')
+
+
 @view_config(route_name='login', request_method='GET',
              renderer='templates/home.pt')
 @view_config(route_name='login_service', request_method='GET',
@@ -4038,6 +4052,9 @@ def create_token(request):
     ttl:
       description: Time to live for the token
       type: integer
+    org_id:
+      description: Org id if this token is to be used in organizational context
+      type: string
     """
 
     # requesting user is the user that POSTed the function and he is the one
@@ -4053,6 +4070,7 @@ def create_token(request):
     email = params.get('email', '').lower()
     password = params.get('password', '')
     api_token_name = params.get('name', '')
+    org_id = params.get('org_id', '')
     ttl = params.get('ttl', 0)
     if not email:
         raise RequiredParameterMissingError("No email provided")
@@ -4086,6 +4104,15 @@ def create_token(request):
         if not requesting_user.check_password(password):
             raise BadRequestError('Wrong password')
 
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError("Invalid org id '%s'" % org_id)
+        if concerned_user not in org.members:
+            raise ForbiddenError()
+
     # first check if the api token name is unique if it has been provided
     # otherwise produce a new one.
     if api_token_name:
@@ -4096,6 +4123,7 @@ def create_token(request):
 
     new_api_token = ApiToken()
     new_api_token.name = api_token_name
+    new_api_token.org = org
     new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.ip_address = ip_from_request(request)
