@@ -1,18 +1,10 @@
-import json
-import random
-
 from mist.io.tests.api.conftest import *
 
+from mist.core.tests.api.helpers import *
 from mist.core.helpers import user_from_email
-
 from mist.core.tests.api.core import MistCoreApi
 
 from mist.core.auth.models import get_secure_rand_token
-
-from mist.io.tests.api.keys_test import private_key, get_random_key_id, \
-    get_keys_with_id
-from mist.core.tests.api.script_test import bash_script, get_scripts_with_name, \
-    get_random_script_name
 
 from mist.io.tests.api.utils import *
 

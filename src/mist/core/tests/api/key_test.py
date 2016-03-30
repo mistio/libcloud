@@ -4,8 +4,7 @@ import requests
 
 from mist.io.tests.api.utils import *
 
-from mist.io.tests.api.keys_test import private_key, public_key
-from mist.io.tests.api.keys_test import get_random_key_id, get_keys_with_id
+from mist.io.tests.api.helpers import *
 
 #############################################################################
 # Unit testing
@@ -43,7 +42,7 @@ def test_003_add_key_with_no_private(pretty_print, cache, mist_core,
 
 
 def test_004_add_key_with_wrong_private(pretty_print, cache, mist_core,
-                                        valid_api_token):
+                                        valid_api_token, private_key):
 
     response = mist_core.add_key(id=cache.get('keys_tests/key_id', ''),
                                  private=private_key[:-40],
@@ -125,7 +124,8 @@ def test_012_delete_multiple_keys_with_wrong_api_token(pretty_print,
 @pytest.mark.incremental
 class TestSimpleUserKeyCycle:
 
-    def test_add_key(self, pretty_print, cache, mist_core, valid_api_token):
+    def test_add_key(self, pretty_print, cache, mist_core, valid_api_token,
+                     private_key):
         response = mist_core.list_keys(api_token=valid_api_token).get()
         assert_response_ok(response)
         keys_list = json.loads(response.content)
@@ -145,7 +145,7 @@ class TestSimpleUserKeyCycle:
         print "Success!!!"
 
     def test_add_key_with_duplicate_id(self, pretty_print, cache, mist_core,
-                                       valid_api_token):
+                                       valid_api_token, private_key):
         response = mist_core.add_key(
             id=cache.get('keys_tests/simple_key_id', ''),
             private=private_key,
@@ -191,7 +191,7 @@ class TestSimpleUserKeyCycle:
         print "Success!!!"
 
     def test_get_private_key(self, pretty_print, cache, mist_core,
-                             valid_api_token):
+                             valid_api_token, private_key):
         response = mist_core.get_private_key(
             cache.get('keys_tests/simple_key_id', ''),
             api_token=valid_api_token).get()
@@ -201,7 +201,7 @@ class TestSimpleUserKeyCycle:
         print "Success!!!"
 
     def test_get_public_key(self, pretty_print, cache, mist_core,
-                            valid_api_token):
+                            valid_api_token, public_key):
         response = mist_core.get_public_key(
             cache.get('keys_tests/simple_key_id', ''),
             api_token=valid_api_token).get()
@@ -210,8 +210,8 @@ class TestSimpleUserKeyCycle:
         print "Success!!!"
 
     def test_add_second_key_and_set_default(self, pretty_print, cache,
-                                            mist_core,
-                                            valid_api_token):
+                                            mist_core, valid_api_token,
+                                            private_key):
         response = mist_core.list_keys(api_token=valid_api_token).get()
         assert_response_ok(response)
         keys_list = json.loads(response.content)
@@ -262,7 +262,7 @@ class TestSimpleUserKeyCycle:
         print "Success!!!"
 
     def test_delete_multiple_keys(self, pretty_print, mist_core,
-                                  valid_api_token):
+                                  valid_api_token, private_key):
         key_ids = []
         # add 3 more keys and then delete them
         for i in range(3):
