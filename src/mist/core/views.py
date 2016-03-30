@@ -214,7 +214,11 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
-
+    # testing purpose for marios with dummy data
+    dummy_data= [{'name':'50bc869301c8434fb5de101c6b10e344v','id':'xamos'},
+                 {'name':'50bc869301c8434fb5de101c6b10e1234','id':'panikos'},
+                 {'name':'40ac869301c8434fb5de101c6b10e33a','id':'chaos'}]
+    data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -239,7 +243,9 @@ def account(request):
         'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'is_ibm_user': json.dumps(user.is_ibm_user),
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
-        'has_pass': json.dumps(user.password is not None and user.password != '')
+        'has_pass': json.dumps(user.password is not None and user.password != ''),
+        'org':json.dumps(data),
+        'orgs': json.dumps(dummy_data),
     }
 
 
