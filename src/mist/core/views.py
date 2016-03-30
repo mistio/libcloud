@@ -1964,12 +1964,14 @@ def login(request):
 def switch_org(request):
     org_id = request.matchdict['org_id']
     user = user_from_request(request)
-    try:
-        org = Organization.objects.get(id=org_id)
-    except me.DoesNotExist:
-        raise ForbiddenError()
-    if user not in org.members:
-        raise ForbiddenError()
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError()
+        if user not in org.members:
+            raise ForbiddenError()
     reissue_cookie_session(request, user, org=org)
     raise RedirectError('/')
 
