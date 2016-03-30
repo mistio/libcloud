@@ -992,6 +992,7 @@ def edit_team(request):
     log.info("Editing team with name '%s'.", name )
     return team.as_dict()
 
+import mist.core.methods
 
 @view_config(route_name='team', request_method='DELETE', renderer='json')
 def delete_team(request):
@@ -1022,15 +1023,76 @@ def delete_team(request):
     except DoesNotExist:
         raise TeamNotFound()
 
-    auth_context.org.teams.remove(team)
-
     try:
-        auth_context.org.save()
+        Organization.objects(id=org_id).modify(pull__teams=team)
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
     return OK
+
+
+@view_config(route_name='teams', request_method='DELETE', renderer='json')
+def delete_teams(request):
+    """
+    Delete multiple teams.
+    Provide a list of team ids to be deleted. The method will try to delete
+    all of them and then return a json that describes for each team id
+    whether or not it was deleted or the not_found if the team id could not
+    be located. If no team id was found then a 404(Not Found) response will
+    be returned.
+    ---
+    team_ids:
+      required: true
+      type: array
+      items:
+        type: string
+        name: team_id
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    team_ids = params.get('team_ids', [])
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    if not isinstance(team_ids, (list, basestring)) or len(team_ids) == 0:
+        raise RequiredParameterMissingError('No team ids provided')
+    # remove duplicate ids if there are any
+    teams_ids = sorted(team_ids)
+    i = 1
+    while i < len(teams_ids):
+        if teams_ids[i] == teams_ids[i - 1]:
+            teams_ids = teams_ids[:i] + teams_ids[i + 1:]
+        else:
+            i += 1
+    report = {}
+    for team_id in teams_ids:
+        # Check if team entry exists
+        try:
+            team = auth_context.org.get_team_by_id(team_id)
+        except DoesNotExist:
+            report[team_id] = 'not_found'
+        else:
+            if team.name == 'Owners':
+                report[team_id] = 'forbidden'
+            else:
+                Organization.objects(id=org_id).modify(pull__teams=team)
+                # auth_context.org.teams.remove(team)
+                report[team_id] = 'deleted'
+
+    # if no team id was valid raise exception
+    if len(filter(lambda team_id: report[team_id] == 'not_found',
+                  report)) == len(teams_ids):
+        raise NotFoundError('No valid team id provided')
+    # if user was not authorized for any script raise exception
+    if len(filter(lambda script_id: report[script_id] == 'forbidden',
+                  report)) == len(team_ids):
+        raise TeamForbidden()
+    return report
 
 
 @view_config(route_name='team_members', request_method='POST', renderer='json')
