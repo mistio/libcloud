@@ -1872,7 +1872,7 @@ def add_cronjob_entry(owner, params):
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
     pt_args.update({
-        'user': owner,
+        'owner': owner,
         'kwargs': {},
     })
 
