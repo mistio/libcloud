@@ -138,13 +138,13 @@ def group_machines_actions(owner, action, name, machines_per_cloud):
     glist = []
 
     for cloud_id, machine_id in machines_per_cloud:
-        glist.append(run_machine_action.s(owner, action, name,
+        glist.append(run_machine_action.s(owner.id, action, name,
                                           cloud_id, machine_id))
     return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_machine_action(owner, action, name, cloud_id, machine_id):
+def run_machine_action(owner_id, action, name, cloud_id, machine_id):
     """
     Calls specific action for a machine and log the info
     :param email:
@@ -156,15 +156,17 @@ def run_machine_action(owner, action, name, cloud_id, machine_id):
     """
     # user = mist.core.helpers.user_from_email(email)
     cronjob_id = mist.core.cronjobs.models.\
-        UserPeriodicTask.objects.get(owner=owner, name=name).id
+        UserPeriodicTask.objects.get(owner=owner_id, name=name).id
 
     log_dict = {
-        'owner_id': owner.id,
+        'owner_id': owner_id,
         'event_type': 'cronjob',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'cronjob_id': str(cronjob_id),
     }
+
+    owner = Owner.objects.get(id=owner_id)
 
     if action in ('start', 'stop', 'reboot', 'destroy'):
         if action == 'start':
@@ -222,7 +224,7 @@ def group_run_script(owner, script_id, machines_per_cloud):
     """
     glist = []
     for cloud_id, machine_id in machines_per_cloud:
-            glist.append(run_script.s(owner, script_id,
+            glist.append(run_script.s(owner.id, script_id,
                                       cloud_id, machine_id))
     return group(glist)()
 
