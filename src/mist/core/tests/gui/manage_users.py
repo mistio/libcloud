@@ -10,6 +10,12 @@ import argparse
 from mist.core.model import User
 from mist.core.helpers import user_from_email
 
+from mist.core.user.models import Owner
+from mist.core.keypair.models import Keypair
+from mist.core.cloud.models import Machine, Cloud
+from mist.core.tag.models import Tag
+from mist.core.script.models import Script
+
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +37,10 @@ def add_user(email, password, first_name, last_name):
     user.status = 'confirmed'
     user.set_password(password)
 
+# def add_org(email, name):
+#     log.info("Adding organization %s" % email)
+#     owner = Owner.
+
 
 def clean_user(email):
     log.info("Cleaning user %s" % email)
@@ -46,6 +56,20 @@ def clean_user(email):
             del user.rules[key]
         user.rule_counter = 0
         user.save()
+
+def clean_user_from_db(email):
+    log.info("Cleaning user %s from db" % email)
+    user = User.objects.get(email=email)
+
+    clouds = Cloud.objects(owner=user)
+    Cloud.drop_collection()
+    # Owner.drop_collection()
+    Machine.drop_collection()
+    Keypair.drop_collection()
+    Tag.drop_collection()
+    Script.drop_collection()
+    #Organization.drop_collection()
+
 
 
 def delete_user(email):
