@@ -146,6 +146,7 @@ class ApiToken(AuthToken):
             'ttl': self.ttl,
             'token': self.token[:4] + "...",
             'policy': str(self.policy),
+            'org':str(self.org),
         }
 
 
