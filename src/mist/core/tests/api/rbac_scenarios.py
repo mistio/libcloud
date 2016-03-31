@@ -522,14 +522,14 @@ class TestRBACWithMultipleUsers:
 
         script_allow_remove_policy = {'operator': 'ALLOW',
                                       'action': 'remove',
-                                      'rtype': 'key',
+                                      'rtype': 'script',
                                       'rid': '',
                                       'rtags': {'bla': 'bla'}
                                       }
 
         key_allow_remove_policy = {'operator': 'ALLOW',
                                    'action': 'remove',
-                                   'rtype': 'script',
+                                   'rtype': 'key',
                                    'rid': '',
                                    'rtags': {'bla': 'bla'}
                                    }
@@ -543,9 +543,6 @@ class TestRBACWithMultipleUsers:
         member1_team_id = cache.get('rbac/member1_team_id', '')
 
         # Scripts section
-
-        import ipdb
-        ipdb.set_trace()
 
         # member1 tries to delete his script. should fail
         response = mist_core.delete_script(
@@ -590,7 +587,7 @@ class TestRBACWithMultipleUsers:
         response = mist_core.delete_key(
             key_id=member1_key_id,
             api_token=member1_api_token).delete()
-        assert_response_unauthorized(response)
+        assert_response_forbidden(response)
 
         # owner adds policy in member1_team to allow remove script
         response = mist_core.append_rule_to_policy(api_token=owner_api_token,
@@ -603,7 +600,7 @@ class TestRBACWithMultipleUsers:
         response = mist_core.delete_key(
             key_id=member1_key_id,
             api_token=member2_api_token).delete()
-        assert_response_unauthorized(response)
+        assert_response_forbidden(response)
 
         # member1 tries to delete his key. should succeed
         response = mist_core.delete_key(
@@ -615,7 +612,7 @@ class TestRBACWithMultipleUsers:
         response = mist_core.delete_key(
             key_id=owner_key_id,
             api_token=member1_api_token).delete()
-        assert_response_unauthorized(response)
+        assert_response_forbidden(response)
 
         # owner deletes his key. should succeed
         response = mist_core.delete_key(
