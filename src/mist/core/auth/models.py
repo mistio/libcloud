@@ -7,7 +7,7 @@ from functools import partial
 from datetime import datetime, timedelta
 
 from mist.core.config import MONGO_URI
-from mist.core.user.models import User
+from mist.core.user.models import User, Organization
 from mist.core.rbac.models import Policy
 from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
@@ -38,6 +38,7 @@ class AuthToken(me.Document):
 
     user_id = me.StringField()
     su = me.StringField()
+    org = me.ReferenceField(Organization, required=False, null=True)
 
     created_at = me.DateTimeField(default=datetime.utcnow)
     ttl = me.IntField(min_value=0, default=0)
@@ -130,35 +131,34 @@ class AuthToken(me.Document):
         msg += "Revoked: %s" % self.revoked
         return msg
 
+    def get_public_view(self):
+        return {
+            'id': str(self.id),
+            'created_at': str(self.created_at),
+            'last_accessed_at': str(self.last_accessed_at),
+            'ip_address': self.ip_address,
+            'user_agent': self.user_agent,
+            'org_id': self.org.id if self.org is not None else None,
+            'user_id': self.user_id,
+        }
+
 
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
     policy = me.EmbeddedDocumentField(Policy)
 
     def get_public_view(self):
-        return {
-            'id': str(self.id),
+        view = super(ApiToken, self).get_public_view()
+        view.update({
             'name': self.name,
-            'created_at': str(self.created_at),
-            'last_accessed_at': str(self.last_accessed_at),
-            'ip_address': self.ip_address,
-            'user_agent': self.user_agent,
             'ttl': self.ttl,
             'token': self.token[:4] + "...",
             'policy': str(self.policy),
-        }
+        })
+        return view
 
 
 class SessionToken(AuthToken):
     csrf_token = me.StringField(min_length=64, max_length=64,
                                 default=partial(get_secure_rand_token,
                                                 num_of_chars=64))
-
-    def get_public_view(self):
-        return {
-            'created_at': str(self.created_at),
-            'last_accessed_at': str(self.last_accessed_at),
-            'ip_address': self.ip_address,
-            'user_agent': self.user_agent,
-            "id": str(self.id)
-        }

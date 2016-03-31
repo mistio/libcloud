@@ -4,22 +4,19 @@ import mist.core.auth.models
 
 
 class AuthContext(object):
-    def __init__(self, user, org=None, token=None):
+    def __init__(self, user, token=None):
 
         assert isinstance(user, mist.core.user.models.User)
         self.user = user
 
-        if org is not None:
-            assert isinstance(org, mist.core.user.models.Organization)
-            if user not in org.members:
-                raise UserUnauthorizedError()
-        self.org = org
-
+        self.org = None
         if token is not None:
             assert isinstance(token, mist.core.auth.models.AuthToken)
+            if token.org is not None:
+                self.org = token.org
         self.token = token
 
-        self.owner = org if org is not None else user
+        self.owner = self.org if self.org is not None else self.user
 
     def is_owner(self):
         if self.org is None:
@@ -68,7 +65,6 @@ class AuthContext(object):
         feed it to AuthContext.deserialize"""
         return {
             'user_id': self.user.id,
-            'org_id': self.org.id if self.org is not None else None,
             'token_id': self.token.id if self.token is not None else None,
         }
 
@@ -78,16 +74,11 @@ class AuthContext(object):
             raise TypeError("Expected serialized AuthContext as dict, "
                             "got %r instead." % serialized)
         user_id = serialized.get('user_id')
-        org_id = serialized.get('org_id')
         token_id = serialized.get('token_id')
         user = mist.core.user.models.User.objects.get(id=user_id)
-        if org_id:
-            org = mist.core.user.models.Organization.objects.get(id=org_id)
-        else:
-            org = None
         if token_id:
             token = mist.core.auth.models.AuthToken.objects.get(id=token_id)
         else:
             token = None
-        return AuthContext(user, org, token)
+        return AuthContext(user, token)
 
