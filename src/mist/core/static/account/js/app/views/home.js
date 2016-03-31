@@ -32,6 +32,9 @@ define('app/views/home', ['app/views/templated'],
                 title: "Never",
                 val: '0'
             }],
+            options_orgs: Ember.computed(function() {
+                return [{'id': '', 'name': 'Personal Account'}].concat(Mist.orgs);
+            }),
             hasPass: Ember.computed(function() {
                 return HAS_PASS;
             }),
@@ -217,6 +220,12 @@ define('app/views/home', ['app/views/templated'],
                     var ttl = this._selectedValue(this.$('select#new-token-ttl')[0], this.get('options_ttl')), val = ttl ? ttl.val : ttl;
 
                     Mist.tokensController.changeTTL(val);
+                },
+
+                changeOrgToBind: function() {
+                    var org = this._selectedValue(this.$('select#new-token-org')[0], this.get('options_orgs'));
+
+                    Mist.tokensController.changeOrgToBind(org);
                 },
 
                 createTokenData: function() {
