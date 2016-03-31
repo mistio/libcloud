@@ -50,6 +50,8 @@ class AuthToken(me.Document):
     ip_address = me.StringField()
     user_agent = me.StringField()
 
+    org = me.StringField(default='')
+
     context = me.DictField()
 
     meta = {'allow_inheritance': True}
