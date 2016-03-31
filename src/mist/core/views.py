@@ -4042,6 +4042,9 @@ def create_token(request):
     ttl:
       description: Time to live for the token
       type: integer
+    org:
+        description: org name
+        type: string
     """
 
     # requesting user is the user that POSTed the function and he is the one
