@@ -51,8 +51,6 @@ class AuthToken(me.Document):
     ip_address = me.StringField()
     user_agent = me.StringField()
 
-    org = me.StringField(default='')
-
     context = me.DictField()
 
     meta = {'allow_inheritance': True}
@@ -139,7 +137,7 @@ class AuthToken(me.Document):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'org_id': self.org.id if self.org is not None else None,
-            'org_name': self.org,
+            'org_name': self.org.name if self.org is not None else '',
             'user_id': self.user_id,
         }
 
