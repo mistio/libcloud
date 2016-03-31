@@ -66,6 +66,16 @@
                         {{view.createdTime}}
                     </td>
                 </tr>
+                {{#if view.orgName}}
+                <tr>
+                    <td>
+                        Organization
+                    </td>
+                    <td>
+                        {{view.orgName}}
+                    </td>
+                </tr>
+                {{/if}}
             </tbody>
         </table>
     </div>

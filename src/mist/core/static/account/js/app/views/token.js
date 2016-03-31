@@ -4,7 +4,7 @@ define('app/views/token', ['ember'],
      *
      *  @returns Class
      */
-    function () {
+    function() {
 
         'use strict';
 
@@ -18,34 +18,46 @@ define('app/views/token', ['ember'],
             token: null,
             createdTime: Ember.computed('token.created_at', function() {
                 var created_at = this.get('token.created_at').split(" ").join("T") + "Z";
-                return  new Date(new Date(created_at).toString()).getTimeFromNow();
+                return new Date(new Date(created_at).toString()).getTimeFromNow();
             }),
             accessedTime: Ember.computed('last_accessed_at', function() {
                 var last_accessed_at = this.get('token.last_accessed_at');
                 if (last_accessed_at && last_accessed_at != 'Never') {
                     var accessed_at = last_accessed_at.split(" ").join("T") + "Z";
-                    return  new Date(new Date(accessed_at).toString()).getTimeFromNow();
+                    return new Date(new Date(accessed_at).toString()).getTimeFromNow();
                 } else {
                     return 'Never';
                 }
             }),
             isCollapsed: true,
+            orgName: Ember.computed('token.org', function() {
+                if (this.get('token.org')) {
+                    return Mist.orgs
+                        .filter(function(org) {
+                            console.log(org, this.get('token.org'));
+                            return org.id == this.get('token.org');
+                        }, this)
+                        .shift().name;
+                }
+
+                return null;
+            }),
 
             //
             // Actions
             //
             actions: {
-                toggleCollapse: function () {
+                toggleCollapse: function() {
                     if (this.get('isCollapsed')) {
                         this.set('isCollapsed', false);
-                        Ember.run.next(this, function () {
+                        Ember.run.next(this, function() {
                             this.$('.details').slideDown();
                         });
                     } else {
                         var that = this;
-                        Ember.run.next(this, function(){
-                            this.$('.details').slideUp(function () {
-                               that.set('isCollapsed', true);
+                        Ember.run.next(this, function() {
+                            this.$('.details').slideUp(function() {
+                                that.set('isCollapsed', true);
                             });
                         });
                     }
@@ -57,12 +69,10 @@ define('app/views/token', ['ember'],
                     Mist.dialogController.open({
                         type: DIALOG_TYPES.YES_NO,
                         head: 'Revoke token',
-                        body: [
-                            {
-                                paragraph: 'Are you sure you want to revoke this token: "' + token.name + '" ?'
-                            }
-                        ],
-                        callback: function (didConfirm) {
+                        body: [{
+                            paragraph: 'Are you sure you want to revoke this token: "' + token.name + '" ?'
+                        }],
+                        callback: function(didConfirm) {
                             if (didConfirm) {
                                 Mist.tokensController.revokeToken(id);
                             }
