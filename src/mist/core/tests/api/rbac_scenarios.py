@@ -267,16 +267,16 @@ class TestRBACWithMultipleUsers:
         # owner adds a bash script
         response = mist_core.list_scripts(api_token=owner_api_token).get()
         assert_response_ok(response)
-        owner_script_id, owner_script_name = add_bash_script(mist_core,
+        _, owner_script_id = add_bash_script(mist_core,
                                                              owner_api_token)
 
         # member1 should not be able to see the script
         response = mist_core.list_scripts(api_token=member1_api_token).get()
         assert_response_ok(response)
-        assert_list_empty(get_scripts_with_name(owner_script_name,
+        assert_list_empty(get_scripts_with_name(owner_script_id,
                                                 json.loads(response.content)))
 
-        cache.set('rbac/owner_script_name', owner_script_name)
+        cache.set('rbac/owner_script_id', owner_script_id)
 
         org_id = cache.get('rbac/org_id', '')
         member1_team_id = cache.get('rbac/member1_team_id', '')
@@ -300,7 +300,7 @@ class TestRBACWithMultipleUsers:
         # member1 should now be able to see the script
         response = mist_core.list_scripts(api_token=member1_api_token).get()
         assert_response_ok(response)
-        assert_list_not_empty(get_scripts_with_name(owner_script_name,
+        assert_list_not_empty(get_scripts_with_name(owner_script_id,
                                                     json.loads(
                                                         response.content)))
 
@@ -315,7 +315,7 @@ class TestRBACWithMultipleUsers:
         # member1 should not be able to see the script again
         response = mist_core.list_scripts(api_token=member1_api_token).get()
         assert_response_ok(response)
-        assert_list_empty(get_scripts_with_name(owner_script_name,
+        assert_list_empty(get_scripts_with_name(owner_script_id,
                                                 json.loads(response.content)))
 
         script_allow_read_policy = {'operator': 'ALLOW',
@@ -345,19 +345,19 @@ class TestRBACWithMultipleUsers:
         # member1 should be able to see the script, member2 should be unable
         response = mist_core.list_scripts(api_token=member1_api_token).get()
         assert_response_ok(response)
-        assert_list_not_empty(get_scripts_with_name(owner_script_name,
+        assert_list_not_empty(get_scripts_with_name(owner_script_id,
                                                     json.loads(
                                                         response.content)))
 
         response = mist_core.list_scripts(api_token=member2_api_token).get()
         assert_response_ok(response)
-        assert_list_empty(get_scripts_with_name(owner_script_name,
+        assert_list_empty(get_scripts_with_name(owner_script_id,
                                                 json.loads(response.content)))
 
         # member1 tries to add a script. it should fail with forbidden
-        member1_script_name = get_random_script_name(json.loads(response.content))
+        member1_script_id = get_random_script_name(json.loads(response.content))
         response = mist_core.add_script(api_token=member1_api_token,
-                                        name=member1_script_name,
+                                        name=member1_script_id,
                                         location_type='inline',
                                         exec_type='executable',
                                         script=bash_script).post()
@@ -378,7 +378,7 @@ class TestRBACWithMultipleUsers:
 
         # member1 should succeed in adding script, member2 should fail
         response = mist_core.add_script(api_token=member1_api_token,
-                                        name=member1_script_name,
+                                        name=member1_script_id,
                                         location_type='inline',
                                         exec_type='executable',
                                         script=bash_script).post()
@@ -386,17 +386,19 @@ class TestRBACWithMultipleUsers:
         response = mist_core.list_scripts(api_token=member1_api_token).get()
         assert_response_ok(response)
         script = get_scripts_with_name(
-            member1_script_name,
+            member1_script_id,
             json.loads(response.content))
         assert_list_not_empty(script, "Script was added but is not visible in"
                                       " the list of scripts")
 
         response = mist_core.add_script(api_token=member2_api_token,
-                                        name=member1_script_name,
+                                        name=member1_script_id,
                                         location_type='inline',
                                         exec_type='executable',
                                         script=bash_script).post()
         assert_response_forbidden(response)
+
+        cache.set('rbac/member1_script_id', member1_script_id)
 
         print "Success!!!!"
 
@@ -467,9 +469,9 @@ class TestRBACWithMultipleUsers:
                                            json.loads(response.content)))
 
         # member1 tries to add a key. it should fail with forbidden
-        member1_key_name = get_random_key_id(json.loads(response.content))
+        member1_key_id = get_random_key_id(json.loads(response.content))
         response = mist_core.add_key(
-            id=member1_key_name,
+            id=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member1_api_token).put()
         assert_response_forbidden(response)
@@ -489,27 +491,31 @@ class TestRBACWithMultipleUsers:
 
         # member1 should succeed in adding key, member2 should fail
         response = mist_core.add_key(
-            id=member1_key_name,
+            id=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member1_api_token).put()
         assert_response_ok(response)
 
         response = mist_core.list_keys(api_token=member1_api_token).get()
         assert_response_ok(response)
-        keys = get_keys_with_id(member1_key_name,
+        keys = get_keys_with_id(member1_key_id,
                                 json.loads(response.content))
         assert_list_not_empty(keys, "Key was added but is not visible in"
                                     " the list of keys")
 
         response = mist_core.add_key(
-            id=member1_key_name,
+            id=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member2_api_token).put()
         assert_response_forbidden(response)
 
+        cache.set('rbac/member1_key_id', member1_key_id)
+
         print "Success!!!!"
 
-    def test_delete_keys_and_scripts(self):
+    def test_delete_keys_and_scripts(self, pretty_print, mist_core, cache,
+                                     owner_api_token, member1_api_token,
+                                     member2_api_token):
 
         print "\n>>> Delete keys and scripts created before and check policy" \
               " enforcement"
@@ -527,6 +533,97 @@ class TestRBACWithMultipleUsers:
                                    'rid': '',
                                    'rtags': {'bla': 'bla'}
                                    }
+
+        owner_key_id = cache.get('rbac/owner_key_id', '')
+        member1_key_id = cache.get('rbac/member1_key_id', '')
+        owner_script_id = cache.get('rbac/owner_script_id', '')
+        member1_script_id = cache.get('rbac/member1_script_id', '')
+
+        org_id = cache.get('rbac/org_id', '')
+        member1_team_id = cache.get('rbac/member1_team_id', '')
+
+        # Scripts section
+
+        import ipdb
+        ipdb.set_trace()
+
+        # member1 tries to delete his script. should fail
+        response = mist_core.delete_script(
+            script_id=member1_script_id,
+            api_token=member1_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # owner adds policy in member1_team to allow remove script
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **script_allow_remove_policy).post()
+        assert_response_ok(response)
+
+        # member2 tries to delete member1's script. should fail
+        response = mist_core.delete_script(
+            script_id=member1_script_id,
+            api_token=member2_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # member1 tries to delete his script. should succeed
+        response = mist_core.delete_script(
+            script_id=member1_script_id,
+            api_token=member1_api_token).delete()
+        assert_response_ok(response)
+
+        # member1 tries to delete owner's script. should fail
+        response = mist_core.delete_script(
+            script_id=owner_script_id,
+            api_token=member1_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # owner deletes his script. should succeed
+        response = mist_core.delete_script(
+            script_id=owner_script_id,
+            api_token=owner_api_token).delete()
+        assert_response_ok(response)
+
+        # Keys section
+
+        # member1 tries to delete his key. should fail
+        response = mist_core.delete_key(
+            key_id=member1_key_id,
+            api_token=member1_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # owner adds policy in member1_team to allow remove script
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **key_allow_remove_policy).post()
+        assert_response_ok(response)
+
+        # member2 tries to delete member1's key. should fail
+        response = mist_core.delete_key(
+            key_id=member1_key_id,
+            api_token=member2_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # member1 tries to delete his key. should succeed
+        response = mist_core.delete_key(
+            key_id=member1_key_id,
+            api_token=member1_api_token).delete()
+        assert_response_ok(response)
+
+        # member1 tries to delete owner's key. should fail
+        response = mist_core.delete_key(
+            key_id=owner_key_id,
+            api_token=member1_api_token).delete()
+        assert_response_unauthorized(response)
+
+        # owner deletes his key. should succeed
+        response = mist_core.delete_key(
+            key_id=owner_key_id,
+            api_token=owner_api_token).delete()
+        assert_response_ok(response)
+
+        print "Success!!!!"
 
     def test_delete_teams(self, cache, pretty_print, mist_core,
                           owner_api_token, member1_api_token):
