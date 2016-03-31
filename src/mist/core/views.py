@@ -55,6 +55,7 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
 import mongoengine as me
+from mongoengine import Q
 from mongoengine import DoesNotExist
 from mongoengine import ValidationError
 from mongoengine import OperationError
@@ -3426,7 +3427,7 @@ def delete_script(request):
         raise RequiredParameterMissingError('No script id provided')
 
     try:
-        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+        script = Script.objects.get(Q(owner=auth_context.owner) & (Q(id=script_id) | Q(name=script_id)))
     except DoesNotExist:
         raise NotFoundError('Script id not found')
 
@@ -3474,7 +3475,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(owner=auth_context.owner, id=script_id)
+            script = Script.objects.get(Q(owner=auth_context.owner) & (Q(id=script_id) | Q(name=script_id)))
         except DoesNotExist:
             report[script_id] = 'not_found'
         else:
