@@ -215,10 +215,8 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
-    # testing purpose for marios with dummy data
-    dummy_orgs = [{'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
-                  {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
-                  {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}]
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
     data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
@@ -246,7 +244,7 @@ def account(request):
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
-        'orgs': json.dumps(dummy_orgs),
+        'orgs': json.dumps(orgs),
     }
 
 
@@ -717,12 +715,8 @@ def home(request):
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
     data = show_user_organization(request)
-    # testing purpose for marios with dummy data
-    dummy_orgs = [
-        {'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
-        {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
-        {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}
-    ]
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -744,7 +738,7 @@ def home(request):
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(data),
-            'orgs': json.dumps(dummy_orgs)
+            'orgs': json.dumps(orgs)
         },
         request=request
     )
@@ -775,20 +769,19 @@ def create_organization(request):
 
     auth_context = auth_context_from_request(request)
 
-    owner = auth_context.owner
+    user = auth_context.user
     params = params_from_request(request)
 
     name = params.get('name')
     # description = params.get('description')
 
-    if auth_context.org is not None:
-        raise OrganizationNameExistsError()
-
     if not name:
         raise RequiredParameterMissingError()
+    if Organization.objects(name=name):
+        raise OrganizationNameExistsError()
 
     org = Organization()
-    org.add_member_to_team('Owners', owner)
+    org.add_member_to_team('Owners', user)
     org.name = name
 
     try:
@@ -1973,9 +1966,10 @@ def login(request):
     }
 
 
-@view_config(route_name='switch_org', request_method='GET')
+@view_config(route_name='switch_context', request_method='GET')
+@view_config(route_name='switch_context_org', request_method='GET')
 def switch_org(request):
-    org_id = request.matchdict['org_id']
+    org_id = request.matchdict.get('org_id')
     user = user_from_request(request)
     org = None
     if org_id:
