@@ -5,6 +5,8 @@ from pprint import pprint
 
 from mist.core.tests.api.helpers import *
 
+from mist.io.tests import config
+
 
 ##############################################################################
 # Scenarios
@@ -254,11 +256,13 @@ class TestRBACWithMultipleUsers:
 
         print "Success!!!!"
 
-    def test_rule_addition_and_enforcement_for_script(self, pretty_print,
-                                                      mist_core, cache,
-                                                      owner_api_token,
-                                                      member1_api_token,
-                                                      member2_api_token):
+    def test_script_actions_and_policy_enforcement(self, pretty_print,
+                                                   mist_core, cache,
+                                                   owner_api_token,
+                                                   member1_api_token,
+                                                   member2_api_token):
+
+        print "\n>>>Test Script actions with multiple users"
 
         # owner adds a bash script
         response = mist_core.list_scripts(api_token=owner_api_token).get()
@@ -271,6 +275,8 @@ class TestRBACWithMultipleUsers:
         assert_response_ok(response)
         assert_list_empty(get_scripts_with_name(owner_script_name,
                                                 json.loads(response.content)))
+
+        cache.set('rbac/owner_script_name', owner_script_name)
 
         org_id = cache.get('rbac/org_id', '')
         member1_team_id = cache.get('rbac/member1_team_id', '')
@@ -394,6 +400,134 @@ class TestRBACWithMultipleUsers:
 
         print "Success!!!!"
 
+    def test_key_actions_and_policy_enforcement(self, pretty_print, mist_core,
+                                                cache, owner_api_token,
+                                                member1_api_token,
+                                                member2_api_token):
+
+        print "\n>>>Test key actions with multiple users"
+
+        # owner creates a random key name
+        response = mist_core.list_keys(api_token=owner_api_token).get()
+        assert_response_ok(response)
+        owner_key_id = get_random_key_id(json.loads(response.content))
+
+        # owner adds the key
+        response = mist_core.add_key(
+            id=owner_key_id,
+            private=config.API_TESTING_MACHINE_PRIVATE_KEY,
+            api_token=owner_api_token).put()
+        assert_response_ok(response)
+
+        # owner asserts the key is added and listed
+        response = mist_core.list_keys(api_token=owner_api_token).get()
+        assert_response_ok(response)
+        keys = get_keys_with_id(owner_key_id,
+                                json.loads(response.content))
+        assert_list_not_empty(keys,
+                              "Key was added through the api but is not "
+                              "visible in the list of keys")
+        owner_key_id = keys[0]['id']
+
+        cache.set('rbac/owner_key_id', owner_key_id)
+
+        # member1 should not be able to see the new key
+        response = mist_core.list_keys(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_empty(get_keys_with_id(owner_key_id,
+                                           json.loads(response.content)))
+
+        org_id = cache.get('rbac/org_id', '')
+        member1_team_id = cache.get('rbac/member1_team_id', '')
+
+        key_allow_read_policy = {'operator': 'ALLOW',
+                                 'action': 'read',
+                                 'rtype': 'key',
+                                 'rid': '',
+                                 'rtags': {}
+                                 }
+
+        # owner adds policy in member1_team to be able to see the new key
+        # it should succeed
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **key_allow_read_policy).post()
+        assert_response_ok(response)
+
+        # member1 should be able to see the script, member2 should be unable
+        response = mist_core.list_keys(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        assert_list_not_empty(get_keys_with_id(owner_key_id,
+                                               json.loads(response.content)))
+
+        response = mist_core.list_keys(api_token=member2_api_token).get()
+        assert_response_ok(response)
+        assert_list_empty(get_keys_with_id(owner_key_id,
+                                           json.loads(response.content)))
+
+        # member1 tries to add a key. it should fail with forbidden
+        member1_key_name = get_random_key_id(json.loads(response.content))
+        response = mist_core.add_key(
+            id=member1_key_name,
+            private=config.API_TESTING_MACHINE_PRIVATE_KEY,
+            api_token=member1_api_token).put()
+        assert_response_forbidden(response)
+
+        key_allow_add_policy = {'operator': 'ALLOW',
+                                'action': 'add',
+                                'rtype': 'key',
+                                'rid': '',
+                                'rtags': {'bla': 'bla'}
+                                }
+        # owner adds policy in member1_team to be able to allow add script
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **key_allow_add_policy).post()
+        assert_response_ok(response)
+
+        # member1 should succeed in adding key, member2 should fail
+        response = mist_core.add_key(
+            id=member1_key_name,
+            private=config.API_TESTING_MACHINE_PRIVATE_KEY,
+            api_token=member1_api_token).put()
+        assert_response_ok(response)
+
+        response = mist_core.list_keys(api_token=member1_api_token).get()
+        assert_response_ok(response)
+        keys = get_keys_with_id(member1_key_name,
+                                json.loads(response.content))
+        assert_list_not_empty(keys, "Key was added but is not visible in"
+                                    " the list of keys")
+
+        response = mist_core.add_key(
+            id=member1_key_name,
+            private=config.API_TESTING_MACHINE_PRIVATE_KEY,
+            api_token=member2_api_token).put()
+        assert_response_forbidden(response)
+
+        print "Success!!!!"
+
+    def test_delete_keys_and_scripts(self):
+
+        print "\n>>> Delete keys and scripts created before and check policy" \
+              " enforcement"
+
+        script_allow_remove_policy = {'operator': 'ALLOW',
+                                      'action': 'remove',
+                                      'rtype': 'key',
+                                      'rid': '',
+                                      'rtags': {'bla': 'bla'}
+                                      }
+
+        key_allow_remove_policy = {'operator': 'ALLOW',
+                                   'action': 'remove',
+                                   'rtype': 'script',
+                                   'rid': '',
+                                   'rtags': {'bla': 'bla'}
+                                   }
+
     def test_delete_teams(self, cache, pretty_print, mist_core,
                           owner_api_token, member1_api_token):
         print "\n>>> DELETEing /team to delete an org's team"
@@ -413,8 +547,6 @@ class TestRBACWithMultipleUsers:
                                          api_token=owner_api_token).delete()
         assert_response_unauthorized(response)
 
-        import ipdb
-        ipdb.set_trace()
         # owner tries to delete a team with wrong team id. it should fail
         response = mist_core.delete_team(org_id=org_id,
                                          team_id=member1_team_id[:-1],
