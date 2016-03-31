@@ -4058,6 +4058,7 @@ def create_token(request):
     password = params.get('password', '')
     api_token_name = params.get('name', '')
     ttl = params.get('ttl', 0)
+    org = params.get('org','')
     if not email:
         raise RequiredParameterMissingError("No email provided")
     if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
@@ -4104,6 +4105,7 @@ def create_token(request):
     new_api_token.set_user(concerned_user)
     new_api_token.ip_address = ip_from_request(request)
     new_api_token.user_agent = request.user_agent
+    new_api_token.org = org
     new_api_token.save()
 
     token_view = new_api_token.get_public_view()
