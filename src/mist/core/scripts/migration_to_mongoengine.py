@@ -59,7 +59,7 @@ def migrate_users():
                 del machine["uuid"]
                 new_machine = Machine(**machine)
                 new_machine.installation_status = InstallationStatus(**installation_status)
-                new_machine.monitor_server = monitor_server.uri
+                new_machine.monitor_server = monitor_server["uri"]
                 new_machine.machine_id = machine_id
                 new_machine.cloud = cloud_id
                 new_machine.uuid = uuid
