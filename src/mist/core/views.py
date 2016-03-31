@@ -216,9 +216,9 @@ def account(request):
     sessions = list_sessions(request)
     tokens = list_tokens(request)
     # testing purpose for marios with dummy data
-    dummy_orgs = [{'name': '50bc869301c8434fb5de101c6b10e344v', 'id': 'xamos'},
-                  {'name': '50bc869301c8434fb5de101c6b10e1234', 'id': 'panikos'},
-                  {'name': '40ac869301c8434fb5de101c6b10e33a', 'id': 'chaos'}]
+    dummy_orgs = [{'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
+                  {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
+                  {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}]
     data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
@@ -719,9 +719,9 @@ def home(request):
     data = show_user_organization(request)
     # testing purpose for marios with dummy data
     dummy_orgs = [
-        {'name': '50bc869301c8434fb5de101c6b10e344v', 'id': 'xamos'},
-        {'name': '50bc869301c8434fb5de101c6b10e1234', 'id': 'panikos'},
-        {'name': '40ac869301c8434fb5de101c6b10e33a', 'id': 'chaos'}
+        {'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
+        {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
+        {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}
     ]
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
