@@ -142,3 +142,59 @@ class InvalidCron(BadRequestError):
 
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'
+
+
+class OrganizationNotFound(NotFoundError):
+    msg = 'Organization not found'
+
+
+class OrganizationNameExistsError(ConflictError):
+    msg = 'Organization name exists'
+
+
+class OrganizationOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class OrganizationAuthorizationFailure(UnauthorizedError):
+    msg = "You are not authorized to view or edit the organization"
+
+
+class TeamNotFound(NotFoundError):
+    msg = 'Team not found'
+
+
+class TeamNameExistsError(ConflictError):
+    msg = 'Team name exists'
+
+
+class TeamOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class TeamFailure(UnauthorizedError):
+    msg = "You are not authorized to view team entry"
+
+
+class TeamForbidden(ForbiddenError):
+    msg = "You cannot delete Owners team"
+
+
+class MemberNotFound(NotFoundError):
+    msg = 'Member not found'
+
+
+class PolicyError(BadRequestError):
+    msg = "Policy Rule Error"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class PolicyUnauthorizedError(ForbiddenError):
+    msg = "You are not authorized"
+
+
+# FORBIDDEN (translated as 403 in views)
+class BetaForbiddenError(ForbiddenError):
+    msg = "Please try a different email"

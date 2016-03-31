@@ -1,14 +1,19 @@
-from datetime import datetime, timedelta
+import random
+import string
 
 import mongoengine as me
 
-from mist.core import config
-from mist.core.helpers import user_from_email, get_secure_rand_token
-from mist.core.model import User
+from functools import partial
+from datetime import datetime, timedelta
+
+from mist.core.config import MONGO_URI
+from mist.core.user.models import User
+from mist.core.rbac.models import Policy
+from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=MONGO_URI)
 except:
     pass
 
@@ -19,9 +24,17 @@ def datetime_to_str(dt):
     return 'Never'
 
 
+def get_secure_rand_token(num_of_chars=64):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
+
+
 class AuthToken(me.Document):
-    token = me.StringField(required=True, unique=True, min_length=64,
-                           max_length=64, default=get_secure_rand_token)
+    token = me.StringField(required=True, unique=True,
+                           min_length=64, max_length=64,
+                           default=partial(get_secure_rand_token,
+                                           num_of_chars=64))
 
     user_id = me.StringField()
     su = me.StringField()
@@ -67,14 +80,13 @@ class AuthToken(me.Document):
     def get_user(self, effective=True):
         """Return `su` user, if `effective` else `user`"""
         if self.user_id:
-            user = User()
             try:
                 if effective and self.su:
-                    user.get_from_id(self.su)
+                    user = User.objects.get(id=self.su)
                 else:
-                    user.get_from_id(self.user_id)
+                    user = User.objects.get(id=self.user_id)
                 return user
-            except UserNotFoundError:
+            except me.DoesNotExist:
                 pass
         return None
 
@@ -90,8 +102,7 @@ class AuthToken(me.Document):
             if '@' in user:
                 _user = user_from_email(user)
             else:
-                _user = User()
-                _user.get_from_id(user)
+                _user = User.objects.get(id=user)
         else:
             raise UserNotFoundError()
         user_id = _user.get_id()
@@ -120,6 +131,7 @@ class AuthToken(me.Document):
 
 class ApiToken(AuthToken):
     name = me.StringField(required=True)
+    policy = me.EmbeddedDocumentField(Policy)
 
     def get_public_view(self):
         return {
@@ -130,13 +142,15 @@ class ApiToken(AuthToken):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'ttl': self.ttl,
-            'token': self.token[:4] + "..."
+            'token': self.token[:4] + "...",
+            'policy': str(self.policy),
         }
 
 
 class SessionToken(AuthToken):
-    csrf_token = me.StringField(default=get_secure_rand_token,
-                                min_length=64, max_length=64)
+    csrf_token = me.StringField(min_length=64, max_length=64,
+                                default=partial(get_secure_rand_token,
+                                                num_of_chars=64))
 
     def get_public_view(self):
         return {

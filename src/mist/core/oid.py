@@ -148,13 +148,14 @@ class OpenIdAuthentication(object):
 
             session = request.environ['session']
             session.set_user(user)
-            session.save()
+            session.save()                       # todo vasilis
             with user.lock_n_load():
                 user.last_login = time()
                 user.user_agent = request.user_agent
                 user.save()
 
-            log_event(email=user.email,
+            log_event(owner_id=user.id,
+                      user_id=user.id,
                       request_method=request.method,
                       request_path=request.path,
                       request_ip=ip_from_request(request),

@@ -1,4 +1,5 @@
 import os
+import copy
 import json
 import copy
 import urllib
@@ -15,51 +16,76 @@ from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
 
+from social.actions import do_auth
 from social.actions import do_complete
+
 from social.exceptions import AuthException, AuthForbidden, AuthCanceled
 from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
-import mist.io.methods
 import mist.io.views
+import mist.io.methods
 import mist.core.methods
 
 from mist.core import config
 
 from mist.core.exceptions import *
 
-from mist.core.helpers import encrypt, decrypt, clear_cache
+from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import view_config
 from mist.core.helpers import user_from_email
-from mist.core.helpers import user_from_field, user_from_uuid
+from mist.core.helpers import user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
-from mist.core.helpers import get_secure_rand_token
 from mist.core.helpers import has_beta_access
-from mist.core.helpers import request_demo as request_demo_helper
-from mist.core.helpers import initiate_social_auth_login
+from mist.core.helpers import transform_resource_properties
+from mist.core.helpers import initiate_social_auth_request
+from mist.core.helpers import validate_policy_rule
+from mist.core.helpers import normalize_and_validate_policy_rules
+from mist.core.helpers import selectively_normalize_and_validate_policy_rules
 
-from mist.core.model import User, Promo, Plan, Cloud
-from mist.core.model import get_all_users, get_users_count, get_all_promos
+from mist.core.auth.models import get_secure_rand_token
+from mist.core.helpers import get_resource_model
+
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.keypair.models import Keypair
+from mist.core.script.models import Script
+
+from mist.core.rbac.models import Rule
+from mist.core.user.models import User, Promo, Plan, Organization, Team
+from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
 from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
+import mongoengine as me
 from mongoengine import DoesNotExist
+from mongoengine import ValidationError, OperationError
 
-from social.actions import do_auth
-
-from mist.core.social_auth import monadic_login_user
-from mist.core.auth.methods import user_from_request, session_from_request
+from mist.core.auth.methods import user_from_request
+from mist.core.auth.methods import session_from_request
 from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
+from mist.core.auth.methods import auth_context_from_request
 
 from mist.core.auth.models import SessionToken, ApiToken, AuthToken
 
+from social.actions import do_complete
+from social.actions import do_auth
+
+from social.exceptions import AuthException
+from social.exceptions import AuthForbidden
+from social.exceptions import AuthCanceled
+from social.exceptions import AuthFailed
+from social.exceptions import AuthAlreadyAssociated
+
+from mist.core.auth.social.methods import monadic_login_user
+
+from mist.core.rbac.models import PERMISSIONS
 
 import logging
 
@@ -150,17 +176,15 @@ def get_all_user_plan_info(user):
             'send_to_purchase': promo.send_to_purchase
         }
     promos = []
-    for promo_code in user.promo_codes:
-        promo = Promo()
-        promo.get_from_code(promo_code)
-        if promo.expiration > time():
-            promos.append(promo_reduced_view(promo))
+    promo_objects = Promo.objects(code__in=user.promo_codes,
+                                  expiration__gt=time())   #was expiration
+    for promo in promo_objects:
+        promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
     if curr_plan:
         if curr_plan.get('promo_code'):
             code = curr_plan['promo_code']
-            promo = Promo()
-            promo.get_from_code(code)
+            promo = Promo.objects.get(code=code)
             curr_plan['promo_code'] = promo_reduced_view(promo)
         else:
             curr_plan['promo_code'] = None
@@ -172,15 +196,10 @@ def get_all_user_plan_info(user):
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
     """Account view."""
+
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
-
-    monitored_machines = []
-    for cloud_id, cloud in user.clouds.iteritems():
-        for machine_id, machine in cloud.machines.iteritems():
-            if machine.hasMonitoring:
-                monitored_machines.append([cloud_id, machine_id])
 
     curr_plan, promos = get_all_user_plan_info(user)
 
@@ -195,7 +214,11 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
-
+    # testing purpose for marios with dummy data
+    dummy_data= [{'name':'50bc869301c8434fb5de101c6b10e344v','id':'xamos'},
+                 {'name':'50bc869301c8434fb5de101c6b10e1234','id':'panikos'},
+                 {'name':'40ac869301c8434fb5de101c6b10e33a','id':'chaos'}]
+    data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -212,7 +235,6 @@ def account(request):
         'promo_codes': json.dumps(promos),
         'card': json.dumps(user.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
-        'mon_machines': json.dumps(monitored_machines),
         'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
         'js_log_level': json.dumps(config.JS_LOG_LEVEL),
@@ -221,7 +243,9 @@ def account(request):
         'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'is_ibm_user': json.dumps(user.is_ibm_user),
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
-        'has_pass': json.dumps(user.password is not None and user.password != '')
+        'has_pass': json.dumps(user.password is not None and user.password != ''),
+        'org':json.dumps(data),
+        'orgs': json.dumps(dummy_data),
     }
 
 
@@ -323,9 +347,8 @@ def receive_stripe_webhooks(request):
                 raise NotFoundError(msg)
         if hook_type == "customer.subscription.deleted":
             # stripe has tried 3 times to update subscription and has failed
-            with user.lock_n_load():
-                user.plans[-1].expiration = time()
-                user.save()
+            user.plans[-1].expiration = time()
+            user.save()
             # Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
@@ -365,27 +388,26 @@ def update_user_settings(request):
         }
 
     if action == 'update_details':
-        with user.lock_n_load():
-            user.first_name = params.get('first_name')
-            user.last_name = params.get('last_name')
-            user.feedback.company_name = params.get('company_name')
-            user.feedback.country = params.get('country')
-            user.feedback.number_of_servers = params.get('number_of_servers')
-            user.feedback.number_of_people = params.get('number_of_people')
-            user.feedback.hosted = params.get('hosted')
-            user.feedback.discover = params.get('discover')
-            user.feedback.satisfied = params.get('satisfied')
-            user.feedback.alternatives = params.get('alternatives')
-            user.feedback.improve = params.get('improve')
-            if params.get('feedback'):
-                user.feedback.submitted = True
-                subject = "User submitted feedback"
-                body = "User %s (%s %s) submitted feedback\n" % \
-                    (user.email, user.first_name, user.last_name)
-                for key, value in user.feedback.as_dict().items():
-                    body += "%s: %s\n" % (key, value)
-                send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
-            user.save()
+        user.first_name = params.get('first_name')
+        user.last_name = params.get('last_name')
+        user.feedback.company_name = params.get('company_name')
+        user.feedback.country = params.get('country')
+        user.feedback.number_of_servers = params.get('number_of_servers')
+        user.feedback.number_of_people = params.get('number_of_people')
+        user.feedback.hosted = params.get('hosted')
+        user.feedback.discover = params.get('discover')
+        user.feedback.satisfied = params.get('satisfied')
+        user.feedback.alternatives = params.get('alternatives')
+        user.feedback.improve = params.get('improve')
+        if params.get('feedback'):
+            user.feedback.submitted = True
+            subject = "User submitted feedback"
+            body = "User %s (%s %s) submitted feedback\n" % \
+                (user.email, user.first_name, user.last_name)
+            for key, value in user.feedback.as_dict().items():
+                body += "%s: %s\n" % (key, value)
+            send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
+        user.save()
         return {}
 
     if action == 'update_password':
@@ -408,15 +430,14 @@ def update_user_settings(request):
 @view_config(route_name='users', renderer='json')
 def users(request):
     """Return all users. (used in manage app, available only to admins."""
-
     user = user_from_request(request, admin=True)
     ret = []
     for user in get_all_users():
         clouds_ret = []
-        for cloud_id in user.clouds:
-            cloud = user.clouds[cloud_id]
+        clouds = Cloud.objects(owner=user)
+        for cloud in clouds:
             clouds_ret.append({
-                'id': cloud_id,
+                'id': cloud.id,
                 'title': cloud.title,
                 'provider': cloud.provider,
                 'state': 'wait',  # FIXME
@@ -428,7 +449,7 @@ def users(request):
                 'machine_count': cloud.machine_count,
             })
         ret.append({
-            '_id': str(user._dict['_id']),  # FIXME
+            '_id': user.id,  # FIXME
             'email': user.email,
             'first_name': user.first_name,
             'last_name': user.last_name,
@@ -447,7 +468,7 @@ def users(request):
             'status': user.status,
             'role': user.role,
             'clouds': clouds_ret,
-            'keypairs': len(user.keypairs)
+            'keypairs': Keypair.objects.filter(owner=user).count()
         })
     return ret
 
@@ -489,23 +510,19 @@ def update_user(request):
 
     # change status
     if change_status and change_status in ['pending', 'confirmed']:
-        print change_status
-        with user.lock_n_load():
-            print user.status
-            if user.status == 'pending':
-                user.activation_date = time()
-            user.status = change_status
-            user.save()
+        if user.status == 'pending':
+            user.activation_date = time()
+        user.status = change_status
+        user.save()
         return OK
 
     # make or revent admin role
     if grant_admin and grant_admin in ["0", "1"]:
-        with user.lock_n_load():
-            if grant_admin == "1":
-                user.role = 'Admin'
-            elif grant_admin == "0":
-                user.role = ''
-            user.save()
+        if grant_admin == "1":
+            user.role = 'Admin'
+        elif grant_admin == "0":
+            user.role = ''
+        user.save()
         log.debug("will now save (make or revert)")
         return OK
 
@@ -515,10 +532,9 @@ def update_user(request):
             raise RequiredParameterMissingError("days")
         if not user.plans:
             raise BadRequestError("User doesn't have any plans.")
-        with user.lock_n_load():
-            user.plans[-1].extend(float(days))
-            user.save()
-            return OK
+        user.plans[-1].extend(float(days))
+        user.save()
+        return OK
 
     # create and assign custom enterprise plan
     if action == "assign_enterprise_plan":
@@ -572,11 +588,13 @@ def promo_codes(request):
 def promo_code(request):
     """Get promo by title or token"""
     code = request.matchdict['promo_code']
-    promo = Promo()
-    promo.get_from_code(code)
-    if not promo:
-        promo.get_from_token(code)
-    if not promo:
+    try:
+        promo = Promo.objects.get(code=code)
+    except DoesNotExist:
+        pass
+    try:
+        promo = Promo.objects.get(url_token=code)
+    except DoesNotExist:
         raise NotFoundError("promo '%s'" % code)
     return promo.api_view()
 
@@ -586,9 +604,9 @@ def delete_promo_code(request):
     """Delete specified promo code"""
     user = user_from_request(request, admin=True)
     code = request.matchdict['promo_code']
-    promo = Promo()
-    promo.get_from_code(code)
-    if not promo:
+    try:
+        promo = Promo.objects.get(code=code)
+    except DoesNotExist:
         raise NotFoundError("promo '%s'" % code)
     promo.delete()
     return OK
@@ -668,7 +686,9 @@ def list_plans(request):
     ]
 
 
-@view_config(route_name='home')
+# organization
+# flag org_create boolean  #toDO
+@view_config(route_name='home', renderer='templates/home.pt')
 @view_config(route_name='machines', request_method='GET')
 @view_config(route_name='images', request_method='GET')
 @view_config(route_name='keys', request_method='GET')
@@ -684,30 +704,31 @@ def home(request):
     """
     params = params_from_request(request)
     token = params.get('p', '')
-
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
-        return render_to_response(
-            'templates/home.pt',
-            {
-                'layout': splash_layout(),
-                'privacy_policy': config.PRIVACY_POLICY,
-                'tos': config.TOS,
-                'token': token,
-                'csrf_token': json.dumps(get_csrf_token(request)),
-                'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-                'signup': (token and 1 or 0),
-                'css_build': config.CSS_BUILD,
-                'js_build': config.JS_BUILD,
-                'last_build': config.LAST_BUILD
-            }
-        )
+        return {
+            'layout': splash_layout(),
+            'privacy_policy': config.PRIVACY_POLICY,
+            'tos': config.TOS,
+            'token': token,
+            'csrf_token': json.dumps(get_csrf_token(request)),
+            'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+            'signup': (token and 1 or 0),
+            'css_build': config.CSS_BUILD,
+            'js_build': config.JS_BUILD,
+            'last_build': config.LAST_BUILD
+        }
+
+    # TODO: This iteration is for beta server where we assume that org exists
+    # anyway.
+    data = show_user_organization(request)
 
     if params.get('ember'):
         template = 'home.pt'
     else:
         template = 'poly.pt'
+
     return render_to_response(
         '../../mist.io/src/mist/io/templates/%s' % template,
         {
@@ -727,10 +748,1139 @@ def home(request):
             'csrf_token': json.dumps(get_csrf_token(request)),
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
-            'last_build': config.LAST_BUILD
+            'last_build': config.LAST_BUILD,
+            'organization': json.dumps(data)
         },
         request=request
     )
+
+
+@view_config(route_name='org', request_method='POST', renderer='json')
+def create_organization(request):
+    """Create organization. The user creating it will be assigned to the
+    owners team. For now owner has only org
+    :param request:name
+    :param request:description
+    :return:
+    """
+
+    """
+    Create organization.
+    The user creating it will be assigned to the
+    owners team. For now owner has only org
+    ---
+    name:
+      description: The new org  name (id)
+      type: string
+      required: true
+    description:
+      description: The new org description
+      type: string
+    """
+
+    auth_context = auth_context_from_request(request)
+
+    owner = auth_context.owner
+    params = params_from_request(request)
+
+    name = params.get('name')
+    # description = params.get('description')
+
+    if auth_context.org is not None:
+        raise OrganizationNameExistsError()
+
+    if not name:
+        raise RequiredParameterMissingError()
+
+    org = Organization()
+    org.add_member_to_team('Owners', owner)
+    org.name = name
+
+    try:
+        org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise OrganizationOperationError()
+    return org.as_dict()
+
+
+@view_config(route_name='org', request_method='GET', renderer='json')
+def show_user_organization(request):
+    """
+    Show user's organization.
+    ---
+    If user is organization owner then show everything
+    If user is just a member then show just himself as a team member and the
+    name of the organization, the name of the team,
+    ---
+    """
+    auth_context = auth_context_from_request(request)
+    org_dict = {}
+    if auth_context.org:
+        org_dict = auth_context.org.as_dict()
+        if not auth_context.is_owner():
+            # remove all the teams the user is not a member of
+            i = 0
+            while i < len(org_dict['teams']):
+                if auth_context.user.id not in org_dict['teams'][i]['members']:
+                    org_dict["teams"].pop(i)
+                else:
+                    # user is a member of the team. remove the other members
+                    org_dict['teams'][i]['members'] = [auth_context.user.id]
+                    i += 1
+
+    return org_dict
+
+
+@view_config(route_name='org_info', request_method='GET', renderer='json')
+def show_organization(request):
+    """
+    Show organization.
+    Details of org.
+    ---
+    org_id:
+      description: The org id
+      required: true
+      type: string
+    """
+    raise ForbiddenError("The proper request is /org")
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    return auth_context.org.as_dict()    # TODO exclude _cls
+
+
+@view_config(route_name='teams', request_method='POST', renderer='json')
+def add_team(request):
+    """
+    Create new team.
+    Append it at org's teams list
+    ---
+    name:
+      description: The new team name
+      type: string
+      required: true
+    description:
+      description: The new team description
+      type: string
+    """
+
+    log.info("Adding team")
+
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+
+    params = params_from_request(request)
+    name = params.get('name')
+    description = params.get('description', '')
+
+    if not name:
+        raise RequiredParameterMissingError()
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    team = Team()
+    team.name = name
+    team.description = description
+    auth_context.org.teams.append(team)
+
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Adding team with name '%s'.", name )
+    return team.as_dict()
+
+
+@view_config(route_name='team', request_method='GET', renderer='json')
+def show_team(request):
+    """
+    Show team.
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+    """
+
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    return team.as_dict()
+
+
+@view_config(route_name='teams', request_method='GET', renderer='json')
+def list_teams(request):
+    """
+    List teams of an org.
+    ---
+    org_id:
+      description: The teams' org id
+      type: string
+      required: true
+    """
+
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+
+    # check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    return [team.as_dict() for team in auth_context.org.teams]
+
+
+@view_config(route_name='team', request_method='PUT', renderer='json')
+def edit_team(request):
+    """
+    Edit a team entry in the db
+    Means rename
+    ---
+    org_id:
+      description: The org's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    name:
+      description: The team's name
+      type:string
+    description:
+      description: the teams's description
+    """
+
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    params = params_from_request(request)
+    name = params.get('new_name')
+    description = params.get('new_description', '')
+
+    if not name:
+        raise RequiredParameterMissingError()
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    team.name = name
+    team.description = description   #TODO if description is not None
+
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Editing team with name '%s'.", name )
+    return team.as_dict()
+
+import mist.core.methods
+
+@view_config(route_name='team', request_method='DELETE', renderer='json')
+def delete_team(request):
+    """
+    Delete a team entry in the db
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    try:
+        Organization.objects(id=org_id).modify(pull__teams=team)
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    return OK
+
+
+@view_config(route_name='teams', request_method='DELETE', renderer='json')
+def delete_teams(request):
+    """
+    Delete multiple teams.
+    Provide a list of team ids to be deleted. The method will try to delete
+    all of them and then return a json that describes for each team id
+    whether or not it was deleted or the not_found if the team id could not
+    be located. If no team id was found then a 404(Not Found) response will
+    be returned.
+    ---
+    team_ids:
+      required: true
+      type: array
+      items:
+        type: string
+        name: team_id
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    team_ids = params.get('team_ids', [])
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    if not isinstance(team_ids, (list, basestring)) or len(team_ids) == 0:
+        raise RequiredParameterMissingError('No team ids provided')
+    # remove duplicate ids if there are any
+    teams_ids = sorted(team_ids)
+    i = 1
+    while i < len(teams_ids):
+        if teams_ids[i] == teams_ids[i - 1]:
+            teams_ids = teams_ids[:i] + teams_ids[i + 1:]
+        else:
+            i += 1
+    report = {}
+    for team_id in teams_ids:
+        # Check if team entry exists
+        try:
+            team = auth_context.org.get_team_by_id(team_id)
+        except DoesNotExist:
+            report[team_id] = 'not_found'
+        else:
+            if team.name == 'Owners':
+                report[team_id] = 'forbidden'
+            else:
+                Organization.objects(id=org_id).modify(pull__teams=team)
+                # auth_context.org.teams.remove(team)
+                report[team_id] = 'deleted'
+
+    # if no team id was valid raise exception
+    if len(filter(lambda team_id: report[team_id] == 'not_found',
+                  report)) == len(teams_ids):
+        raise NotFoundError('No valid team id provided')
+    # if user was not authorized for any script raise exception
+    if len(filter(lambda script_id: report[script_id] == 'forbidden',
+                  report)) == len(team_ids):
+        raise TeamForbidden()
+    return report
+
+
+@view_config(route_name='team_members', request_method='POST', renderer='json')
+def invite_member_to_team(request):
+    """
+    Invite a member to team.
+    Implies add member to org
+    It means add member to team. If user member exists - forbidden.
+    Otherwise implement views.register function.
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    email:
+      description: The user member email
+      type: string
+      required: true
+    """
+
+    # TODO in the near future
+    # user_id =params.get('user_id')
+    # user_id = request.matchdict['user_id']
+
+    auth_context = auth_context_from_request(request)
+
+    params = params_from_request(request)
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound
+
+    email = params.get('email')
+
+    if not email or not email.strip():
+        raise RequiredParameterMissingError('email')
+
+    email = email.strip().lower()
+    # check_if_user_exists and not org member
+    user = User.objects(email=email).first()
+    if user and user not in auth_context.org.members:
+        raise BetaForbiddenError("%s is already a member." %email)
+
+    # if user is an org member add him to another team
+    if user in auth_context.org.members:
+        if user in team.members:
+            raise BetaForbiddenError("%s is already a member of this team."
+                                     %email)
+        else:
+            auth_context.org.add_member_to_team_by_id(team_id, user)
+    else:
+        # if not user, create him and add him to team
+        # ################################
+        """Just like -- New user signs up."""
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
+
+        user = User()
+        user.email = email    # .encode('utf-8','ignore')
+        user.registration_date = time()
+        user.status = 'pending'
+        user.activation_key = get_secure_rand_token()
+        user.save()
+
+        subject = config.ORG_INVITATION_EMAIL_SUBJECT
+        body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                   auth_context.org.name,
+                                                   team.name,
+                                                   config.CORE_URI,
+                                                   user.activation_key,
+                                                   team.name,
+                                                   ip_from_request(request),
+                                                   config.CORE_URI)
+        if not send_email(subject, body, user.email):
+            # return {'user_ga_id': user.get_external_id('ga')}
+            raise ServiceUnavailableError("Could not send invitation email.")
+
+        auth_context.org.add_member_to_team_by_id(team_id, user)
+
+    team_dict = team.as_dict()
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Adding member with email '%s'.", user.email )
+    return team_dict['members'][-1] #TODO return ok
+
+
+@view_config(route_name='team_member', request_method='DELETE', renderer='json')
+def delete_member_from_team(request):
+    """
+    Delete a team's member entry from the db
+    It means remove member from list and save org
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    user_id:
+      description: The user's id
+      type: string
+      required: true
+    """
+    auth_context = auth_context_from_request(request)
+
+    # params = params_from_request(request)
+    # user_id =params.get('user_id')
+
+    user_id = request.matchdict['user_id']
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # check if user exists
+    try:
+        user = User.objects.get(id=user_id)
+    except DoesNotExist:
+        raise UserNotFoundError()
+
+    # check_if_user_Id exists as member of a team
+    if user not in team.members:
+        raise MemberNotFound()
+
+    # if user belongs in more than this team, remove him from this team only
+    # else delete him from org
+    count = 0
+    for team in auth_context.org.teams:
+        if user in team.members:
+            count += 1
+    if count > 1:
+        auth_context.org.remove_member_from_team_by_id(team_id, user)
+    else:
+        auth_context.org.remove_member_from_members(user)
+
+
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    return OK
+
+
+@view_config(route_name='team_policy', request_method='GET', renderer='json')
+def list_team_policy(request):
+    """
+    List team's policy
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    """
+
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    team_dict = team.as_dict()
+    policy = team_dict['policy']
+
+    return policy
+
+
+@view_config(route_name='team_policy', request_method='POST', renderer='json')
+def edit_team_policy_operator(request):
+    """
+    Edit team policy
+    operator (aka default rule)
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    policy_operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    """
+
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    policy_operator = params.get('policy_operator', '').upper()
+
+    if policy_operator not in ['ALLOW', 'DENY']:
+        raise PolicyError("Policy operator must be either allow or deny")
+
+    # Check if owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    team.policy.operator = policy_operator
+    team_dict = team.as_dict()
+    policy = team_dict['policy']
+
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Editing team policy operator  with name '%s'.", team.name)
+    return policy
+
+
+@view_config(route_name='policy_rules', request_method='POST', renderer='json')
+def append_rule_to_policy(request):
+    """
+    Add rule to policy rules
+    It means append it at the policy rules list
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
+
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+
+    # Check is owner is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
+
+    # If everything is fine then create and append the new rule to the
+    # temporary list
+    rule = Rule()
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
+
+    team.policy.rules.append(rule)
+    team_dict = team.as_dict()
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Append new rule to team with name '%s'.", team.name)
+    return {'rule': team_dict['policy']['rules'][-1]}
+
+
+@view_config(route_name='policy_rule', request_method='POST', renderer='json')
+def insert_rule_to_policy(request):
+    """
+    Insert rule to policy rules
+    It means insert it at the policy rules list by index id
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    index_id = int(request.matchdict['index_id'])
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # Check if index_id is in list length
+    if index_id < 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
+
+    # If everything is fine then create and append the new rule to the
+    # temporary list
+    rule = Rule()
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
+
+    team.policy.rules.insert(index_id,rule)
+    team_dict = team.as_dict()
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Append new rule to team with name '%s'.", team.name)
+    return {'rule': team_dict['policy']['rules'][index_id]}
+
+
+@view_config(route_name='policy_rule', request_method='PUT', renderer='json')
+def edit_rule_to_policy(request):
+    """
+    Edit/replace one rule of policy rules list
+    It means insert it at the policy rules list by index id
+    only rid or rtag
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
+
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    index_id = int(request.matchdict['index_id'])
+
+    if auth_context.org.id != org_id:
+        raise OrganizationAuthorizationFailure()
+
+    if auth_context.org is None or not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    # Check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # Check if index_id is in list length
+    if index_id< 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
+
+    # If everything is fine then create and append the new rule to the
+    # temporary list
+    rule = Rule()
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
+
+    team.policy.rules[index_id] = rule
+    team_dict = team.as_dict()
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Edit ew rule to team with name '%s'.", team.name )
+    return {'rule': team_dict['policy']['rules'][index_id]}
+
+
+@view_config(route_name='policy_rule', request_method='PATCH', renderer='json')
+def patch_rule_to_policy(request):
+    """
+     Patch rule
+     Like edit rule with the following differences:
+     1)not all fields need to be specified, only the ones being modified
+     2) extra field pos is supported to move the rule up or down the list
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    operator:
+      description: The policy operator (ALLOW or DENY)
+      type: string
+      required: true
+    rtype:
+      description: The rule type
+      type: string
+    action:
+      description: The rule action depends from rtype
+      type: string
+    rid:
+      description: where the rule acts on
+      type: string
+    rtags:
+      description: where the rule acts on
+      type: string
+    """
+
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    index_id = int(request.matchdict['index_id'])
+
+    pos = int(params.get('pos'))
+
+    # check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # Check if index_id is in list length
+    if index_id < 0:
+        raise PolicyError('Index id must be greater than zero!')
+    elif index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
+    # Normalize, validate attributes of policy rule
+    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            params.get('rtags')
+        )
+
+    # If everything is fine then create and append the new rule to the
+    # temporary list
+    rule = Rule()
+    rule.operator = operator
+    rule.rtype = rtype
+    rule.action = action
+    rule.rid = rid
+    rule.rtags = rtags
+
+    team.policy.rules[index_id] = rule
+
+    teams_list = team.policy.rules
+    teams_list.insert(pos, teams_list.pop(index_id))
+    team_dict = team.as_dict()
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Patch rule to team with name '%s'.", team.name )
+    return {'rule': team_dict['policy']['rules'][pos]}
+
+
+@view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
+def delete_rule_from_policy(request):
+
+    """
+    Delete rule
+    It means pop it from the list and save team
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    index_id:
+      description: The index id
+      type: string
+      required: true
+    """
+
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    index_id = int(request.matchdict['index_id'])
+
+    # Check if user is authorized
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound()
+
+    # Check if index_id is in list length
+    if index_id < 0 or index_id > len(team.policy.rules):
+        raise PolicyError('Index id must be minor than rules length!')
+
+    team.policy.rules.pop(index_id)
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    return OK
+
+
+# specific api point for the moment of first iteration. saves rules' list
+@view_config(route_name='team_policy', request_method='PUT', renderer='json')
+def edit_team_policy(request):
+    """
+    Edit team policy
+    operator (aka default rule)
+    specific api point for the moment of first iteration.
+    saves rules' list
+    ---
+    org_id:
+      description: The team's org id
+      type: string
+      required: true
+    team_id:
+      description: The team's id
+      type: string
+      required: true
+    policy
+      description: The team's policy
+      type: dict
+      required: true
+    """
+    params = params_from_request(request)
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+    team_id = request.matchdict['team_id']
+    policy = params.get('policy', {})
+    if type(policy) != dict:
+        raise BadRequestError("policy should be a dictionary")
+
+    # Check if owner is authorized
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    # Check if team entry exists
+    try:
+        team = auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise TeamNotFound('Team with id %s does not exist', team_id)
+
+    # check policy operator
+    policy_operator = policy.get('operator', '').upper()
+    if policy_operator not in ['ALLOW', 'DENY']:
+        raise PolicyError('No policy operator provided')
+
+    # get the list of the rules
+    team.policy.operator = policy_operator
+    rules = policy.get('rules', [])
+    if type(rules) != list:
+        raise PolicyError('Rules should be a list')
+
+    new_rule_list = []
+    for r in rules:
+        if type(r) != dict:
+            raise PolicyError('Each rule must be a dict')
+        operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
+            auth_context.owner,
+            r.get('operator'),
+            r.get('rtype'),
+            r.get('action'),
+            r.get('rid'),
+            r.get('rtags')
+        )
+
+        # If everything is fine then create and append the new rule to the
+        # temporary list
+        rule = Rule()
+        rule.operator = operator
+        rule.rtype = rtype
+        rule.action = action
+        rule.rid = rid
+        rule.rtags = rtags
+
+        new_rule_list.append(rule)
+
+    # Delete previous rules
+    team.policy.rules.delete()
+    # Add new rules to the list
+    team.policy.rules.extend(new_rule_list)
+
+    try:
+        team.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise TeamOperationError()
+    log.info("Editing team's policy with name '%s'.", team.name)
+    return OK
 
 
 @view_config(route_name='login', request_method='POST', renderer='json')
@@ -760,10 +1910,9 @@ def login(request):
     if not email:
         raise RequiredParameterMissingError('email')
     email = email.lower()
-
     try:
         user = user_from_email(email)
-    except UserNotFoundError:
+    except (UserNotFoundError, DoesNotExist):
         raise UserUnauthorizedError()
     if not user.status == 'confirmed':
         raise UserUnauthorizedError("User account has not been confirmed.")
@@ -775,7 +1924,7 @@ def login(request):
         block_period = config.FAILED_LOGIN_RATE_LIMIT['block_period']
 
         # check if rate limiting in place
-        incidents = get_log_events(email=user.email, event_type='incident',
+        incidents = get_log_events(user_id=user.id, event_type='incident',
                                    action='login_rate_limiting',
                                    start=time() - max_logins_period)
         incidents = [inc for inc in incidents
@@ -787,12 +1936,13 @@ def login(request):
         if not user.check_password(password):
             # check if rate limiting condition just got triggered
             logins = list(get_log_events(
-                email=user.email, event_type='request', action='login',
+                user_id=user.id, event_type='request', action='login',
                 error=True, start=time() - max_logins_period))
             logins = [login for login in logins
                       if login.get('request_ip') == ip_from_request(request)]
             if len(logins) > max_logins:
-                log_event(email=user.email, event_type='incident',
+                log_event(owner_id=user.id, user_id=user.id,
+                          event_type='incident',
                           action='login_rate_limiting',
                           ip=ip_from_request(request))
                 # alert admins something nasty is going on
@@ -813,10 +1963,9 @@ def login(request):
         raise RequiredParameterMissingError("'password' or 'token'")
 
     reissue_cookie_session(request, user)
-    with user.lock_n_load():
-        user.last_login = time()
-        user.user_agent = request.user_agent
-        user.save()
+    user.last_login = time()
+    user.user_agent = request.user_agent
+    user.save()
 
     if not service:
         # TODO: check that return_to is a local url
@@ -886,6 +2035,14 @@ def logout(request):
         raise ForbiddenError('If you wish to revoke a token use the /tokens'
                              ' path')
     real_user = session.get_user(effective=False)
+
+    # this will revoke all the tokens sent by the provider
+    if session.context.get('social_auth_backend'):
+        initiate_social_auth_request(request,
+                                     session.context['social_auth_backend'])
+        request.backend.disconnect(user=user,
+                                   association_id=None,
+                                   request=request)
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
@@ -901,9 +2058,9 @@ def logout(request):
 def register(request):
     """New user signs up."""
     params = params_from_request(request)
-    email = params.get('email')
+    email = params.get('email').encode('utf-8', 'ignore')
     promo_code = params.get('promo_code')
-    name = params.get('name').encode('utf-8')
+    name = params.get('name').encode('utf-8', 'ignore')
     token = params.get('token')
     selected_plan = params.get('selected_plan')
     request_demo = params.get('request_demo')
@@ -919,21 +2076,20 @@ def register(request):
     email = email.strip().lower()
 
     if type(name) == unicode:
-        name = name.encode('utf-8')
+        name = name.encode('utf-8', 'ignore')
 
     subject = config.CONFIRMATION_EMAIL_SUBJECT
 
     try:
         user = user_from_email(email)
 
-        # if user requested a demo send notification email
         if request_demo:
-            if not user.requested_demo:
-                sent_demo_request = request_demo_helper(user)
-            else:
-                raise ConflictError("User has already requested for a demo")
-        else:
-            sent_demo_request = False
+            subject = "Demo request"
+            body = "User %s has requested a demo\n" % user.email
+            from mist.core import tasks
+            tasks.send_email.delay(subject,
+                                   body,
+                                   config.NOTIFICATION_EMAIL['demo'])
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
@@ -945,27 +2101,14 @@ def register(request):
                                                      config.CORE_URI)
             if send_email(subject, body, user.email):
                 return {'user_ga_id': user.get_external_id('ga')}
-            else:
-                # otherwise inform the user about what kind of problem occurred
-                if sent_demo_request:
-                    raise ServiceUnavailableError("Sent request for demo but "
-                                                  "could not send notification"
-                                                  " email to user")
-                else:
-                    raise ServiceUnavailableError("Could not send notification"
-                                                  " email user")
         else:
             # if user has confirmed his registration
             if not request_demo:
                 raise ConflictError("User already registered and confirmed "
                                     "email.")
             else:
-                if not sent_demo_request:
-                    raise ServiceUnavailableError("Could not send notification"
-                                                  " email to request a demo")
-                else:
-                    # user is confirmed and requested a demo for the first time
-                    return {'user_ga_id': user.get_external_id('ga')}
+                # user is confirmed and requested a demo
+                return {'user_ga_id': user.get_external_id('ga')}
     except UserNotFoundError:
         pass
 
@@ -981,7 +2124,7 @@ def register(request):
     user.status = 'pending'
     user.activation_key = get_secure_rand_token()
     user.selected_plan = selected_plan
-    user.create()
+    user.save()
 
     # assign promo if applicable
     if promo_code or token:
@@ -1015,7 +2158,8 @@ def confirm(request):
         raise RequiredParameterMissingError('key')
 
     try:
-        user = user_from_field('activation_key', key)
+        # user = user_from_field('activation_key', key)
+        user = User.objects.get(activation_key=key)
     except UserNotFoundError:
         return HTTPFound('/#badkey')
     if not user.status == 'pending' or user.password:
@@ -1023,12 +2167,11 @@ def confirm(request):
 
     token = get_secure_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
-    with user.lock_n_load():
-        user.password_set_token = token
-        user.password_set_token_created = time()
-        user.password_set_user_agent = request.user_agent
-        log.debug("will now save (register)")
-        user.save()
+    user.password_set_token = token
+    user.password_set_token_created = time()
+    user.password_set_user_agent = request.user_agent
+    log.debug("will now save (register)")
+    user.save()
 
     return HTTPFound('/set_password?key=%s' % key)
 
@@ -1052,12 +2195,11 @@ def forgot_password(request):
         raise MethodNotAllowedError()
 
     token = get_secure_rand_token()
-    with user.lock_n_load():
-        user.password_reset_token = token
-        user.password_reset_token_created = time()
-        user.password_reset_token_ip_addr = ip_from_request(request)
-        log.debug("will now save (forgot)")
-        user.save()
+    user.password_reset_token = token
+    user.password_reset_token_created = time()
+    user.password_reset_token_ip_addr = ip_from_request(request)
+    log.debug("will now save (forgot)")
+    user.save()
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
@@ -1118,9 +2260,8 @@ def reset_password(request):
             raise RequiredParameterMissingError('password')
         # change password
         user.set_password(password)
-        with user.lock_n_load():
-            user.password_reset_token_created = 0
-            user.save()
+        user.password_reset_token_created = 0
+        user.save()
         reissue_cookie_session(request, email)
         return OK
     raise BadRequestError("Bad method %s" % request.method)
@@ -1167,25 +2308,24 @@ def set_password(request):
             raise RequiredParameterMissingError('password')
         # set password
         user.set_password(password)
-        with user.lock_n_load():
-            user.status = 'confirmed'
-            user.activation_date = time()
-            user.password_set_token = ""
-            selected_plan = user.selected_plan
-            user.selected_plan = ''
-            user.last_login = time()
+        user.status = 'confirmed'
+        user.activation_date = time()
+        user.password_set_token = ""
+        selected_plan = user.selected_plan
+        user.selected_plan = ''
+        user.last_login = time()
 
-            # activate trial
-            plan = Plan()
-            plan.title = 'Startup'
-            plan.machine_limit = 20
-            plan.started = time()
-            plan.expiration = time() + 60 * 60 * 24 * 15
-            plan.isTrial = True
-            user.plans = []
-            user.plans.append(plan)
+        # activate trial
+        plan = Plan()
+        plan.title = 'Startup'
+        plan.machine_limit = 20
+        plan.started = time()
+        plan.expiration = time() + 60 * 60 * 24 * 15
+        plan.isTrial = True
+        user.plans = []
+        user.plans.append(plan)
 
-            user.save()
+        user.save()
 
         body = "one step closer to world domination!\n%s/%s confirmed" \
             % (get_users_count(confirmed=True), get_users_count())
@@ -1197,14 +2337,12 @@ def set_password(request):
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
             promo_code = user.promo_codes[-1]
-            promo = Promo()
-            promo.get_from_code(promo_code)
+            promo = Promo.objects.get(code=promo_code)
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
         return render_to_response('json', ret, request)
     else:
         raise BadRequestError("Invalid HTTP method")
-    return OK
 
 
 @view_config(route_name='api_v1_monitoring', request_method='GET', renderer='json')
@@ -1215,11 +2353,14 @@ def check_monitoring(request):
     Ask the mist.io service if monitoring is enabled for this machine.
     ---
     """
-    user = user_from_request(request)
-    return mist.core.methods.check_monitoring(user)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
+    return mist.core.methods.check_monitoring(auth_context.owner)
 
 
 @view_config(route_name='api_v1_update_monitoring', request_method='POST', renderer='json')
+@view_config(route_name='update_monitoring', request_method='POST', renderer='json')
 def update_monitoring(request):
     """
     Enable monitoring
@@ -1255,10 +2396,22 @@ def update_monitoring(request):
       type: array
     """
 
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit", machine_uuid, machine_tags):
+        raise UnauthorizedError()
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
     dry = bool(params.get('dry'))
@@ -1268,32 +2421,31 @@ def update_monitoring(request):
     # cloud not found, perhaps standalone io is trying to enable monitoring
     # for a machine using the hosted service. in that case, we should have
     # cloud's info in params.
-    if cloud_id not in user.clouds:
-        cloud = Cloud()
-        for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
-                    'cloud_apisecret'):
-            if key not in params:
-                raise RequiredParameterMissingError(key)
-        b_id = mist.io.methods.add_cloud(
-            user,
-            title=params['cloud_title'],
-            provider=params['cloud_provider'],
-            apikey=params['cloud_apikey'],
-            apisecret=params['cloud_apisecret'],
-            apiurl=params.get('cloud_apiurl', ''),
-            tenant_name=params.get('cloud_tenant_name', ''),
-            machine_hostname=params.get('name', ''),
-            region=params.get('cloud_region', ''),
-            remove_on_error=False,
-        )
-        log.info("Recieved cloud's information from standalone io.")
-        if b_id != cloud_id:
-            mist.io.methods.delete_cloud(user, b_id)
-            raise BadRequestError("cloud id %s is invalid." % cloud_id)
+    # if not cloud:
+    #     for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
+    #                 'cloud_apisecret'):
+    #         if key not in params:
+    #             raise RequiredParameterMissingError(key)
+    #     b_id = mist.io.methods.add_cloud(
+    #         user,
+    #         title=params['cloud_title'],
+    #         provider=params['cloud_provider'],
+    #         apikey=params['cloud_apikey'],
+    #         apisecret=params['cloud_apisecret'],
+    #         apiurl=params.get('cloud_apiurl', ''),
+    #         tenant_name=params.get('cloud_tenant_name', ''),
+    #         machine_hostname=params.get('name', ''),
+    #         region=params.get('cloud_region', ''),
+    #         remove_on_error=False,
+    #     )
+    #     log.info("Received cloud's information from standalone io.")
+    #     if b_id != cloud_id:
+    #         mist.io.methods.delete_cloud(user, b_id)
+    #         raise BadRequestError("cloud id %s is invalid." % cloud_id)
 
     if action == 'enable':
         log.info("Enabling monitoring for %s, cloud %s, machine %s",
-                 user.email, cloud_id, machine_id)
+                 auth_context.owner.id, cloud_id, machine_id)
         name = params.get('name')
         dns_name = params.get('dns_name')
         if dns_name == 'n/a':
@@ -1302,7 +2454,7 @@ def update_monitoring(request):
         if isinstance(public_ips, basestring):
             public_ips = str(public_ips).split(',')
         ret_dict = mist.core.methods.enable_monitoring(
-            user=user,
+            user=auth_context.owner,
             cloud_id=cloud_id,
             machine_id=machine_id,
             name=name,
@@ -1311,18 +2463,19 @@ def update_monitoring(request):
             no_ssh=no_ssh,
             dry=dry,
         )
-        machine = user.clouds[cloud_id].machines[machine_id]
+
         return ret_dict  # extra_vars, command
     else:
         log.debug("Disabling monitoring for %s, cloud %s, machine %s",
-                  user.email, cloud_id, machine_id)
+                  auth_context.owner.id, cloud_id, machine_id)
         mist.core.methods.disable_monitoring(
-            user, cloud_id, machine_id, no_ssh=no_ssh
+            auth_context.owner, cloud_id, machine_id, no_ssh=no_ssh
         )
         return {}
 
 
 @view_config(route_name='api_v1_stats', request_method='GET', renderer='json')
+@view_config(route_name='stats', request_method='GET', renderer='json')
 def get_stats(request):
     """
     Get monitor data for a machine
@@ -1374,8 +2527,21 @@ def get_stats(request):
     # expression = params.get('expression')
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    user = user_from_request(request)
-    data = mist.core.methods.get_stats(user=user, cloud_id=cloud_id,
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
+        raise UnauthorizedError()
+
+    data = mist.core.methods.get_stats(user=auth_context.owner, cloud_id=cloud_id,
                                        machine_id=machine_id, start=start,
                                        stop=stop, step=step, metrics=metrics)
     data['request_id'] = request_id
@@ -1398,13 +2564,28 @@ def find_metrics(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
-    return mist.core.methods.find_metrics(user, cloud_id, machine_id)
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
+        raise UnauthorizedError()
+
+    return mist.core.methods.find_metrics(auth_context.owner, cloud_id,
+                                         machine_id)
 
 
 @view_config(route_name='api_v1_metrics', request_method='PUT', renderer='json')
+@view_config(route_name='metrics', request_method='PUT', renderer='json')
 def assoc_metric(request):
     """
     Associate metric with machine
@@ -1422,18 +2603,34 @@ def assoc_metric(request):
       description: ' Metric_id '
       type: string
     """
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
+                                 machine_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id,
+                                   metric_id)
     return {}
 
 
 @view_config(route_name='api_v1_metrics', request_method='DELETE', renderer='json')
+@view_config(route_name='metrics', request_method='DELETE', renderer='json')
 def disassoc_metric(request):
     """
     Disassociate metric from machine
@@ -1451,18 +2648,33 @@ def disassoc_metric(request):
       description: ' Metric_id '
       type: string
     """
-    user = user_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     if 'metric_id' not in params:
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
-    mist.core.methods.disassoc_metric(user, cloud_id, machine_id, metric_id)
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
+                                 machine_tags):
+        raise UnauthorizedError()
+    mist.core.methods.disassoc_metric(auth_context.owner, cloud_id, machine_id,
+                                      metric_id)
     return {}
 
 
 @view_config(route_name='api_v1_metric', request_method='PUT', renderer='json')
+@view_config(route_name='metric', request_method='PUT', renderer='json')
 def update_metric(request):
     """
     Update a metric configuration
@@ -1491,17 +2703,34 @@ def update_metric(request):
         unit'
       type: string
     """
-    user = user_from_request(request)
     metric_id = request.matchdict['metric']
     params = params_from_request(request)
     name = params.get('name')
     unit = params.get('unit')
-    mist.core.methods.update_metric(user, metric_id, name=name, unit=unit)
     cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
+    auth_context = auth_context_from_request(request)
     if cloud_id and machine_id:
+        if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+            raise UnauthorizedError()
+        machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                          cloud_id, machine_id)
+        try:
+            machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+            machine_uuid = machine.id
+        except me.DoesNotExist:
+            machine_uuid = ""
+        if not auth_context.has_perm("machine", "edit_custom_metrics",
+                                     machine_uuid, machine_tags):
+            raise UnauthorizedError()
         # optionally also associate metric with some machine
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(auth_context.owner, cloud_id,
+                                       machine_id, metric_id)
+    else:
+        if not auth_context.is_owner():
+            raise UnauthorizedError()
+        mist.core.methods.update_metric(auth_context.owner, metric_id,
+                                        name=name, unit=unit)
     return {}
 
 
@@ -1522,10 +2751,11 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-
-    user = user_from_uuid(uuid)
-    cloud_id, machine_id = user.resolve_uuid(uuid)
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = Machine.objects.get(id=uuid)
+    cloud = machine.cloud
+    user = cloud.owner
+    # cloud = machine.get_cloud()
+    # user = cloud.get_owner()
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
     # Making sure we get triggered by mist.monitor.
@@ -1535,7 +2765,8 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(user, machine.cloud.id,
+                                       machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
         metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
@@ -1550,6 +2781,7 @@ def new_metrics(request):
 
 
 @view_config(route_name='api_v1_deploy_plugin', request_method='POST', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
 def deploy_plugin(request):
     """
     Deploy a plugin on a machine.
@@ -1588,39 +2820,57 @@ def deploy_plugin(request):
       default: gauge
       type: string
     """
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds[cloud_id].machines[machine_id]
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm('machine', 'edit_custom_metrics',
+                                 machine_uuid, machine_tags):
+        raise UnauthorizedError()
+    try:
+        Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except DoesNotExist:
+        raise NotFoundError('Cloud id %s does not exist' % cloud_id)
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
         ret = mist.io.methods.deploy_python_plugin(
-            user, cloud_id, machine_id, plugin_id,
+            auth_context.owner, cloud_id, machine_id, plugin_id,
             value_type=params.get('value_type', 'gauge'),
             read_function=params.get('read_function'),
             host=host,
         )
         metric_id = ret['metric_id']
         mist.core.methods.update_metric(
-            user,
+            auth_context.owner,
             metric_id=metric_id,
             name=params.get('name'),
             unit=params.get('unit'),
         )
-        mist.core.methods.assoc_metric(user, cloud_id, machine_id, metric_id)
+        mist.core.methods.assoc_metric(auth_context.owner, cloud_id,
+                                       machine_id, metric_id)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
 @view_config(route_name='api_v1_deploy_plugin', request_method='DELETE', renderer='json')
+@view_config(route_name='deploy_plugin', request_method='DELETE', renderer='json')
 def undeploy_plugin(request):
     """
     Undeploy a plugin on a machine.
@@ -1648,28 +2898,43 @@ def undeploy_plugin(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     plugin_id = request.matchdict['plugin']
     params = params_from_request(request)
     plugin_type = params.get('plugin_type')
     host = params.get('host')
-    machine = user.clouds[cloud_id].machines[machine_id]
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+
+    if not auth_context.has_perm("machine", "edit_custom_metrics",
+                                 machine_uuid, machine_tags):
+        raise UnauthorizedError()
+    # machine = user.clouds_dict[cloud_id].machines_dict[machine_id]
     if not host:
         host = machine.dns_name
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
-        ret = mist.io.methods.undeploy_python_plugin(user, cloud_id,
-                                                     machine_id, plugin_id,
-                                                     host)
+        ret = mist.io.methods.undeploy_python_plugin(auth_context.owner,
+                                                     cloud_id, machine_id,
+                                                     plugin_id, host)
         return ret
     else:
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
 @view_config(route_name='api_v1_rules', request_method='POST', renderer='json')
+@view_config(route_name='rules', request_method='POST', renderer='json')
 def update_rule(request):
     """
     Create or update a rule.
@@ -1700,7 +2965,6 @@ def update_rule(request):
       description: Rule id
       type: string
     """
-    user = user_from_request(request)
     params = params_from_request(request)
     operator = params.get('operator')
     value = params.get('value')
@@ -1708,6 +2972,22 @@ def update_rule(request):
     command = params.get('command')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
+    cloud_id = params.get('cloudId')  # why CamelCase?
+    machine_id = params.get('machineId')
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
+                                 machine_tags):
+        raise UnauthorizedError()
     if reminder_offset is not None:
         try:
             # sanitize reminder offset (cast to int) and enforce that it's a
@@ -1720,8 +3000,6 @@ def update_rule(request):
             raise BadRequestError("Invalid value for reminder_offset: %r" %
                                   reminder_offset)
     # cloud/machine id's are only sent when creating rule for the first time
-    cloud_id = params.get('cloudId')  # why CamelCase?
-    machine_id = params.get('machineId')
     # rule_id is only sent when updating existing rule
     rule_id = params.get('id')
     metric = params.get('metric')
@@ -1742,7 +3020,7 @@ def update_rule(request):
             reminder_offset = 0
         if not action:
             action = 'alert'
-        rule_id = mist.core.methods.add_rule(user,
+        rule_id = mist.core.methods.add_rule(auth_context.owner,
                                              cloud_id=cloud_id,
                                              machine_id=machine_id,
                                              metric_id=metric,
@@ -1753,7 +3031,7 @@ def update_rule(request):
                                              aggregate=aggregate,
                                              reminder_offset=reminder_offset)
     else:
-        mist.core.methods.update_rule(user,
+        mist.core.methods.update_rule(auth_context.owner,
                                       rule_id=rule_id,
                                       metric_id=metric,
                                       operator=operator,
@@ -1764,13 +3042,14 @@ def update_rule(request):
                                       reminder_offset=reminder_offset)
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
-              user.rules.keys())
-    ret_dict = user.rules[rule_id].as_dict()
+              auth_context.owner.rules.keys())
+    ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
     return ret_dict
 
 
 @view_config(route_name='api_v1_rule', request_method='DELETE')
+@view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
     """
     Delete rule
@@ -1817,10 +3096,9 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-
-    user = user_from_uuid(machine_uuid)
-    cloud_id, machine_id = user.resolve_uuid(machine_uuid)
-    machine = user.clouds[cloud_id].machines[machine_id]
+    machine = Machine.objects.get(id=machine_uuid)
+    cloud = machine.cloud
+    user = cloud.owner
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -1830,8 +3108,8 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, cloud_id, machine_id, rule_id,
-                                     value, triggered, timestamp,
+    mist.core.methods.rule_triggered(user, machine.cloud.id, machine.machine_id,
+                                     rule_id, value, triggered, timestamp,
                                      notification_level,
                                      incident_id=incident_id)
     return OK
@@ -1859,7 +3137,7 @@ def su(request):
     if not email:
         raise RequiredParameterMissingError('email')
     user = user_from_email(email)
-    reissue_cookie_session(request, real_email, su=user.get_id())
+    reissue_cookie_session(request, real_email, su=user.id)
 
     # alert admins
     subject = "Some admin used su"
@@ -1870,6 +3148,7 @@ def su(request):
 
 
 @view_config(route_name='api_v1_image', request_method='POST', renderer='json')
+@view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """
     Star/unstar an image
@@ -1885,165 +3164,15 @@ def star_image(request):
       required: true
       type: string
     """
+    auth_context = auth_context_from_request(request)
+    cloud_id = request.matchdict['cloud']
+    # FIXME: no check that cloud & image actually belong to the user
     response = mist.io.views.star_image(request)
-
-    user = user_from_request(request)
-    cloud_id = request.matchdict['cloud']
-    key = "%s/clouds/%s/images" % (user.email, cloud_id)
-    clear_cache(key)
-
-    return response
-
-
-@view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
-def list_machine_tags(request):
-    """
-    List tags of a machine
-    List tags for specified resource_type
-    ---
-    cloud:
-      in: path
-      required: true
-      type: string
-    machine:
-      in: path
-      required: true
-      type: string
-    """
-    user = user_from_request(request)
-    cloud_id = request.matchdict['cloud']
-    machine_id = request.matchdict['machine']
-    kwargs = {}
-    kwargs['cloud_id'] = cloud_id
-    kwargs['machine_id'] = machine_id
-    tags = mist.core.methods.list_tags(user, resource_type='machine', **kwargs)
-    return tags
-
-
-@view_config(route_name='api_v1_machine_tags', request_method='POST', renderer='json')
-def set_machine_tags(request):
-    """
-    Set tags on a machine
-    Set tags for a machine, given the cloud and machine id.
-    ---
-    cloud:
-      in: path
-      required: true
-      type: string
-    machine:
-      in: path
-      required: true
-      type: string
-    tags:
-      items:
-        type: object
-      type: array
-    """
-    user = user_from_request(request)
-    cloud_id = request.matchdict['cloud']
-    machine_id = request.matchdict['machine']
-    try:
-        tags = request.json_body['tags']
-    except:
-        raise BadRequestError('tags should be list of tags')
-    if type(tags) != list:
-        raise BadRequestError('tags should be list of tags')
-
-    kwargs = {}
-    kwargs['cloud_id'] = cloud_id
-    kwargs['machine_id'] = machine_id
-
-    tags = mist.core.methods.set_tags(
-        user, tags, resource_type='machine', **kwargs)
-    return tags
-
-
-@view_config(route_name='api_v1_machine_tag', request_method='PUT', renderer='json')
-def set_machine_tag(request):
-    """
-    Set a tag on the db
-    ---
-    cloud:
-      in: path
-      type: string
-    machine:
-      in: path
-      type: string
-    tag:
-      in: path
-      type: string
-    value:
-      type: string
-    """
-    user = user_from_request(request)
-    cloud_id = request.matchdict['cloud']
-    machine_id = request.matchdict['machine']
-    tag = request.matchdict['tag']
-    try:
-        tag_value = request.json_body['value']
-    except:
-        raise BadRequestError('no value provided')
-
-    if type(tag_value) not in [str, unicode]:
-        raise BadRequestError('value should be a string')
-
-    kwargs = {}
-    kwargs['cloud_id'] = cloud_id
-    kwargs['machine_id'] = machine_id
-
-    response = mist.core.methods.set_tag(
-        user, tag, tag_value, resource_type='machine', **kwargs)
-
-    return response
-
-
-@view_config(route_name='api_v1_machine_tag', request_method='DELETE', renderer='json')
-def delete_machine_tag(request):
-    """
-    Delete a tag
-    Delete tag in the db for specified resource_type
-    ---
-    tag:
-      in: path
-      required: true
-      type: string
-    cloud:
-      in: path
-      required: true
-      type: string
-    machine:
-      in: path
-      required: true
-      type: string
-    """
-    user = user_from_request(request)
-    cloud_id = request.matchdict['cloud']
-    machine_id = request.matchdict['machine']
-    tag = request.matchdict['tag']
-    kwargs = {}
-    kwargs['cloud_id'] = cloud_id
-    kwargs['machine_id'] = machine_id
-
-    try:
-        response = mist.core.methods.delete_tag(
-            user, tag, resource_type='machine', **kwargs)
-    except:
-        response = True
-        pass
-
-    if config.SAVE_TAGS_ON_PROVIDER:
-        # delete from provider
-        try:
-            mist.io.views.delete_machine_tag(request)
-        except:
-            pass
-    key = "%s/clouds/%s/machines" % (user.email, cloud_id)
-    clear_cache(key)
-
     return response
 
 
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
+#@view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
     """
     List machines on cloud
@@ -2054,32 +3183,28 @@ def list_machines(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict['cloud']
-    machines = mist.io.methods.list_machines(user, cloud_id)
-    if user.clouds[cloud_id].machine_count != len(machines):
+    machines = mist.core.methods.filter_list_machines(auth_context, cloud_id)
+    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    # if user.clouds_dict[cloud_id].machine_count != len(machines):
+    if cloud.machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
-            update_machine_count.delay(user.email, cloud_id, len(machines))
+            update_machine_count.delay(auth_context.owner.id, cloud_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
-                      (user.email, e))
+                      (auth_context.owner.id, e))
 
     for machine in machines:
-        kwargs = {}
-        kwargs['cloud_id'] = cloud_id
-        kwargs['machine_id'] = machine.get('id')
-        mistio_tags = mist.core.methods.list_tags(
-            user, resource_type='machine', **kwargs)
-        mistio_tags = [json.dumps(tag) for tag in mistio_tags]
-        for tag in mistio_tags:
-            machine['tags'].append(tag)
-        # FIXME: improve
-
+        machine['tags'] = mist.core.methods.get_machine_tags(
+            auth_context.owner, cloud_id, machine["id"]
+        )
     return machines
 
 
 @view_config(route_name='api_v1_machines', request_method='POST', renderer='json')
+#@view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
     """
     Create a machine on cloud
@@ -2184,6 +3309,7 @@ def create_machine(request):
 
 
 @view_config(route_name='api_v1_machine_rdp', request_method='GET', renderer='json')
+@view_config(route_name='machine_rdp', request_method='GET', renderer='json')
 def machine_rdp(request):
     """
     Rdp file for windows machines
@@ -2210,22 +3336,23 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-@view_config(route_name='api_v1_scripts', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_scripts', request_method='GET',
+             renderer='json')
+#@view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
     ---
     """
-    user = user_from_request(request)
-    scripts = []
-    for script in user.get_scripts():
-        sdict = script.as_dict()
-        sdict.pop('deleted')
-        scripts.append(sdict)
-    return scripts
+    auth_context = auth_context_from_request(request)
+    scripts_list = mist.core.methods.filter_list_scripts(auth_context)
+    return [script.as_dict() for script in scripts_list
+            if not script['deleted']]
 
 
-@view_config(route_name='api_v1_scripts', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_scripts', request_method='POST',
+             renderer='json')
+#@view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
     Add script to user scripts
@@ -2246,17 +3373,26 @@ def add_script(request):
     description:
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
+    script_tags = auth_context.get_tags("script", "add")
+    if script_tags is None:
+        raise UnauthorizedError()
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
                 'description'):
         kwargs[key] = params.get(key)
-    script_id = mist.core.methods.add_script(user, **kwargs)
-    return user.get_script(script_id).as_dict()
+    script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
+    if script_tags:
+        mist.core.methods.set_script_tags(auth_context.owner, script_tags, script_id)
+
+    script = Script.objects.get(owner=auth_context.owner, id=script_id)
+
+    return script.as_dict()
 
 
 @view_config(route_name='api_v1_script', request_method='GET', renderer='json')
+#@view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """
     Show script details and job history
@@ -2266,18 +3402,33 @@ def show_script(request):
       required: true
       in: path
     """
-    user = user_from_request(request)
     script_id = request.matchdict['script_id']
-    script = user.get_script(script_id)
+    auth_context = auth_context_from_request(request)
+
+    if not script_id:
+        raise RequiredParameterMissingError('No script id provided')
+
+    try:
+        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script id not found')
+
+    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
+                                                             script)
+
+    if not auth_context.has_perm('script', 'read', script_id, script_tags):
+        raise UnauthorizedError()
+
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
-        'job', user.email, script_id=script_id
+        'job', auth_context.owner.email, script_id=script_id
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
 
 
 @view_config(route_name='api_v1_script', request_method='DELETE', renderer='json')
+#@view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
     """
     Delete script
@@ -2287,42 +3438,29 @@ def delete_script(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
     script_id = request.matchdict['script_id']
-    mist.core.methods.delete_script(user, script_id)
-    return {}
+    auth_context = auth_context_from_request(request)
 
+    if not script_id:
+        raise RequiredParameterMissingError('No script id provided')
 
-@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
-def edit_script(request):
-    """
-    Edit script (rename only as for now)
-    ---
-    script_id:
-      in: path
-      required: true
-      type: string
-    new_name:
-      type: string
-      required: true
-    new_description:
-      type: string
-    """
-    script_id = request.matchdict['script_id']
-    new_name = params_from_request(request).get('new_name')
-    new_description = params_from_request(request).get('new_description')
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
+    try:
+        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script id not found')
 
-    user = user_from_request(request)
-    mist.core.methods.edit_script(user, script_id, new_name, new_description)
-    ret = {'new_name': new_name}
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        ret['new_description'] = new_description
-    return ret
+    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
+                                                             script)
+
+    if not auth_context.has_perm('script', 'remove', script_id, script_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.delete_script(auth_context.owner, script_id)
+    return OK
 
 
 @view_config(route_name='api_v1_scripts', request_method='DELETE', renderer='json')
+#@view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
     """
     Delete multiple scripts.
@@ -2339,7 +3477,7 @@ def delete_scripts(request):
         type: string
         name: script_id
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     script_ids = params.get('script_ids', [])
     if type(script_ids) != list or len(script_ids) == 0:
@@ -2355,19 +3493,71 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            mist.core.methods.delete_script(user, script_id)
-        except NotFoundError:
+            script = Script.objects.get(owner=auth_context.owner, id=script_id)
+        except DoesNotExist:
             report[script_id] = 'not_found'
         else:
-            report[script_id] = 'deleted'
+            script_tags = mist.core.methods.get_script_tags_no_query(
+                auth_context.owner,
+                script)
+            if not auth_context.has_perm('script', 'remove', script_id,
+                                         script_tags):
+                report[script_id] = 'unauthorized'
+            else:
+                mist.core.methods.delete_script(auth_context.owner, script_id)
+                report[script_id] = 'deleted'
+
     # if no script id was valid raise exception
     if len(filter(lambda script_id: report[script_id] == 'not_found',
                   report)) == len(script_ids):
         raise NotFoundError('No valid script id provided')
+    # if user was not authorized for any script raise exception
+    if len(filter(lambda script_id: report[script_id] == 'unauthorized',
+                  report)) == len(script_ids):
+        raise UnauthorizedError("You don't have authorization for any of these"
+                                " scripts")
     return report
 
 
+@view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
+#@view_config(route_name='script', request_method='PUT', renderer='json')
+def edit_script(request):
+    """
+    Edit script (rename only as for now)
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    new_name:
+      type: string
+      required: true
+    new_description:
+      type: string
+    """
+    script_id = request.matchdict['script_id']
+    params = params_from_request(request)
+    new_name = params.get('new_name')
+    new_description = params.get('new_description')
+    if not new_name:
+        raise RequiredParameterMissingError("new_name")
+
+    auth_context = auth_context_from_request(request)
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                    script_id)
+    if not auth_context.has_perm('script', 'edit', script_id, script_tags):
+        raise UnauthorizedError()
+
+    mist.core.methods.edit_script(auth_context.owner, script_id, new_name,
+                                  new_description)
+    ret = {'new_name': new_name}
+    if isinstance(new_description, basestring):
+        ret['new_description'] = new_description
+    return ret
+
+
 @view_config(route_name='api_v1_script', request_method='POST', renderer='json')
+#@view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """
     Start a script job to run the script
@@ -2385,28 +3575,45 @@ def run_script(request):
     params:
       type: string
     """
-    user = user_from_request(request)
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
+    cloud_id = params['cloud_id']
+    machine_id = params['machine_id']
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
+    auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise PolicyUnauthorizedError("To read cloud")
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "run_script", machine_uuid,
+                                 machine_tags):
+        raise PolicyUnauthorizedError("To run script action")
+    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
+                                                    script_id)
+    if not auth_context.has_perm('script', 'run', script_id, script_tags):
+        raise PolicyUnauthorizedError("To run script")
     job_id = mist.core.methods.run_script(
-        user, script_id,
-        params['cloud_id'], params['machine_id'], params.get('params', '')
+        auth_context.owner, script_id,
+        cloud_id, machine_id, params.get('params', '')
     )
     return {'job_id': job_id}
 
 
 @view_config(route_name='api_v1_cronjobs', request_method='POST',
              renderer='json')
+#@view_config(route_name='cronjobs', request_method='POST', renderer='json')
 def add_cronjob_entry(request):
     """
     Add an entry to user cronjobs
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
@@ -2441,50 +3648,49 @@ def add_cronjob_entry(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    ptask = mist.core.methods.add_cronjob_entry(user, params)
+    ptask = mist.core.methods.add_cronjob_entry(auth_context.owner, params)
     return ptask
 
 
 @view_config(route_name='api_v1_cronjobs', request_method='GET',
              renderer='json')
+#@view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_cronjobs_entries(request):
     """
     List user cronjobs entries, order by _id
     ---
-    user:
-      required: true
-      type: string
     """
 
-    user = user_from_request(request)
-    users_ptasks_sorted = UserPeriodicTask.objects(user=user.email).order_by('-_id')
+    auth_context = auth_context_from_request(request)
+    users_ptasks_sorted = UserPeriodicTask.objects(owner=auth_context.owner).\
+        order_by('-_id')
     return [ptask for ptask in users_ptasks_sorted]
 
 
 @view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
+#@view_config(route_name='cronjob', request_method='GET', renderer='json')
 def show_cronjob_entry(request):
     """
     Show a cronjob details of a user
     ---
-    user:
-      required: true
-      type: string
     cronjob_id:
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
     try:
-        return UserPeriodicTask.objects.get(id=cronjob_id, user=user.email)
+        return UserPeriodicTask.objects.get(id=cronjob_id,
+                                            owner=auth_context.owner)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound
 
 
 @view_config(route_name='api_v1_cronjob', request_method='DELETE',
              renderer='json')
+#@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
 def delete_cronjob(request):
     """Delete a cronjob entry of a user
     ---
@@ -2495,13 +3701,13 @@ def delete_cronjob(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
     try:
         ptask = UserPeriodicTask.objects.get(id=cronjob_id)
-        if ptask.user != user.email:
+        if ptask.owner != auth_context.owner:
             raise PeriodicTaskAuthorizationFailure
         ptask.delete()
     except UserPeriodicTask.DoesNotExist:
@@ -2510,12 +3716,10 @@ def delete_cronjob(request):
 
 
 @view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
+#@view_config(route_name='cronjob', request_method='PUT', renderer='json')
 def edit_cronjob_entry(request):
     """Edit a cronjob entry
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
@@ -2552,14 +3756,16 @@ def edit_cronjob_entry(request):
       type: string
     """
 
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
-    ptask = mist.core.methods.edit_cronjob_entry(user, cronjob_id, params)
+    ptask = mist.core.methods.edit_cronjob_entry(auth_context.owner,
+                                                 cronjob_id, params)
     return ptask
 
 
 @view_config(route_name='api_v1_job', request_method='GET', renderer='json')
+#@view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """
     Show job status
@@ -2589,11 +3795,13 @@ def close_story(request):
 
 
 @view_config(route_name='api_v1_logs', request_method='GET', renderer='json')
+#@view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """
     Get latest logs
     ---
     """
+    raise NotImplementedError()  # FIXME
     user = user_from_request(request)
     params = params_from_request(request)
     kwargs = {}
@@ -2664,10 +3872,12 @@ def open_id_login(request):
             session = session_from_request(request)
             user = user_from_field('open_id_url', open_id_url)
 
-            if session.get_user() and user.get_id() != session.get_user().get_id():
+            if session.get_user() \
+                    and user.get_id() != session.get_user().get_id():
                 log.error("Logged in user %s is different than the user with "
                           "open id url %s(%s). Aborting!"
-                          % (session.get_user().email, user.open_id_url, user.email))
+                          % (session.get_user().email, user.open_id_url,
+                             user.email))
                 raise BadRequestError('You are logged in with email %s but '
                                       'the open id belongs to another account.'
                                       'Please logout and retry!'
@@ -2690,7 +3900,8 @@ def open_id_login(request):
             immediate=False
         )
         try:
-            post_response_for_redirection = open_id_handler.normalize_and_discover()
+            post_response_for_redirection = \
+                open_id_handler.normalize_and_discover()
             if post_response_for_redirection is None:
                 raise InternalServerError('Open id provider did not respond')
             # if execution reaches this point then the provider wants a POST
@@ -2698,8 +3909,8 @@ def open_id_login(request):
             # OpenIDAuthentication class
             return post_response_for_redirection
         except DiscoveryFailure:
-            raise InternalServerError(
-                'Could not discover open id identity server')
+            raise InternalServerError('Could not discover open id '
+                                      'identity server')
     else:
         raise ValueError("No open id url value given")
 
@@ -2745,18 +3956,23 @@ def open_id_login_success(request):
 
 @view_config(route_name='social.auth.login', request_method='GET')
 def psa_login(request):
-    initiate_social_auth_login(request)
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
+    initiate_social_auth_request(request)
     return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 def complete(request):
-    initiate_social_auth_login(request)
+    try:
+        user_from_request(request)
+        raise RedirectError('/')
+    except UserUnauthorizedError:
+        pass
+    initiate_social_auth_request(request)
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
@@ -2777,7 +3993,7 @@ def list_tokens(request):
     ---
     """
     user = user_from_request(request)
-    api_tokens = ApiToken.objects(user_id=user.get_id(), revoked=False)
+    api_tokens = ApiToken.objects(user_id=user.id, revoked=False)
     tokens_list = []
     for token in api_tokens:
         if token.is_valid():
@@ -2861,7 +4077,8 @@ def create_token(request):
         except UserNotFoundError:
             raise UserUnauthorizedError(email)
 
-    if requesting_user.status != 'confirmed' or concerned_user.status != 'confirmed':
+    if requesting_user.status != 'confirmed' \
+            or concerned_user.status != 'confirmed':
         raise UserUnauthorizedError()
 
     if requesting_user.password is None or requesting_user.password == '':
@@ -2892,11 +4109,6 @@ def create_token(request):
     new_api_token.user_agent = request.user_agent
     new_api_token.save()
 
-    # this is done to ensure that after the function is finished the event
-    # will be logged correctly
-    # if not session.get_user():
-    #     request.environ['session'] = new_api_token
-
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
     token_view['token'] = new_api_token.token
@@ -2919,7 +4131,7 @@ def list_sessions(request):
     """
     user = user_from_request(request)
     session = request.environ['session']
-    session_tokens = SessionToken.objects(user_id=user.get_id(), revoked=False)
+    session_tokens = SessionToken.objects(user_id=user.id, revoked=False)
     sessions_list = []
     for token in session_tokens:
         if token.is_valid():
@@ -2972,6 +4184,463 @@ def revoke_session(request):
     return OK
 
 
+@view_config(route_name='tags', request_method='GET', renderer='json')
+def list_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    resource_type = params.get("resource_type")
+    if resource_type:
+        resource_type = resource_type.split(",")
+    key = params.get("key")
+    value = params.get("value")
+    resources = params.get("resources")
+    return mist.core.methods.list_tags(user, key, value,
+                                       resource_type,
+                                       resources)
+
+
+@view_config(route_name='tags', request_method='DELETE', renderer='json')
+def delete_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    resource_type = params.get("resource_type", "").split(",")
+    key = params.get("key")
+    if not key:
+        raise RequiredParameterMissingError("Mass deleting needs "
+                                            "at least a key")
+    value = params.get("value")
+    resources = params.get("resources")
+    return mist.core.methods.delete_tags(user, key, value, resource_type,
+                                         resources)
+
+
+@view_config(route_name='tag', request_method=('GET','POST'), renderer='json')
+def list_tag_resources(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    key = request.matchdict["tag_key"]
+    value = params.get("value")
+    resource_type = params.get("type")
+    resource_property = params.get("property")
+    tags = mist.core.methods.list_tag_resources(user, key, value,
+                                                resource_type,
+                                                resource_property)
+
+    return tags
+
+
+# @view_config(route_name='tag', request_method='POST', renderer='json')
+# def list_tag_resources(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     key = request.matchdict["tag_key"]
+#     value = params.get("value")
+#     tags = mist.core.methods.list_tag_resources(user, key, value)
+
+#     return tags
+
+
+@view_config(route_name='tag', request_method='DELETE', renderer='json')
+def untag_resources(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    key = request.matchdict("tag_key")
+    value = params.get("value")
+    resources = params.get("resources")
+    # if not key or not resource_type:
+    if not key or not resources:
+        raise RequiredParameterMissingError("key and resource_type are "
+                                            "required fields")
+    if not resources:
+        raise RequiredParameterMissingError("resources")
+    normalized_resources = []
+    for resource in resources:
+        resource_type, args = transform_resource_properties(resource)
+        args.insert(0, resource_type)
+        normalized_resources.append(args)
+    return mist.core.methods.untag_resources(user, key, value,
+                                             normalized_resources)
+
+
+@view_config(route_name='tag', request_method='POST', renderer='json')
+def tag_resources(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    key = request.matchdict["tag_key"]
+    value = params.get("value")
+    resources = params.get("resources")
+    if not resources:
+        raise RequiredParameterMissingError("resources")
+    normalized_resources = []
+    for resource in resources:
+        resource_type, kwargs = transform_resource_properties(resource)
+        if resource_type:
+            kwargs["resource_type"] = resource_type
+            normalized_resources.append(kwargs)
+        else:
+            raise RequiredParameterMissingError("Parameters don't match any \
+                                             resource type")
+
+    return mist.core.methods.tag_resources(user, key, value,
+                                           normalized_resources)
+
+
+@view_config(route_name='cloud_tags', request_method='GET', renderer='json')
+def get_cloud_tags(request):
+    user = user_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    return mist.core.methods.get_cloud_tags(user, cloud_id)
+
+
+@view_config(route_name='script_tags', request_method='GET', renderer='json')
+def get_script_tags(request):
+    user = user_from_request(request)
+    script_id = request.matchdict["script_id"]
+    return mist.core.methods.get_script_tags(user, script_id)
+
+
+@view_config(route_name='template_tags', request_method='GET', renderer='json')
+def get_template_tags(request):
+    user = user_from_request(request)
+    template_id = request.matchdict["template_id"]
+    return mist.core.methods.get_template_tags(user, template_id)
+
+
+@view_config(route_name='stack_tags', request_method='GET', renderer='json')
+def get_stack_tags(request):
+    user = user_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    return mist.core.methods.get_stack_tags(user, stack_id)
+
+
+@view_config(route_name='keypair_tags', request_method='GET', renderer='json')
+def get_keypair_tags(request):
+    user = user_from_request(request)
+    keypair_id = request.matchdict["keypair_id"]
+    return mist.core.methods.get_keypair_tags(user, keypair_id)
+
+
+@view_config(route_name='network_tags', request_method='GET', renderer='json')
+def get_network_tags(request):
+    user = user_from_request(request)
+    network_id = request.matchdict["network_id"]
+    cloud_id = request.params.get("cloud_id")
+    return mist.core.methods.get_network_tags(user, cloud_id, network_id)
+
+
+@view_config(route_name='image_tags', request_method='GET', renderer='json')
+def get_image_tags(request):
+    user = user_from_request(request)
+    image_id = request.matchdict["image_id"]
+    cloud_id = request.params.get("cloud_id")
+    return mist.core.methods.get_image_tags(user, cloud_id, image_id)
+
+
+@view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
+#@view_config(route_name='machine_tags', request_method='GET', renderer='json')
+def get_machine_tags(request):
+    """
+    List tags of a machine
+    List tags for specified resource_type
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
+    user = user_from_request(request)
+    machine_id = request.matchdict["machine_id"]
+    cloud_id = request.params.get("cloud_id")
+    return mist.core.methods.get_machine_tags(user, cloud_id, machine_id)
+
+
+@view_config(route_name='script_tags', request_method='POST', renderer='json')
+def set_script_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    script_id = request.matchdict["script_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_script_tags(user, tags,
+                                             script_id)
+
+
+@view_config(route_name='cloud_tags', request_method='POST', renderer='json')
+def set_cloud_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_cloud_tags(user, tags,
+                                            cloud_id)
+
+
+@view_config(route_name='template_tags', request_method='POST', renderer='json')
+def set_template_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    template_id = request.matchdict["template_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_template_tags(user, tags,
+                                               template_id)
+
+
+@view_config(route_name='image_tags', request_method='POST', renderer='json')
+def set_image_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    image_id = request.matchdict["image_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_image_tags(user, tags, cloud_id,
+                                            image_id)
+
+
+@view_config(route_name='location_tags', request_method='POST', renderer='json')
+def set_location_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    location_id = request.matchdict["location_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_location_tags(user, tags,
+                                               cloud_id, location_id)
+
+
+@view_config(route_name='network_tags', request_method='POST', renderer='json')
+def set_network_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    network_id = request.matchdict["network_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_network_tags(user, tags,
+                                              cloud_id, network_id)
+
+
+@view_config(route_name='keypair_tags', request_method='POST', renderer='json')
+def set_keypair_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    key_id = request.matchdict["key_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_keypair_tags(user, tags, key_id)
+
+
+@view_config(route_name='stack_tags', request_method='POST', renderer='json')
+def set_stack_tags(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_stack_tags(user, tags, stack_id)
+
+
+@view_config(route_name='api_v1_machine_tags', request_method='POST',
+             renderer='json')
+#@view_config(route_name='machine_tags', request_method='POST', renderer='json')
+def set_machine_tags(request):
+    """
+    Set tags on a machine
+    Set tags for a machine, given the cloud and machine id.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    tags:
+      items:
+        type: object
+      type: array
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    machine_id = request.matchdict["machine_id"]
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
+                                 machine_tags):
+        raise UnauthorizedError()
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+    return mist.core.methods.set_machine_tags(auth_context.owner, tags,
+                                              cloud_id, machine_id)
+
+
+@view_config(route_name='script_tag', request_method='DELETE', renderer='json')
+def delete_script_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    script_id = request.matchdict["script_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_script_tag(user, tag_key, tag_value,
+                                               script_id)
+
+
+@view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
+def delete_cloud_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_cloud_tag(user, tag_key, tag_value,
+                                              cloud_id)
+
+
+@view_config(route_name='template_tag', request_method='DELETE',
+             renderer='json')
+def delete_template_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    template_id = request.matchdict["template_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_template_tag(user, tag_key, tag_value,
+                                                 template_id)
+
+
+@view_config(route_name='image_tag', request_method='DELETE', renderer='json')
+def delete_image_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    image_id = request.matchdict["image_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_image_tag(user, tag_key, tag_value,
+                                              cloud_id, image_id)
+
+
+# @view_config(route_name='location_tag', request_method='DELETE',
+#              renderer='json')
+# def delete_location_tag(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     location_id = request.matchdict["location_id"]
+#     tag_key = request.matchdict["tag_key"]
+#     tag_value = params.get("value")
+#     return mist.core.methods.delete_location_tag(user, tag_key, tag_value,
+#                                                   cloud_id,
+#                                                  location_id)
+
+
+@view_config(route_name='network_tag', request_method='DELETE', renderer='json')
+def delete_network_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    network_id = request.matchdict["network_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_network_tag(user, tag_key, tag_value,
+                                                cloud_id, network_id)
+
+
+@view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
+def delete_keypair_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    key_id = request.matchdict["key_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_keypair_tag(user, tag_key, tag_value,
+                                                key_id)
+
+
+@view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
+def delete_stack_tag(request):
+    user = user_from_request(request)
+    params = params_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    return mist.core.methods.delete_stack_tag(user, tag_key, tag_value,
+                                              stack_id)
+
+
+@view_config(route_name='api_v1_machine_tag', request_method='DELETE',
+             renderer='json')
+#@view_config(route_name='machine_tag', request_method='DELETE',
+#             renderer='json')
+def delete_machine_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type
+    ---
+    tag:
+      in: path
+      required: true
+      type: string
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    machine_id = request.matchdict["machine_id"]
+    tag_key = request.matchdict["tag_key"]
+    tag_value = params.get("value")
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
+                                 machine_tags):
+        raise UnauthorizedError()
+    return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
+                                                tag_value, cloud_id,
+                                                machine_id)
+
+
 @view_config(route_name="swagger")
 def swagger_view(request):
     here = os.path.dirname(__file__)
@@ -2979,6 +4648,7 @@ def swagger_view(request):
     return FileResponse(spec, request=request)
 
 
-@view_config(route_name='swaggerui', request_method='GET', renderer='templates/swaggerui.pt')
+@view_config(route_name='swaggerui', request_method='GET',
+             renderer='templates/swaggerui.pt')
 def swaggerui(request):
     return {}

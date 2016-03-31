@@ -5,8 +5,9 @@ from pymongo import MongoClient
 from mist.core.carbonclient import bulkupdate
 
 from mist.core import config
+from mist.core.user.models import User
 from mist.core.helpers import user_from_email
-from mist.core.model import get_all_users
+from mist.core.user.methods import get_all_users
 
 from mist.core.swagger.models import Swagger, Operation, Parameter
 import re
@@ -20,40 +21,23 @@ def dbinit():
     clouds = config.CLOUDS
     keypairs = config.KEYPAIRS
     uri = config.MONITOR_URI
-    with MongoClient(config.MONGO_URI) as conn:
-        username = raw_input("email: ")
-        password = sha256(raw_input("password: ")).hexdigest()
-        users = conn.mist.users
-        users.remove({'email' : username})
-        user = {'email': username,
-                'password': password,
-                'status': 'confirmed',
-                'clouds': clouds,
-                'keypairs': keypairs,
-                'role': 'Admin'}
-        users.save(user)
-
-    ## monitors = conn.mist.monitors
-    ## monitors.remove({'uri' : uri})
-    ## monitor = {'uri': uri, 'status': 'invalid', 'users': 0 }
-    ## # Mist.monitor must be up and running for this to work
-    ## resp = requests.get(uri + "/machines")
-    ## if resp.status_code == 200:
-        ## monitor['status'] = 'active'
-        ## monitor['users'] = len(resp.json())
-##
-    ## if monitors.save(monitor):
-        ## print "Added " + uri + " as a monitoring server"
+    email = raw_input("email: ")
+    password = raw_input("password: ")
+    user = User(email=email)
+    user.set_password(password)
+    user.role = 'Admin'
+    user.status = 'confirmed'
+    user.save()
 
 
 def dbchange():
     """Change password in mongodb"""
-    username = raw_input("Username: ")
-    password = sha256(raw_input("New Password: ")).hexdigest()
-    user = user_from_email(username)
-    with user.lock_n_load():
-        user.password = password
-        user.save()
+    email = raw_input("Username: ")
+    password = raw_input("New Password: ")
+    user = User(email=email)
+    user.set_password(password)
+    user.status = 'confirmed'
+    user.save()
 
 
 def update_metrics():

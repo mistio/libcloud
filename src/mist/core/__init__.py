@@ -6,16 +6,9 @@ from pyramid.renderers import JSON
 
 from mist.io import main as iomain
 from mist.core.cache import CacheMiddleware
-from mist.core.config import SESSION_OPTS, SOCIAL_AUTH_SETTINGS
+# from mist.io import add_routes as add_routes_io
+from mist.core.config import SOCIAL_AUTH_SETTINGS
 from mist.core.config import SOCIAL_AUTH_KEYS
-from mist.core.helpers import log_event, ip_from_request, params_from_request
-
-
-from mist.core.exceptions import UserUnauthorizedError
-from mist.core.exceptions import UserNotFoundError
-
-from mist.core.auth.middleware import AuthMiddleware
-from mist.core.auth.models import SessionToken
 
 
 log = logging.getLogger(__name__)
@@ -31,6 +24,8 @@ def main(global_config, **settings):
     # no effect. However in Mountain Lion works
     # import libcloud.security
     # libcloud.security.VERIFY_SSL_CERT = False
+
+    import mist.core.auth.middleware
 
     config = Configurator(settings=settings)
 
@@ -83,31 +78,32 @@ def main(global_config, **settings):
     config.add_route('tokens', '/tokens')
     config.add_route('api_v1_sessions', '/api/v1/sessions')
     config.add_route('sessions', '/sessions')
-    config.add_route('api_v1_update_monitoring', '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
-    config.add_route('update_monitoring', '/clouds/{cloud}/machines/{machine}/monitoring')
-    config.add_route('api_v1_stats', '/api/v1/clouds/{cloud}/machines/{machine}/stats')
+    config.add_route('api_v1_update_monitoring',
+                     '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('update_monitoring',
+                     '/clouds/{cloud}/machines/{machine}/monitoring')
+    config.add_route('api_v1_stats',
+                     '/api/v1/clouds/{cloud}/machines/{machine}/stats')
     config.add_route('stats', '/clouds/{cloud}/machines/{machine}/stats')
-    config.add_route('api_v1_metrics', '/api/v1/clouds/{cloud}/machines/{machine}/metrics')
+    config.add_route('api_v1_metrics',
+                     '/api/v1/clouds/{cloud}/machines/{machine}/metrics')
     config.add_route('metrics', '/clouds/{cloud}/machines/{machine}/metrics')
     config.add_route('api_v1_metric', '/api/v1/metrics/{metric}')
     config.add_route('metric', '/metrics/{metric}')
+
     # only monitor sends here autodiscovered new metrics
     config.add_route('new_metrics', '/new_metrics')
     config.add_route('api_v1_monitoring', '/api/v1/monitoring')
     config.add_route('monitoring', '/monitoring')
-    config.add_route('api_v1_deploy_plugin', '/api/v1/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
-    config.add_route('deploy_plugin', '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('api_v1_deploy_plugin',
+                     '/api/v1/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
+    config.add_route('deploy_plugin',
+                     '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
     config.add_route('api_v1_machines', '/api/v1/clouds/{cloud}/machines')
     config.add_route('api_v1_image', '/api/v1/clouds/{cloud}/images/{image}')
     config.add_route('api_v1_machine_rdp', '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
     config.add_route('machine_rdp', '/clouds/{cloud}/machines/{machine}/rdp')
-
-    config.add_route('api_v1_machine_tags', '/api/v1/clouds/{cloud}/machines/{machine}/tags')
-    config.add_route('machine_tags', '/clouds/{cloud}/machines/{machine}/tags')
-
-    config.add_route('api_v1_machine_tag', '/api/v1/clouds/{cloud}/machines/{machine}/tags/{tag}')
-    config.add_route('machine_tag', '/clouds/{cloud}/machines/{machine}/tags/{tag}')
 
     config.add_route('api_v1_rules', '/api/v1/rules')
     config.add_route('rules', '/rules')
@@ -117,6 +113,28 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
+
+    config.add_route('org', '/org')
+    config.add_route('org_info', '/org/{org_id}')
+
+    config.add_route('teams', '/org/{org_id}/teams')
+    config.add_route('team', '/org/{org_id}/teams/{team_id}')
+
+    config.add_route('members', '/org/{org_name}/members')
+    config.add_route('member', '/org/{org_name}/members/{user_id}')
+
+    config.add_route('team_members', '/org/{org_id}/teams/{team_id}/members')
+
+    config.add_route('team_member',
+                     '/org/{org_id}/teams/{team_id}/members/{user_id}')
+
+    config.add_route('team_policy', '/org/{org_id}/teams/{team_id}/policy')
+
+    config.add_route('policy_rules',
+                     '/org/{org_id}/teams/{team_id}/policy/rules')
+
+    config.add_route('policy_rule',
+                     '/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
@@ -142,6 +160,37 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
     config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
+    config.add_route('tags', '/tags')
+    config.add_route('tag', '/tags/{tag_key}')
+
+    config.add_route('script_tags', '/scripts/{script_id}/tags')
+    config.add_route('template_tags', '/templates/{template_id}/tags')
+    config.add_route('image_tags', '/clouds/{cloud_id}/images/{image:.*}/tags')
+    config.add_route('location_tags',
+                     '/clouds/{cloud}/locations/{location_id}/tags')
+    config.add_route('network_tags',
+                     '/clouds/{cloud}/networks/{network_id}/tags')
+    config.add_route('keypair_tags', '/keys/{key_id}/tags')
+    config.add_route('stack_tags', '/stacks/{stack_id}/tags')
+    config.add_route('cloud_tags', '/clouds/{cloud_id}/tags')
+    config.add_route('api_v1_machine_tags',
+                     '/api/v1/clouds/{cloud_id}/machines/{machine_id}/tags')
+
+    config.add_route('script_tag', '/scripts/{script_id}/tag/{tag_key}')
+    config.add_route('template_tag', '/templates/{template_id}/tag/{tag_key}')
+    config.add_route('image_tag',
+                     '/clouds/{cloud_id}/images/{image:.*}/tag/{tag_key}')
+    config.add_route('location_tag',
+                     '/clouds/{cloud}/locations/{location_id}/tag/{tag_key}')
+    config.add_route('network_tag',
+                     '/clouds/{cloud}/networks/{network_id}/tag/{tag_key}')
+    config.add_route('keypair_tag', '/keys/{key_id}/tag/{tag_key}')
+    config.add_route('stack_tag', '/stacks/{stack_id}/tag/{tag_key}')
+    config.add_route('cloud_tag', '/clouds/{cloud_id}/tag/{tag_key}')
+    config.add_route(
+        'api_v1_machine_tag',
+        '/api/v2/clouds/{cloud_id}/machines/{machine_id}/tags/{tag_key}'
+    )
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
@@ -173,9 +222,9 @@ def main(global_config, **settings):
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
 
-    app = CsrfMiddleware(app)
+    app = mist.core.auth.middleware.CsrfMiddleware(app)
 
-    app = AuthMiddleware(app)
+    app = mist.core.auth.middleware.AuthMiddleware(app)
 
     return app
 
@@ -193,45 +242,3 @@ class MistMiddleware(object):
             if self.app_core.routes_mapper(req)['match'] is None:
                 target = self.app_io
         return target(environ, start_response)
-
-
-class CsrfMiddleware(object):
-    """Middleware that performs CSRF token validation."""
-
-    exempt = ('/auth', '/new_metrics', '/rule_triggered', '/stripe')
-
-    def __init__(self, app):
-        self.app = app
-
-    def __call__(self, environ, start_response):
-        request = Request(environ)
-        session = environ['session']
-        # when someone is POSTing to /auth (check_auth) then he is trying
-        # to authenticate and does not have a csrf token in the SessionToken
-        # which has been produced by default
-        if request.path not in self.exempt:
-            if isinstance(session, SessionToken):
-                if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
-                    csrf_token = request.headers.get('Csrf-Token', '').lower()
-                    if csrf_token != session.csrf_token:
-                        log.error("Bad CSRF token '%s'", csrf_token)
-                        user = session.get_user()
-                        if user is not None:
-                            email = user.email
-                        else:
-                            email = params_from_request(request).get('email',
-                                                                     '')
-                        log_event(email=email,
-                                  request_method=request.method,
-                                  request_path=request.path,
-                                  request_ip=ip_from_request(request),
-                                  user_agent=request.user_agent,
-                                  csrf_token=csrf_token,
-                                  session_csrf=session.csrf_token,
-                                  event_type='request',
-                                  action='csrf_validation',
-                                  error=True)
-                        start_response('403 Forbidden',
-                                       [('Content-Type', 'text/plain')])
-                        return ["Invalid csrf token\n"]
-        return self.app(environ, start_response)

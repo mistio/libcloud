@@ -1,15 +1,10 @@
-import json
-import random
-
 from mist.io.tests.api.conftest import *
+
+from mist.core.tests.api.helpers import *
+from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
 
-from mist.core.helpers import get_secure_rand_token, user_from_email
-
-from mist.io.tests.api.keys_test import private_key, get_random_key_id, \
-    get_keys_with_id
-from mist.core.tests.api.script_test import bash_script, get_scripts_with_name, \
-    get_random_script_name
+from mist.core.auth.models import get_secure_rand_token
 
 from mist.io.tests.api.utils import *
 
@@ -37,16 +32,13 @@ def user_with_api_token(request):
     _user = user()
     _fresh_api_token = fresh_api_token()
     print "\n>>> Adding new api token to user in the db"
-    with _user.lock_n_load():
-        _user.mist_api_token = _fresh_api_token
-        _user.save()
+    _user.mist_api_token = _fresh_api_token
+    _user.save()
 
     def fin():
         print "\n>>> Cleaning up user's token"
-        with _user.lock_n_load():
-            _user.mist_api_token = ""
-            _user.save()
-
+        _user.mist_api_token = ""
+        _user.save()
     request.addfinalizer(fin)
     return _user
 
@@ -55,10 +47,8 @@ def user_with_api_token(request):
 def user_with_short_api_token(request):
     _user_with_api_token = user_with_api_token(request)
     print "\n>>> Shortening user's api token"
-    with _user_with_api_token.lock_n_load():
-        _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[
-                                              :-1]
-        _user_with_api_token.save()
+    _user_with_api_token.mist_api_token = _user_with_api_token.mist_api_token[:-1]
+    _user_with_api_token.save()
     return _user_with_api_token
 
 
@@ -67,15 +57,13 @@ def user_with_empty_password(request):
     _user = user()
     _password1 = password1()
     print "\n>>>  Removing password from user %s" % _user.email
-    with _user.lock_n_load():
-        _user.password = ''
-        _user.save()
+    _user.password = ''
+    _user.save()
 
     def fin():
-        print "\n>>>  Readding password to user %s" % _user.email
-        with _user.lock_n_load():
-            _user.set_password(_password1)
-            _user.save()
+        print "\n>>>  Reading password to user %s" % _user.email
+        _user.set_password(_password1)
+        _user.save()
 
     request.addfinalizer(fin)
     return _user
@@ -83,13 +71,40 @@ def user_with_empty_password(request):
 
 @pytest.fixture(scope='module')
 def valid_api_token(request):
+
+    return common_valid_api_token(request, email=email(), password=password1())
+
+
+@pytest.fixture(scope='module')
+def owner_api_token(request):
+    email = owner_email()
+    password = owner_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+@pytest.fixture(scope='module')
+def member1_api_token(request):
+    email = member1_email()
+    password = member1_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+@pytest.fixture(scope='module')
+def member2_api_token(request):
+    email = member2_email()
+    password = member2_password()
+
+    return common_valid_api_token(request, email=email, password=password)
+
+
+def common_valid_api_token(request, email, password):
     _mist_core = mist_core()
-    _email = email()
-    _password = password1()
-    response = _mist_core.check_auth(email=_email, password=_password).post()
+    response = _mist_core.check_auth(email=email, password=password).post()
     assert_response_ok(response)
-    assert_is_not_none(response.json().get('token', None))
-    assert_is_not_none(response.json().get('id', None))
+    assert_is_not_none(response.json().get('token'))
+    assert_is_not_none(response.json().get('id'))
     api_token = response.json().get('token', None)
     api_token_id = response.json().get('id', None)
 

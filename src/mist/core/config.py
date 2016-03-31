@@ -41,6 +41,7 @@ def get_default_gateway_ip():
 
             return socket.inet_ntoa(struct.pack("<L", int(fields[2], 16)))
 
+
 def etcd_get(client, key, default_value, type='string'):
     try:
         key = client.read('/mist/settings/%s' % key).value
@@ -181,6 +182,18 @@ ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)
 ALLOW_LIBVIRT_LOCALHOST = settings.get('ALLOW_LIBVIRT_LOCALHOST', False)
 
+SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
+SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
+
+# necessary change for listening in localhost
+MAILER_SETTINGS = settings.get(
+    "MAILER_SETTINGS",
+    {
+        'mail.host': 'localhost',
+        'mail.port': '8025',
+    }
+)
+
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS = settings.get("EMAIL_ALERTS", "alert@mist.io")
 EMAIL_ALERTS_BCC = settings.get("EMAIL_ALERTS_BCC", "")
@@ -239,12 +252,12 @@ CELERY_SETTINGS = {
         'mist.io.tasks.Ping': {'queue': 'ping'},
     },
 }
-#SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
-#SCRIPTS_CELERY_SETTINGS.update({
+# SCRIPTS_CELERY_SETTINGS = CELERY_SETTINGS.copy()
+# SCRIPTS_CELERY_SETTINGS.update({
 #    'CELERYD_CONCURRENCY': 100,
-#})
+# })
 CELERY_SETTINGS.update(settings.get('CELERY_SETTINGS', {}))
-#SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
+# SCRIPTS_CELERY_SETTINGS.update(settings.get('SCRIPTS_CELERY_SETTINGS', {})
 
 CLOUDS = settings.get("CLOUDS", {})
 KEYPAIRS = settings.get("KEYPAIRS", {})
@@ -357,7 +370,8 @@ NO_CACHE_URLS = ['/', '/clouds', '/login', '/keys']
 
 IBM_CONSUMER_KEY = settings.get('IBM_CONSUMER_KEY')
 IBM_CONSUMER_SECRET = settings.get('IBM_CONSUMER_SECRET')
-""" This boolean can be set to False when testing the service to prevent verification of requests"""
+# This boolean can be set to False when testing the service to prevent
+# verification of requests
 VERIFY_IBM_REQUESTS = True
 IBM_MARKETPLACE_URL = "https://marketplace.ibmcloud.com/account/apps"
 
@@ -379,27 +393,73 @@ if CORE_URI.startswith('https'):
     SESSION_OPTS['session.httponly'] = True
 
 ###############################################################
-# SOCIAL AUTH LIBRARY CONSTANTS
+# SOCIAL AUTH LIBRARY SETTINGS
 ###############################################################
+
+SOCIAL_AUTH_KEYS = {
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
+        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),
+    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
+        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
+    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
+    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET'),
+    'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY':
+        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_KEY'),
+    'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET':
+        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET')
+}
+
+INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
+                                          'http://localhost:9999/')
+INTRALOT_OAUTH2_AUTHORIZATION_URL = settings.get(
+    'INTRALOT_OAUTH2_AUTHORIZATION_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/authorize")
+
+INTRALOT_OAUTH2_ACCESS_TOKEN_URL = settings.get(
+    'INTRALOT_OAUTH2_ACCESS_TOKEN_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token")
+
+INTRALOT_JWT_KEY_URL = settings.get(
+    'INTRALOT_JWT_KEY_URL',
+    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key")
+
+INTRALOT_OAUTH2_COMPLETE_PASSWORD = settings.get(
+    'INTRALOT_OAUTH2_COMPLETE_PASSWORD', 'a')
+
+INTRALOT_ORG_NAME = settings.get('INTRALOT_ORG_NAME', "intralot")
+
+INTRALOT_AUTOREMOVE_USER_FROM_TEAMS = settings.get(
+    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+
+INTRALOT_AUTOUPDATE_USERS_TEAMS = settings.get(
+    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+
+INTRALOT_OAUTH2_MAX_SESSION_DURATION = settings.get(
+    'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400)
+
 SOCIAL_AUTH_SETTINGS = {
 
     'SOCIAL_AUTH_PREFIX': 'social_auth',
-    'SOCIAL_AUTH_STORAGE': 'mist.core.social_auth.MistSocialAuthStorage',
+    'SOCIAL_AUTH_STORAGE':
+        'mist.core.auth.social.storage.MistSocialAuthStorage',
     'SOCIAL_AUTH_USER_MODEL': 'mist.core.model.User',
-    'SOCIAL_AUTH_STRATEGY': 'mist.core.social_auth.BeakerStrategy',
+    'SOCIAL_AUTH_STRATEGY': 'mist.core.auth.social.strategy.MistStrategy',
     'SOCIAL_AUTH_USER_FIELDS': ['username', 'verified_emails', 'request',
-                                'backend', 'first_name', 'last_name', 'company'
-                                , 'g_plus_url', 'github_url'],
+                                'backend', 'first_name', 'last_name', 'company',
+                                'g_plus_url', 'github_url'],
     # the LOGGEDIN_FUNCTION is only used when the user is trying to disconnect
     # to make sure that he is logged in. currently it is not used
-    'SOCIAL_AUTH_LOGGEDIN_FUNCTION': 'mist.core.social_auth.login_required',
+    'SOCIAL_AUTH_LOGGEDIN_FUNCTION':
+        'mist.core.auth.social.methods.login_required',
     'SOCIAL_AUTH_LOGIN_REDIRECT_URL': '/',
     'SOCIAL_AUTH_GITHUB_SCOPE': ['user'],
 
-    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': (
+    'SOCIAL_AUTH_AUTHENTICATION_BACKENDS': [
         'social.backends.google.GoogleOAuth2',
-        'social.backends.github.GithubOAuth2'
-    ),
+        'social.backends.github.GithubOAuth2',
+        'mist.core.auth.social.backends.intralot.IntralotOAuth2'
+    ],
+    'SOCIAL_AUTH_REVOKE_TOKENS_ON_DISCONNECT': True,
 
     'SOCIAL_AUTH_PIPELINE': (
         # Get the information we can about the user and return it in a simple
@@ -408,8 +468,9 @@ SOCIAL_AUTH_SETTINGS = {
         # sometimes this could hit a provider API.
         'social.pipeline.social_auth.social_details'
 
-        # Get the social uid from whichever service we're authing thru. The
-        # uid is the unique identifier of the given user in the provider.
+        # Get the social uid from whichever service we're authenticating
+        # through. The uid is the unique identifier of the given user in the
+        # provider.
         , 'social.pipeline.social_auth.social_uid'
 
         # Verifies that the current auth process is valid within the current
@@ -421,12 +482,12 @@ SOCIAL_AUTH_SETTINGS = {
         # and then hits an endpoint to check if the email has been
         # verified. untrusted are providers that do not enforce email
         # validation like Github.
-        , 'mist.core.social_auth.get_user_info'
+        , 'mist.core.auth.social.methods.get_user_info'
 
         # Used instead of the standard auth_allowed function because it checks
         # if there is a user with the email given in the database. If there is
         # no such user then the process is stopped.
-        , 'mist.core.social_auth.auth_allowed'
+        , 'mist.core.auth.social.methods.auth_allowed'
 
         # Create a user account if we haven't found one yet.
         , 'social.pipeline.user.create_user'
@@ -456,13 +517,17 @@ SOCIAL_AUTH_SETTINGS = {
 
         # Update the user record with any changed info from the auth service.
         # , 'social.pipeline.user.user_details'
+        , 'mist.core.auth.social.methods.user_details'
+
+        # Update the user's teams
+        , 'mist.core.auth.social.methods.fix_user_groups'
     ),
 
     'SOCIAL_AUTH_DISCONNECT_PIPELINE': (
         # Verifies that the social association can be disconnected from the
         # current user (ensure that the user login mechanism is not compromised
         #  by this disconnection).
-        'mist.core.social_auth.allowed_to_disconnect'
+        'mist.core.auth.social.methods.allowed_to_disconnect'
 
         # Collects the social associations to disconnect.
         , 'social.pipeline.disconnect.get_entries'
@@ -470,12 +535,47 @@ SOCIAL_AUTH_SETTINGS = {
         # Revoke any access_token when possible.
         , 'social.pipeline.disconnect.revoke_tokens'
 
+        # Do whatever final actions are needed
+        , 'mist.core.auth.social.methods.finalize_disconnect'
+
     )
 
 }
 
 ###############################################################
 # END OF SOCIAL AUTH LIBRARY CONSTANTS
+###############################################################
+
+###############################################################
+# INVITE MEMBER TO ORGANIZATION
+###############################################################
+ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
+
+ORG_INVITATION_EMAIL_BODY = \
+"""Hi %s,
+
+You have been invited to join the %s organization
+as a member of the %s team.
+
+To activate your account, please click on the following link:
+
+%s/confirm?key=%s
+
+Once you are done with the registration process,
+you will be able to login to your Mist.io user account
+as a member of the %s team.
+
+This request originated from the IP address %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+###############################################################
+# END OF INVITE MEMBER TO ORGANIZATION
 ###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])

@@ -59,7 +59,7 @@ Feature: Machines
     Then I expect for "home-page" page to appear within max 4 seconds
     When I visit the Machines page after the counter has loaded
     And I search for the "second" Machine
-    Then I should see the "second" machine added within 30 seconds
+    Then I should see the "second" machine added within 60 seconds
 
     When I clear the machines search bar
     And I click the button "Create Machine"
@@ -86,7 +86,7 @@ Feature: Machines
     When I click the "Launch" button inside the "Create Machine" panel
     Then I expect for "create-machine" panel to disappear within max 4 seconds
     Then I search for the "first" Machine
-    Then I should see the "first" machine added within 30 seconds
+    Then I should see the "first" machine added within 60 seconds
 
     When I clear the machines search bar
     Then I search for the "second" Machine
