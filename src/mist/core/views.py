@@ -3437,7 +3437,7 @@ def delete_script(request):
     if not auth_context.has_perm('script', 'remove', script_id, script_tags):
         raise UnauthorizedError()
 
-    mist.core.methods.delete_script(auth_context.owner, script_id)
+    script.update(set__deleted=True)
     return OK
 
 
