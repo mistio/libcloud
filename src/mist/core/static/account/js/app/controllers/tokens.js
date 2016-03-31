@@ -13,12 +13,14 @@ define('app/controllers/tokens', ['ember'],
                 name: null,
                 value: null,
                 ttl: null,
+                org: null,
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
                         value: null,
-                        ttl: null
+                        ttl: null,
+                        org: null
                     });
                 }
             }),
@@ -61,7 +63,7 @@ define('app/controllers/tokens', ['ember'],
             },
 
             removeToken: function(id) {
-                this.set('model', this.model.rejectBy("id", id))
+                this.set('model', this.model.rejectBy("id", id));
             },
 
             revokeToken: function(id) {
@@ -84,9 +86,11 @@ define('app/controllers/tokens', ['ember'],
                 if (this.formReady) {
                     var that = this;
                     this.set('savingToken', true);
-                    Mist.ajax.POST('/tokens', {
+                    Mist.ajax
+                        .POST('/tokens', {
                             'name': this.newToken.name,
                             'ttl': this.newToken.ttl,
+                            'org': this.newToken.org.id,
                             'password': this.get('passwordCurrent'),
                             'email': EMAIL,
                             'session.id': this._getCookie('session.id')
@@ -114,6 +118,11 @@ define('app/controllers/tokens', ['ember'],
                 this.set('newToken.ttl', ttl);
             },
 
+            changeOrgToBind: function(org) {
+                console.log(org);
+                this.set('newToken.org', org);
+            },
+
             _renderFields: function() {
                 Ember.run.schedule('afterRender', this, function() {
                     $('body').enhanceWithin();
@@ -130,6 +139,7 @@ define('app/controllers/tokens', ['ember'],
                     'name': data.name,
                     'token': this._formatValue(data.token),
                     'ttl': data.ttl,
+                    'org': data.org,
                     'ip_address': data.ip_address,
                     'user_agent': data.user_agent,
                     'created_at': data.created_at,
@@ -162,7 +172,7 @@ define('app/controllers/tokens', ['ember'],
                 var formDataReady = false;
 
                 var tokenName = this.get('newToken.name'),
-                tokenTTL = this.get('newToken.ttl');
+                    tokenTTL = this.get('newToken.ttl');
 
                 if (tokenTTL && tokenName) {
                     formDataReady = true;

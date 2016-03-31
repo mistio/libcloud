@@ -38,6 +38,21 @@ define('app/views/user_menu', ['ember', 'md5'],
                     $('#user-menu-popup').popup('open');
                 },
 
+                addOrganizationClicked: function() {
+                    $('#user-menu-popup').popup('close');
+                    Ember.run.later(function() {
+                        $('#organization-add-popup').popup('open');
+                    }, 300);
+                },
+
+                closeOrgClicked: function() {
+                    Mist.organizationController.close();
+                },
+
+                saveOrgClicked: function() {
+                    Mist.organizationController.add();
+                },
+
                 loginClicked: function() {
                     $('#user-menu-popup').popup('close');
                     Ember.run.later(function() {

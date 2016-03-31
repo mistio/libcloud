@@ -409,6 +409,18 @@
                             </select>
                         </div>
 
+                        <div class="form-field required {{if Mist.tokensController.newToken.org 'filled' 'empty'}}">
+                            <label for="new-token-org">Organization to bind</label>
+                            <select id="new-token-org" {{action 'changeOrgToBind' on='change' target=view}}>
+                                <option selected= {{is-equal '' Mist.tokensController.newToken.org}}>-- Select --</option>
+                                {{#each view.options_orgs key="@index" as |item|}}
+                                    <option value="{{item.id}}" selected={{is-equal item.val Mist.tokensController.newToken.org}}>
+                                        {{item.name}}
+                                    </option>
+                                {{/each}}
+                            </select>
+                        </div>
+
                         <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.tokensController.formDataReady '' 'ui-state-disabled'}}">Create Token</button>
                     </form>
                 {{/if}}
