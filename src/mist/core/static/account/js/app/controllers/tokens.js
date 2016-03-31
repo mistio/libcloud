@@ -13,14 +13,14 @@ define('app/controllers/tokens', ['ember'],
                 name: null,
                 value: null,
                 ttl: null,
-                org: '',
+                org: null,
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
                         value: null,
                         ttl: null,
-                        org: ''
+                        org: null
                     });
                 }
             }),
@@ -69,7 +69,8 @@ define('app/controllers/tokens', ['ember'],
             revokeToken: function(id) {
                 var token = this.getToken(id);
 
-                Mist.ajax.DELETE('/tokens', {
+                Mist.ajax
+                    .DELETE('/tokens', {
                         'id': id
                     })
                     .success(function() {
@@ -119,7 +120,6 @@ define('app/controllers/tokens', ['ember'],
             },
 
             changeOrgToBind: function(org) {
-                console.log(org);
                 this.set('newToken.org', org);
             },
 

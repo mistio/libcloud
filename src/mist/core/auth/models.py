@@ -139,6 +139,7 @@ class AuthToken(me.Document):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'org_id': self.org.id if self.org is not None else None,
+            'org_name': self.org
             'user_id': self.user_id,
         }
 
