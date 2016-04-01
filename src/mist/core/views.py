@@ -3098,7 +3098,10 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-    machine = Machine.objects.get(id=machine_uuid)
+    try:
+        machine = Machine.objects.get(id=machine_uuid)
+    except DoesNotExist:
+        raise NotFoundError('Machine with id %s does not exist' % machine_uuid)
     cloud = machine.cloud
     user = cloud.owner
     if not machine.hasMonitoring:
