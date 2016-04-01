@@ -752,13 +752,6 @@ def home(request):
 
 @view_config(route_name='org', request_method='POST', renderer='json')
 def create_organization(request):
-    """Create organization. The user creating it will be assigned to the
-    owners team. For now owner has only org
-    :param request:name
-    :param request:description
-    :return:
-    """
-
     """
     Create organization.
     The user creating it will be assigned to the
@@ -768,9 +761,6 @@ def create_organization(request):
       description: The new org  name (id)
       type: string
       required: true
-    description:
-      description: The new org description
-      type: string
     """
 
     auth_context = auth_context_from_request(request)
