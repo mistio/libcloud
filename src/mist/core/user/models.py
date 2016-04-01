@@ -271,7 +271,7 @@ class User(Owner):
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
     requested_demo = me.BooleanField()
-    demo_request_date = me.StringField()
+    demo_request_date = me.FloatField()
     role = me.StringField()
     status = me.StringField()
     card = me.StringField()
