@@ -396,6 +396,9 @@ if CORE_URI.startswith('https'):
 # SOCIAL AUTH LIBRARY SETTINGS
 ###############################################################
 
+USE_EXTERNAL_AUTHENTICATION = settings.get('USE_EXTERNAL_AUTHENTICATION',
+                                           'Nope')
+
 SOCIAL_AUTH_KEYS = {
     'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
         settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),

@@ -688,6 +688,12 @@ def home(request):
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
+        external_auth = config.USE_EXTERNAL_AUTHENTICATION
+        if external_auth and external_auth != 'Nope':
+            url = request.route_url(route_name='social.auth.login',
+                                    backend=external_auth)
+            raise RedirectError(url)
+
         return {
             'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
