@@ -2079,69 +2079,53 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8', 'ignore')
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-
     try:
-        user = user_from_email(email)
+        user = mist.core.user.models.User.objects.get(email=email)
+        if user.status == 'confirmed' and not request_demo:
+            raise ConflictError("User already registered and confirmed email.")
+    except me.DoesNotExist:
+        # User does not exist so we have to add him/her to the database
+        # First make sure that email is not banned
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
 
-        if request_demo:
-            subject = "Demo request"
-            body = "User %s has requested a demo\n" % user.email
-            from mist.core import tasks
-            tasks.send_email.delay(subject,
-                                   body,
-                                   config.NOTIFICATION_EMAIL['demo'])
+        user = User()
+        user.email = email
+        user.first_name = name[0]
+        user.last_name = name[1] if len(name) > 1 else ""
+        user.registration_date = time()
+        user.status = 'pending'
+        user.activation_key = get_secure_rand_token()
+        user.selected_plan = selected_plan
+        user.save()
 
-        if user.status == 'pending':
-            # if user is not confirmed yet resend the email
-            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                                      user.last_name),
-                                                     config.CORE_URI,
-                                                     user.activation_key,
-                                                     ip_from_request(request),
-                                                     config.CORE_URI)
-            if send_email(subject, body, user.email):
-                return {'user_ga_id': user.get_external_id('ga')}
-        else:
-            # if user has confirmed his registration
-            if not request_demo:
-                raise ConflictError("User already registered and confirmed "
-                                    "email.")
-            else:
-                # user is confirmed and requested a demo
-                return {'user_ga_id': user.get_external_id('ga')}
-    except UserNotFoundError:
-        pass
+        # assign promo if applicable
+        if promo_code or token:
+            mist.core.methods.assign_promo(user, promo_code, token)
 
-    # if not user, create him (if user, just resend conf email)
-    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-        raise MethodNotAllowedError("Email provider is banned.")
+    if user.status == 'pending':
+        # if user is not confirmed yet resend the email
+        subject = config.CONFIRMATION_EMAIL_SUBJECT
+        body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                  user.last_name),
+                                                 config.CORE_URI,
+                                                 user.activation_key,
+                                                 ip_from_request(request),
+                                                 config.CORE_URI)
+        if not send_email(subject, body, user.email):
+            raise ServiceUnavailableError("Could not send confirmation email.")
 
-    user = User()
-    user.email = email
-    user.first_name = name[0]
-    user.last_name = name[1] if len(name) > 1 else ""
-    user.registration_date = time()
-    user.status = 'pending'
-    user.activation_key = get_secure_rand_token()
-    user.selected_plan = selected_plan
-    user.save()
+    if request_demo:
+        # if user requested a demo then notify the mist.io team
+        subject = "Demo request"
+        body = "User %s has requested a demo\n" % user.email
+        from mist.core import tasks
+        tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['demo'])
+        user.requested_demo = True
+        user.demo_request_date = time()
+        user.save()
 
-    # assign promo if applicable
-    if promo_code or token:
-        mist.core.methods.assign_promo(user, promo_code, token)
-
-    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                              user.last_name),
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
-
-    if send_email(subject, body, user.email):
-        return {'user_ga_id': user.get_external_id('ga')}
-
-    raise ServiceUnavailableError("Could not send confirmation email.")
+    return {'user_ga_id': user.get_external_id('ga')}
 
 
 @view_config(route_name='confirm', request_method='GET')
