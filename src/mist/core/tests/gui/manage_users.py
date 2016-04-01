@@ -1,20 +1,23 @@
 import sys
-import time
 import json
 import names
 import string
 import random
 import logging
 import argparse
+from datetime import date
+from time import time, sleep
+import mongoengine as me
 
 from mist.core.model import User
 from mist.core.helpers import user_from_email
-
-from mist.core.user.models import Owner
+from mist.core import config
+from mist.core.user.models import Owner, Organization
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, Cloud
 from mist.core.tag.models import Tag
 from mist.core.script.models import Script
+from mist.core.rule.models import Rule
 
 
 log = logging.getLogger(__name__)
@@ -28,18 +31,49 @@ def add_user(email, password, first_name, last_name):
     except:
         user = User()
         user.email = email
-        user.registration_time = time.time()
-        user.activation_time = time.time()
+        user.registration_time = time()
+        user.activation_time = time()
         user.create()
     user.first_name = first_name
     user.last_name = last_name
-    user.last_login = time.time()
+    user.last_login = time()
     user.status = 'confirmed'
     user.set_password(password)
 
-# def add_org(email, name):
-#     log.info("Adding organization %s" % email)
-#     owner = Owner.
+
+# create owner
+def add_owner(email, password, first_name, last_name):
+    log.info("Adding owner %s" % email)
+    try:
+        user = User.objects.get(email=email)
+        clean_owner(email)
+    except:
+        user = User()
+        user.email = email
+        user.registration_date = date.today()
+        user.activation_date = date.today()
+        user.save()
+    user.first_name = first_name
+    user.last_name = last_name
+    user.last_login = time()
+    user.status = 'confirmed'
+    user.set_password(password)
+
+
+# create/set an org with name
+def add_org(owner, name):
+    if not isinstance(owner, Owner):
+        if isinstance(owner, basestring):
+            if '@' in owner:
+                owner = User.objects.get(email=owner)
+            else:
+                owner = Owner.objects.get(id=owner)
+    log.info("Adding organization to owner with id %s" % owner.id)
+
+    org = Organization()
+    org.add_member_to_team('Owners', owner)
+    org.name = name
+    org.save()
 
 
 def clean_user(email):
@@ -57,19 +91,40 @@ def clean_user(email):
         user.rule_counter = 0
         user.save()
 
-def clean_user_from_db(email):
-    log.info("Cleaning user %s from db" % email)
-    user = User.objects.get(email=email)
 
-    clouds = Cloud.objects(owner=user)
+def clean_owner(owner):
+    if not isinstance(owner, Owner):
+        if isinstance(owner, basestring):
+            if '@' in owner:
+                owner = User.objects.get(email=owner)
+            else:
+                owner = Owner.objects.get(id=owner)
+    log.info("Cleaning owner with id %s" % owner.id)
+
+    clouds = Cloud.objects(owner=owner)
+    for cloud in clouds:
+        machines = Machine.objects(cloud=cloud)
+        for machine in machines:
+            machine.delete()
+    clouds.delete()
+    keypairs = Keypair.objects(owner=owner)
+    keypairs.delete()
+    scripts = Script.objects(owner=owner)
+    scripts.delete()
+    rules = Rule.objects(owner=owner)
+    rules.delete()
+    tags = Tag.objects(owner=owner)
+    tags.delete()
+
+
+def clean_db():
+    log.info("Cleaning db")
     Cloud.drop_collection()
-    # Owner.drop_collection()
+    Owner.drop_collection()
     Machine.drop_collection()
     Keypair.drop_collection()
     Tag.drop_collection()
     Script.drop_collection()
-    #Organization.drop_collection()
-
 
 
 def delete_user(email):
@@ -90,7 +145,6 @@ class FixCreateUsersAction(argparse.Action):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-
     parser.add_argument('--create-users', nargs='?',
                         action=FixCreateUsersAction,
                         help='If you provide just a number then that many'
@@ -130,6 +184,19 @@ if __name__ == '__main__':
     if params.clean_users and params.delete_users:
         print "Duuude you really need to make a choice. Delete or clean users?"
         sys.exit(-1)
+
+    t_end = time() + 60
+    conFlag = False
+    while time() < t_end:
+        try:
+            me.connect(db="mist2",
+                       host=config.MONGO_URI)
+            conFlag =True
+        except:
+            sleep(2)
+            log.info("Trying to connect to mongo")
+    if conFlag ==True:
+         log.info("Connection to mongo, succeed!")
 
     user_json = {}
     if params.data:
