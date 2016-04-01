@@ -84,11 +84,10 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def add_cronjob_entry(self, user, name, machines_per_cloud, enabled,
+    def add_cronjob_entry(self, name, machines_per_cloud, enabled,
                           cronjob_type, cronjob_entry, api_token,
                           expires='', script_id='', action=''):
         data = {
-            'user': user,
             'name': name,
             'script_id': script_id,
             'action': action,
@@ -105,11 +104,10 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def edit_cronjob_entry(self, user, name, machines_per_cloud, enabled,
+    def edit_cronjob_entry(self, name, machines_per_cloud, enabled,
                            cronjob_type, cronjob_entry, cronjob_id, api_token,
                            expires='', script_id='', action=''):
         data = {
-            'user': user,
             'name': name,
             'script_id': script_id,
             'action': action,

@@ -94,6 +94,7 @@ stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
 
+
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
     """Here we catch exceptions and transform them to proper http responses
@@ -171,7 +172,7 @@ def get_all_user_plan_info(user):
         }
     promos = []
     promo_objects = Promo.objects(code__in=user.promo_codes,
-                                  expiration__gt=time())   #was expiration
+                                  expiration__gt=time())  # was expiration
     for promo in promo_objects:
         promos.append(promo_reduced_view(promo))
     curr_plan = curr_plan_as_dict(user)
@@ -208,7 +209,9 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
-
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
+    data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -233,7 +236,9 @@ def account(request):
         'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
         'is_ibm_user': json.dumps(user.is_ibm_user),
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
-        'has_pass': json.dumps(user.password is not None and user.password != '')
+        'has_pass': json.dumps(user.password is not None and user.password != ''),
+        'organization': json.dumps(data),
+        'orgs': json.dumps(orgs),
     }
 
 
@@ -710,6 +715,8 @@ def home(request):
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
     data = show_user_organization(request)
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -730,7 +737,8 @@ def home(request):
             'builtin_metrics': json.dumps(config.BUILTIN_METRICS),
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
-            'organization': json.dumps(data)
+            'organization': json.dumps(data),
+            'orgs': json.dumps(orgs)
         },
         request=request
     )
@@ -738,13 +746,6 @@ def home(request):
 
 @view_config(route_name='org', request_method='POST', renderer='json')
 def create_organization(request):
-    """Create organization. The user creating it will be assigned to the
-    owners team. For now owner has only org
-    :param request:name
-    :param request:description
-    :return:
-    """
-
     """
     Create organization.
     The user creating it will be assigned to the
@@ -754,27 +755,23 @@ def create_organization(request):
       description: The new org  name (id)
       type: string
       required: true
-    description:
-      description: The new org description
-      type: string
     """
 
     auth_context = auth_context_from_request(request)
 
-    owner = auth_context.owner
+    user = auth_context.user
     params = params_from_request(request)
 
     name = params.get('name')
     # description = params.get('description')
 
-    if auth_context.org is not None:
-        raise OrganizationNameExistsError()
-
     if not name:
         raise RequiredParameterMissingError()
+    if Organization.objects(name=name):
+        raise OrganizationNameExistsError()
 
     org = Organization()
-    org.add_member_to_team('Owners', owner)
+    org.add_member_to_team('Owners', user)
     org.name = name
 
     try:
@@ -879,7 +876,7 @@ def add_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Adding team with name '%s'.", name )
+    log.info("Adding team with name '%s'.", name)
     return team.as_dict()
 
 
@@ -981,7 +978,7 @@ def edit_team(request):
         raise TeamNotFound()
 
     team.name = name
-    team.description = description   #TODO if description is not None
+    team.description = description  # TODO if description is not None
 
     try:
         auth_context.org.save()
@@ -989,8 +986,9 @@ def edit_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Editing team with name '%s'.", name )
+    log.info("Editing team with name '%s'.", name)
     return team.as_dict()
+
 
 
 @view_config(route_name='team', request_method='DELETE', renderer='json')
@@ -1148,13 +1146,13 @@ def invite_member_to_team(request):
     # check_if_user_exists and not org member
     user = User.objects(email=email).first()
     if user and user not in auth_context.org.members:
-        raise BetaForbiddenError("%s is already a member." %email)
+        raise BetaForbiddenError("%s is already a member." % email)
 
     # if user is an org member add him to another team
     if user in auth_context.org.members:
         if user in team.members:
             raise BetaForbiddenError("%s is already a member of this team."
-                                     %email)
+                                     % email)
         else:
             auth_context.org.add_member_to_team_by_id(team_id, user)
     else:
@@ -1193,8 +1191,8 @@ def invite_member_to_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Adding member with email '%s'.", user.email )
-    return team_dict['members'][-1] #TODO return ok
+    log.info("Adding member with email '%s'.", user.email)
+    return team_dict['members'][-1]  # TODO return ok
 
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
@@ -1256,7 +1254,6 @@ def delete_member_from_team(request):
         auth_context.org.remove_member_from_team_by_id(team_id, user)
     else:
         auth_context.org.remove_member_from_members(user)
-
 
     try:
         auth_context.org.save()
@@ -1505,13 +1502,13 @@ def insert_rule_to_policy(request):
 
     # Normalize, validate attributes of policy rule
     operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-            auth_context.owner,
-            params.get('operator'),
-            params.get('rtype'),
-            params.get('action'),
-            params.get('rid'),
-            params.get('rtags')
-        )
+        auth_context.owner,
+        params.get('operator'),
+        params.get('rtype'),
+        params.get('action'),
+        params.get('rid'),
+        params.get('rtags')
+    )
 
     # If everything is fine then create and append the new rule to the
     # temporary list
@@ -1522,7 +1519,7 @@ def insert_rule_to_policy(request):
     rule.rid = rid
     rule.rtags = rtags
 
-    team.policy.rules.insert(index_id,rule)
+    team.policy.rules.insert(index_id, rule)
     team_dict = team.as_dict()
     try:
         team.save()
@@ -1595,18 +1592,18 @@ def edit_rule_to_policy(request):
         raise TeamNotFound()
 
     # Check if index_id is in list length
-    if index_id< 0 or index_id > len(team.policy.rules):
+    if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
     # Normalize, validate attributes of policy rule
     operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-            auth_context.owner,
-            params.get('operator'),
-            params.get('rtype'),
-            params.get('action'),
-            params.get('rid'),
-            params.get('rtags')
-        )
+        auth_context.owner,
+        params.get('operator'),
+        params.get('rtype'),
+        params.get('action'),
+        params.get('rid'),
+        params.get('rtags')
+    )
 
     # If everything is fine then create and append the new rule to the
     # temporary list
@@ -1625,7 +1622,7 @@ def edit_rule_to_policy(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Edit ew rule to team with name '%s'.", team.name )
+    log.info("Edit ew rule to team with name '%s'.", team.name)
     return {'rule': team_dict['policy']['rules'][index_id]}
 
 
@@ -1695,13 +1692,13 @@ def patch_rule_to_policy(request):
 
     # Normalize, validate attributes of policy rule
     operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-            auth_context.owner,
-            params.get('operator'),
-            params.get('rtype'),
-            params.get('action'),
-            params.get('rid'),
-            params.get('rtags')
-        )
+        auth_context.owner,
+        params.get('operator'),
+        params.get('rtype'),
+        params.get('action'),
+        params.get('rid'),
+        params.get('rtags')
+    )
 
     # If everything is fine then create and append the new rule to the
     # temporary list
@@ -1723,13 +1720,12 @@ def patch_rule_to_policy(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Patch rule to team with name '%s'.", team.name )
+    log.info("Patch rule to team with name '%s'.", team.name)
     return {'rule': team_dict['policy']['rules'][pos]}
 
 
 @view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
 def delete_rule_from_policy(request):
-
     """
     Delete rule
     It means pop it from the list and save team
@@ -1967,6 +1963,23 @@ def login(request):
     }
 
 
+@view_config(route_name='switch_context', request_method='GET')
+@view_config(route_name='switch_context_org', request_method='GET')
+def switch_org(request):
+    org_id = request.matchdict.get('org_id')
+    user = user_from_request(request)
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError()
+        if user not in org.members:
+            raise ForbiddenError()
+    reissue_cookie_session(request, user, org=org)
+    raise RedirectError('/')
+
+
 @view_config(route_name='login', request_method='GET',
              renderer='templates/home.pt')
 @view_config(route_name='login_service', request_method='GET',
@@ -2120,10 +2133,10 @@ def register(request):
 
     body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
                                               user.last_name),
-                             config.CORE_URI,
-                             user.activation_key,
-                             ip_from_request(request),
-                             config.CORE_URI)
+                                             config.CORE_URI,
+                                             user.activation_key,
+                                             ip_from_request(request),
+                                             config.CORE_URI)
 
     if send_email(subject, body, user.email):
         return {'user_ga_id': user.get_external_id('ga')}
@@ -2569,7 +2582,7 @@ def find_metrics(request):
         raise UnauthorizedError()
 
     return mist.core.methods.find_metrics(auth_context.owner, cloud_id,
-                                         machine_id)
+                                          machine_id)
 
 
 @view_config(route_name='api_v1_metrics', request_method='PUT', renderer='json')
@@ -2704,7 +2717,8 @@ def update_metric(request):
         machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
                                                           cloud_id, machine_id)
         try:
-            machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+            machine = Machine.objects.get(
+                cloud=cloud_id, machine_id=machine_id)
             machine_uuid = machine.id
         except me.DoesNotExist:
             machine_uuid = ""
@@ -3179,7 +3193,8 @@ def list_machines(request):
     if cloud.machine_count != len(machines):
         try:
             from mist.io.tasks import update_machine_count
-            update_machine_count.delay(auth_context.owner.id, cloud_id, len(machines))
+            update_machine_count.delay(
+                auth_context.owner.id, cloud_id, len(machines))
         except Exception as e:
             log.error('Cannot update machine count for user %s: %r' %
                       (auth_context.owner.id, e))
@@ -3372,7 +3387,8 @@ def add_script(request):
         kwargs[key] = params.get(key)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     if script_tags:
-        mist.core.methods.set_script_tags(auth_context.owner, script_tags, script_id)
+        mist.core.methods.set_script_tags(
+            auth_context.owner, script_tags, script_id)
 
     script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
@@ -3602,9 +3618,6 @@ def add_cronjob_entry(request):
     """
     Add an entry to user cronjobs
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
@@ -3652,9 +3665,6 @@ def list_cronjobs_entries(request):
     """
     List user cronjobs entries, order by _id
     ---
-    user:
-      required: true
-      type: string
     """
 
     auth_context = auth_context_from_request(request)
@@ -3669,9 +3679,6 @@ def show_cronjob_entry(request):
     """
     Show a cronjob details of a user
     ---
-    user:
-      required: true
-      type: string
     cronjob_id:
       type: string
     """
@@ -3717,9 +3724,6 @@ def delete_cronjob(request):
 def edit_cronjob_entry(request):
     """Edit a cronjob entry
     ---
-    user:
-      required: true
-      type: string
     script_id:
       type: string
     action:
@@ -4045,6 +4049,9 @@ def create_token(request):
     ttl:
       description: Time to live for the token
       type: integer
+    org_id:
+      description: Org id if this token is to be used in organizational context
+      type: string
     """
 
     # requesting user is the user that POSTed the function and he is the one
@@ -4060,6 +4067,7 @@ def create_token(request):
     email = params.get('email', '').lower()
     password = params.get('password', '')
     api_token_name = params.get('name', '')
+    org_id = params.get('org_id', '')
     ttl = params.get('ttl', 0)
     if not email:
         raise RequiredParameterMissingError("No email provided")
@@ -4093,6 +4101,15 @@ def create_token(request):
         if not requesting_user.check_password(password):
             raise BadRequestError('Wrong password')
 
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError("Invalid org id '%s'" % org_id)
+        if concerned_user not in org.members:
+            raise ForbiddenError()
+
     # first check if the api token name is unique if it has been provided
     # otherwise produce a new one.
     if api_token_name:
@@ -4103,6 +4120,7 @@ def create_token(request):
 
     new_api_token = ApiToken()
     new_api_token.name = api_token_name
+    new_api_token.org = org
     new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.ip_address = ip_from_request(request)
@@ -4214,7 +4232,7 @@ def delete_tags(request):
                                          resources)
 
 
-@view_config(route_name='tag', request_method=('GET','POST'), renderer='json')
+@view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
 def list_tag_resources(request):
     user = user_from_request(request)
     params = params_from_request(request)

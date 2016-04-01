@@ -51,6 +51,8 @@
     <script tal:content="string: var CSRF_TOKEN=${csrf_token}" />
     <script tal:content="string: var SESSIONS=${sessions}" />
     <script tal:content="string: var TOKENS=${tokens}" />
+    <script tal:content="string: var ORGANIZATION=${organization}" />
+    <script tal:content="string: var ORGS=${orgs}" />
 
 
     <script src="https://checkout.stripe.com/v2/checkout.js"></script>
