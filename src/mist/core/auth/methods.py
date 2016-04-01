@@ -172,10 +172,7 @@ def auth_context_from_auth_token(token):
     # TODO: Currently we only allow one organization and in that case only
     # organizational context. We must allow user to switch between multiple
     # organizational and a personal context.
-    org = Organization.objects(members=user).first()
-    if org:
-        org = org.reload('teams', 'members')
-    return AuthContext(user, org, token)
+    return AuthContext(user, token)
 
 
 def auth_context_from_request(request):
@@ -191,7 +188,7 @@ def auth_context_from_session_id(session_id):
     return auth_context_from_auth_token(session)
 
 
-def reissue_cookie_session(request, user_id='', su='', **kwargs):
+def reissue_cookie_session(request, user_id='', su='', org=None, **kwargs):
     """Invalidate previous cookie session and issue a fresh one
 
     Params `user_id` and `su` can be instances of `User`, `user_id`s or emails.
@@ -216,6 +213,7 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
         session.timeout = kwargs['timeout']
     session.ip_address = ip_from_request(request)
     session.user_agent = request.user_agent
+    session.org = org
     session.save()
     request.environ['session'] = session
     return session

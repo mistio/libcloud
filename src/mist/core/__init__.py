@@ -66,6 +66,8 @@ def main(global_config, **settings):
     config.add_route('pledge', '/pledge')
     config.add_route('pricing', '/pricing')
     config.add_route('plans', '/plans')
+    config.add_route('switch_context', '/switch_context')
+    config.add_route('switch_context_org', '/switch_context/{org_id}')
     config.add_route('login', '/login')
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')

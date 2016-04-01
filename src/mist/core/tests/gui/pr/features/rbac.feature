@@ -1,0 +1,32 @@
+@rbac
+
+Feature: RBAC
+
+  @manage-team
+  Scenario: Manage team
+    Given I am logged in to mist.core as rbac_owner
+    When I visit the Teams page after the Teams counter has loaded
+    When I click the button "Create team"
+    Then I expect for "add-team" collapsible to appear within max 5 seconds
+    Then I give a random team name for new team
+    Then I click the button "Add"
+    Then I expect for "add-team" collapsible to disappear within max 5 seconds
+    Then I search for the random team name i gave before
+    Then I should see the team added within 5 seconds
+    Then I choose the randomly created team
+    And I click the button "Edit"
+    Then I expect for "team-edit-popup-popup" popup to appear within max 5 seconds
+    Then I give a random team name for edit team
+    And I click the "save" button inside the "Edit Team" popup
+    Then I expect for "team-edit-popup-popup" popup to disappear within max 5 seconds
+    Then I should see the team added within 5 seconds
+    Then I search for the random team name i gave before
+    Then I choose the randomly created team
+    And I click the button "Delete"
+    And I expect for "dialog-popup" modal to appear within max 4 seconds
+    And I click the button "Yes"
+    And I clear the search bar
+    Then the random team should be deleted
+
+
+
