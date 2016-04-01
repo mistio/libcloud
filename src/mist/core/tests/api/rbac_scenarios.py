@@ -513,6 +513,215 @@ class TestRBACWithMultipleUsers:
 
         print "Success!!!!"
 
+    def test_multiple_actions(self, mist_core, cache, owner_api_token,
+                              member1_api_token, member2_api_token,
+                              cloud_name, api_test_machine_name):
+
+        print "\n>>>Testing cloud actions"
+
+        import ipdb
+        ipdb.set_trace()
+
+        # owner finds the cloud that will be used
+        response = mist_core.list_clouds(api_token=owner_api_token).get()
+        assert_response_ok(response)
+        cloud_id = None
+        for cloud in json.loads(response.content):
+            if cloud['title'] == cloud_name:
+                cloud_id = cloud['id']
+                break
+        assert_is_not_none(cloud_id)
+        cache.set('rbac/cloud_id', cloud_id)
+
+        # owner will find the id of the machine that will be used.
+        # this machine id is not the one provided by mist.io but by the
+        # cloud provider so it will only be kept temporarily
+        response = mist_core.list_machines(api_token=owner_api_token,
+                                           cloud_id=cloud_id).get()
+        assert_response_ok(response)
+        machine_id = None
+        for machine in json.loads(response.content):
+            if machine['name'] == api_test_machine_name:
+                machine_id = machine['id']
+                break
+        assert_is_not_none(machine_id)
+
+        allow_script_run_policy = {'operator': 'ALLOW',
+                                    'action': 'run',
+                                    'rtype': 'script',
+                                    'rid': '',
+                                    'rtags': {'bla': 'bla'}
+                                    }
+
+        allow_cloud_read_policy = {'operator': 'ALLOW',
+                                    'action': 'read',
+                                    'rtype': 'cloud',
+                                    'rid': '',
+                                    'rtags': {}
+                                    }
+
+        allow_machine_read_policy = {'operator': 'ALLOW',
+                                    'action': 'read',
+                                    'rtype': 'machine',
+                                    'rid': '',
+                                    'rtags': {}
+                                    }
+        allow_machine_run_script_policy = {'operator': 'ALLOW',
+                                    'action': 'run_script',
+                                    'rtype': 'machine',
+                                    'rid': '',
+                                    'rtags': {}
+                                    }
+
+        org_id = cache.get('rbac/org_id', '')
+        member1_team_id = cache.get('rbac/member1_team_id', '')
+        member1_key_id = cache.get('rbac/member1_key_id', '')
+        member1_script_id = cache.get('rbac/member1_script_id', '')
+
+        # member1 tries to run a script. it should fail
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # member2 tries to run a script. it should fail
+        response = mist_core.run_script(api_token=member2_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # owner adds policy in member1_team to allow remove script
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_script_run_policy).post()
+        assert_response_ok(response)
+
+        # member2 tries to run a script. fails
+        response = mist_core.run_script(api_token=member2_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # member1 tries to run a script. fails
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # owner adds policy to allow read on cloud
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_cloud_read_policy).post()
+        assert_response_ok(response)
+
+        # member1 can list clouds
+        response = mist_core.list_clouds(api_token=owner_api_token).get()
+        assert_response_ok(response)
+        found = False
+        for cloud in json.loads(response.content):
+            if cloud['title'] == cloud_name:
+                found = True
+                break
+        assert found, 'Cloud has not been found in the list'
+
+        # member2 can not list clouds
+        response = mist_core.list_clouds(api_token=owner_api_token).get()
+        assert_response_forbidden(response)
+
+        # member1 tries to associate key with machine. it fails
+        response = mist_core.associate_key(api_token=member1_api_token,
+                                           cloud_id=cloud_id,
+                                           machine_id=machine_id,
+                                           key=member1_key_id).post()
+        assert_response_forbidden(response)
+
+        # owner associates the key with the machine
+        response = mist_core.associate_key(api_token=owner_api_token,
+                                           cloud_id=cloud_id,
+                                           machine_id=machine_id,
+                                           key=member1_key_id).post()
+        assert_response_ok(response)
+
+        found = False
+        for machine in json.loads(response.content):
+            if machine['name'] == api_test_machine_name:
+                found = True
+                break
+        assert found, "Machine was not available in the list of machines"
+
+        # member1 still can not run script
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # member1 can not list machines
+        response = mist_core.list_machines(api_token=owner_api_token,
+                                           cloud_id=cloud_id).get()
+        assert_response_forbidden(response)
+
+        # owner adds policy for member1 to list machines
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_machine_read_policy).post()
+        assert_response_ok(response)
+
+        # member1 can list machines
+        response = mist_core.list_machines(api_token=owner_api_token,
+                                           cloud_id=cloud_id).get()
+        assert_response_ok(response)
+        machine_id = None
+        for machine in json.loads(response.content):
+            if machine['name'] == api_test_machine_name:
+                machine_id = machine['id']
+                break
+        assert_is_not_none(machine_id,
+                           "Machine was not available in the list of machines")
+        cache.set('rbac/machine_id', machine_id)
+
+        # member2 can not list machines
+        response = mist_core.list_machines(api_token=owner_api_token,
+                                           cloud_id=cloud_id).get()
+        assert_response_forbidden(response)
+
+        # member1 can not run script
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # owner adds policy to allow run script on machine
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_machine_run_script_policy).post()
+        assert_response_ok(response)
+
+        # member1 can run script
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_ok(response)
+
+        # member2 can not run script
+        response = mist_core.run_script(api_token=member2_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        print "Success!!!!"
+
     def test_delete_keys_and_scripts(self, pretty_print, mist_core, cache,
                                      owner_api_token, member1_api_token,
                                      member2_api_token):
