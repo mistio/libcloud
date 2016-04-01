@@ -519,9 +519,6 @@ class TestRBACWithMultipleUsers:
 
         print "\n>>>Testing cloud actions"
 
-        import ipdb
-        ipdb.set_trace()
-
         # owner finds the cloud that will be used
         response = mist_core.list_clouds(api_token=owner_api_token).get()
         assert_response_ok(response)
@@ -578,41 +575,6 @@ class TestRBACWithMultipleUsers:
         member1_key_id = cache.get('rbac/member1_key_id', '')
         member1_script_id = cache.get('rbac/member1_script_id', '')
 
-        # member1 tries to run a script. it should fail
-        response = mist_core.run_script(api_token=member1_api_token,
-                                        script_id=member1_script_id,
-                                        cloud_id=cloud_id,
-                                        machine_id=machine_id).post()
-        assert_response_forbidden(response)
-
-        # member2 tries to run a script. it should fail
-        response = mist_core.run_script(api_token=member2_api_token,
-                                        script_id=member1_script_id,
-                                        cloud_id=cloud_id,
-                                        machine_id=machine_id).post()
-        assert_response_forbidden(response)
-
-        # owner adds policy in member1_team to allow remove script
-        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
-                                                   org_id=org_id,
-                                                   team_id=member1_team_id,
-                                                   **allow_script_run_policy).post()
-        assert_response_ok(response)
-
-        # member2 tries to run a script. fails
-        response = mist_core.run_script(api_token=member2_api_token,
-                                        script_id=member1_script_id,
-                                        cloud_id=cloud_id,
-                                        machine_id=machine_id).post()
-        assert_response_forbidden(response)
-
-        # member1 tries to run a script. fails
-        response = mist_core.run_script(api_token=member1_api_token,
-                                        script_id=member1_script_id,
-                                        cloud_id=cloud_id,
-                                        machine_id=machine_id).post()
-        assert_response_forbidden(response)
-
         # owner adds policy to allow read on cloud
         response = mist_core.append_rule_to_policy(api_token=owner_api_token,
                                                    org_id=org_id,
@@ -631,7 +593,7 @@ class TestRBACWithMultipleUsers:
         assert found, 'Cloud has not been found in the list'
 
         # member2 can not list clouds
-        response = mist_core.list_clouds(api_token=owner_api_token).get()
+        response = mist_core.list_clouds(api_token=member2_api_token).get()
         assert_response_forbidden(response)
 
         # member1 tries to associate key with machine. it fails
@@ -640,6 +602,9 @@ class TestRBACWithMultipleUsers:
                                            machine_id=machine_id,
                                            key=member1_key_id).post()
         assert_response_forbidden(response)
+
+        # import ipdb
+        # ipdb.set_trace()
 
         # owner associates the key with the machine
         response = mist_core.associate_key(api_token=owner_api_token,
@@ -704,6 +669,20 @@ class TestRBACWithMultipleUsers:
                                                    org_id=org_id,
                                                    team_id=member1_team_id,
                                                    **allow_machine_run_script_policy).post()
+        assert_response_ok(response)
+
+        # member1 still can't run script
+        response = mist_core.run_script(api_token=member1_api_token,
+                                        script_id=member1_script_id,
+                                        cloud_id=cloud_id,
+                                        machine_id=machine_id).post()
+        assert_response_forbidden(response)
+
+        # owner adds policy in member1_team to allow script run
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_script_run_policy).post()
         assert_response_ok(response)
 
         # member1 can run script
