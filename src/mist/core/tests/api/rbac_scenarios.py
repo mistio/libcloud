@@ -544,31 +544,46 @@ class TestRBACWithMultipleUsers:
         assert_is_not_none(machine_id)
 
         allow_script_run_policy = {'operator': 'ALLOW',
-                                    'action': 'run',
-                                    'rtype': 'script',
-                                    'rid': '',
-                                    'rtags': {'bla': 'bla'}
-                                    }
+                                   'action': 'run',
+                                   'rtype': 'script',
+                                   'rid': '',
+                                   'rtags': {'bla': 'bla'}
+                                   }
+
+        allow_key_read_private_policy = {'operator': 'ALLOW',
+                                         'action': 'read_private',
+                                         'rtype': 'key',
+                                         'rid': '',
+                                         'rtags': {'bla': 'bla'}
+                                         }
 
         allow_cloud_read_policy = {'operator': 'ALLOW',
-                                    'action': 'read',
-                                    'rtype': 'cloud',
-                                    'rid': '',
-                                    'rtags': {}
-                                    }
+                                   'action': 'read',
+                                   'rtype': 'cloud',
+                                   'rid': '',
+                                   'rtags': {}
+                                   }
 
         allow_machine_read_policy = {'operator': 'ALLOW',
-                                    'action': 'read',
-                                    'rtype': 'machine',
-                                    'rid': '',
-                                    'rtags': {}
-                                    }
+                                     'action': 'read',
+                                     'rtype': 'machine',
+                                     'rid': '',
+                                     'rtags': {}
+                                     }
+
+        allow_machine_associate_key_policy = {'operator': 'ALLOW',
+                                              'action': 'associate_key',
+                                              'rtype': 'machine',
+                                              'rid': '',
+                                              'rtags': {'bla': 'bla'}
+                                              }
+
         allow_machine_run_script_policy = {'operator': 'ALLOW',
-                                    'action': 'run_script',
-                                    'rtype': 'machine',
-                                    'rid': '',
-                                    'rtags': {}
-                                    }
+                                           'action': 'run_script',
+                                           'rtype': 'machine',
+                                           'rid': '',
+                                           'rtags': {}
+                                           }
 
         org_id = cache.get('rbac/org_id', '')
         member1_team_id = cache.get('rbac/member1_team_id', '')
@@ -600,25 +615,36 @@ class TestRBACWithMultipleUsers:
         response = mist_core.associate_key(api_token=member1_api_token,
                                            cloud_id=cloud_id,
                                            machine_id=machine_id,
-                                           key=member1_key_id).post()
+                                           key_id=member1_key_id).put()
         assert_response_forbidden(response)
 
-        # import ipdb
-        # ipdb.set_trace()
-
-        # owner associates the key with the machine
-        response = mist_core.associate_key(api_token=owner_api_token,
-                                           cloud_id=cloud_id,
-                                           machine_id=machine_id,
-                                           key=member1_key_id).post()
+        # owner adds policy to allow key read private
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_key_read_private_policy).post()
         assert_response_ok(response)
 
-        found = False
-        for machine in json.loads(response.content):
-            if machine['name'] == api_test_machine_name:
-                found = True
-                break
-        assert found, "Machine was not available in the list of machines"
+        # member1 tries to associate the key with the machine. it fails
+        response = mist_core.associate_key(api_token=member1_api_token,
+                                           cloud_id=cloud_id,
+                                           machine_id=machine_id,
+                                           key=member1_key_id).put()
+        assert_response_forbidden(response)
+
+        # owner adds policy to allow associate machine on machine
+        response = mist_core.append_rule_to_policy(api_token=owner_api_token,
+                                                   org_id=org_id,
+                                                   team_id=member1_team_id,
+                                                   **allow_machine_associate_key_policy).post()
+        assert_response_ok(response)
+
+        # member1 tries to associate the key with the machine. it succeeds
+        response = mist_core.associate_key(api_token=member1_api_token,
+                                           cloud_id=cloud_id,
+                                           machine_id=machine_id,
+                                           key=member1_key_id).put()
+        assert_response_forbidden(response)
 
         # member1 still can not run script
         response = mist_core.run_script(api_token=member1_api_token,
