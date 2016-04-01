@@ -270,6 +270,7 @@ class User(Owner):
     password_set_token_created = me.FloatField()
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
+    demo_request_date = me.StringField()
     role = me.StringField()
     status = me.StringField()
     card = me.StringField()

@@ -215,10 +215,8 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
-    # testing purpose for marios with dummy data
-    dummy_orgs = [{'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
-                  {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
-                  {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}]
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
     data = show_user_organization(request)
     return {
         'email': json.dumps(user.email),
@@ -246,7 +244,7 @@ def account(request):
         'ibm_marketplace_url': json.dumps(config.IBM_MARKETPLACE_URL),
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
-        'orgs': json.dumps(dummy_orgs),
+        'orgs': json.dumps(orgs),
     }
 
 
@@ -717,12 +715,8 @@ def home(request):
     # TODO: This iteration is for beta server where we assume that org exists
     # anyway.
     data = show_user_organization(request)
-    # testing purpose for marios with dummy data
-    dummy_orgs = [
-        {'id': '50bc869301c8434fb5de101c6b10e344v', 'name': 'xamos'},
-        {'id': '50bc869301c8434fb5de101c6b10e1234', 'name': 'panikos'},
-        {'id': '40ac869301c8434fb5de101c6b10e33a', 'name': 'chaos'}
-    ]
+    orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
     return render_to_response(
         '../../mist.io/src/mist/io/templates/home.pt',
         {
@@ -744,7 +738,7 @@ def home(request):
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(data),
-            'orgs': json.dumps(dummy_orgs)
+            'orgs': json.dumps(orgs)
         },
         request=request
     )
@@ -765,20 +759,19 @@ def create_organization(request):
 
     auth_context = auth_context_from_request(request)
 
-    owner = auth_context.owner
+    user = auth_context.user
     params = params_from_request(request)
 
     name = params.get('name')
     # description = params.get('description')
 
-    if auth_context.org is not None:
-        raise OrganizationNameExistsError()
-
     if not name:
         raise RequiredParameterMissingError()
+    if Organization.objects(name=name):
+        raise OrganizationNameExistsError()
 
     org = Organization()
-    org.add_member_to_team('Owners', owner)
+    org.add_member_to_team('Owners', user)
     org.name = name
 
     try:
@@ -1961,6 +1954,23 @@ def login(request):
         'redirect': redirect,
         'csrf_token': get_csrf_token(request),
     }
+
+
+@view_config(route_name='switch_context', request_method='GET')
+@view_config(route_name='switch_context_org', request_method='GET')
+def switch_org(request):
+    org_id = request.matchdict.get('org_id')
+    user = user_from_request(request)
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError()
+        if user not in org.members:
+            raise ForbiddenError()
+    reissue_cookie_session(request, user, org=org)
+    raise RedirectError('/')
 
 
 @view_config(route_name='login', request_method='GET',
@@ -4032,9 +4042,9 @@ def create_token(request):
     ttl:
       description: Time to live for the token
       type: integer
-    org:
-        description: org name
-        type: string
+    org_id:
+      description: Org id if this token is to be used in organizational context
+      type: string
     """
 
     # requesting user is the user that POSTed the function and he is the one
@@ -4050,8 +4060,8 @@ def create_token(request):
     email = params.get('email', '').lower()
     password = params.get('password', '')
     api_token_name = params.get('name', '')
+    org_id = params.get('org_id', '')
     ttl = params.get('ttl', 0)
-    org = params.get('org','')
     if not email:
         raise RequiredParameterMissingError("No email provided")
     if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
@@ -4084,6 +4094,15 @@ def create_token(request):
         if not requesting_user.check_password(password):
             raise BadRequestError('Wrong password')
 
+    org = None
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError("Invalid org id '%s'" % org_id)
+        if concerned_user not in org.members:
+            raise ForbiddenError()
+
     # first check if the api token name is unique if it has been provided
     # otherwise produce a new one.
     if api_token_name:
@@ -4094,11 +4113,11 @@ def create_token(request):
 
     new_api_token = ApiToken()
     new_api_token.name = api_token_name
+    new_api_token.org = org
     new_api_token.ttl = ttl
     new_api_token.set_user(concerned_user)
     new_api_token.ip_address = ip_from_request(request)
     new_api_token.user_agent = request.user_agent
-    new_api_token.org = org
     new_api_token.save()
 
     token_view = new_api_token.get_public_view()
