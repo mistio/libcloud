@@ -151,7 +151,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     machine.installation_status.manual = no_ssh
     machine.hasMonitoring = True
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
@@ -163,7 +163,7 @@ def enable_monitoring(user, cloud_id, machine_id,
         machine.installation_status.finished_at = time()
         machine.hasMonitoring = False
         machine.save()
-        trigger_session_update(user.email, ['monitoring'])
+        trigger_session_update(user, ['monitoring'])
         raise
 
     if no_ssh:
@@ -171,7 +171,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     else:
         machine.installation_status.state = 'pending'
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
@@ -391,7 +391,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     machine.hasMonitoring = False
     machine.save()
 
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
@@ -428,7 +428,7 @@ def cancel_plan(user):
         user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
@@ -504,7 +504,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         user.promo_codes.remove(promo.code)
     user.plans.append(new_plan)
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     price = float(plan['price'])
     if promo:
@@ -602,7 +602,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
                 machine.installation_status.state = 'succeeded'
                 machine.save()
 
-                trigger_session_update(user.email, ['monitoring'])
+                trigger_session_update(user, ['monitoring'])
                 break
 
     return data
@@ -628,7 +628,7 @@ def update_metric(user, metric_id, name="", unit=""):
         metric.unit = unit
     metric.save()
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def find_metrics(user, cloud_id, machine_id):
@@ -681,7 +681,7 @@ def assoc_metric(user, cloud_id, machine_id, metric_id):
         update_metric(user, metric_id)
     machine.metrics.append(metric_id)
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
@@ -700,7 +700,7 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
                 delete_rule(user, rule_id)
     machine.metrics.remove(metric_id)
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 # def remove_metric(user, metric_id):
@@ -1020,7 +1020,7 @@ def delete_rule(user, rule_id):
     user.rules[rule_id].delete()
     del user.rules[rule_id]
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
@@ -1051,7 +1051,7 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
         del user.rules[rule_id]
         user.save()
         raise InternalServerError("Rule could not be saved")
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
     return rule_id
 
 
@@ -1078,7 +1078,7 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
     rule.save()
     user.rules[rule_id] = rule
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def _push_rule(user, rule_id):
@@ -1671,7 +1671,7 @@ def edit_script(user, script_id, new_name, new_description):
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user.email, ['scripts'])
+    # trigger_session_update(user, ['scripts'])
 
 
 def run_script(owner, script_id, cloud_id, machine_id, params=None):
