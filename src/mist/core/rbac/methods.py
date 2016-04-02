@@ -1,8 +1,7 @@
 import mist.core.user.models
 import mist.core.auth.models
 
-from mist.core.exceptions import UserUnauthorizedError
-from mist.core.exceptions import ForbiddenError
+from mist.core.exceptions import PolicyUnauthorizedError
 
 
 class AuthContext(object):
@@ -78,11 +77,7 @@ class AuthContext(object):
                 if matches:
                     return matches[0].rtags or {}
 
-        # check if there is a team with the allow default operator
-        # for team in self.org.teams:
-        #     if self.user in team.members and team.:
-        raise ForbiddenError('You do not have sufficient privileges to %s a'
-                             ' %s' % (action, rtype))
+        raise PolicyUnauthorizedError(' to %s a %s' % (action, rtype))
 
     def serialize(self):
         """This returns the basic context info in a dict of strings and can

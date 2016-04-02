@@ -3365,8 +3365,6 @@ def add_script(request):
     """
     auth_context = auth_context_from_request(request)
     script_tags = auth_context.get_tags("script", "add")
-    if script_tags is None:
-        raise UnauthorizedError()
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
