@@ -3792,8 +3792,7 @@ def get_logs(request):
     Get latest logs
     ---
     """
-    raise NotImplementedError()  # FIXME
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     kwargs = {}
     event_type = params.get('event_type')
@@ -3818,11 +3817,11 @@ def get_logs(request):
                                       (key, params[key]))
     if not 0 < kwargs.get('limit', 0) <= 100:
         kwargs['limit'] = 100
-    if user.role == 'Admin':
-        if 'email' in params:
-            kwargs['email'] = params['email']
+    if auth_context.user.role == 'Admin':
+        if 'owner_id' in params:
+            kwargs['owner_id'] = params['owner_id']
     else:
-        kwargs['email'] = user.email
+        kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))
 
 
