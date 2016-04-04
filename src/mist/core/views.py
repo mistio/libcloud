@@ -1,5 +1,4 @@
 import os
-import copy
 import json
 import copy
 import urllib
@@ -15,12 +14,6 @@ from pyramid.httpexceptions import HTTPFound
 from pyramid.response import Response
 from pyramid.response import FileResponse
 from pyramid.renderers import render_to_response, get_renderer
-
-from social.actions import do_auth
-from social.actions import do_complete
-
-from social.exceptions import AuthException, AuthForbidden, AuthCanceled
-from social.exceptions import AuthFailed, AuthAlreadyAssociated
 
 import mist.io.views
 import mist.io.methods
@@ -62,8 +55,10 @@ from openid.consumer.discover import DiscoveryFailure
 from bson.objectid import ObjectId
 
 import mongoengine as me
+from mongoengine import Q
 from mongoengine import DoesNotExist
-from mongoengine import ValidationError, OperationError
+from mongoengine import ValidationError
+from mongoengine import OperationError
 
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
@@ -72,7 +67,11 @@ from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
 
-from mist.core.auth.models import SessionToken, ApiToken, AuthToken
+from mist.core.auth.models import ApiToken
+from mist.core.auth.models import AuthToken
+from mist.core.auth.models import SessionToken
+
+from mist.core.cronjobs.models import UserPeriodicTask
 
 from social.actions import do_complete
 from social.actions import do_auth
@@ -85,8 +84,6 @@ from social.exceptions import AuthAlreadyAssociated
 
 from mist.core.auth.social.methods import monadic_login_user
 
-from mist.core.rbac.models import PERMISSIONS
-
 import logging
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -96,9 +93,6 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
 
-from mist.io.exceptions import BadRequestError
-from mist.core.cronjobs.models import UserPeriodicTask
-from mongoengine import connect
 
 
 @view_config(context=Exception)
@@ -245,6 +239,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
+        'can_create_org': json.dumps(user.can_create_org),
     }
 
 
@@ -699,6 +694,12 @@ def home(request):
     try:
         user = user_from_request(request)
     except UserUnauthorizedError:
+        external_auth = config.USE_EXTERNAL_AUTHENTICATION
+        if external_auth and external_auth != 'Nope':
+            url = request.route_url(route_name='social.auth.login',
+                                    backend=external_auth)
+            raise RedirectError(url)
+
         return {
             'layout': splash_layout(),
             'privacy_policy': config.PRIVACY_POLICY,
@@ -738,7 +739,8 @@ def home(request):
             'beta_features': json.dumps(has_beta_access(user)),
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(data),
-            'orgs': json.dumps(orgs)
+            'orgs': json.dumps(orgs),
+            'can_create_org': json.dumps(user.can_create_org),
         },
         request=request
     )
@@ -989,7 +991,6 @@ def edit_team(request):
     log.info("Editing team with name '%s'.", name)
     return team.as_dict()
 
-import mist.core.methods
 
 
 @view_config(route_name='team', request_method='DELETE', renderer='json')
@@ -1015,14 +1016,16 @@ def delete_team(request):
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    # Check if team entry exists
-    try:
-        team = auth_context.org.get_team_by_id(team_id)
-    except DoesNotExist:
-        raise TeamNotFound()
+    if auth_context.org.get_team('Owners').id == team_id:
+        raise ForbiddenError
 
     try:
-        Organization.objects(id=org_id).modify(pull__teams=team)
+        auth_context.org.get_team_by_id(team_id)
+    except DoesNotExist:
+        raise NotFoundError
+
+    try:
+        auth_context.org.update(pull__teams__id=team_id)
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
@@ -1468,15 +1471,22 @@ def append_rule_to_policy(request):
     except DoesNotExist:
         raise TeamNotFound()
 
+    rtags = params.get('rtags')
+    if rtags and not isinstance(rtags, dict) and rtags != '':
+        try:
+            rtags = json.loads(rtags)
+        except:
+            raise BadRequestError('Rtags are not in an acceptable form')
+
     # Normalize, validate attributes of policy rule
     operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
+            auth_context.owner,
+            params.get('operator'),
+            params.get('rtype'),
+            params.get('action'),
+            params.get('rid'),
+            rtags
+        )
 
     # If everything is fine then create and append the new rule to the
     # temporary list
@@ -1623,7 +1633,6 @@ def edit_rule_to_policy(request):
       description: where the rule acts on
       type: string
     """
-
     params = params_from_request(request)
     auth_context = auth_context_from_request(request)
 
@@ -2136,69 +2145,53 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8', 'ignore')
 
-    subject = config.CONFIRMATION_EMAIL_SUBJECT
-
     try:
-        user = user_from_email(email)
+        user = mist.core.user.models.User.objects.get(email=email)
+        if user.status == 'confirmed' and not request_demo:
+            raise ConflictError("User already registered and confirmed email.")
+    except me.DoesNotExist:
+        # User does not exist so we have to add him/her to the database
+        # First make sure that email is not banned
+        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+            raise MethodNotAllowedError("Email provider is banned.")
 
-        if request_demo:
-            subject = "Demo request"
-            body = "User %s has requested a demo\n" % user.email
-            from mist.core import tasks
-            tasks.send_email.delay(subject,
-                                   body,
-                                   config.NOTIFICATION_EMAIL['demo'])
+        user = User()
+        user.email = email
+        user.first_name = name[0]
+        user.last_name = name[1] if len(name) > 1 else ""
+        user.registration_date = time()
+        user.status = 'pending'
+        user.activation_key = get_secure_rand_token()
+        user.selected_plan = selected_plan
+        user.save()
 
-        if user.status == 'pending':
-            # if user is not confirmed yet resend the email
-            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                                      user.last_name),
-                                                     config.CORE_URI,
-                                                     user.activation_key,
-                                                     ip_from_request(request),
-                                                     config.CORE_URI)
-            if send_email(subject, body, user.email):
-                return {'user_ga_id': user.get_external_id('ga')}
-        else:
-            # if user has confirmed his registration
-            if not request_demo:
-                raise ConflictError("User already registered and confirmed "
-                                    "email.")
-            else:
-                # user is confirmed and requested a demo
-                return {'user_ga_id': user.get_external_id('ga')}
-    except UserNotFoundError:
-        pass
+        # assign promo if applicable
+        if promo_code or token:
+            mist.core.methods.assign_promo(user, promo_code, token)
 
-    # if not user, create him (if user, just resend conf email)
-    if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-        raise MethodNotAllowedError("Email provider is banned.")
+    if user.status == 'pending':
+        # if user is not confirmed yet resend the email
+        subject = config.CONFIRMATION_EMAIL_SUBJECT
+        body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                  user.last_name),
+                                                 config.CORE_URI,
+                                                 user.activation_key,
+                                                 ip_from_request(request),
+                                                 config.CORE_URI)
+        if not send_email(subject, body, user.email):
+            raise ServiceUnavailableError("Could not send confirmation email.")
 
-    user = User()
-    user.email = email
-    user.first_name = name[0]
-    user.last_name = name[1] if len(name) > 1 else ""
-    user.registration_date = time()
-    user.status = 'pending'
-    user.activation_key = get_secure_rand_token()
-    user.selected_plan = selected_plan
-    user.save()
+    if request_demo:
+        # if user requested a demo then notify the mist.io team
+        subject = "Demo request"
+        body = "User %s has requested a demo\n" % user.email
+        from mist.core import tasks
+        tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['demo'])
+        user.requested_demo = True
+        user.demo_request_date = time()
+        user.save()
 
-    # assign promo if applicable
-    if promo_code or token:
-        mist.core.methods.assign_promo(user, promo_code, token)
-
-    body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                              user.last_name),
-                                             config.CORE_URI,
-                                             user.activation_key,
-                                             ip_from_request(request),
-                                             config.CORE_URI)
-
-    if send_email(subject, body, user.email):
-        return {'user_ga_id': user.get_external_id('ga')}
-
-    raise ServiceUnavailableError("Could not send confirmation email.")
+    return {'user_ga_id': user.get_external_id('ga')}
 
 
 @view_config(route_name='confirm', request_method='GET')
@@ -3178,7 +3171,10 @@ def rule_triggered(request):
     timestamp = int(float(params['since']))
     notification_level = int(params['notification_level'])
     incident_id = str(params['incident_id'])
-    machine = Machine.objects.get(id=machine_uuid)
+    try:
+        machine = Machine.objects.get(id=machine_uuid)
+    except DoesNotExist:
+        raise NotFoundError('Machine with id %s does not exist' % machine_uuid)
     cloud = machine.cloud
     user = cloud.owner
     if not machine.hasMonitoring:
@@ -3529,7 +3525,7 @@ def delete_script(request):
         raise RequiredParameterMissingError('No script id provided')
 
     try:
-        script = Script.objects.get(owner=auth_context.owner, id=script_id)
+        script = Script.objects.get(Q(owner=auth_context.owner) & (Q(id=script_id) | Q(name=script_id)))
     except DoesNotExist:
         raise NotFoundError('Script id not found')
 
@@ -3539,7 +3535,7 @@ def delete_script(request):
     if not auth_context.has_perm('script', 'remove', script_id, script_tags):
         raise UnauthorizedError()
 
-    mist.core.methods.delete_script(auth_context.owner, script_id)
+    script.update(set__deleted=True)
     return OK
 
 
@@ -3577,7 +3573,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(owner=auth_context.owner, id=script_id)
+            script = Script.objects.get(Q(owner=auth_context.owner) & (Q(id=script_id) | Q(name=script_id)))
         except DoesNotExist:
             report[script_id] = 'not_found'
         else:
@@ -3885,8 +3881,7 @@ def get_logs(request):
     Get latest logs
     ---
     """
-    raise NotImplementedError()  # FIXME
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     kwargs = {}
     event_type = params.get('event_type')
@@ -3911,11 +3906,11 @@ def get_logs(request):
                                       (key, params[key]))
     if not 0 < kwargs.get('limit', 0) <= 100:
         kwargs['limit'] = 100
-    if user.role == 'Admin':
-        if 'email' in params:
-            kwargs['email'] = params['email']
+    if auth_context.user.role == 'Admin':
+        if 'owner_id' in params:
+            kwargs['owner_id'] = params['owner_id']
     else:
-        kwargs['email'] = user.email
+        kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))
 
 

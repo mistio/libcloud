@@ -1,4 +1,4 @@
-from mist.core.model import get_all_users
+from mist.core.deprecated_model import get_all_users
 from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus

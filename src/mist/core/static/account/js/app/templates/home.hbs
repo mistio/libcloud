@@ -410,7 +410,7 @@
                         </div>
 
                         <div class="form-field required {{if Mist.tokensController.newToken.org 'filled' 'empty'}}">
-                            <label for="new-token-org">Organization to bind</label>
+                            <label for="new-token-org">Context</label>
                             <select id="new-token-org" {{action 'changeOrgToBind' on='change' target=view}}>
                                 <option selected= {{is-equal '' Mist.tokensController.newToken.org.id}}>-- Select --</option>
                                 {{#each view.options_orgs key="@index" as |item|}}

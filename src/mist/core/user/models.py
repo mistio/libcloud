@@ -270,7 +270,8 @@ class User(Owner):
     password_set_token_created = me.FloatField()
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
-    demo_request_date = me.StringField()
+    requested_demo = me.BooleanField()
+    demo_request_date = me.FloatField()
     role = me.StringField()
     status = me.StringField()
     card = me.StringField()
@@ -292,6 +293,8 @@ class User(Owner):
     metrics = me.MapField(field=me.ReferenceField(Metric))
     rules = me.MapField(field=me.ReferenceField(Rule))
     plans = me.EmbeddedDocumentListField(Plan)
+
+    can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
         return self.email

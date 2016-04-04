@@ -203,6 +203,18 @@ class MistCoreApi(MistIoApi):
         req.delete = req.unavailable_api_call
         return req
 
+    def run_script(self, api_token, cloud_id, machine_id, script_id):
+        data = {
+            'cloud_id': cloud_id,
+            'machine_id': machine_id,
+        }
+        req = MistRequests(uri=self.uri + '/script/%s' % script_id,
+                           api_token=api_token, data=data)
+        req.get = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        return req
+
     def delete_script(self, api_token, script_id):
         req = MistRequests(uri=self.uri + '/scripts/%s' % script_id,
                            api_token=api_token)
@@ -350,6 +362,8 @@ class MistCoreApi(MistIoApi):
 
     def append_rule_to_policy(self, api_token, org_id, team_id, operator,
                               action, rtype, rid, rtags):
+        if isinstance(rtags, dict):
+            rtags = json.dumps(rtags)
         data = {'operator': operator,
                 'action': action,
                 'rtype': rtype,
@@ -357,7 +371,8 @@ class MistCoreApi(MistIoApi):
                 'rtags': rtags
                 }
         req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules'
-                                          % (org_id, team_id), data=data,
+                                          '' % (org_id, team_id),
+                           data=data,
                            api_token=api_token)
 
         req.put = req.unavailable_api_call
@@ -366,8 +381,7 @@ class MistCoreApi(MistIoApi):
         return req
 
     def insert_rule_to_policy(self, api_token, org_id, team_id, index_id,
-                              operator,
-                              action, rtype, rid, rtags):
+                              operator, action, rtype, rid, rtags):
         data = {'operator': operator,
                 'action': action,
                 'rtype': rtype,
