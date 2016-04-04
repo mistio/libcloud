@@ -125,6 +125,10 @@ class Machine(me.Document):
     metrics = me.ListField()
     cloud = me.ReferenceField(Cloud, required=True)
 
+    @property
+    def owner(self):
+        return self.cloud.owner
+
     def as_dict(self):
         return json.loads(self.to_json())
 
