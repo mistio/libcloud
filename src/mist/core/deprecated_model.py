@@ -34,7 +34,7 @@ from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import SocialAuthUserNotFound
 
-import mist.io.model as model_io
+import mist.io.deprecated_model as model_io
 import mist.core.helpers
 from mist.core import config
 from mist.core.cronjobs.models import UserPeriodicTask   #don't delete this
