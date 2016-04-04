@@ -2143,9 +2143,8 @@ def confirm(request):
         raise RequiredParameterMissingError('key')
 
     try:
-        # user = user_from_field('activation_key', key)
         user = User.objects.get(activation_key=key)
-    except UserNotFoundError:
+    except me.DoesNotExist:
         return HTTPFound('/#badkey')
     if not user.status == 'pending' or user.password:
         return HTTPFound('/#alreadyconfirmed')
