@@ -9,7 +9,7 @@ conflict avoidance and caching for performance gain. The rest of the
 application knows nothing about how the storage is implemented and is
 only presented with a simple, object oriented API.
 
-Mist.core.dal imports and extends mist.io.dal.
+Mist.core.dal imports and extends dal_io.
 
 Mist core uses mongo as its storage backend, while also using memcache
 for caching. Since it is multithreaded, it also needs to implement some
@@ -34,7 +34,7 @@ from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 
 
-import mist.io.dal
+import mist.io.deprecated_dal as dal_io
 from mist.core import config
 
 import logging
@@ -46,7 +46,7 @@ log = logging.getLogger(__name__)
 ### Data Access Object ###
 
 
-class FieldsDict(mist.io.dal.FieldsDict):
+class FieldsDict(dal_io.FieldsDict):
     """Override FieldsDict so that '.' in keys are escaped.
 
     This is due to mongo's limitation on dict keys. We transparently replace
@@ -79,7 +79,7 @@ class FieldsDict(mist.io.dal.FieldsDict):
 ### Persistence handling ###
 
 
-class OODictMongo(mist.io.dal.OODict):
+class OODictMongo(dal_io.OODict):
     """Add mongo storage capabilities to OODict."""
 
     __metaclass__ = abc.ABCMeta
