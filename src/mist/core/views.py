@@ -3823,6 +3823,8 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
+        if auth_context.org is not None and not self.auth_context.is_owner():
+            raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))
 
