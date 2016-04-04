@@ -10,6 +10,7 @@ var Mist = {
     service: null,
     returnTo: null,
     key: null,
+    invitoken: '',
     pw_reset: null,
     pw_set: null,
     login: null,
@@ -50,7 +51,12 @@ var Mist = {
         Mist.promoUrlToken = (window.PROMO_TOKEN === undefined) ? null : window.PROMO_TOKEN;
         Mist.service = (window.SERVICE === undefined) ? null : window.SERVICE;
         Mist.returnTo = window.RETURN_TO || window.location.hash;
-        Mist.key = window.location.search.split('?key=')[1];
+        if (window.location.search.indexOf('invitoken') > -1) {
+            Mist.invitoken = window.location.search.split('&invitoken=')[1];
+            Mist.key = window.location.search.split('?key=')[1].split('&invitoken')[0];
+        } else {
+            Mist.key = window.location.search.split('?key=')[1];
+        }
         Mist.pw_reset = (window.PW_RESET === undefined) ? null : window.PW_RESET;
         Mist.pw_set = (window.PW_SET === undefined) ? null : window.PW_SET;
         Mist.login = (window.LOGIN === undefined) ? null : window.LOGIN;
@@ -686,6 +692,7 @@ var Mist = {
                 var myform = $(form),
                     password = myform.find('input[name="password"]').val().trim(),
                     key = Mist.key,
+                    invitoken = Mist.invitoken,
                     inputs = myform.find('input, button');
 
                 Mist.hideErrors(myform);
@@ -699,7 +706,8 @@ var Mist = {
                     cache: false,
                     data: JSON.stringify({
                         password: password,
-                        key: key
+                        key: key,
+                        invitoken: invitoken
                     }),
                     success: function(data) {
                         sessionStorage.clear();
@@ -809,6 +817,7 @@ var Mist = {
                 var myform = $(form),
                     password = myform.find('input[name="password"]').val().trim(),
                     key = Mist.key,
+                    invitoken = Mist.invitoken,
                     inputs = myform.find('input, button');
 
                 Mist.hideErrors(myform);
@@ -822,7 +831,8 @@ var Mist = {
                     cache: false,
                     data: JSON.stringify({
                         password: password,
-                        key: key
+                        key: key,
+                        invitoken: invitoken
                     }),
                     success: function() {
                         // Close popup

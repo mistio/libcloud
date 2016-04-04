@@ -9,10 +9,9 @@ from datetime import date
 from time import time, sleep
 import mongoengine as me
 
-from mist.core.model import User
 from mist.core.helpers import user_from_email
 from mist.core import config
-from mist.core.user.models import Owner, Organization
+from mist.core.user.models import Owner, User, Organization
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, Cloud
 from mist.core.tag.models import Tag

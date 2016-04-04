@@ -294,6 +294,8 @@ class User(Owner):
     rules = me.MapField(field=me.ReferenceField(Rule))
     plans = me.EmbeddedDocumentListField(Plan)
 
+    can_create_org = me.BooleanField(default=False)
+
     def __str__(self):
         return self.email
 
@@ -437,9 +439,16 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
+class MemberInvitation(me.EmbeddedDocument):
+    user = me.ReferenceField(User, required=True)
+    team = me.StringField(required=True)  # team name
+    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
+
+
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
+    invitations = me.EmbeddedDocumentListField(MemberInvitation)
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
