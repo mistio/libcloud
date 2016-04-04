@@ -239,7 +239,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(user.can_create_org),
+        'can_create_org': json.dumps(can_create_org)
     }
 
 
@@ -740,7 +740,7 @@ def home(request):
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(data),
             'orgs': json.dumps(orgs),
-            'can_create_org': json.dumps(user.can_create_org),
+            'can_create_org': json.dumps(user.can_create_org)
         },
         request=request
     )

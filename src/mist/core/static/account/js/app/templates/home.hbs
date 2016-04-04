@@ -397,10 +397,9 @@
                             {{input value=Mist.tokensController.newToken.name id="new-token-name"}}
                         </div>
 
-                        <div class="form-field required {{if Mist.tokensController.newToken.ttl 'filled' 'empty'}}">
+                        <div class="form-field required">
                             <label for="new-token-ttl">Expires after</label>
                             <select id="new-token-ttl" {{action 'changeTTL' on='change' target=view}}>
-                                <option selected= {{is-equal '' Mist.tokensController.newToken.ttl}}>-- Select --</option>
                                 {{#each view.options_ttl key="@index" as |item|}}
                                     <option value="{{item.val}}" selected={{is-equal item.val Mist.tokensController.newToken.ttl}}>
                                         {{item.title}}
@@ -409,12 +408,11 @@
                             </select>
                         </div>
 
-                        <div class="form-field required {{if Mist.tokensController.newToken.org 'filled' 'empty'}}">
+                        <div class="form-field required">
                             <label for="new-token-org">Context</label>
                             <select id="new-token-org" {{action 'changeOrgToBind' on='change' target=view}}>
-                                <option selected= {{is-equal '' Mist.tokensController.newToken.org.id}}>-- Select --</option>
                                 {{#each view.options_orgs key="@index" as |item|}}
-                                    <option value="{{item.id}}" selected={{is-equal item.id Mist.tokensController.newToken.org.id}}>
+                                    <option value="{{item.id}}" selected={{is-equal item.id Mist.tokensController.newToken.org_id}}>
                                         {{item.name}}
                                     </option>
                                 {{/each}}

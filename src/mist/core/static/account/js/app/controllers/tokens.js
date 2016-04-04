@@ -12,15 +12,15 @@ define('app/controllers/tokens', ['ember'],
                 id: null,
                 name: null,
                 value: null,
-                ttl: null,
-                org: null,
+                ttl: '0',
+                org_id: null,
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
                         value: null,
-                        ttl: null,
-                        org: null
+                        ttl: '0',
+                        org_id: null
                     });
                 }
             }),
@@ -91,7 +91,7 @@ define('app/controllers/tokens', ['ember'],
                         .POST('/tokens', {
                             'name': this.newToken.name,
                             'ttl': this.newToken.ttl,
-                            'org_id': this.newToken.org.id,
+                            'org_id': this.newToken.org_id,
                             'password': this.get('passwordCurrent'),
                             'email': EMAIL,
                             'session.id': this._getCookie('session.id')
@@ -120,7 +120,7 @@ define('app/controllers/tokens', ['ember'],
             },
 
             changeOrgToBind: function(org) {
-                this.set('newToken.org', org);
+                this.set('newToken.org_id', org.id);
             },
 
             _renderFields: function() {
