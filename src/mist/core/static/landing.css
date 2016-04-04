@@ -18,7 +18,7 @@ main {
 @media only screen and (max-width: 993px) {
     body {
         font-size: 16px;
-    }    
+    }
 }
 a {
     color: #444;
@@ -318,46 +318,13 @@ a.play-btn {
 
 /* FAQ */
 
-/*#faq {
+#faq {
     background-color: #fff;
-}*/
+}
 .testimonial {
     margin: 30px 5px 0;
 }
 
-/* Product page */
-
-#product {
-    background-color: #f2f2f2;
-    color: #444;
-    overflow: hidden;
-    padding: 30px 0;
-}
-
-.lightbg {
-    background-color: #fff;
-}
-.darkbg {
-    background-color: #f2f2f2;
-}
-.darkerbg {
-    background-color: #444;    
-}
-#shortcuts {
-    padding: 0;
-}
-#shortcuts .row {
-    padding-bottom: 0;
-}
-#shortcuts a {
-    color: #fff;
-}
-#product5 ul li {
-    line-height: 2em;
-}
-#product5 ul ul {
-    margin-left: 70px;
-}
 /* About page */
 
 
@@ -597,9 +564,6 @@ footer.page-footer .footer-logo {
     }
     .modal .modal-title a {
         top: 21px;
-    }
-    nav ul li:last-child {
-        margin-left: 0;
     }
 }
 .modal .modal-title a i {
