@@ -2366,7 +2366,7 @@ def set_password(request):
                 'js_build': config.JS_BUILD,
                 'last_build': config.LAST_BUILD,
                 'csrf_token': json.dumps(get_csrf_token(request)),
-                'invitation_token': invitoken,
+                # 'invitation_token': invitoken,
             },
             request=request
         )
