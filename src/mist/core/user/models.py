@@ -294,6 +294,8 @@ class User(Owner):
     rules = me.MapField(field=me.ReferenceField(Rule))
     plans = me.EmbeddedDocumentListField(Plan)
 
+    can_create_org = me.BooleanField(default=False)
+
     def __str__(self):
         return self.email
 
