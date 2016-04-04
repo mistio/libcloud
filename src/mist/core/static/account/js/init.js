@@ -46,6 +46,7 @@ var loadApp = function(
     App.set('tokens', TOKENS || []);
     App.set('promo_codes', PROMO_CODES);
     App.set('organization', ORGANIZATION);
+    App.set('can_create_org', CAN_CREATE_ORG);
     App.set('orgs', ORGS);
     App.set('isClientMobile',
         (/iPhone|iPod|iPad|Android|BlackBerry|Windows Phone/)
