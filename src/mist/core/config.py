@@ -545,9 +545,39 @@ SOCIAL_AUTH_SETTINGS = {
 ###############################################################
 # END OF SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################
+###############################################################
+# INVITE AN EXISTING USER TO ORGANIZATION
+###############################################################
+USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
+"""Hi %s,
+
+You have been invited to join the %s organization
+as a member of the %s team.
+
+To confirm your invitation, please click on the following link:
+
+%s/confirm_invitation?invitoken=%s
+
+Once you are done with the confirmation process,
+you will be able to login to your Mist.io user account
+as a member of the %s team.
+
+This request originated from the IP address %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
 
 ###############################################################
-# INVITE MEMBER TO ORGANIZATION
+# END OF INVITE AN EXISTING USER TO ORGANIZATION
+###############################################################
+
+###############################################################
+# INVITE NEW MEMBER TO ORGANIZATION
 ###############################################################
 ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
 
@@ -557,9 +587,14 @@ ORG_INVITATION_EMAIL_BODY = \
 You have been invited to join the %s organization
 as a member of the %s team.
 
-To activate your account, please click on the following link:
+Before joining the team you must also activate your account in  mist.io and set
+a password. To activate your account, please click on the following link:
 
 %s/confirm?key=%s
+
+If you want to activate your account and directly join the team
+
+%s/confirm?key=%s&invitoken=%s
 
 Once you are done with the registration process,
 you will be able to login to your Mist.io user account
@@ -575,7 +610,7 @@ The mist.io bot
 Cloud management in your pocket
 """
 ###############################################################
-# END OF INVITE MEMBER TO ORGANIZATION
+# END OF INVITE NEW MEMBER TO ORGANIZATION
 ###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
