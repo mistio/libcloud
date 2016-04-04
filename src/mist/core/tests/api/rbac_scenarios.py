@@ -19,23 +19,44 @@ from mist.io.tests import config
 
 @pytest.mark.incremental
 class TestRBACWithMultipleUsers:
-    def test_show_script_simple_user(self, pretty_print, mist_core,
-                                     valid_api_token):
-        print "\n>>> GETing / to get an owner org with token"
-        response = mist_core.show_user_org(api_token=valid_api_token).get()
-        assert_response_ok(response)
-        assert_equal(json.loads(response.content), {})
-        print "Success!!!!"
-
     def test_show_user_org_for_owner(self, cache, pretty_print, mist_core,
-                                     owner_api_token):
-        print "\n>>> GETing / to get an owner org with token"
+                                     owner_api_token, org_name, owner_email,
+                                     owner_password):
+        print "\n>>> GETing /orgs to get a list of all user orgs and the api" \
+              "token with access to that org"
+        import ipdb
+        ipdb.set_trace()
+        response = mist_core.list_orgs(api_token=owner_api_token).get()
+        assert_response_ok(response)
+
+        org_json = response.json()
+        org_id = None
+        for org in org_json:
+            if org_name == org['name']:
+                org_id = org['id']
+                break
+        assert_is_not_none(org_id)
+        cache.set('rbac/org_id', org_id)
+
+        response = mist_core.create_token(api_token=owner_api_token,
+                                          email=owner_email,
+                                          password=owner_password,
+                                          org_id=org_id).post()
+        assert_response_ok(response)
+        api_token_id = response.json().get('id', None)
+        api_token = response.json().get('token', None)
+
+        cache.set('rbac/owner_api_token_id', api_token_id)
+        cache.set('rbac/owner_api_token', api_token)
+
+        owner_api_token = api_token
+
         response = mist_core.show_user_org(api_token=owner_api_token).get()
         assert_response_ok(response)
         rjson = json.loads(response.content)
         assert_is_not_none(rjson.get('id'),
                            "Did not get an id back in the response")
-        cache.set('rbac/org_id', rjson['id'])
+
         print "Show owner's org: \n"
         pprint(response.json(), indent=3, stream=sys.stdout)
         print "Success!!!!"
@@ -54,9 +75,10 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_list_teams(self, pretty_print, mist_core, cache,
-                        owner_api_token, member1_api_token, member2_api_token):
+                        member1_api_token, member2_api_token):
         print "\n>>> GETing /teams to list an org's teams"
         org_id = cache.get('rbac/org_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         response = mist_core.list_teams(org_id=org_id,
                                         api_token=owner_api_token).get()
         response1 = mist_core.list_teams(org_id=org_id,
@@ -76,11 +98,12 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_show_team_for_owner(self, pretty_print, mist_core, cache,
-                                 owner_api_token, member1_api_token,
+                                 member1_api_token,
                                  member2_api_token):
         print "\n>>> GETing /teams to check each of one an org's teams"
         org_id = cache.get('rbac/org_id', '')
         teams = cache.get('rbac/teams', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         for team_id, team_name in teams:
             response = mist_core.show_team(api_token=owner_api_token,
                                            org_id=org_id, team_id=team_id).get()
@@ -96,9 +119,10 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_add_teams(self, cache, pretty_print, mist_core,
-                       owner_api_token, member1_api_token):
+                       member1_api_token):
         print "\n>>> POSTing /teams to add a team to org"
         org_id = cache.get('rbac/org_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
 
         # get a random new team name
         response = mist_core.list_teams(org_id=org_id,
@@ -147,10 +171,11 @@ class TestRBACWithMultipleUsers:
         print "Success!!!"
 
     def test_edit_team(self, cache, pretty_print, mist_core,
-                       owner_api_token, member1_api_token):
+                       member1_api_token):
         print "\n>>> PUTing /team to edit an org's team"
         org_id = cache.get('rbac/org_id', '')
         team_id = cache.get('rbac/member1_team_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
 
         # get another random team name to rename first team
         response = mist_core.list_teams(org_id=org_id,
@@ -186,10 +211,11 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_member_to_team(self, cache, pretty_print, mist_core,
-                            owner_api_token, member1_email, member2_email):
+                            member1_email, member2_email):
         print "\n>>> POSTing /team_members to invite a new member to an org's" \
               " team"
         org_id = cache.get('rbac/org_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
 
         # add member1 to new team
         response = mist_core.invite_member_to_team(org_id=org_id,
@@ -231,14 +257,14 @@ class TestRBACWithMultipleUsers:
 
         print "Success!!!!"
 
-    def test_delete_member_from_team(self, cache, pretty_print, mist_core,
-                                     owner_api_token):
+    def test_delete_member_from_team(self, cache, pretty_print, mist_core):
 
         print "\n>>> DELETEing /team_members to remove a member from an" \
               " org's team"
         org_id = cache.get('rbac/org_id', '')
         team_id = cache.get('rbac/member2_team_id', '')
         user_id = cache.get('rbac/member1_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
 
         # delete member1 from other team
         response = mist_core.delete_member_from_team(org_id=org_id,
@@ -258,12 +284,11 @@ class TestRBACWithMultipleUsers:
 
     def test_script_actions_and_policy_enforcement(self, pretty_print,
                                                    mist_core, cache,
-                                                   owner_api_token,
                                                    member1_api_token,
                                                    member2_api_token):
 
         print "\n>>>Test Script actions with multiple users"
-
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         # owner adds a bash script
         response = mist_core.list_scripts(api_token=owner_api_token).get()
         assert_response_ok(response)
@@ -403,12 +428,12 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_key_actions_and_policy_enforcement(self, pretty_print, mist_core,
-                                                cache, owner_api_token,
+                                                cache,
                                                 member1_api_token,
                                                 member2_api_token):
 
         print "\n>>>Test key actions with multiple users"
-
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         # owner creates a random key name
         response = mist_core.list_keys(api_token=owner_api_token).get()
         assert_response_ok(response)
@@ -513,12 +538,12 @@ class TestRBACWithMultipleUsers:
 
         print "Success!!!!"
 
-    def test_multiple_actions(self, mist_core, cache, owner_api_token,
+    def test_multiple_actions(self, mist_core, cache,
                               member1_api_token, member2_api_token,
                               cloud_name, api_test_machine_name):
 
         print "\n>>>Testing cloud actions"
-
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         # owner finds the cloud that will be used
         response = mist_core.list_clouds(api_token=owner_api_token).get()
         assert_response_ok(response)
@@ -728,12 +753,12 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_delete_keys_and_scripts(self, pretty_print, mist_core, cache,
-                                     owner_api_token, member1_api_token,
+                                     member1_api_token,
                                      member2_api_token):
 
         print "\n>>> Delete keys and scripts created before and check policy" \
               " enforcement"
-
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         script_allow_remove_policy = {'operator': 'ALLOW',
                                       'action': 'remove',
                                       'rtype': 'script',
@@ -837,9 +862,10 @@ class TestRBACWithMultipleUsers:
         print "Success!!!!"
 
     def test_delete_teams(self, cache, pretty_print, mist_core,
-                          owner_api_token, member1_api_token):
+                          member1_api_token):
         print "\n>>> DELETEing /team to delete an org's team"
         org_id = cache.get('rbac/org_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
         member1_team_id = cache.get('rbac/member1_team_id', '')
         member2_team_id = cache.get('rbac/member2_team_id', '')
 
@@ -878,190 +904,9 @@ class TestRBACWithMultipleUsers:
                                          api_token=owner_api_token).delete()
         assert_response_not_found(response)
 
+        owner_api_token_id = cache.get('rbac/owner_api_token_id', '')
+        response = mist_core.revoke_token(api_token=owner_api_token,
+                                          api_token_id=owner_api_token_id).delete()
+        assert_response_ok(response)
+
         print "Success!!!!"
-
-# ###############################################################################
-# #######################check the policy rules##################################
-# # first an owner add some policy rules
-# # a member try these rules
-#
-# def test_017_member_vs_owner_policy(cache, pretty_print, mist_core,
-#                                       owner_api_token,
-#                                       member_api_token):
-#     # we must add the member to team first manually
-#     # for ws use team prod and member1@dr.dr
-#
-#     # select a specific team from owner's teams
-#     org_id = cache.get('org/org_id','')
-#     response = mist_core.list_teams(org_id=org_id,
-#                                     api_token=owner_api_token).get()
-#     assert_response_ok(response)
-#     teams_list = json.loads(response.content)
-#
-#     for t in teams_list:
-#         if t['name'] == 'prod':
-#             cache.set('team/team_prod', t['id'])
-#             team_id = cache.get('team/team_prod', '')
-#             break
-#
-#     # create script
-#     add_bash_script(pretty_print, cache, mist_core,
-#                               valid_api_token=owner_api_token)
-#
-#     script_rid = cache.get('script_tests/bash_script_id', '')
-#
-#     # # create key, by key_name
-#     # key = TestSimpleUserKeyCycle()
-#     # key.test_add_key(pretty_print, cache, mist_core,
-#     #                  valid_api_token=owner_api_token)
-#     # key_rid = cache.get('keys_tests/simple_key_id', '')
-#
-#     # for now
-#     response = mist_core.list_keys(api_token=owner_api_token).get()
-#     assert_response_ok(response)
-#     keys_list = json.loads(response.content)
-#     for k in keys_list:
-#         cache.set('keys_tests/simple_key_id', k['_real_id'])
-#         break
-#     key_rid = cache.get('keys_tests/simple_key_id', '')
-#
-#     # edit policy for script and key
-#     policy={"operator":"ALLOW","rules":[
-#     {"operator":"ALLOW","action":"read","rtype":"script",
-#      "rid":script_rid,"rtags":{}},
-#     {"operator":"ALLOW","action":"read","rtype":"key",
-#      "rid":key_rid,"rtags":{}}
-#     ]}
-#
-#     response = mist_core.edit_team_policy(org_id=org_id, team_id=team_id,
-#                                           api_token=owner_api_token,
-#                                           policy=policy).put()
-#     assert_response_ok(response)
-#
-#     # check if member read this key and script
-#     response = mist_core.list_scripts(api_token=member_api_token).get()
-#     assert_response_ok(response)
-#     script_list = json.loads(response.content)
-#
-#     for s in script_list:
-#         cache.set('script/script_id2', s['script_id'])
-#         script_rid2 = cache.get('script/script_id2', '')
-#         break
-#
-#     response = mist_core.list_keys(api_token=member_api_token).get()
-#     assert_response_ok(response)
-#     keys_list = json.loads(response.content)
-#
-#     for k in keys_list:
-#         cache.set('key/key_id2', k['_real_id'])
-#         key_rid2 = cache.get('key/key_id2', '')
-#         break
-#
-#     assert_equal(key_rid, key_rid2)
-#     print "Success!!!!"
-
-#
-#
-# def test_010_append_rule_to_policy(cache, pretty_print,
-#                               mist_core, owner_api_token):
-#     print "\n>>> Posting /policy_rules to append new rule to policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#     response = mist_core.list_keys(api_token=owner_api_token).get()
-#     assert_response_ok(response)
-#     keys_list = json.loads(response.content)
-#     for k in keys_list:
-#         cache.set('key/key_id', k['_real_id'])
-#         key_rid = cache.get('key/key_id', '')
-#
-#         break
-#
-#     response = mist_core.append_rule_to_policy(org_id=org_id, team_id=team_id,
-#                                           api_token=owner_api_token,
-#                                           operator="ALLOW", action="read",
-#                                           rtype="key", rid=key_rid,
-#                                           rtags={}).post()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-#
-# def test_011_insert_rule_to_policy(cache, pretty_print,
-#                               mist_core, owner_api_token):
-#     print "\n>>> Posting /policy_rules to append new rule to policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#     response = mist_core.insert_rule_to_policy(org_id=org_id, team_id=team_id,
-#                                           api_token=owner_api_token,
-#                                           operator="ALLOW", action="read",
-#                                           rtype="key",
-#                                           rid=cache.get('key/key_id', ''),
-#                                           rtags={}, index_id=1).post()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-#
-# def test_012_edit_rule_to_policy(cache, pretty_print,
-#                               mist_core, owner_api_token):
-#     print "\n>>> Posting /policy_rules to append new rule to policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#     response = mist_core.edit_rule_to_policy(org_id=org_id, team_id=team_id,
-#                                           api_token=owner_api_token,
-#                                           operator="ALLOW", action="read",
-#                                           rtype="key",
-#                                           rid=cache.get('key/key_id', ''),
-#                                           rtags={}, index_id=0).put()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-#
-# def test_013_list_policy(cache, pretty_print, mist_core, owner_api_token):
-#     print "\n>>> Getting /team_policy to list teams policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#     response = mist_core.list_team_policy(org_id=org_id, team_id=team_id,
-#                                           api_token=owner_api_token).get()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-#
-# def test_014_delete_rule_from_policy(cache, pretty_print, mist_core,
-#                                      owner_api_token):
-#     print "\n>>> Deleting /policy_rules to append new rule to policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#     response = mist_core.delete_rule_from_policy(org_id=org_id, team_id=team_id,
-#                                                  api_token=owner_api_token,
-#                                                  index_id=1).delete()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-#
-# def test_015_edit_team_policy(cache, pretty_print, mist_core, owner_api_token):
-#     print "\n>>> Puting /team_policy to save whole policy"
-#     org_id = cache.get('org/org_id','')
-#     team_id = cache.get('team/team_id','')
-#
-#     response = mist_core.list_scripts(api_token=owner_api_token).get()
-#     assert_response_ok(response)
-#     script_list = json.loads(response.content)
-#
-#     for s in script_list:
-#         cache.set('script/script_id', s['script_id'])
-#         script_rid = cache.get('script/script_id', '')
-#         break
-#
-#     policy={"operator":"ALLOW","rules":[
-#     {"operator":"ALLOW","action":"add","rtype":"script",
-#      "rid":script_rid,"rtags":{}},
-#     {"operator":"ALLOW","action":"read","rtype":"script",
-#      "rid":script_rid,"rtags":{}}
-#     ]}
-#
-#     response = mist_core.edit_team_policy(org_id=org_id, team_id=team_id,
-#                                                  api_token=owner_api_token,
-#                                           policy=policy).put()
-#     assert_response_ok(response)
-#     print "Success!!!!"
-#
-
