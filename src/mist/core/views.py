@@ -744,6 +744,21 @@ def home(request):
     )
 
 
+@view_config(route_name='orgs', request_method='GET', renderer='json')
+def list_user_organizations(request):
+    """
+    List user's organizations
+    List all the organizations where user is a member
+    ---
+    """
+    try:
+        user = user_from_request(request)
+    except me.DoesNotExist:
+        raise UnauthorizedError
+    return [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
+
+
 @view_config(route_name='org', request_method='POST', renderer='json')
 def create_organization(request):
     """

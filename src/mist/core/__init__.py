@@ -101,6 +101,7 @@ def main(global_config, **settings):
     config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
 
+    config.add_route('orgs', '/orgs')
     config.add_route('org', '/org')
     config.add_route('org_info', '/org/{org_id}')
 
