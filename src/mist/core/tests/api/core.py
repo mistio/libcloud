@@ -18,7 +18,7 @@ class MistCoreApi(MistIoApi):
         return req
 
     def check_auth(self, email, password='', api_token_name='', ttl='',
-                   api_token=None):
+                   org_id=None, api_token=None):
         data = {'email': email}
         if password:
             data.update({'password': password})
@@ -26,6 +26,8 @@ class MistCoreApi(MistIoApi):
             data.update({'name': api_token_name})
         if ttl:
             data.update({'ttl': ttl})
+        if org_id:
+            data.update({'org_id': org_id})
         req = MistRequests(uri=self.uri + '/auth', data=data,
                            api_token=api_token)
         req.get = req.unavailable_api_call
