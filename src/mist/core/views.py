@@ -3682,6 +3682,11 @@ def run_script(request):
     params = params_from_request(request)
     cloud_id = params['cloud_id']
     machine_id = params['machine_id']
+    script_params = params.get('params', '')
+    su = params.get("su")
+    env = params.get("env")
+    if isinstance(env, dict):
+        env = json.dumps(env)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -3702,20 +3707,7 @@ def run_script(request):
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
                                                     script_id)
     if not auth_context.has_perm('script', 'run', script_id, script_tags):
-<<<<<<< HEAD
-        raise UnauthorizedError()
-    script_params = params.get('params', '')
-    su = params.get("su")
-    env = params.get("env")
-    if isinstance(env, dict):
-        env = json.dumps(env)
-        # envvars = []
-        # for var_name in env:
-        #     envvars.append("{0}={1}".format(var_name, env[var_name]))
-        # env = ",".join(envvars)
-=======
         raise PolicyUnauthorizedError("To run script")
->>>>>>> chaos
     job_id = mist.core.methods.run_script(
         auth_context.owner, script_id, cloud_id,
         machine_id, params=script_params, env=env, su=su
