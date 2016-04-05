@@ -6,6 +6,7 @@ from mongoengine import DoesNotExist
 
 from mist.core.exceptions import PolicyError
 from mist.core.exceptions import NotFoundError
+from mist.core.exceptions import UnauthorizedError
 from mist.core.exceptions import PolicyUnauthorizedError
 
 
@@ -276,16 +277,18 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key':
                 try:
-                    ResourceModel.objects.get(Q(owner=owner) & (Q(id=rid) | Q(name=rid)))
+                    obj = ResourceModel.objects.get(Q(id=rid) | Q(name=rid))
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
                                         'exist' % (rtype, rid))
             else:
                 try:
-                    ResourceModel.objects.get(owner=owner, id=rid)
+                    obj = ResourceModel.objects.get(id=rid)
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
                                         'exist' % (rtype, rid))
+            if obj.owner != owner:
+                raise UnauthorizedError
 
     if validate['tag_and_rid']:
         if rid is not '' and len(rtags) > 0:
