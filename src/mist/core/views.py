@@ -1171,8 +1171,9 @@ def invite_member_to_team(request):
                                       % email)
         try:
             # check if there is already an invitation for the user
-            invitoken = auth_context.org.invitations.get(user=user,
-                                                         team=team_id).token
+            invitoken = MemberInvitation.objects.get(user=user,
+                                                     org_id=auth_context.org.id,
+                                                     team_id=team_id).token
         except DoesNotExist:
             pass
     except DoesNotExist:
@@ -1192,6 +1193,7 @@ def invite_member_to_team(request):
     if not invitoken:
         new_invitation = MemberInvitation()
         new_invitation.user = user
+        new_invitation.org_id = auth_context.org.id
         new_invitation.team_id = team_id
         new_invitation.token = invitoken = get_secure_rand_token()
         try:
@@ -1244,7 +1246,6 @@ def confirm_invitation(request):
 
     """
     auth_context = auth_context_from_request(request)
-    # key = params_from_request(request).get('key')
     invitoken = params_from_request(request).get('invitoken', '')
     if not invitoken:
         raise RequiredParameterMissingError('invitoken')
@@ -1266,6 +1267,7 @@ def confirm_invitation(request):
         return HTTPFound('/confirm?key=%s&invitoken=%s' % (key, invitoken))
 
     return HTTPFound('/home')
+
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
