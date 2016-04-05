@@ -576,7 +576,8 @@ var Mist = {
                     password = myform.find('input[name="password"]').val().trim(),
                     inputs = myform.find('input, button'),
                     service = Mist.service,
-                    returnTo = Mist.returnTo;
+                    returnTo = Mist.returnTo,
+                    invitoken = Mist.invitoken;
 
                 Mist.hideErrors(myform);
 
@@ -591,7 +592,8 @@ var Mist = {
                         email: email,
                         password: password,
                         service: service,
-                        return_to: returnTo
+                        return_to: returnTo,
+                        invitoken: invitoken
                     }),
                     success: function(data) {
                         sessionStorage.setItem('promo', null);
