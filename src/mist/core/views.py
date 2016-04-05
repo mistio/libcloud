@@ -1259,11 +1259,8 @@ def confirm_invitation(request):
     except DoesNotExist:
         return NotFoundError('Invalid invitation token')
 
-    if invitation.user != auth_context.user:
-        raise UnauthorizedError("You are not authorized to confirm other "
-                                "user's invitation")
-
     user = invitation.user
+    # if user registration is pending redirect to confirm registration
     if user.status == 'pending':
         key = params.get('key')
         if not key:
@@ -1272,10 +1269,16 @@ def confirm_invitation(request):
                                 _query={'key': key, 'invitoken': invitoken})
         raise RedirectError(uri)
 
-    # if user is confirmed but not logged in then redirect him to log in page
+    # if user is confirmed but not logged in then redirect to log in page
     if not auth_context:
         uri = request.route_url('login', _query={'invitoken': invitoken})
         raise RedirectError(uri)
+
+    # if user is logged in then make sure it's his invitation that he is
+    # confirming. if it's not redirect to home but don't confirm invitation.
+    if invitation.user != auth_context.user:
+        return HTTPFound('/')
+
     try:
         org = Organization.objects.get(id=invitation.org_id)
     except DoesNotExist:
