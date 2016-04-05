@@ -55,6 +55,9 @@ log = logging.getLogger(__name__)
 all_routes = {}
 
 
+import mist.core.auth.methods
+
+
 def snake_to_camel(s):
     return reduce(lambda y, z: y + z.capitalize(), s.split('_'))
 
@@ -130,11 +133,8 @@ def logging_view_decorator(func):
             sudoer = session.get_user()
             if sudoer != user:
                 log_dict['sudoer'] = sudoer.id
-            org = mist.core.user.models.Organization.objects(members=user).first()
-            if org:
-                log_dict['owner_id'] = org.id
-            else:
-                log_dict['owner_id'] = user.id
+            auth_context = mist.core.auth.methods.auth_context_from_request(request)
+            log_dict['owner_id'] = auth_context.owner.id
         else:
             log_dict['user_id'] = None
             log_dict['owner_id'] = None
