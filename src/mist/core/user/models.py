@@ -102,6 +102,7 @@ class Plan(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
     def __str__(self):
+        import mist.core.helpers
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial,
                                                 self.promo_code),
@@ -236,12 +237,27 @@ class Owner(me.Document):
     metrics = me.MapField(field=me.ReferenceField(Metric))
     rules = me.MapField(field=me.ReferenceField(Rule))
 
-    plans = me.EmbeddedDocumentListField(Plan)
+    plans = me.EmbeddedDocumentListField(
+        Plan,
+        default=lambda: [Plan(
+            title='Startup',
+            machine_limit=20,
+            started=time(),
+            expiration=time() + 60 * 60 * 24 * 15,
+            isTrial=True,
+        )]
+    )
 
     meta = {
         'allow_inheritance': True,
         'ordering': ['-activation_date'],
+        'strict': False,
     }
+
+    def count_mon_machines(self):
+        from mist.core.cloud.models import Cloud, Machine
+        clouds = Cloud.objects(owner=self)
+        return Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
 
     def get_id(self):
         # TODO: This must be deprecated
@@ -300,13 +316,6 @@ class User(Owner):
 
     def __str__(self):
         return self.email
-
-    def count_mon_machines(self):
-        import mist.core.cloud.models
-        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
-        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
-                                                       hasMonitoring=True).count()
-        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -459,7 +468,7 @@ class Organization(Owner):
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
-    email = me.StringField(default="beta@mist.io")
+    #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
@@ -547,9 +556,6 @@ class Organization(Owner):
             owners = self.teams.get(name='Owners')
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
-
-        if not self.email:
-            self.email = owners.members[0].email   # TODO org should not have an email??
 
         # make sure that owners team is not empty
         if not owners.members:
