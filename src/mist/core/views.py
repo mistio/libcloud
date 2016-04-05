@@ -2202,6 +2202,7 @@ def register(request):
                                                  user.activation_key,
                                                  ip_from_request(request),
                                                  config.CORE_URI)
+
         if not send_email(subject, body, user.email):
             raise ServiceUnavailableError("Could not send confirmation email.")
 
