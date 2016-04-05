@@ -3599,9 +3599,18 @@ def run_script(request):
                                                     script_id)
     if not auth_context.has_perm('script', 'run', script_id, script_tags):
         raise UnauthorizedError()
+    script_params = params.get('params', '')
+    su = params.get("su")
+    env = params.get("env")
+    if isinstance(env, dict):
+        env = json.dumps(env)
+        # envvars = []
+        # for var_name in env:
+        #     envvars.append("{0}={1}".format(var_name, env[var_name]))
+        # env = ",".join(envvars)
     job_id = mist.core.methods.run_script(
-        auth_context.owner, script_id,
-        cloud_id, machine_id, params.get('params', '')
+        auth_context.owner, script_id, cloud_id,
+        machine_id, params=script_params, env=env, su=su
     )
     return {'job_id': job_id}
 
