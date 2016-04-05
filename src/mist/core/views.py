@@ -4170,7 +4170,7 @@ def create_token(request):
     password = params.get('password', '')
     api_token_name = params.get('name', '')
     org_id = params.get('org_id', '')
-    ttl = params.get('ttl', 0)
+    ttl = params.get('ttl', 60 * 60)
     if not email:
         raise RequiredParameterMissingError("No email provided")
     if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
