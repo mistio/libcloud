@@ -6,8 +6,8 @@ from mist.core import config
 
 from mist.core.helpers import log_event
 
-from mist.core.auth.methods import ip_from_request
-from mist.core.auth.methods import user_from_email
+from mist.core.helpers import ip_from_request
+from mist.core.helpers import user_from_email
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
 
