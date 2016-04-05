@@ -470,6 +470,9 @@ class Organization(Owner):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
                                                len(self.members))
 
+    def get_email(self):
+        return self.teams.get(name='Owners').members[0].email
+
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
 
