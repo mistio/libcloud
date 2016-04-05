@@ -441,8 +441,8 @@ class Team(me.EmbeddedDocument):
 
 class MemberInvitation(me.EmbeddedDocument):
     user = me.ReferenceField(User, required=True)
-    team = me.StringField(required=True)  # team name
-    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
+    team = me.StringField(required=True)
+    token = me.StringField(required=True)
 
 
 class Organization(Owner):
