@@ -5,6 +5,7 @@ Feature: RBAC
   @manage-team
   Scenario: Manage team
     Given I am logged in to mist.core as rbac_owner
+    And I switch to the ORG organization
     When I visit the Teams page after the Teams counter has loaded
     When I click the button "Create team"
     Then I expect for "add-team" collapsible to appear within max 5 seconds
@@ -27,6 +28,3 @@ Feature: RBAC
     And I click the button "Yes"
     And I clear the search bar
     Then the random team should be deleted
-
-
-
