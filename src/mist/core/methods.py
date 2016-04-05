@@ -324,13 +324,6 @@ def check_monitoring(user):
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
     }
     for key in ('rules', 'builtin_metrics', 'custom_metrics'):
         for id in ret[key]:

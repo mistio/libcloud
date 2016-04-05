@@ -56,6 +56,21 @@ define('app/controllers/organization', ['ember'],
                     name: organization.name
                 });
                 $('#organization-add-popup').popup('close');
+
+                Ember.run.later(function() {
+                    Mist.dialogController.open({
+                        type: DIALOG_TYPES.OK_CANCEL,
+                        head: 'New Organization',
+                        body: [{
+                            paragraph: 'Organization "' + organization.name + '" was created successfully. Do you want to switch context?'
+                        }],
+                        callback: function(didConfirm) {
+                            if (didConfirm) {
+                                window.location.href = '/switch_context/' + organization.id;
+                            }
+                        }
+                    });
+                }, 100);
             },
 
             _updateFormReady: function() {

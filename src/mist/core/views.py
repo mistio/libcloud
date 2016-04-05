@@ -247,7 +247,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(can_create_org)
+        'can_create_org': json.dumps(user.can_create_org)
     }
 
 
@@ -1145,6 +1145,7 @@ def invite_member_to_team(request):
     params = params_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
+
 
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
@@ -2301,6 +2302,7 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
+
     if not key:
         raise BadRequestError("Reset password token is missing")
     reissue_cookie_session(request)  # logout
