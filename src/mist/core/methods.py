@@ -108,7 +108,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
 
     log.info("%s: Enabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     extra_vars = _enable_monitoring_prepare(
         user,
@@ -179,7 +179,7 @@ def enable_monitoring(user, cloud_id, machine_id,
         if deploy_async:
             deploy = deploy.delay
         deploy(
-            user.email, cloud_id, machine_id, extra_vars, job_id=job_id,
+            user.id, cloud_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
 
@@ -195,7 +195,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     """
 
     log.info("%s: Preparing machine '%s'/'%s' for monitoring.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if monitoring already enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -215,7 +215,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if plan and mon_count >= plan.machine_limit:
         log.error("User %s tried to enable monitoring for a machine but "
                   "there are already %d machines with monitoring enabled.",
-                  user.email, mon_count)
+                  user.id, mon_count)
         raise PaymentRequiredError("Monitoring is limited to %s machines for "
                                    "your plan. Please upgrade your plan."
                                    % mon_count)
@@ -224,9 +224,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     # if machine has an entry, just update it
     # else create the machine object
     if not machine:
-        machine = Machine()
-
-    machine.owner = user
+        machine = Machine(cloud=cloud)
 
     if not machine.monitor_server:
         machine.monitor_server = config.MONITOR_URI
@@ -250,7 +248,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
             )
     machine.hasMonitoring = False
     machine.save()
-    log.debug("Updating user %s monitor information in mongo.", user.email)
+    log.debug("Updating user %s monitor information in mongo.", user.id)
     return {
         'uuid': machine.id,
         'password': machine.collectd_password,
@@ -345,7 +343,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """
 
     log.info("%s: Disabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -355,7 +353,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
                               "monitoring enabled.")
 
     if not no_ssh:
-        mist.core.tasks.undeploy_collectd.delay(user.email,
+        mist.core.tasks.undeploy_collectd.delay(user.id,
                                                 cloud_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
@@ -397,7 +395,7 @@ def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
                                no_ssh=no_ssh)
         except Exception as exc:
             log.error("While disabling all monitoring for %s, we got "
-                      "error %r. Will continue.", user.email, exc)
+                      "error %r. Will continue.", user.id, exc)
 
 
 def disable_monitoring_all(user, no_ssh=False):
