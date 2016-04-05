@@ -1257,6 +1257,10 @@ def confirm_invitation(request):
     except DoesNotExist:
         return NotFoundError('Invalid invitation token')
 
+    if invitation.user != auth_context.user:
+        raise UnauthorizedError("You are not authorized to confirm other "
+                                "user's invitation")
+
     user = invitation.user
     if user.status == 'pending':
         key = params.get('key')
