@@ -442,7 +442,7 @@ class Team(me.EmbeddedDocument):
 
 
 class MemberInvitation(me.Document):
-    id = me.StringField(default=lambda: uuid.uuid4().hex)
+    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
     user = me.ReferenceField(User, required=True)
     # org_id is because Organization is defined 3 lines later and team_id
     # because Team is an embedded doc and cannot be referenced

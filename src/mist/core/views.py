@@ -1015,7 +1015,6 @@ def edit_team(request):
     return team.as_dict()
 
 
-
 @view_config(route_name='team', request_method='DELETE', renderer='json')
 def delete_team(request):
     """
@@ -1146,7 +1145,6 @@ def invite_member_to_team(request):
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
-
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
@@ -1197,8 +1195,10 @@ def invite_member_to_team(request):
         new_invitation.org_id = auth_context.org.id
         new_invitation.team_id = team_id
         new_invitation.token = invitoken = get_secure_rand_token()
+        new_invitation.save()
         try:
-            auth_context.org.modify(push__invitations=new_invitation)
+            auth_context.org.invitations.append(new_invitation)
+            auth_context.org.save()
         except:
             TeamOperationError('Could not send invitation')
 
@@ -1270,6 +1270,14 @@ def confirm_invitation(request):
     if not auth_context:
         uri = request.route_url('login', invitoken=invitoken)
         raise RedirectError(uri)
+    try:
+        org = Organization.objects.get(id=invitation.org_id)
+    except DoesNotExist:
+        raise NotFoundError('Could not find organization')
+
+    org.add_member_to_team_by_id(invitation.team_id,
+                                 auth_context.user)
+    invitation.delete()
 
     return HTTPFound('/')
 
@@ -2366,9 +2374,6 @@ def set_password(request):
     delay = time() - user.password_set_token_created
     if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
         raise MethodNotAllowedError("Password set token has expired.")
-    # TODO if user has invitation token then redirect him to confirm invitation
-    # if user.status != 'pending' and invitoken != '':
-    #     return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
 
     if request.method == 'GET':
         return render_to_response(
@@ -2424,6 +2429,7 @@ def set_password(request):
             promo = Promo.objects.get(code=promo_code)
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
+
         if invitoken:
             confirm_invitation(request)
 
