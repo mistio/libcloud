@@ -34,7 +34,7 @@ def dbchange():
     """Change password in mongodb"""
     email = raw_input("Username: ")
     password = raw_input("New Password: ")
-    user = User(email=email)
+    user = User.objects.get(email=email)
     user.set_password(password)
     user.status = 'confirmed'
     user.save()
