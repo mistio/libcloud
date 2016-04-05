@@ -1268,7 +1268,7 @@ def confirm_invitation(request):
 
     # if user is confirmed but not logged in then redirect him to log in page
     if not auth_context:
-        uri = request.route_url('login', invitoken=invitoken)
+        uri = request.route_url('login', _query={'invitoken': invitoken})
         raise RedirectError(uri)
     try:
         org = Organization.objects.get(id=invitation.org_id)
@@ -1277,6 +1277,7 @@ def confirm_invitation(request):
 
     org.add_member_to_team_by_id(invitation.team_id,
                                  auth_context.user)
+    org.save()
     invitation.delete()
 
     return HTTPFound('/')
