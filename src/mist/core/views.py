@@ -1123,9 +1123,9 @@ def delete_teams(request):
 def invite_member_to_team(request):
     """
     Invite a member to team.
-    Implies add member to org
-    It means add member to team. If user member exists - forbidden.
-    Otherwise implement views.register function.
+    It means add member to team. If user is already a member of the team an
+    error will be produced. Otherwise an email will be sent to the user to
+    confirm invitation.
     ---
     org_id:
       description: The team's org id
@@ -1237,36 +1237,40 @@ def invite_member_to_team(request):
 
 @view_config(route_name='confirm_invitation', request_method='GET')
 def confirm_invitation(request):
-    """Confirm  a user's email address when invited to a team.
-
-    After invited to team the user who exists in the db
-    is sent a confirmation email to his email
-    address with a link containing a token that directs the user to this view
-    to confirm his invitation to team..
-
     """
-    auth_context = auth_context_from_request(request)
-    invitoken = params_from_request(request).get('invitoken', '')
+    Confirm that a user want to participate in team
+    If user has status pending then he/she will be redirected to confirm
+    to finalize registration and only after the process has finished
+    successfully will he/she be added to the team.
+    """
+    try:
+        auth_context = auth_context_from_request(request)
+    except UserUnauthorizedError:
+        auth_context = None
+    params = params_from_request(request)
+    invitoken = params.get('invitoken', '')
     if not invitoken:
         raise RequiredParameterMissingError('invitoken')
-    # try:
-    #     # user = user_from_field('activation_key', key)
-    #     user = User.objects.get(activation_key=key)
-    # except UserNotFoundError:
-    #     return HTTPFound('/#badkey')
-    # if not user.status == 'pending' or user.password:
-    #     return HTTPFound('/#alreadyconfirmed')
-    for invitation in auth_context.org.invitations:
-        if invitation.invitations.token == invitoken:
-            team_id = auth_context.org.invitations.team
-            user = auth_context.org.invitations.user
-    if user.status == 'confirmed':
-        auth_context.org.add_member_to_team_by_id(team_id, user)
-    elif user.status == 'pending':
-        key = user.activation_key
-        return HTTPFound('/confirm?key=%s&invitoken=%s' % (key, invitoken))
+    try:
+        invitation = MemberInvitation.objects.get(token=invitoken)
+    except DoesNotExist:
+        return NotFoundError('Invalid invitation token')
 
-    return HTTPFound('/home')
+    user = invitation.user
+    if user.status == 'pending':
+        key = params.get('key')
+        if not key:
+            raise RequiredParameterMissingError('key')
+        uri = request.route_url('confirm',
+                                _query={'key': key, 'invitoken': invitoken})
+        raise RedirectError(uri)
+
+    # if user is confirmed but not logged in then redirect him to log in page
+    if not auth_context:
+        uri = request.route_url('login', invitoken=invitoken)
+        raise RedirectError(uri)
+
+    return HTTPFound('/')
 
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
@@ -2030,6 +2034,10 @@ def login(request):
         redirect = return_to
     else:
         raise BadRequestError("Invalid service '%s'." % service)
+
+    if params.get('invitoken'):
+        confirm_invitation(request)
+
     return {
         'auth': True,
         'redirect': redirect,
@@ -2211,19 +2219,20 @@ def confirm(request):
     to confirm his email address.
     If invitation token exists redirect to set_password
     """
-    key = params_from_request(request).get('key')
+    params = params_from_request(request)
+    key = params.get('key')
     if not key:
         raise RequiredParameterMissingError('key')
-
-    invitoken = params_from_request(request).get('invitoken', '')
 
     try:
         user = User.objects.get(activation_key=key)
     except me.DoesNotExist:
         return HTTPFound('/#badkey')
-    if not user.status == 'pending' or user.password:
-        if invitoken!= '':
-            return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
+    if user.status != 'pending' or user.password:
+        # if user has an invitation token but has been confirmed call the
+        # confirm invitation token
+        if params.get('invitoken'):
+            return confirm_invitation(request)
         else:
             return HTTPFound('/#alreadyconfirmed')
 
@@ -2235,12 +2244,12 @@ def confirm(request):
     log.debug("will now save (register)")
     user.save()
 
-    url = '/set_password?key=%s' % key
-    if invitoken!= '':
-        url += '&invitoken=%s' % invitoken
+    invitoken = params.get('invitoken')
+    url = request.route_url('set_password', _query={'key': key})
+    if invitoken:
+        url += '&invitoken=' + invitoken
+
     return HTTPFound(url)
-
-
 
 
 @view_config(route_name='forgot_password', request_method='POST')
@@ -2338,8 +2347,6 @@ def reset_password(request):
 def set_password(request):
     """User visits confirm link and sets password."""
     params = params_from_request(request)
-    # key = request.params.get("key", "")
-    # invitoken = request.params.get("invitoken", "")
     key = params.get('key', '')
     invitoken = params.get('invitoken', '')
 
@@ -2373,7 +2380,7 @@ def set_password(request):
                 'js_build': config.JS_BUILD,
                 'last_build': config.LAST_BUILD,
                 'csrf_token': json.dumps(get_csrf_token(request)),
-                # 'invitation_token': invitoken,
+                'invitoken': invitoken,
             },
             request=request
         )
@@ -2416,10 +2423,7 @@ def set_password(request):
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
         if invitoken:
-            try:
-                confirm_invitation(request)
-            except:
-                pass
+            confirm_invitation(request)
 
         return render_to_response('json', ret, request)
     else:
