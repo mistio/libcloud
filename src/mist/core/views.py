@@ -239,7 +239,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(can_create_org)
+        'can_create_org': json.dumps(user.can_create_org)
     }
 
 
@@ -1139,6 +1139,7 @@ def invite_member_to_team(request):
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
 
+
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
@@ -1164,7 +1165,6 @@ def invite_member_to_team(request):
         if user in team.members:
             raise MemberConflictError("%s is already a member of this team."
                                      % email)
-
 
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
     # if user is not in db, create an invitation token, send him an email with
@@ -1196,7 +1196,7 @@ def invite_member_to_team(request):
     # if not create one and send him an email according to his status
     else:
         try:
-            invitoken = Organization.invitations.get(user=user,team=team_id)
+            invitoken = auth_context.org.invitations.get(user=user,team=team_id)
         except:
             invitoken = get_secure_rand_token()
 
@@ -1225,7 +1225,6 @@ def invite_member_to_team(request):
     auth_context.org.invitations.user = user
     auth_context.org.invitations.team = team_id
     auth_context.org.invitations.token = invitoken
-    # auth_context.org.save()
     # TODO with delay
     # from mist.core import tasks
     #         tasks.send_email.delay()
@@ -2299,6 +2298,7 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
+
     if not key:
         raise BadRequestError("Reset password token is missing")
     reissue_cookie_session(request)  # logout
