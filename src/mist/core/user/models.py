@@ -385,6 +385,16 @@ class User(Owner):
     def __eq__(self, other):
         return self.id == other.id
 
+    def clean(self):
+        # make sure user.email is unique - we can't use the unique keyword on
+        # the field definition because both User and Organization subclass
+        # Owner but only user has an email field
+        if User.objects(email=self.email, id__ne=self.id):
+            raise me.ValidationError("User with email '%s' already exists."
+                                     % self.email)
+
+        super(User, self).clean()
+
 
 class Promo(me.Document):
     code = me.StringField()
@@ -473,6 +483,9 @@ class Organization(Owner):
     def __str__(self):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
                                                len(self.members))
+
+    def get_email(self):
+        return self.teams.get(name='Owners').members[0].email
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
@@ -568,3 +581,12 @@ class Organization(Owner):
         # make sure owners policy doesn't contain specific rules
         if owners.policy.rules:
             raise me.ValidationError("Can't set policy rules for Owners team.")
+
+        # make sure org name is unique - we can't use the unique keyword on the
+        # field definition because both User and Organization subclass Owner
+        # but only Organization has a name
+        if Organization.objects(name=self.name, id__ne=self.id):
+            raise me.ValidationError("Organization with name '%s' "
+                                     "already exists." % self.name)
+
+        super(Organization, self).clean()

@@ -65,6 +65,8 @@ from mongoengine import Q
 from mongoengine import DoesNotExist
 from mongoengine import ValidationError
 from mongoengine import OperationError
+from mongoengine import NotUniqueError
+
 
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
@@ -114,6 +116,13 @@ def exception_handler_mist(exc, request):
     isinstance(exc, context) is True.
 
     """
+    # mongoengine ValidationError
+    if isinstance(exc, ValidationError):
+        return Response("Validation Error", 400)
+
+    # mongoengine NotUniqueError
+    if isinstance(exc, NotUniqueError):
+        return Response("NotUniqueError", 409)
 
     # stripe errors. send error response to user, let it as a non MistError
     # so that it is logged and an issue is opened in github
@@ -124,9 +133,10 @@ def exception_handler_mist(exc, request):
 
     # non-mist exceptions. that shouldn't happen! never!
     if not isinstance(exc, MistError):
-        trace = traceback.format_exc()
-        log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
-        return Response("Internal Server Error", 500)
+        if not isinstance(exc, (ValidationError, NotUniqueError)):
+            trace = traceback.format_exc()
+            log.critical("Uncaught non-mist exception? WTF!\n%s", trace)
+            return Response("Internal Server Error", 500)
 
     # mist exceptions are ok.
     log.info("MistError: %r", exc)
@@ -2213,6 +2223,7 @@ def register(request):
                                                  user.activation_key,
                                                  ip_from_request(request),
                                                  config.CORE_URI)
+
         if not send_email(subject, body, user.email):
             raise ServiceUnavailableError("Could not send confirmation email.")
 

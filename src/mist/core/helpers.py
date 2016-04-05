@@ -848,6 +848,9 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     sender: the email address of the sender. default value taken from config
 
     """
+    if isinstance(subject, str):
+        subject = subject.decode('utf-8', 'ignore')
+
     if not sender:
         sender = config.EMAIL_FROM
     if isinstance(recipients, basestring):
@@ -862,7 +865,13 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     if bcc:
         headers.append("Bcc: %s" % bcc)
         recipients.append(bcc)
+
+    if isinstance(body, str):
+        body = body.decode('utf8')
+
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
+    message = message.encode('utf-8', 'ignore')
+
     mail_settings = config.MAILER_SETTINGS
     host = mail_settings.get('mail.host')
     port = mail_settings.get('mail.port', '5555')
@@ -882,6 +891,7 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 server.starttls()
             if username:
                 server.login(username, password)
+
             ret = server.sendmail(sender, recipients, message)
             server.quit()
             return True
