@@ -17,7 +17,7 @@ class Script(me.Document):
     id = me.StringField(primary_key=True,
                         default=lambda: uuid4().hex)
 
-    name = me.StringField(required=True, unique_with="owner")
+    name = me.StringField(required=True)
     description = me.StringField()
 
     # exec_type must be in ('executable', 'ansible', 'collectd_python_plugin')
