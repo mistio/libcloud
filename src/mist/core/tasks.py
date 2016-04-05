@@ -127,7 +127,7 @@ def undeploy_collectd(owner, cloud_id, machine_id):
 @app.task(soft_time_limit=3600, time_limit=3630)
 def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
-               action_prefix=''):
+               action_prefix='', su=False, env=""):
     if type(owner) in [Owner, User, Organization]:
         user = owner
     elif '@' in owner:
@@ -141,6 +141,8 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'params': params,
+        'env': env,
+        'su': su,
         'host': host,
         'key_id': key_id,
         'ssh_user': username,
@@ -203,7 +205,11 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             wparams += " -a"
             params = '"%s"' % params.replace('"', r'\"')
         if params:
-            wparams += " -p %s" % params
+            wparams += " -p '%s'" % params
+        if env:
+            wparams += " -e '%s'" % env
+        if su:
+            wparams += " -s"
         if script.entrypoint:
             wparams += " -f %s" % script.entrypoint
         wparams += " %s" % path
