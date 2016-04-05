@@ -31,30 +31,49 @@ def open_login_popup(context, kind):
         click_button_from_collection(context, "sign in", button_collection,
                                      error_message="Could not find sign in "
                                                    "button in the landing page")
+
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign in popup did not appear after 10 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not appear after 4 seconds")
+
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Email button did not become clickable after "
+                                   "4 seconds")
     else:
         button_collection = context.browser.find_elements_by_class_name("btn-large")
         click_button_from_collection(context, "get started", button_collection,
                                      error_message="Could not find get started "
                                                    "button in the landing page")
 
-    try:
-        WebDriverWait(context.browser, 10).until(
-            EC.visibility_of_element_located((By.ID, popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Sign in popup did not appear after 10 seconds")
+        try:
+            WebDriverWait(context.browser, 10).until(
+                EC.visibility_of_element_located((By.ID, popup_id)))
+        except TimeoutException:
+            raise TimeoutException("Sign up popup did not appear after 10 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not appear after 4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.visibility_of_element_located((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not appear after 4 seconds")
 
-    try:
-        WebDriverWait(context.browser, 4).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, "#%s .email-btn" % popup_id)))
-    except TimeoutException:
-        raise TimeoutException("Email button did not become clickable after "
-                               "4 seconds")
+        try:
+            WebDriverWait(context.browser, 4).until(
+                EC.element_to_be_clickable((By.LINK_TEXT, "SIGN UP")))
+        except TimeoutException:
+            raise TimeoutException("Signup button did not become clickable after "
+                                   "4 seconds")
     sleep(1)
 
 
@@ -126,7 +145,7 @@ def enter_creds(context, kind, action):
     if action not in ['login', 'signup', 'signup_password_set',
                       'password_reset_request', 'password_reset']:
         raise ValueError("Cannot input %s credentials" % action)
-    if kind not in ['standard', 'alt'] and not kind.startswith('invalid'):
+    if kind not in ['standard', 'alt', 'rbac_owner', 'rbac_member'] and not kind.startswith('invalid'):
         raise ValueError("No idea what %s credentials are" % kind)
     if action == 'login':
         try:
@@ -138,12 +157,24 @@ def enter_creds(context, kind, action):
         if kind == 'invalid_email':
             clear_input_and_send_keys(email_input,
                                       context.mist_config['EMAIL'][:-3])
+        elif kind == 'rbac_owner':
+            clear_input_and_send_keys(email_input,
+                                      context.mist_config['RBAC_OWNER_EMAIL'])
+        elif kind == 'rbac_member':
+            clear_input_and_send_keys(email_input,
+                                      context.mist_config['RBAC_MEMBER_EMAIL'])
         else:
             clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         password_input = context.browser.find_element_by_id("signin-password")
         if kind == 'alt':
             clear_input_and_send_keys(password_input,
                                       context.mist_config['PASSWORD2'])
+        elif kind == 'rbac_owner':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['RBAC_OWNER_PASSWORD'])
+        elif kind == 'rbac_member':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['RBAC_MEMBER_PASSWORD'])
         elif kind == 'invalid_no_password':
             clear_input_and_send_keys(password_input, '')
         else:
@@ -245,6 +276,37 @@ def given_logged_in(context):
     context.execute_steps(u'Then I wait for the mist.io splash page to load')
 
 
+@given(u'I am logged in to mist.core as {kind}')
+def given_logged_in(context, kind):
+    if not i_am_in_homepage(context):
+        context.execute_steps(u'When I visit mist.core')
+
+    try:
+        context.browser.find_element_by_id("top-signup-button")
+        if kind == 'rbac_owner':
+            context.execute_steps(u"""
+                When I open the login popup
+                Then I click the email button in the landing page popup
+                And I enter my rbac_owner credentials for login
+                And I click the sign in button in the landing page popup
+            """)
+        elif kind == 'rbac_member':
+            context.execute_steps(u"""
+                When I open the login popup
+                Then I click the email button in the landing page popup
+                And I enter my rbac_member credentials for login
+                And I click the sign in button in the landing page popup
+            """)
+    except NoSuchElementException:
+        try:
+            context.browser.find_element_by_id("splash")
+        except NoSuchElementException:
+            raise NoSuchElementException("I am not in the landing page or the"
+                                         " home page")
+
+    context.execute_steps(u'Then I wait for the mist.io splash page to load')
+
+
 @given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
     if not i_am_in_homepage(context):
@@ -342,6 +404,30 @@ def save_link_inside_email(context):
         str_end = message.find('\n\nThis request originated')
     link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
     context.mist_config['CONFIRMATION_LINK'] = link_to_follow
+
+
+@step('I make sure that this link is the same as before at email address'
+      ' "{email_address}"')
+def check_links_in_confirmation_emails(context, email_address):
+    def get_subject_from_mail(mail):
+        text, encoding = decode_header(mail.get('Subject'))[0]
+        return text.decode(encoding) if encoding else text
+
+    def filter_contents(mail):
+        mail = email.message_from_string(mail)
+        return '[mist.io] Confirm your registration' == get_subject_from_mail(mail)
+
+    mail = context.mail.user_messages(context.mist_config['EMAIL'], filter_contents)
+    assert len(mail) == 1, "User has either more than one or no confirmation " \
+                           "email"
+    message = email.message_from_string(mail[0]).get_payload()
+    str_end = message.find('\n\nIn the meantime')
+    if str_end == -1:
+        str_end = message.find('\n\nThis request originated')
+    link_to_follow = message[(message.find('link:\n\n') + len('link:\n\n')):str_end]
+    assert link_to_follow == context.mist_config['CONFIRMATION_LINK'], \
+        "Confirmation links %s and %s do not " \
+        "match" % (link_to_follow, context.mist_config['CONFIRMATION_LINK'])
 
 
 @step('I delete the confirmation email')

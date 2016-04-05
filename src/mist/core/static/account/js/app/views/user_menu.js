@@ -25,6 +25,13 @@ define('app/views/user_menu', ['ember', 'md5'],
             gravatarName: Ember.computed('hasName', function() {
                 return this.get('hasName') ? Mist.detailsController.detailsFirstName + ' ' + Mist.detailsController.detailsLastName : EMAIL;
             }),
+            hasOrganization: Ember.computed('Mist.organization.id', function() {
+                return !!Mist.organization.id;
+            }),
+            memberTeam: Ember.computed('hasOrganization', function() {
+                return 'needs work';
+                // return this.get('hasOrganization') ? Mist.teamsController.model.slice().shift().name : null;
+            }),
 
 
             //
@@ -36,6 +43,21 @@ define('app/views/user_menu', ['ember', 'md5'],
 
                 meClicked: function(){
                     $('#user-menu-popup').popup('open');
+                },
+
+                addOrganizationClicked: function() {
+                    $('#user-menu-popup').popup('close');
+                    Ember.run.later(function() {
+                        $('#organization-add-popup').popup('open');
+                    }, 300);
+                },
+
+                closeOrgClicked: function() {
+                    Mist.organizationController.close();
+                },
+
+                saveOrgClicked: function() {
+                    Mist.organizationController.addOrganization();
                 },
 
                 loginClicked: function() {

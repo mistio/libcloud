@@ -22,6 +22,13 @@ from time import time
 import stripe
 import mongoengine as me
 
+from mongoengine import Q
+from mongoengine import ValidationError
+from mongoengine import NotUniqueError
+from mongoengine import OperationError
+
+from celery.schedules import crontab_parser
+
 import yaml
 from yaml.parser import ParserError as YamlParserError
 from yaml.scanner import ScannerError as YamlScannerError
@@ -48,7 +55,14 @@ from mist.core.exceptions import ForbiddenError
 from mist.core.exceptions import MachineNotFoundError
 from mist.core.exceptions import InternalServerError
 from mist.core.exceptions import ConflictError
+from mist.core.exceptions import ScriptNotFoundError
+from mist.core.exceptions import ScriptNameExistsError
+from mist.core.exceptions import CronjobNameExistsError
+from mist.core.exceptions import CronjobOperationError
+from mist.core.exceptions import PeriodicTaskAuthorizationFailure
+from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
+from mist.core.exceptions import InvalidCron
 
 from mongoengine import DoesNotExist
 
@@ -76,6 +90,9 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
+
 
 def enable_monitoring(user, cloud_id, machine_id,
                       name='', dns_name='', public_ips=None,
@@ -91,7 +108,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
 
     log.info("%s: Enabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     extra_vars = _enable_monitoring_prepare(
         user,
@@ -134,7 +151,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     machine.installation_status.manual = no_ssh
     machine.hasMonitoring = True
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
@@ -146,7 +163,7 @@ def enable_monitoring(user, cloud_id, machine_id,
         machine.installation_status.finished_at = time()
         machine.hasMonitoring = False
         machine.save()
-        trigger_session_update(user.email, ['monitoring'])
+        trigger_session_update(user, ['monitoring'])
         raise
 
     if no_ssh:
@@ -154,7 +171,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     else:
         machine.installation_status.state = 'pending'
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
@@ -162,7 +179,7 @@ def enable_monitoring(user, cloud_id, machine_id,
         if deploy_async:
             deploy = deploy.delay
         deploy(
-            user.email, cloud_id, machine_id, extra_vars, job_id=job_id,
+            user.id, cloud_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
 
@@ -178,7 +195,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     """
 
     log.info("%s: Preparing machine '%s'/'%s' for monitoring.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if monitoring already enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -187,7 +204,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         raise BadRequestError("Machine already has monitoring enabled.")
 
     # check if plan allows to enable monitoring
-    plan = user.plans.get_curr_plan()
+    plan = user.plans[-1] if user.plans else None
     mon_count = user.count_mon_machines()
     if plan is None and mon_count:
         raise PaymentRequiredError("Please upgrade to a plan to enable"
@@ -198,7 +215,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if plan and mon_count >= plan.machine_limit:
         log.error("User %s tried to enable monitoring for a machine but "
                   "there are already %d machines with monitoring enabled.",
-                  user.email, mon_count)
+                  user.id, mon_count)
         raise PaymentRequiredError("Monitoring is limited to %s machines for "
                                    "your plan. Please upgrade your plan."
                                    % mon_count)
@@ -207,12 +224,10 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     # if machine has an entry, just update it
     # else create the machine object
     if not machine:
-        machine = Machine()
-
-    machine.owner = user
+        machine = Machine(cloud=cloud)
 
     if not machine.monitor_server:
-        machine.monitor_server = choose_monitor_server()
+        machine.monitor_server = config.MONITOR_URI
     if not machine.collectd_password:
         machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
@@ -233,12 +248,12 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
             )
     machine.hasMonitoring = False
     machine.save()
-    log.debug("Updating user %s monitor information in mongo.", user.email)
+    log.debug("Updating user %s monitor information in mongo.", user.id)
     return {
-        'uuid': machine.uuid,
+        'uuid': machine.id,
         'password': machine.collectd_password,
         'monitor': config.COLLECTD_HOST,
-        'port': config.COLLECTD_PORT,
+        'port': config.COLLECTD_PORT if hasattr(config, 'COLLETD_PORT') else 25826,
     }
 
 
@@ -254,7 +269,7 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
-        uri = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        uri = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.put(uri, params=payload)
         if ret.status_code == 200:
             log.info("Added machine to monitor server.")
@@ -289,7 +304,7 @@ def check_monitoring(user):
     for machine in machines:
         if machine.hasMonitoring:
             monitored_machines.append([machine.cloud.id, machine.machine_id])
-            monitored_machines_2[machine.uuid] = {
+            monitored_machines_2[machine.id] = {
                 'cloud_id': machine.cloud.id,
                 'machine_id': machine.machine_id,
                 'installation_status':
@@ -307,13 +322,6 @@ def check_monitoring(user):
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
     }
     for key in ('rules', 'builtin_metrics', 'custom_metrics'):
         for id in ret[key]:
@@ -335,7 +343,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """
 
     log.info("%s: Disabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -345,12 +353,12 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
                               "monitoring enabled.")
 
     if not no_ssh:
-        mist.core.tasks.undeploy_collectd.delay(user.email,
+        mist.core.tasks.undeploy_collectd.delay(user.id,
                                                 cloud_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
-        url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        url = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.delete(url)
         if ret.status_code == 404:
             log.warning("Monitor server couldn't find uuid, continuing..")
@@ -374,7 +382,7 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     machine.hasMonitoring = False
     machine.save()
 
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
@@ -383,11 +391,11 @@ def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
     machines = Machine.objects(cloud=cloud, hasMonitoring=True).only("id")
     for machine in machines:
         try:
-            disable_monitoring(user, cloud_id, machine.uuid,
+            disable_monitoring(user, cloud_id, machine.id,
                                no_ssh=no_ssh)
         except Exception as exc:
             log.error("While disabling all monitoring for %s, we got "
-                      "error %r. Will continue.", user.email, exc)
+                      "error %r. Will continue.", user.id, exc)
 
 
 def disable_monitoring_all(user, no_ssh=False):
@@ -411,7 +419,7 @@ def cancel_plan(user):
         user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
@@ -487,7 +495,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         user.promo_codes.remove(promo.code)
     user.plans.append(new_plan)
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
     price = float(plan['price'])
     if promo:
@@ -558,7 +566,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
 
     params = {'metrics': metrics, 'start': start, 'stop': stop, 'step': step}
-    uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
+    uri = "%s/machines/%s/stats" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(uri, data=json.dumps(params), timeout=8)
     except Exception as exc:
@@ -585,7 +593,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
                 machine.installation_status.state = 'succeeded'
                 machine.save()
 
-                trigger_session_update(user.email, ['monitoring'])
+                trigger_session_update(user, ['monitoring'])
                 break
 
     return data
@@ -611,7 +619,7 @@ def update_metric(user, metric_id, name="", unit=""):
         metric.unit = unit
     metric.save()
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def find_metrics(user, cloud_id, machine_id):
@@ -621,7 +629,7 @@ def find_metrics(user, cloud_id, machine_id):
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
-    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.uuid)
+    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.id)
     try:
         resp = requests.get(url)
     except Exception as exc:
@@ -664,7 +672,7 @@ def assoc_metric(user, cloud_id, machine_id, metric_id):
         update_metric(user, metric_id)
     machine.metrics.append(metric_id)
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
@@ -683,7 +691,7 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
                 delete_rule(user, rule_id)
     machine.metrics.remove(metric_id)
     machine.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 # def remove_metric(user, metric_id):
@@ -791,14 +799,14 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     }
 
 
-def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
+def _log_alert(owner, rule_id, value, triggered, timestamp, incident_id,
                cloud_id='', machine_id='', action='', **kwargs):
     info = _alert_pretty_details(
-        user, rule_id, value, triggered, timestamp,
+        owner, rule_id, value, triggered, timestamp,
         cloud_id, machine_id, action
     )
     event_kwargs = {
-        'email': user.email,
+        'owner_id': owner.id,
         'event_type': 'incident',
         'action': 'rule_triggered' if triggered else 'rule_untriggered',
         'cloud_id': info['cloud_id'],
@@ -877,7 +885,7 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
-        log_event(user.email, 'incident', 'disable_monitoring',
+        log_event(user.id, 'incident', 'disable_monitoring',
                   cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 
@@ -920,7 +928,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
         log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.uuid, user.email)
+                 "%s", rule.command, machine.id, user.email)
         action = "Command: '%s'" % rule.command
         if triggered:
             if notification_level == 0:
@@ -929,8 +937,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
                                          machine.public_ips[0], rule.command)
                 except:
                     _log_alert(user, rule_id, value, triggered, timestamp,
-                               action=action, output=output,
-                               error="Couldn't execute command.",
+                               action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
                 _log_alert(user, rule_id, value, triggered, timestamp,
@@ -945,14 +952,14 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                         machine.id, user.email)
                 try:
                     reboot_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s'"
-                              " for user '%s'.", exc, machine.uuid, user.email)
+                              " for user '%s'.", exc, machine.id, user.email)
                     raise InternalServerError()
                 action = rule.action
                 _log_alert(user, rule_id, value, triggered, timestamp,
@@ -966,14 +973,14 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 log.info("Destroying machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                         machine.id, user.email)
                 try:
                     destroy_machine(user, rule.cloud, rule.machine)
                 except Exception as exc:
                     _log_alert(user, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
-                              "user '%s'.", exc, machine.uuid, user.email)
+                              "user '%s'.", exc, machine.id, user.email)
                     raise InternalServerError()
                 _log_alert(user, rule_id, value, triggered, timestamp,
                            incident_id)
@@ -996,7 +1003,7 @@ def delete_rule(user, rule_id):
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     req = requests.delete(uri)
     # TODO: check response?
 
@@ -1004,7 +1011,7 @@ def delete_rule(user, rule_id):
     user.rules[rule_id].delete()
     del user.rules[rule_id]
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
@@ -1035,7 +1042,7 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
         del user.rules[rule_id]
         user.save()
         raise InternalServerError("Rule could not be saved")
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
     return rule_id
 
 
@@ -1062,7 +1069,7 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
     rule.save()
     user.rules[rule_id] = rule
     user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def _push_rule(user, rule_id):
@@ -1084,7 +1091,7 @@ def _push_rule(user, rule_id):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     try:
         resp = requests.put(uri, headers=headers, data=json_data)
@@ -1655,7 +1662,7 @@ def edit_script(user, script_id, new_name, new_description):
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user.email, ['scripts'])
+    # trigger_session_update(user, ['scripts'])
 
 
 def run_script(owner, script_id, cloud_id, machine_id, params=None, env=None,
@@ -1745,15 +1752,35 @@ def filter_list_clouds(auth_context, clouds=None):
 
 
 def filter_list_keys(auth_context, keypairs=None):
-
+    """
+    This function will make sure to check every keypair in the list provided
+    from the arguments or the one returned from list_keys and filter out any
+    keypair that the user is not authorized to view. To ensure maximum
+    compatibility with the way that keys are saved in the database for now
+    the query for credentials will be based both on the name of the key (the
+    old id) and the _real_id (the id of every object in the database).
+    """
     if keypairs is None:
-        keypairs = list_keys(auth_context.owner)
-    for i in reversed(range(len(keypairs))):
-        keypair_id = keypairs[i]['_real_id']  # fuck backwards compatibility
+       keypairs = list_keys(auth_context.owner)
+
+    i = 0
+    while i < len(keypairs):
+        keypair = keypairs[i]
+        keypair_id = keypair['_real_id']
+        keypair_name = keypair['id']
         tags = {tag.key: tag.value
+
                 for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-        if not auth_context.has_perm('keypair', 'read', keypair_id, tags):
+
+        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+
+        if not perm_check:
             keypairs.pop(i)
+        else:
+            i += 1
     return keypairs
 
 
@@ -1777,8 +1804,7 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
             uuid = machine_model.id
             tags = {tag.key: tag.value
                     for tag in Tag.objects(resource=machine_model)}
-        if not auth_context.has_perm('machine', 'read',
-                                     uuid, tags):
+        if not auth_context.has_perm('machine', 'read', uuid, tags):
             machines.pop(i)
     return machines
 
@@ -1794,3 +1820,228 @@ def filter_list_scripts(auth_context, scripts=None):
         if auth_context.has_perm('script', 'read', script_id, tags):
             scripts_to_see.append(script)
     return scripts_to_see
+
+
+def validate_cronjob_entry(cronj_entry):
+    try:
+        for k, v in cronj_entry.items():
+            if k == 'minute':
+                crontab_parser(60).parse(v)
+            elif k == 'hour':
+                crontab_parser(24).parse(v)
+            elif k == 'day_of_week':
+                crontab_parser(7).parse(v)
+            elif k == 'day_of_month':
+                crontab_parser(31, 1).parse(v)
+            elif k == 'month_of_year':
+                crontab_parser(12, 1).parse(v)
+    except Exception:
+        raise InvalidCron()
+
+
+def add_cronjob_entry(owner, params):
+    """Add an entry to user cronjobs in the db"""
+    name = params.get('name')
+    if name is None or name == '':
+        raise RequiredParameterMissingError('name')
+
+    script_id = params.get('script_id', '')
+    if script_id:
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
+
+    action = params.get('action', '')
+
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+    pt_args.update({
+        'owner': owner,
+        'kwargs': {},
+    })
+
+    if params.get('action'):
+        pt_args.update({
+            'task': 'mist.core.tasks.group_machines_actions',
+            'args': [owner.id, params.get('action'),
+                     params.get('name'),
+                     params.get('machines_per_cloud')],
+        })
+    else:
+        pt_args.update({
+            'task': 'mist.core.tasks.group_run_script',
+            'args': [owner.id,
+                     script_id,
+                     params.get('machines_per_cloud')],
+        })
+
+    cronjob_type = params.get('cronjob_type')
+    if cronjob_type not in ['crontab', 'interval', 'one_off']:
+        raise BadRequestError('Cronjob type must be one off these '
+                              '(crontab, interval, one_off)]')
+
+    if cronjob_type == 'crontab' or cronjob_type == 'interval':
+        future_date = params.get('expires')
+    elif cronjob_type == 'one_off':
+        future_date = params.get('cronjob_entry')
+
+    try:
+        future_date = datetime.datetime.strptime(future_date,
+                                                 '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        raise BadRequestError('Expiration date value was not valid')
+    now = datetime.datetime.now()
+    if future_date < now:
+        raise BadRequestError('Date of future task is in the past. Please'
+                              ' contact Marty McFly')
+
+    if cronjob_type == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        validate_cronjob_entry(cronj_entry)
+        pt_args.update({'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
+
+    elif cronjob_type == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update(
+            {'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
+
+    elif cronjob_type == 'one_off':
+        delta = future_date - now
+        future_date += datetime.timedelta(minutes=1)
+        interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
+                                                    'every': delta.seconds})
+        pt_args.update({'interval': interval,
+                        'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
+                        })
+
+    ptask = UserPeriodicTask(**pt_args)
+
+    # Check if the action succeeded and saved
+    try:
+        ptask.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+        raise CronjobNameExistsError()
+    except OperationError:
+        raise CronjobOperationError()
+    return ptask
+
+
+def edit_cronjob_entry(owner, cronjob_id, params):
+    """Edit a cronjob entry in the db"""
+
+    # Check if entry exists
+    try:
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id, owner=owner)
+    except UserPeriodicTask.DoesNotExist:
+        raise PeriodicTaskNotFound()
+
+    # Check if the user is authorized
+    if ptask.owner != owner:
+        raise PeriodicTaskAuthorizationFailure()
+
+    script_id = params.get('script_id','')
+    if script_id:
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
+
+    action = params.get('action','')
+    if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
+        raise BadRequestError("Action is not correct")
+
+    # check what the user previous has, script or action
+    if ptask.script_id and params.get('action'):
+        raise BadRequestError("You cannot change from script to action")
+    if ptask.action and script_id:
+        raise BadRequestError("You cannot change from action to script")
+
+    pt_args = {k: v for k, v in params.items()
+               if k in UserPeriodicTask.api_fields}
+
+    name = params.get('name')
+    if name is not None and name != '':
+        pt_args.update({'name': name})
+
+    if params.get('description'):
+        pt_args.update({'description': params.get('description')})
+
+    if params.get('enabled'):
+        pt_args.update({'enabled': params.get('enabled')})
+
+    if params.get('run_immediately'):
+        pt_args.update({'run_immediately': params.get('run_immediately')})
+
+    cronjob_type = params.get('cronjob_type')
+    if cronjob_type not in ['crontab', 'interval', 'one_off']:
+        raise BadRequestError('Cronjob type must be one off these '
+                              '(crontab, interval, one_off)]')
+
+    if cronjob_type == 'crontab' or cronjob_type == 'interval':
+        future_date = params.get('expires')
+    elif cronjob_type == 'one_off':
+        future_date = params.get('cronjob_entry')
+
+    try:
+        future_date = datetime.datetime.strptime(future_date,
+                                                 '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        raise BadRequestError('Expiration date value was not valid')
+    now = datetime.datetime.now()
+    if future_date < now:
+        raise BadRequestError('Date of future task is in the past. Please'
+                              ' contact Marty McFly')
+
+    if params.get('action') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [owner, params.get('action', ptask.action),
+                                 params.get('machines_per_cloud',
+                                            ptask.machines_per_cloud)]})
+
+    if params.get('script_id') or params.get('machines_per_cloud'):
+        pt_args.update({'args': [owner, params.get('script_id',
+                                                        ptask.script_id),
+                                 params.get('machines_per_cloud',
+                                            ptask.machines_per_cloud)]})
+
+    if cronjob_type == 'crontab':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        validate_cronjob_entry(cronj_entry)
+        pt_args.update({'expires': future_date.strftime('%Y-%m-%d %H:%M:%S'),
+                        'interval': None,
+                        'crontab': UserPeriodicTask.UserCrontab(**cronj_entry)})
+
+    elif cronjob_type == 'interval':
+        cronj_entry = json.loads(params.get('cronjob_entry', '[]'))
+        pt_args.update({'crontab': None,
+                        'interval': UserPeriodicTask.UserInterval(**cronj_entry)})
+
+    elif cronjob_type == 'one_off':
+        delta = future_date - datetime.datetime.now()
+        future_date += datetime.timedelta(minutes=1)
+        interval = UserPeriodicTask.UserInterval(**{'period': 'seconds',
+                                                    'every': delta.seconds})
+        pt_args.update({'interval': interval,
+                        'crontab': None,
+                        'expires': future_date.strftime('%Y-%m-%d %H:%M:%S')
+                        })
+
+    try:
+        ptask.update_validate(pt_args)
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+
+    return ptask

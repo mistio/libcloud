@@ -1,33 +1,61 @@
 <a id="me-btn" {{action "meClicked" target=view}}>
-	<span class="owner {{if view.hasName 'name'}}">{{view.gravatarName}}</span>
+    <span class="owner {{if view.hasName 'name'}} {{if view.hasOrganization 'org'}}">{{view.gravatarName}}
+        {{#if view.hasOrganization}}
+            <br/><span class="org-name">{{Mist.organization.name}}</span> &middot; <span class="org-team-name">{{view.memberTeam}}</span>
+        {{/if}}
+    </span>
 
-	{{#if view.gravatarURL}}
-		<img class="gravatar-image" src="{{view.gravatarURL}}" />
-	{{else}}
-		<span class="gravatar-image user"></span>
-	{{/if}}
-&nbsp;</a>
+    {{#if view.gravatarURL}}
+        <img class="gravatar-image" src="{{view.gravatarURL}}" />
+    {{else}}
+        <span class="gravatar-image user"></span>
+    {{/if}}
+    &nbsp;</a>
 
 <div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn img" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
-	<div class="ui-header user-email">{{view.gravatarName}}</div>
+    <div class="ui-header user-email">{{view.gravatarName}}</div>
 
-	<ul class="ui-listview">
+    <ul class="ui-listview orgs-list">
+        <li class="organization-item"><a href="/switch_context" class="ui-btn ui-btn-icon-left ui-mini icon-teams">{{view.gravatarName}}</a></li>
+        {{#each organization in Mist.orgs}}
+            <li class="organization-item">
+                <a href="/switch_context/{{organization.id}}" class="ui-btn ui-btn-icon-left ui-mini icon-teams">{{organization.name}}</a>
+            </li>
+        {{/each}}
 
-        <li><a href="http://docs.mist.io/contact"
-           target="_blank"
-           class="ui-btn ui-btn-icon-left ui-mini icon-support">
+        {{#if Mist.can_create_org}}
+        <li class="text-center" id="add-org"><a {{action "addOrganizationClicked" target=view}} class="ui-btn ui-btn-d ui-caps ui-shadow">Add Organization</a></li>
+        {{/if}}
+    </ul>
+
+    <ul class="ui-listview">
+        <li><a href="http://docs.mist.io/contact" target="_blank" class="ui-btn ui-btn-icon-left ui-mini icon-support">
            Support</a></li>
 
-        <li><a href="http://docs.mist.io/"
-           target="_blank"
-           class="ui-btn ui-btn-icon-left ui-mini icon-docs">
+        <li><a href="http://docs.mist.io/" target="_blank" class="ui-btn ui-btn-icon-left ui-mini icon-docs">
            Docs</a></li>
 
-        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
-            {{action "logoutClicked" target=view}}>Logout</a></li>
-
+        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x" {{action "logoutClicked" target=view}}>Logout</a></li>
     </ul>
+</div>
+
+<div id="organization-add-popup" class="large-popup" data-role="popup" data-position="right" data-display="overlay" data-overlay-theme="b" data-transition="pop">
+    <div class="ui-header ui-caps">
+        <h1 class="ui-title">Add Organization</h1>
+
+        <a class="close" {{action "closeOrgClicked" target=view}} data-rel="back">&#10005;</a>
+    </div>
+    <div data-role="content" data-theme="a">
+        <form {{action "saveOrgClicked" on="submit" target=view}}>
+            <div class="form-field required {{if Mist.organizationController.newOrganization.name 'filled' 'empty'}}">
+                <label for="organization-name">Name</label>
+                {{input value=Mist.organizationController.newOrganization.name id="organization-name"}}
+            </div>
+
+            <button type="submit" class="ui-btn ui-btn-d ui-shadow ui-caps {{if Mist.organizationController.formReady '' 'ui-state-disabled'}}">Add</button>
+        </form>
+    </div>
 </div>
 
 {{view "messageBox"}}

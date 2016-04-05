@@ -117,6 +117,29 @@ class SocialAuthUserNotFound(NotFoundError):
     msg = 'Social Auth User not found'
 
 
+# UNAUTHORIZED (translated as 401 in views)
+class PeriodicTaskAuthorizationFailure(UnauthorizedError):
+    msg = "You are not authorised to view the cronjob entry"
+
+
+# NOT FOUND (translated as 404 in views)
+class PeriodicTaskNotFound(NotFoundError):
+    msg = "Couldn't find task"
+
+
+# CONFLICT (translated as 409 in views)
+class CronjobNameExistsError(ConflictError):
+    msg = "Cronjob name exists"
+
+
+class CronjobOperationError(BadRequestError):
+    msg = "Attempt to update a document not yet saved"
+
+
+class InvalidCron(BadRequestError):
+    msg ="Cron is not valid"
+
+
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'
 
@@ -135,7 +158,7 @@ class OrganizationOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class OrganizationAuthorizationFailure(UnauthorizedError):
-    msg = "You are not authorized to save organization entry"
+    msg = "You are not authorized to view or edit the organization"
 
 
 class TeamNotFound(NotFoundError):
@@ -152,15 +175,29 @@ class TeamOperationError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class TeamFailure(UnauthorizedError):
-    msg = "You are not authorised to view team entry"
+    msg = "You are not authorized to view team entry"
+
+
+class TeamForbidden(ForbiddenError):
+    msg = "You cannot delete Owners team"
 
 
 class MemberNotFound(NotFoundError):
     msg = 'Member not found'
 
+
+class MemberConflictError(ConflictError):
+    msg = 'Member exists'
+
 class PolicyError(BadRequestError):
-    msg = "Rule operator must be either allow or deny"
+    msg = "Policy Rule Error"
+
+
+# UNAUTHORIZED (translated as 401 in views)
+class PolicyUnauthorizedError(ForbiddenError):
+    msg = "You are not authorized"
+
 
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
-    msg = "Forbidden, this is beta version!"
+    msg = "Please try a different email"

@@ -1,7 +1,7 @@
-from mist.core.model import get_all_users
+from mist.core.deprecated_model import get_all_users
 from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
 from mist.core.keypair.models import Keypair
-from mist.core.cloud.models import Machine, InstallationStatus, MonitorServer
+from mist.core.cloud.models import Machine, InstallationStatus
 from mist.core.cloud.models import Cloud, KeyAssociation
 from mist.core.tag.models import Tag
 from mist.core.script.models import Script
@@ -59,7 +59,7 @@ def migrate_users():
                 del machine["uuid"]
                 new_machine = Machine(**machine)
                 new_machine.installation_status = InstallationStatus(**installation_status)
-                new_machine.monitor_server = MonitorServer(**monitor_server)
+                new_machine.monitor_server = monitor_server["uri"]
                 new_machine.machine_id = machine_id
                 new_machine.cloud = cloud_id
                 new_machine.uuid = uuid

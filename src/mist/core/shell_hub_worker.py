@@ -4,6 +4,7 @@ import time
 import mist.core
 import mist.io.hub.shell
 import mist.core.cloud.models
+import mist.core.user.models
 import mist.core.helpers
 
 
@@ -36,7 +37,9 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
             if self.capture:
                 # save captured data
                 capture = mist.core.cloud.models.ShellCapture()
-                capture.email = self.params['email']
+                capture.owner = mist.core.user.models.Owner(
+                    id=self.params['owner_id']
+                )
                 capture.capture_id = self.uuid
                 capture.cloud_id = self.params['cloud_id']
                 capture.machine_id = self.params['machine_id']

@@ -1,29 +1,4 @@
-import sys
-import json
-import pprint
-import random
-import string
-import pytest
-
-from mist.io.tests.api.utils import *
-
-#############################################################################
-# Helpers
-#############################################################################
-
-
-def get_teams_with_name(name, teams):
-    return filter(lambda x: x['name'] == name, teams)
-
-
-def get_random_team_name(existing_teams):
-    while True:
-        random_team_name = ''.join([random.choice(string.ascii_letters +
-                                                    string.digits) for _ in
-                                      range(6)])
-        teams = get_teams_with_name(random_team_name, existing_teams)
-        if len(teams) == 0:
-            return random_team_name
+from mist.core.tests.api.helpers import *
 
 
 #############################################################################
@@ -31,32 +6,9 @@ def get_random_team_name(existing_teams):
 #############################################################################
 
 def test_001_show_user_org_without_token(pretty_print, mist_core):
-    print "\n>>> GETing / to get a user org without token"
+    print "\n>>> GETing /org to get a user org without token"
     response = mist_core.show_user_org(api_token='').get()
     assert_response_unauthorized(response)
-    print "Success!!!!"
-
-
-def test_002_show_user_org_with_token(cache, pretty_print, mist_core,
-                                      valid_api_token):
-    print "\n>>> GETing / to get a user org with token"
-    response = mist_core.show_user_org(api_token=valid_api_token).get()
-    assert_response_ok(response)
-    rjson = json.loads(response.content)
-    assert_is_not_none(rjson.get('id'),
-                       "Did not get an id back in the response")
-    cache.set('org/org_id', rjson['id'])
-    print "Show owner's org: \n"
-    pprint.pprint(response.json(), indent=3, stream=sys.stdout)
-
-    response = mist_core.list_teams(org_id=cache.get('org/org_id', ''),
-                                    api_token=valid_api_token).get()
-    assert_response_ok(response)
-    teams_list = json.loads(response.content)
-    for t in teams_list:
-        cache.set('team/team_id', t['id'])
-        team_id = cache.get('team/team_id', '')
-        break
     print "Success!!!!"
 
 

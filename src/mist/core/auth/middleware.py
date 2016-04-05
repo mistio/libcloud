@@ -27,7 +27,7 @@ class AuthMiddleware(object):
             session = environ['session']  # reload in case it was reissued
             if isinstance(session, SessionToken):
                 if not session.last_accessed_at:
-                    cookie = 'session.id=%s' % session.token
+                    cookie = 'session.id=%s; Path=/;' % session.token
                     headers.append(('Set-Cookie', cookie))
             # ApiTokens with 'dummy' in name are handed out by session from
             # request function when the api token is not correct, to prevent
@@ -65,11 +65,15 @@ class CsrfMiddleware(object):
                 log.error("Bad CSRF token '%s'", csrf_token)
                 user = session.get_user()
                 if user is not None:
+                    owner_id = user_id = user.id
                     email = user.email
                 else:
+                    owner_id = user_id = None
                     params = params_from_request(request)
                     email = params.get('email', '')
                 log_event(
+                    owner_id=owner_id,
+                    user_id=user_id,
                     email=email,
                     request_method=request.method,
                     request_path=request.path,

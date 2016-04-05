@@ -11,6 +11,10 @@ import logging
 import smtplib
 import traceback
 
+import mongoengine as me
+
+from mongoengine import Q
+
 from time import time, sleep, strftime
 from email.utils import formatdate, make_msgid
 
@@ -33,8 +37,14 @@ import mist.io.helpers
 import mist.core.user.models
 
 from social.exceptions import MissingBackend
-from pyramid.httpexceptions import HTTPNotFound, HTTPError
-from social.apps.pyramid_app.utils import load_backend, load_strategy
+
+from pyramid.httpexceptions import HTTPNotFound
+from pyramid.httpexceptions import HTTPError
+
+from social.apps.pyramid_app.utils import load_backend
+from social.apps.pyramid_app.utils import load_strategy
+
+from mist.core.rbac.models import PERMISSIONS
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -43,6 +53,9 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 all_routes = {}
+
+
+import mist.core.auth.methods
 
 
 def snake_to_camel(s):
@@ -66,7 +79,7 @@ def logging_view_decorator(func):
         if not hasattr(request, 'real_view_name'):
             request.real_view_name = func.func_name
 
-        # send request to view and get response
+        # check if exception occurred
         try:
             response = func(context, request)
         except HTTPError as e:
@@ -116,17 +129,15 @@ def logging_view_decorator(func):
         user = session.get_user(effective=False)
         #    swagIt(request,response,func)
         if user is not None:
-            log_dict['email'] = user.email
+            log_dict['user_id'] = user.id
             sudoer = session.get_user()
             if sudoer != user:
-                log_dict['sudoer'] = sudoer.email
-            org = mist.core.user.models.Organization.objects(members=user).first()
-            if org:
-                log_dict['owner_id'] = org.id
-            else:
-                log_dict['owner_id'] = user.id
+                log_dict['sudoer'] = sudoer.id
+            auth_context = mist.core.auth.methods.auth_context_from_request(request)
+            log_dict['owner_id'] = auth_context.owner.id
         else:
-            log_dict['email'] = None
+            log_dict['user_id'] = None
+            log_dict['owner_id'] = None
 
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
@@ -412,8 +423,8 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, error=None, story_id='',
-              _mongo_conn=None, owner_id=None, **kwargs):
+def log_event(owner_id, event_type, action, error=None, story_id='',
+              user_id=None, _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
@@ -423,15 +434,15 @@ def log_event(email, event_type, action, error=None, story_id='',
             return {'_python_object': str(obj)}
 
         event = {
-            'email': str(email),
+            'owner_id': str(owner_id),
             'type': str(event_type),
             'action': str(action),
             'time': time(),
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs, default=_default),
         }
-        if owner_id:
-            event['owner_id'] = owner_id
+        if user_id:
+            event['user_id'] = user_id
         for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
@@ -441,18 +452,18 @@ def log_event(email, event_type, action, error=None, story_id='',
             stories = log_story(event, _mongo_conn=conn)
         except Exception as exc:
             log.error("failed to log story: %s %s %s %s %s Error %r",
-                      email, event_type, error, action, kwargs, exc)
+                      owner_id, event_type, error, action, kwargs, exc)
             stories = []
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
-                  email, event_type, error, action, kwargs, exc)
+                  owner_id, event_type, error, action, kwargs, exc)
         return
     finally:
         if not _mongo_conn:
             conn.close()
 
     # broadcast events to rabbitmq 'events' exchange
-    parts = ['owner_id' if 'owner_id' in event else 'email', 'type', 'action']
+    parts = ['owner_id', 'type', 'action']
     keys = [str(event[key]).lower().replace('.', '^') for key in parts]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
@@ -466,7 +477,8 @@ def log_event(email, event_type, action, error=None, story_id='',
 
 
 def log_story(event, _mongo_conn=None):
-    fields = ('email', 'cloud_id', 'machine_id', 'script_id', 'rule_id',
+    fields = ('owner_id', 'user_id',
+              'cloud_id', 'machine_id', 'script_id', 'rule_id',
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
@@ -497,11 +509,12 @@ def log_story(event, _mongo_conn=None):
     # close any relevant incidents if appropriate
     closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
                   'disable_monitoring')
-    if event.get('email') and eaction in closes_inc:
+    if event.get('owner_id') and eaction in closes_inc:
         log.error('event will close incident(s): %s', event)
         incident_stories = []
         # find all open incidents matching this event
-        query = {'email': event['email'], 'type': 'incident', 'finished_at': 0}
+        query = {'owner_id': event['owner_id'],
+                 'type': 'incident', 'finished_at': 0}
         for key in ('cloud_id', 'machine_id', 'rule_id'):
             if key in event:
                 query[key] = event[key]
@@ -666,15 +679,17 @@ def close_story(story_id):
     conn.close()
 
 
-def get_stories(story_type='', email='', cloud_id='', machine_id='',
-                script_id='', rule_id='',
+def get_stories(story_type='', owner_id='', user_id='',
+                cloud_id='', machine_id='', script_id='', rule_id='',
                 error=False, pending=None, sort='started_at', sort_order=-1,
                 limit=0, **kwargs):
     query = kwargs
     if story_type:
         query['type'] = story_type
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if cloud_id:
         query['cloud_id'] = cloud_id
     if machine_id:
@@ -729,6 +744,7 @@ def get_story(story_id):
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
+    raise NotImplementedError()  # change email to owner.id etc
     def preparse_event_dec(func):
         def wrapped(msg):
             try:
@@ -768,21 +784,25 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
 
 def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
                          error='*'):
+    raise NotImplementedError()  # change email to owner.id etc
     keys = [str(var).lower().replace('.', '^')
             for var in (email, event_type, action, error)]
     routing_key = '.'.join(keys)
     subscribe_log_events_raw(callback, [routing_key])
 
 
-def get_log_events(email='', event_type='', action='', error=None,
-                   start=0, stop=0, limit=0, newest=True, **kwargs):
+def get_log_events(owner_id='', user_id='', event_type='', action='',
+                   error=None, start=0, stop=0, limit=0, newest=True,
+                   **kwargs):
     """Get logging events"""
 
     connection = MongoClient(config.MONGO_URI)   # todo vasilis
     logging = connection['mist'].logging
     query = kwargs
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if event_type:
         if isinstance(event_type, basestring):
             event_type = event_type.split(',')
@@ -828,6 +848,9 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     sender: the email address of the sender. default value taken from config
 
     """
+    if isinstance(subject, str):
+        subject = subject.decode('utf-8', 'ignore')
+
     if not sender:
         sender = config.EMAIL_FROM
     if isinstance(recipients, basestring):
@@ -842,7 +865,13 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     if bcc:
         headers.append("Bcc: %s" % bcc)
         recipients.append(bcc)
+
+    if isinstance(body, str):
+        body = body.decode('utf8')
+
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
+    message = message.encode('utf-8', 'ignore')
+
     mail_settings = config.MAILER_SETTINGS
     host = mail_settings.get('mail.host')
     port = mail_settings.get('mail.port', '5555')
@@ -862,6 +891,7 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 server.starttls()
             if username:
                 server.login(username, password)
+
             ret = server.sendmail(sender, recipients, message)
             server.quit()
             return True
@@ -1091,3 +1121,186 @@ def get_resource_model(rtype):
     mod, member = model_path.rsplit('.', 1)
     __import__(mod)
     return getattr(sys.modules[mod], member)
+
+
+def selectively_normalize_and_validate_policy_rules(validate,
+                                                    owner=None,
+                                                    operator=None,
+                                                    rtype=None,
+                                                    action=None,
+                                                    rid=None,
+                                                    rtags=None):
+    """
+    This function by default turns off all normalization and validation so that
+    the user can turn on the procedure for only the fields that he needs.
+
+    You can optionally turn on/off a portion of the process using the settings
+    dict
+    """
+    defaults = {
+        'operator': False,
+        'rtype': False,
+        'action': False,
+        'rtags': False,
+        'rid': False,
+        'tag_and_rid': False,
+    }
+    defaults.update(validate)
+    operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+        operator, rtype, action, rid, rtags, defaults
+    )
+    validate_policy_rule(owner, operator, rtype, rtags, action, rid, defaults)
+    return operator, rtype, action, rid, rtags
+
+
+def normalize_and_validate_policy_rules(owner=None,
+                                        operator=None,
+                                        rtype=None,
+                                        action=None,
+                                        rid=None,
+                                        rtags=None,
+                                        validate=None):
+    """
+    By passing the name of the value and a boolean you can turn off the process
+    for any of the values. By default everything will be normalized and
+    validated. If resource id is given then rtype must also be given for
+    validation.
+    :return: all the fields
+    """
+    if not validate:
+        validate = {}
+    operator, rtype, action, rid, rtags = normalize_policy_rule_fields(
+        operator, rtype, action, rid, rtags, validate
+    )
+    validate_policy_rule(owner, operator, rtype, action, rid, rtags, validate)
+    return operator, rtype, action, rid, rtags
+
+
+def normalize_policy_rule_fields(operator, rtype, action, rid, rtags, settings):
+    """
+    Process all the policy rule fields into acceptable values.
+
+    You can optionally turn on/off a portion of the process using the settings
+    dict
+    """
+
+    def normalize_strings(s, error_msg):
+        if s is None:
+            s = ''
+        elif type(s) == unicode:
+            s = s.encode('ascii', 'ignore')
+        elif type(operator) != str:
+            raise PolicyError(error_msg)
+        return s
+
+    normalize = {
+        'operator': True,
+        'rtype': True,
+        'action': True,
+        'rtags': True,
+        'rid': True,
+    }
+    normalize.update(settings)
+
+    if normalize['operator']:
+        operator = normalize_strings(operator, 'Rule operator must be '
+                                               'unicode or string').upper()
+
+    if normalize['rtype']:
+        rtype = normalize_strings(rtype,
+                                  'Rtype must be unicode or string').lower()
+        rtype = '' if rtype == 'all' or rtype == '*' else rtype
+
+    if normalize['rid']:
+        rid = normalize_strings(rid, 'Resource id must be unicode or string')
+
+    if normalize['action']:
+        action = normalize_strings(action,
+                                   'Action must be unicode or string').lower()
+        action = '' if action == 'all' or action == '*' else action
+
+    if normalize['rtags']:
+        if rtags is None:
+            rtags = {}
+        elif rtags == '' or rtags == u'':
+            rtags = {}
+        elif type(rtags) != dict:
+            raise PolicyError('Resource tags must be a dictionary')
+
+    return operator, rtype, action, rid, rtags
+
+
+def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
+    """
+    Validate the policy rule fields
+    How the validity of a rule is established in no particular order:
+      1) A rule can have just an operator and nothing else.
+      2) The operator must be uppercase.
+      3) The operator must be either ALLOW or DENY.
+      4) If a rule has a resource type it must be one of:
+            [cloud, machine, script, key].
+      5) The action of a rule must be one of the actions in the PERMISSIONS.
+      6) A rule may have either a resource id or a resource tag, none of
+            them but not both of them.
+      7) If a rule has a resource id then a resource type must also be provided.
+      8) If a rule has a resource id the object with that id must exist and must
+            be owned by the user.
+      9) If a rule has a resource tag it must be a dict.
+      10)If an rid is given then an rtype must also be given.
+      11)If an action is given but no resource type, allowed values other than
+            all are read and edit.
+
+    You can optionally turn on/off a portion of the process using the settings
+    dict. Tag and rid validation means that the combination of the values
+    will be validated.
+    """
+    validate = {
+        'operator': True,
+        'rtype': True,
+        'action': True,
+        'rtags': True,
+        'rid': True,
+        'tag_and_rid': True,
+    }
+    validate.update(settings)
+
+    if validate['operator']:
+        if operator not in ['ALLOW', 'DENY']:
+            raise PolicyError('Operator must be either ALLOW or DENY')
+
+    if validate['action']:
+        if action != '':
+            if rtype == '' and action not in ['read', 'edit']:
+                raise PolicyError('Allowed actions are: All, Read and Edit')
+            elif action not in PERMISSIONS[rtype]:
+                raise PolicyError('This action is not allowed for this'
+                                  ' resource type')
+
+    if validate['rtype']:
+        if rtype != '' and rtype not in PERMISSIONS.keys():
+            raise PolicyError('Resource type must be one off '
+                              '%s' % PERMISSIONS.keys())
+
+    if validate['rid']:
+        if rid != '':
+            if rtype == '':
+                raise PolicyError('If you provide the id of the resource you'
+                                  'must also provide the type of the resource')
+            ResourceModel = get_resource_model(rtype)
+            if rtype == 'script' or rtype == 'key'or rtype == 'keypair':
+                try:
+                    ResourceModel.objects.get(Q(owner=owner) & (Q(id=rid) | Q(name=rid)))
+                except me.DoesNotExist:
+                    raise NotFoundError('%s with id %s does not '
+                                        'exist' % (rtype, rid))
+            else:
+                try:
+                    ResourceModel.objects.get(owner=owner, id=rid)
+                except me.DoesNotExist:
+                    raise NotFoundError('%s with id %s does not '
+                                        'exist' % (rtype, rid))
+
+    if validate['tag_and_rid']:
+        if rid is not '' and len(rtags) > 0:
+            raise PolicyError('You must provide either a resource id or a tag '
+                              'but not both')

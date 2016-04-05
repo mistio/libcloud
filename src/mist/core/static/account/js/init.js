@@ -18,7 +18,8 @@ var loadApp = function(
                     SessionsController,
                     TokensController,
                     FeedbackController,
-                    DialogController) {
+                    DialogController,
+                    OrganizationController) {
 
     // Hide error boxes on page unload
     window.onbeforeunload = function() {
@@ -43,8 +44,10 @@ var loadApp = function(
     App.set('plan_records', USER_PLANS || []);
     App.set('sessions', SESSIONS || []);
     App.set('tokens', TOKENS || []);
-    App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
+    App.set('organization', ORGANIZATION);
+    App.set('can_create_org', CAN_CREATE_ORG);
+    App.set('orgs', ORGS);
     App.set('isClientMobile',
         (/iPhone|iPod|iPad|Android|BlackBerry|Windows Phone/)
         .test(navigator.userAgent)
@@ -66,6 +69,7 @@ var loadApp = function(
     App.set('sessionsController', SessionsController.create());
     App.set('tokensController', TokensController.create());
     App.set('dialogController', DialogController.create());
+    App.set('organizationController', OrganizationController.create());
 
     App.Router.map(function() {
         this.route('account');

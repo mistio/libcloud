@@ -27,8 +27,8 @@ class MainConnection(mist.io.sock.MainConnection):
         self.log_kwargs = {'ip': ip,
                            'user_agent': user_agent,
                            'session_id': self.session_id,
-                           'email': self.user.email,
                            'owner_id': self.auth_context.owner.id,
+                           'user_id': self.auth_context.user.id,
                            'event_type': 'session'}
         log_event(action='connect', **self.log_kwargs)
 

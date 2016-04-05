@@ -16,7 +16,6 @@ from social.backends.utils import get_backend
 from social.apps.pyramid_app.utils import get_helper
 
 import mist.core.tag
-import mist.core.cloud
 
 from mist.core import config
 
@@ -103,6 +102,7 @@ class Plan(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
     def __str__(self):
+        import mist.core.helpers
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial,
                                                 self.promo_code),
@@ -178,35 +178,6 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
-class Owner(me.Document):
-
-    id = me.StringField(primary_key=True,
-                        default=lambda: uuid4().hex)
-
-    activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
-    total_machine_count = me.IntField()
-
-    meta = {
-        'allow_inheritance': True,
-        'ordering': ['-activation_date'],
-    }
-
-    def get_id(self):
-        # TODO: This must be deprecated
-        if not self.id:
-            self.id = lambda:uuid.uuid4().hex
-        return self.id
-
-    def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.id, key_salt=service,
-                                          no_iv=True)
-
-    def as_dict(self):
-        # FIXME: Now, this is just silly
-        return json.loads(self.to_json())
-
-
 class Metric(me.Document):
     """A custom metric"""
 
@@ -254,6 +225,55 @@ class Rule(me.Document):
         return json.loads(self.to_json())
 
 
+class Owner(me.Document):
+
+    id = me.StringField(primary_key=True,
+                        default=lambda: uuid4().hex)
+
+    activation_date = me.FloatField()  # TODO: Use datetime object
+    rule_counter = me.IntField()
+    total_machine_count = me.IntField()
+
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+    rules = me.MapField(field=me.ReferenceField(Rule))
+
+    plans = me.EmbeddedDocumentListField(
+        Plan,
+        default=lambda: [Plan(
+            title='Startup',
+            machine_limit=20,
+            started=time(),
+            expiration=time() + 60 * 60 * 24 * 15,
+            isTrial=True,
+        )]
+    )
+
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-activation_date'],
+        'strict': False,
+    }
+
+    def count_mon_machines(self):
+        from mist.core.cloud.models import Cloud, Machine
+        clouds = Cloud.objects(owner=self)
+        return Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+
+    def get_id(self):
+        # TODO: This must be deprecated
+        if not self.id:
+            self.id = lambda:uuid.uuid4().hex
+        return self.id
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
+                                          no_iv=True)
+
+    def as_dict(self):
+        # FIXME: Now, this is just silly
+        return json.loads(self.to_json())
+
+
 class User(Owner):
     email = HtmlSafeStrField()
     mist_api_token = me.StringField()
@@ -271,6 +291,8 @@ class User(Owner):
     password_set_token_created = me.FloatField()
     password_set_user_agent = me.StringField()
     registration_date = me.FloatField()
+    requested_demo = me.BooleanField()
+    demo_request_date = me.FloatField()
     role = me.StringField()
     status = me.StringField()
     card = me.StringField()
@@ -289,18 +311,11 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
-    rules = me.MapField(field=me.ReferenceField(Rule))
-    plans = me.EmbeddedDocumentListField(Plan)
+
+    can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
         return self.email
-
-    def count_mon_machines(self):
-        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
-        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
-                                                       hasMonitoring=True).count()
-        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -367,6 +382,19 @@ class User(Owner):
                     ref._changed_fields = []
         self.save()
 
+    def __eq__(self, other):
+        return self.id == other.id
+
+    def clean(self):
+        # make sure user.email is unique - we can't use the unique keyword on
+        # the field definition because both User and Organization subclass
+        # Owner but only user has an email field
+        if User.objects(email=self.email, id__ne=self.id):
+            raise me.ValidationError("User with email '%s' already exists."
+                                     % self.email)
+
+        super(User, self).clean()
+
 
 class Promo(me.Document):
     code = me.StringField()
@@ -417,7 +445,7 @@ class Promo(me.Document):
 
 
 class Team(me.EmbeddedDocument):
-    id = me.StringField(default=lambda:uuid.uuid4().hex)
+    id = me.StringField(default=lambda: uuid.uuid4().hex)
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
@@ -432,18 +460,28 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
+class MemberInvitation(me.EmbeddedDocument):
+    user = me.ReferenceField(User, required=True)
+    team = me.StringField(required=True)  # team name
+    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
+
+
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
+    invitations = me.EmbeddedDocumentListField(MemberInvitation)
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
-    email = me.StringField(default="beta@mist.io")
+    #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
                                                len(self.members))
+
+    def get_email(self):
+        return self.teams.get(name='Owners').members[0].email
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
@@ -472,7 +510,7 @@ class Organization(Owner):
                 team.members.pop(i)
                 break
 
-    def remove_member_from_team(self, team_id, user):
+    def remove_member_from_team_by_id(self, team_id, user):
         team = self.get_team_by_id(team_id)
         for i, member in enumerate(team.members):
             if user == member:
@@ -480,7 +518,7 @@ class Organization(Owner):
                 break
 
     def remove_member_from_members(self, user):
-        for i, member  in enumerate(self.members):
+        for i, member in enumerate(self.members):
             if user == member:
                 self.members.pop(i)
                 break
@@ -528,9 +566,6 @@ class Organization(Owner):
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
 
-        if not self.email:
-            self.email = owners.members[0].email   # TODO org should not have an email??
-
         # make sure that owners team is not empty
         if not owners.members:
             raise me.ValidationError("Owners team can't be empty.")
@@ -542,3 +577,12 @@ class Organization(Owner):
         # make sure owners policy doesn't contain specific rules
         if owners.policy.rules:
             raise me.ValidationError("Can't set policy rules for Owners team.")
+
+        # make sure org name is unique - we can't use the unique keyword on the
+        # field definition because both User and Organization subclass Owner
+        # but only Organization has a name
+        if Organization.objects(name=self.name, id__ne=self.id):
+            raise me.ValidationError("Organization with name '%s' "
+                                     "already exists." % self.name)
+
+        super(Organization, self).clean()
