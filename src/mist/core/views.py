@@ -34,20 +34,26 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
-from mist.core.helpers import validate_policy_rule
-from mist.core.helpers import normalize_and_validate_policy_rules
-from mist.core.helpers import selectively_normalize_and_validate_policy_rules
 
 from mist.core.auth.models import get_secure_rand_token
 from mist.core.helpers import get_resource_model
 
-from mist.core.cloud.models import Cloud, Machine
+from mist.core.cloud.models import Cloud
+from mist.core.cloud.models import Machine
 from mist.core.keypair.models import Keypair
 from mist.core.script.models import Script
 
 from mist.core.rbac.models import Rule
-from mist.core.user.models import User, Promo, Plan, Organization, Team
-from mist.core.user.methods import get_all_users, get_users_count, get_all_promos
+from mist.core.user.models import User
+from mist.core.user.models import Promo
+from mist.core.user.models import Plan
+from mist.core.user.models import Organization
+from mist.core.user.models import Team
+from mist.core.user.models import MemberInvitation
+
+from mist.core.user.methods import get_all_users
+from mist.core.user.methods import get_users_count
+from mist.core.user.methods import get_all_promos
 
 from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
@@ -83,6 +89,10 @@ from social.exceptions import AuthForbidden
 from social.exceptions import AuthCanceled
 from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
+
+from mist.core.rbac.methods import validate_policy_rule
+from mist.core.rbac.methods import normalize_and_validate_policy_rules
+from mist.core.rbac.methods import selectively_normalize_and_validate_policy_rules
 
 from mist.core.auth.social.methods import monadic_login_user
 
@@ -1017,7 +1027,6 @@ def edit_team(request):
     return team.as_dict()
 
 
-
 @view_config(route_name='team', request_method='DELETE', renderer='json')
 def delete_team(request):
     """
@@ -1125,9 +1134,9 @@ def delete_teams(request):
 def invite_member_to_team(request):
     """
     Invite a member to team.
-    Implies add member to org
-    It means add member to team. If user member exists - forbidden.
-    Otherwise implement views.register function.
+    It means add member to team. If user is already a member of the team an
+    error will be produced. Otherwise an email will be sent to the user to
+    confirm invitation.
     ---
     org_id:
       description: The team's org id
@@ -1142,13 +1151,11 @@ def invite_member_to_team(request):
       type: string
       required: true
     """
-
     auth_context = auth_context_from_request(request)
 
     params = params_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
-
 
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
@@ -1161,36 +1168,55 @@ def invite_member_to_team(request):
     except DoesNotExist:
         raise TeamNotFound
 
-    email = params.get('email')
+    email = params.get('email', '').strip().lower()
 
-    if not email or not email.strip():
+    if not email or '@' not in email:
         raise RequiredParameterMissingError('email')
 
-    email = email.strip().lower()
-    # check_if_user_exists
-    user = User.objects(email=email).first()
-
-    # check if user exists and is already team member
-    if user and user in auth_context.org.members:
+    invitoken = None
+    # check if user exists
+    try:
+        user = User.objects.get(email=email)
         if user in team.members:
             raise MemberConflictError("%s is already a member of this team."
-                                     % email)
-
-    subject = config.ORG_INVITATION_EMAIL_SUBJECT
-    # if user is not in db, create an invitation token, send him an email with
-    # registration and invitation token
-    if not user:
-        """Just like -- New user signs up."""
+                                      % email)
+        try:
+            # check if there is already an invitation for the user
+            invitoken = MemberInvitation.objects.get(user=user,
+                                                     org_id=auth_context.org.id,
+                                                     team_id=team_id).token
+        except DoesNotExist:
+            pass
+    except DoesNotExist:
+        # If user doesn't exist then create one.
         if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
             raise MethodNotAllowedError("Email provider is banned.")
-
         user = User()
-        user.email = email    # .encode('utf-8','ignore')
+        user.email = email
         user.registration_date = time()
         user.status = 'pending'
         user.activation_key = get_secure_rand_token()
         user.save()
-        invitoken = get_secure_rand_token()
+
+    subject = config.ORG_INVITATION_EMAIL_SUBJECT
+    # if user is not in db, create an invitation token, send him an email with
+    # registration and invitation token
+    if not invitoken:
+        new_invitation = MemberInvitation()
+        new_invitation.user = user
+        new_invitation.org_id = auth_context.org.id
+        new_invitation.team_id = team_id
+        new_invitation.token = invitoken = get_secure_rand_token()
+        new_invitation.save()
+        try:
+            auth_context.org.invitations.append(new_invitation)
+            auth_context.org.save()
+        except:
+            TeamOperationError('Could not send invitation')
+
+    # if user status is pending then send email with links for confirming and
+    # invitation, otherwise just send email with invitation
+    if user.status == 'pending':
         body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
                                                    auth_context.org.name,
                                                    team.name,
@@ -1202,88 +1228,79 @@ def invite_member_to_team(request):
                                                    team.name,
                                                    ip_from_request(request),
                                                    config.CORE_URI)
-    # if user exists in the db, check if he has a invitation token,
-    # if not create one and send him an email according to his status
     else:
-        try:
-            invitoken = auth_context.org.invitations.get(user=user,team=team_id)
-        except:
-            invitoken = get_secure_rand_token()
-
-        if user.status =='pending':
-            body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                       auth_context.org.name,
-                                                       team.name,
-                                                       config.CORE_URI,
-                                                       user.activation_key,
-                                                       config.CORE_URI,
-                                                       user.activation_key,
-                                                       invitoken,
-                                                       team.name,
-                                                       ip_from_request(request),
-                                                       config.CORE_URI)
-        if user.status == 'confirmed':
-            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                       auth_context.org.name,
-                                                       team.name,
-                                                       config.CORE_URI,
-                                                       invitoken,
-                                                       team.name,
-                                                       ip_from_request(request),
-                                                       config.CORE_URI)
-
-    auth_context.org.invitations.user = user
-    auth_context.org.invitations.team = team_id
-    auth_context.org.invitations.token = invitoken
+        body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                                auth_context.org.name,
+                                                                team.name,
+                                                                config.CORE_URI,
+                                                                invitoken,
+                                                                team.name,
+                                                                ip_from_request(request),
+                                                                config.CORE_URI)
     # TODO with delay
     # from mist.core import tasks
     #         tasks.send_email.delay()
     if not send_email(subject, body, user.email):
         raise ServiceUnavailableError("Could not send invitation email.")
 
-    try:
-        auth_context.org.save()
-    except ValidationError as e:
-        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-    except OperationError:
-        raise TeamOperationError()
-    log.info("Sent invitation to user with email '%s' for team %s of org %s.", user.email)
+    log.info("Sent invitation to user with email '%s' for team %s of org %s.",
+             user.email, team.name, auth_context.org.name)
     return OK
 
 
 @view_config(route_name='confirm_invitation', request_method='GET')
 def confirm_invitation(request):
-    """Confirm  a user's email address when invited to a team.
-
-    After invited to team the user who exists in the db
-    is sent a confirmation email to his email
-    address with a link containing a token that directs the user to this view
-    to confirm his invitation to team..
-
     """
-    auth_context = auth_context_from_request(request)
-    # key = params_from_request(request).get('key')
-    invitoken = params_from_request(request).get('invitoken', '')
+    Confirm that a user want to participate in team
+    If user has status pending then he/she will be redirected to confirm
+    to finalize registration and only after the process has finished
+    successfully will he/she be added to the team.
+    """
+    try:
+        auth_context = auth_context_from_request(request)
+    except UserUnauthorizedError:
+        auth_context = None
+    params = params_from_request(request)
+    invitoken = params.get('invitoken', '')
     if not invitoken:
         raise RequiredParameterMissingError('invitoken')
-    # try:
-    #     # user = user_from_field('activation_key', key)
-    #     user = User.objects.get(activation_key=key)
-    # except UserNotFoundError:
-    #     return HTTPFound('/#badkey')
-    # if not user.status == 'pending' or user.password:
-    #     return HTTPFound('/#alreadyconfirmed')
-    for invitation in auth_context.org.invitations:
-        if invitation.invitations.token == invitoken:
-            team_id = auth_context.org.invitations.team
-            user = auth_context.org.invitations.user
-    if user.status == 'confirmed':
-        auth_context.org.add_member_to_team_by_id(team_id, user)
-    elif user.status == 'pending':
-        key = user.activation_key
-        return HTTPFound('/confirm?key=%s&invitoken=%s' % (key, invitoken))
+    try:
+        invitation = MemberInvitation.objects.get(token=invitoken)
+    except DoesNotExist:
+        return NotFoundError('Invalid invitation token')
 
-    return HTTPFound('/home')
+    user = invitation.user
+    # if user registration is pending redirect to confirm registration
+    if user.status == 'pending':
+        key = params.get('key')
+        if not key:
+            raise RequiredParameterMissingError('key')
+        uri = request.route_url('confirm',
+                                _query={'key': key, 'invitoken': invitoken})
+        raise RedirectError(uri)
+
+    # if user is confirmed but not logged in then redirect to log in page
+    if not auth_context:
+        uri = request.route_url('login', _query={'invitoken': invitoken})
+        raise RedirectError(uri)
+
+    # if user is logged in then make sure it's his invitation that he is
+    # confirming. if it's not redirect to home but don't confirm invitation.
+    if invitation.user != auth_context.user:
+        return HTTPFound('/')
+
+    try:
+        org = Organization.objects.get(id=invitation.org_id)
+    except DoesNotExist:
+        raise NotFoundError('Could not find organization')
+
+    org.add_member_to_team_by_id(invitation.team_id,
+                                 auth_context.user)
+    org.save()
+    invitation.delete()
+
+    return HTTPFound('/')
+
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
@@ -2046,6 +2063,10 @@ def login(request):
         redirect = return_to
     else:
         raise BadRequestError("Invalid service '%s'." % service)
+
+    if params.get('invitoken'):
+        confirm_invitation(request)
+
     return {
         'auth': True,
         'redirect': redirect,
@@ -2202,6 +2223,7 @@ def register(request):
                                                  user.activation_key,
                                                  ip_from_request(request),
                                                  config.CORE_URI)
+
         if not send_email(subject, body, user.email):
             raise ServiceUnavailableError("Could not send confirmation email.")
 
@@ -2227,19 +2249,20 @@ def confirm(request):
     to confirm his email address.
     If invitation token exists redirect to set_password
     """
-    key = params_from_request(request).get('key')
+    params = params_from_request(request)
+    key = params.get('key')
     if not key:
         raise RequiredParameterMissingError('key')
-
-    invitoken = params_from_request(request).get('invitoken', '')
 
     try:
         user = User.objects.get(activation_key=key)
     except me.DoesNotExist:
         return HTTPFound('/#badkey')
-    if not user.status == 'pending' or user.password:
-        if invitoken!= '':
-            return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
+    if user.status != 'pending' or user.password:
+        # if user has an invitation token but has been confirmed call the
+        # confirm invitation token
+        if params.get('invitoken'):
+            return confirm_invitation(request)
         else:
             return HTTPFound('/#alreadyconfirmed')
 
@@ -2251,12 +2274,12 @@ def confirm(request):
     log.debug("will now save (register)")
     user.save()
 
-    url = '/set_password?key=%s' % key
-    if invitoken!= '':
-        url += '&invitoken=%s' % invitoken
+    invitoken = params.get('invitoken')
+    url = request.route_url('set_password', _query={'key': key})
+    if invitoken:
+        url += '&invitoken=' + invitoken
+
     return HTTPFound(url)
-
-
 
 
 @view_config(route_name='forgot_password', request_method='POST')
@@ -2355,8 +2378,6 @@ def reset_password(request):
 def set_password(request):
     """User visits confirm link and sets password."""
     params = params_from_request(request)
-    # key = request.params.get("key", "")
-    # invitoken = request.params.get("invitoken", "")
     key = params.get('key', '')
     invitoken = params.get('invitoken', '')
 
@@ -2374,9 +2395,6 @@ def set_password(request):
     delay = time() - user.password_set_token_created
     if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
         raise MethodNotAllowedError("Password set token has expired.")
-    # TODO if user has invitation token then redirect him to confirm invitation
-    # if user.status != 'pending' and invitoken != '':
-    #     return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
 
     if request.method == 'GET':
         return render_to_response(
@@ -2390,7 +2408,7 @@ def set_password(request):
                 'js_build': config.JS_BUILD,
                 'last_build': config.LAST_BUILD,
                 'csrf_token': json.dumps(get_csrf_token(request)),
-                # 'invitation_token': invitoken,
+                'invitoken': invitoken,
             },
             request=request
         )
@@ -2432,11 +2450,9 @@ def set_password(request):
             promo = Promo.objects.get(code=promo_code)
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
+
         if invitoken:
-            try:
-                confirm_invitation(request)
-            except:
-                pass
+            confirm_invitation(request)
 
         return render_to_response('json', ret, request)
     else:
@@ -3932,7 +3948,7 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
-        if auth_context.org is not None and not self.auth_context.is_owner():
+        if auth_context.org is not None and not auth_context.is_owner():
             raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))

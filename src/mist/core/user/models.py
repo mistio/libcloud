@@ -460,16 +460,20 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
-class MemberInvitation(me.EmbeddedDocument):
+class MemberInvitation(me.Document):
+    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
     user = me.ReferenceField(User, required=True)
-    team = me.StringField(required=True)  # team name
-    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
+    # org_id is because Organization is defined 3 lines later and team_id
+    # because Team is an embedded doc and cannot be referenced
+    org_id = me.StringField(required=True)
+    team_id = me.StringField(required=True)
+    token = me.StringField(required=True)
 
 
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
-    invitations = me.EmbeddedDocumentListField(MemberInvitation)
+    invitations = me.ListField(me.ReferenceField(MemberInvitation))
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
