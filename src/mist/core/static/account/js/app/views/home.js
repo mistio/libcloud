@@ -217,13 +217,13 @@ define('app/views/home', ['app/views/templated'],
                 },
 
                 changeTTL: function() {
-                    var ttl = this._selectedValue(this.$('select#new-token-ttl')[0], this.get('options_ttl')), val = ttl ? ttl.val : ttl;
+                    var ttl = this.get('options_ttl')[this.$('select#new-token-ttl')[0].selectedIndex], val = ttl ? ttl.val : ttl;
 
                     Mist.tokensController.changeTTL(val);
                 },
 
                 changeOrgToBind: function() {
-                    var org = this._selectedValue(this.$('select#new-token-org')[0], this.get('options_orgs'));
+                    var org = this.get('options_orgs')[this.$('select#new-token-org')[0].selectedIndex];
 
                     Mist.tokensController.changeOrgToBind(org);
                 },

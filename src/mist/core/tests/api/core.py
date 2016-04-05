@@ -18,7 +18,7 @@ class MistCoreApi(MistIoApi):
         return req
 
     def check_auth(self, email, password='', api_token_name='', ttl='',
-                   api_token=None):
+                   org_id=None, api_token=None):
         data = {'email': email}
         if password:
             data.update({'password': password})
@@ -26,6 +26,8 @@ class MistCoreApi(MistIoApi):
             data.update({'name': api_token_name})
         if ttl:
             data.update({'ttl': ttl})
+        if org_id:
+            data.update({'org_id': org_id})
         req = MistRequests(uri=self.uri + '/auth', data=data,
                            api_token=api_token)
         req.get = req.unavailable_api_call
@@ -40,12 +42,13 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def create_token(self, email, password, api_token, ttl,
+    def create_token(self, email, password, api_token, ttl=None, org_id=None,
                      new_api_token_name=None):
         data = {
             'email': email,
             'password': password,
-            'ttl': ttl
+            'ttl': ttl,
+            'org_id': org_id
         }
         if new_api_token_name:
             data.update({'name': new_api_token_name})
@@ -439,21 +442,28 @@ class MistCoreApi(MistIoApi):
         req.delete = req.unavailable_api_call
         return req
 
-        # def patch_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
-        #                           action, rtype, rid, rtags, pos):
-        #     data={'operator':operator,
-        #           'action':action,
-        #           'rtype':rtype,
-        #           'rid':rid,
-        #           'rtags':rtags,
-        #           'pos':pos,
-        #     }
-        #     req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
-        #                                       % (org_id, team_id, index_id), data=data,
-        #                        api_token=api_token)
-        #
-        #     req.post = req.unavailable_api_call
-        #     req.put = req.unavailable_api_call
-        #     req.delete = req.unavailable_api_call
-        #     req.get = req.unavailable_api_call
-        #     return req
+    def list_orgs(self, api_token):
+        req = MistRequests(uri=self.uri + '/orgs', api_token=api_token)
+        req.post = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        return req
+
+    # def patch_rule_to_policy(self, api_token, org_id, team_id, index_id, operator,
+    #                           action, rtype, rid, rtags, pos):
+    #     data={'operator':operator,
+    #           'action':action,
+    #           'rtype':rtype,
+    #           'rid':rid,
+    #           'rtags':rtags,
+    #           'pos':pos,
+    #     }
+    #     req = MistRequests(uri=self.uri + '/org/%s/teams/%s/policy/rules/%s'
+    #                                       % (org_id, team_id, index_id), data=data,
+    #                        api_token=api_token)
+    #
+    #     req.post = req.unavailable_api_call
+    #     req.put = req.unavailable_api_call
+    #     req.delete = req.unavailable_api_call
+    #     req.get = req.unavailable_api_call
+    #     return req

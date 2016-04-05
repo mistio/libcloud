@@ -73,6 +73,7 @@ def main(global_config, **settings):
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
     config.add_route('confirm', '/confirm')
+    config.add_route('confirm_invitation', '/confirm_invitation')
 
     config.add_route('ping', '/ping')
 
@@ -116,6 +117,7 @@ def main(global_config, **settings):
     config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
 
+    config.add_route('orgs', '/orgs')
     config.add_route('org', '/org')
     config.add_route('org_info', '/org/{org_id}')
 

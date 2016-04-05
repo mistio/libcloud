@@ -71,37 +71,89 @@ def user_with_empty_password(request):
 
 @pytest.fixture(scope='module')
 def valid_api_token(request):
-
     return common_valid_api_token(request, email=email(), password=password1())
 
 
 @pytest.fixture(scope='module')
 def owner_api_token(request):
+    _mist_core = mist_core()
     email = owner_email()
     password = owner_password()
+    personal_api_token = common_valid_api_token(request,
+                                                email=email,
+                                                password=password)
 
-    return common_valid_api_token(request, email=email, password=password)
+    _org_name = org_name()
+    response = _mist_core.list_orgs(api_token=personal_api_token).get()
+    assert_response_ok(response)
+    org_id = None
+    for org in response.json():
+        if _org_name == org['name']:
+            org_id = org['id']
+            break
+    assert_is_not_none(org_id)
+
+    return common_valid_api_token(request,
+                                  email=email,
+                                  password=password,
+                                  org_id=org_id)
 
 
 @pytest.fixture(scope='module')
 def member1_api_token(request):
+    _mist_core = mist_core()
     email = member1_email()
     password = member1_password()
+    personal_api_token = common_valid_api_token(request,
+                                                email=email,
+                                                password=password)
 
-    return common_valid_api_token(request, email=email, password=password)
+    _org_name = org_name()
+    response = _mist_core.list_orgs(api_token=personal_api_token).get()
+    assert_response_ok(response)
+    org_id = None
+    for org in response.json():
+        if _org_name == org['name']:
+            org_id = org['id']
+            break
+    assert_is_not_none(org_id)
+
+    return common_valid_api_token(request,
+                                  email=email,
+                                  password=password,
+                                  org_id=org_id)
 
 
 @pytest.fixture(scope='module')
 def member2_api_token(request):
+    _mist_core = mist_core()
     email = member2_email()
     password = member2_password()
+    personal_api_token = common_valid_api_token(request,
+                                                email=email,
+                                                password=password)
 
-    return common_valid_api_token(request, email=email, password=password)
+    _org_name = org_name()
+    response = _mist_core.list_orgs(api_token=personal_api_token).get()
+    assert_response_ok(response)
+    org_id = None
+    for org in response.json():
+        if _org_name == org['name']:
+            org_id = org['id']
+            break
+    assert_is_not_none(org_id)
+
+    return common_valid_api_token(request,
+                                  email=email,
+                                  password=password,
+                                  org_id=org_id)
 
 
-def common_valid_api_token(request, email, password):
+def common_valid_api_token(request, email, password, org_id=None):
     _mist_core = mist_core()
-    response = _mist_core.check_auth(email=email, password=password).post()
+    response = _mist_core.check_auth(email=email,
+                                     password=password,
+                                     org_id=org_id).post()
     assert_response_ok(response)
     assert_is_not_none(response.json().get('token'))
     assert_is_not_none(response.json().get('id'))

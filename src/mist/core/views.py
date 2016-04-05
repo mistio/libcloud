@@ -239,7 +239,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(user.can_create_org),
+        'can_create_org': json.dumps(user.can_create_org)
     }
 
 
@@ -753,10 +753,25 @@ def home(request):
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(data),
             'orgs': json.dumps(orgs),
-            'can_create_org': json.dumps(user.can_create_org),
+            'can_create_org': json.dumps(user.can_create_org)
         },
         request=request
     )
+
+
+@view_config(route_name='orgs', request_method='GET', renderer='json')
+def list_user_organizations(request):
+    """
+    List user's organizations
+    List all the organizations where user is a member
+    ---
+    """
+    try:
+        user = user_from_request(request)
+    except me.DoesNotExist:
+        raise UnauthorizedError
+    return [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
 
 
 @view_config(route_name='org', request_method='POST', renderer='json')
@@ -1131,15 +1146,12 @@ def invite_member_to_team(request):
       required: true
     """
 
-    # TODO in the near future
-    # user_id =params.get('user_id')
-    # user_id = request.matchdict['user_id']
-
     auth_context = auth_context_from_request(request)
 
     params = params_from_request(request)
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
+
 
     # Check is owner is authorized
     if not (auth_context.org and auth_context.is_owner() and
@@ -1158,21 +1170,19 @@ def invite_member_to_team(request):
         raise RequiredParameterMissingError('email')
 
     email = email.strip().lower()
-    # check_if_user_exists and not org member
+    # check_if_user_exists
     user = User.objects(email=email).first()
-    if user and user not in auth_context.org.members:
-        raise BetaForbiddenError("%s is already a member." % email)
 
-    # if user is an org member add him to another team
-    if user in auth_context.org.members:
+    # check if user exists and is already team member
+    if user and user in auth_context.org.members:
         if user in team.members:
-            raise BetaForbiddenError("%s is already a member of this team."
+            raise MemberConflictError("%s is already a member of this team."
                                      % email)
-        else:
-            auth_context.org.add_member_to_team_by_id(team_id, user)
-    else:
-        # if not user, create him and add him to team
-        # ################################
+
+    subject = config.ORG_INVITATION_EMAIL_SUBJECT
+    # if user is not in db, create an invitation token, send him an email with
+    # registration and invitation token
+    if not user:
         """Just like -- New user signs up."""
         if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
             raise MethodNotAllowedError("Email provider is banned.")
@@ -1183,32 +1193,100 @@ def invite_member_to_team(request):
         user.status = 'pending'
         user.activation_key = get_secure_rand_token()
         user.save()
-
-        subject = config.ORG_INVITATION_EMAIL_SUBJECT
+        invitoken = get_secure_rand_token()
         body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
                                                    auth_context.org.name,
                                                    team.name,
                                                    config.CORE_URI,
                                                    user.activation_key,
+                                                   config.CORE_URI,
+                                                   user.activation_key,
+                                                   invitoken,
                                                    team.name,
                                                    ip_from_request(request),
                                                    config.CORE_URI)
-        if not send_email(subject, body, user.email):
-            # return {'user_ga_id': user.get_external_id('ga')}
-            raise ServiceUnavailableError("Could not send invitation email.")
+    # if user exists in the db, check if he has a invitation token,
+    # if not create one and send him an email according to his status
+    else:
+        try:
+            invitoken = auth_context.org.invitations.get(user=user,team=team_id)
+        except:
+            invitoken = get_secure_rand_token()
 
-        auth_context.org.add_member_to_team_by_id(team_id, user)
+        if user.status =='pending':
+            body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                       auth_context.org.name,
+                                                       team.name,
+                                                       config.CORE_URI,
+                                                       user.activation_key,
+                                                       config.CORE_URI,
+                                                       user.activation_key,
+                                                       invitoken,
+                                                       team.name,
+                                                       ip_from_request(request),
+                                                       config.CORE_URI)
+        if user.status == 'confirmed':
+            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                       auth_context.org.name,
+                                                       team.name,
+                                                       config.CORE_URI,
+                                                       invitoken,
+                                                       team.name,
+                                                       ip_from_request(request),
+                                                       config.CORE_URI)
 
-    team_dict = team.as_dict()
+    auth_context.org.invitations.user = user
+    auth_context.org.invitations.team = team_id
+    auth_context.org.invitations.token = invitoken
+    # TODO with delay
+    # from mist.core import tasks
+    #         tasks.send_email.delay()
+    if not send_email(subject, body, user.email):
+        raise ServiceUnavailableError("Could not send invitation email.")
+
     try:
         auth_context.org.save()
     except ValidationError as e:
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
-    log.info("Adding member with email '%s'.", user.email)
-    return team_dict['members'][-1]  # TODO return ok
+    log.info("Sent invitation to user with email '%s' for team %s of org %s.", user.email)
+    return OK
 
+
+@view_config(route_name='confirm_invitation', request_method='GET')
+def confirm_invitation(request):
+    """Confirm  a user's email address when invited to a team.
+
+    After invited to team the user who exists in the db
+    is sent a confirmation email to his email
+    address with a link containing a token that directs the user to this view
+    to confirm his invitation to team..
+
+    """
+    auth_context = auth_context_from_request(request)
+    # key = params_from_request(request).get('key')
+    invitoken = params_from_request(request).get('invitoken', '')
+    if not invitoken:
+        raise RequiredParameterMissingError('invitoken')
+    # try:
+    #     # user = user_from_field('activation_key', key)
+    #     user = User.objects.get(activation_key=key)
+    # except UserNotFoundError:
+    #     return HTTPFound('/#badkey')
+    # if not user.status == 'pending' or user.password:
+    #     return HTTPFound('/#alreadyconfirmed')
+    for invitation in auth_context.org.invitations:
+        if invitation.invitations.token == invitoken:
+            team_id = auth_context.org.invitations.team
+            user = auth_context.org.invitations.user
+    if user.status == 'confirmed':
+        auth_context.org.add_member_to_team_by_id(team_id, user)
+    elif user.status == 'pending':
+        key = user.activation_key
+        return HTTPFound('/confirm?key=%s&invitoken=%s' % (key, invitoken))
+
+    return HTTPFound('/home')
 
 @view_config(route_name='team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
@@ -2150,20 +2228,23 @@ def confirm(request):
     After registering, the user is sent a confirmation email to his email
     address with a link containing a token that directs the user to this view
     to confirm his email address.
-
+    If invitation token exists redirect to set_password
     """
-
     key = params_from_request(request).get('key')
     if not key:
         raise RequiredParameterMissingError('key')
 
+    invitoken = params_from_request(request).get('invitoken', '')
+
     try:
-        # user = user_from_field('activation_key', key)
         user = User.objects.get(activation_key=key)
-    except UserNotFoundError:
+    except me.DoesNotExist:
         return HTTPFound('/#badkey')
     if not user.status == 'pending' or user.password:
-        return HTTPFound('/#alreadyconfirmed')
+        if invitoken!= '':
+            return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
+        else:
+            return HTTPFound('/#alreadyconfirmed')
 
     token = get_secure_rand_token()
     key = encrypt("%s:%s" % (token, user.email), config.SECRET)
@@ -2173,7 +2254,12 @@ def confirm(request):
     log.debug("will now save (register)")
     user.save()
 
-    return HTTPFound('/set_password?key=%s' % key)
+    url = '/set_password?key=%s' % key
+    if invitoken!= '':
+        url += '&invitoken=%s' % invitoken
+    return HTTPFound(url)
+
+
 
 
 @view_config(route_name='forgot_password', request_method='POST')
@@ -2225,6 +2311,7 @@ def reset_password(request):
     """
     params = params_from_request(request)
     key = params.get('key')
+
     if not key:
         raise BadRequestError("Reset password token is missing")
     reissue_cookie_session(request)  # logout
@@ -2271,7 +2358,11 @@ def reset_password(request):
 def set_password(request):
     """User visits confirm link and sets password."""
     params = params_from_request(request)
+    # key = request.params.get("key", "")
+    # invitoken = request.params.get("invitoken", "")
     key = params.get('key', '')
+    invitoken = params.get('invitoken', '')
+
     if not key:
         raise RequiredParameterMissingError('key')
     try:
@@ -2286,6 +2377,9 @@ def set_password(request):
     delay = time() - user.password_set_token_created
     if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
         raise MethodNotAllowedError("Password set token has expired.")
+    # TODO if user has invitation token then redirect him to confirm invitation
+    # if user.status != 'pending' and invitoken != '':
+    #     return HTTPFound('/confirm_invitation?invitoken=%s' % invitoken)
 
     if request.method == 'GET':
         return render_to_response(
@@ -2298,7 +2392,8 @@ def set_password(request):
                 'css_build': config.CSS_BUILD,
                 'js_build': config.JS_BUILD,
                 'last_build': config.LAST_BUILD,
-                'csrf_token': json.dumps(get_csrf_token(request))
+                'csrf_token': json.dumps(get_csrf_token(request)),
+                # 'invitation_token': invitoken,
             },
             request=request
         )
@@ -2340,6 +2435,12 @@ def set_password(request):
             promo = Promo.objects.get(code=promo_code)
             ret['hasPromo'] = True
             ret['sendToPurchase'] = promo.send_to_purchase
+        if invitoken:
+            try:
+                confirm_invitation(request)
+            except:
+                pass
+
         return render_to_response('json', ret, request)
     else:
         raise BadRequestError("Invalid HTTP method")
@@ -3380,8 +3481,6 @@ def add_script(request):
     """
     auth_context = auth_context_from_request(request)
     script_tags = auth_context.get_tags("script", "add")
-    if script_tags is None:
-        raise UnauthorizedError()
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
@@ -3836,6 +3935,8 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
+        if auth_context.org is not None and not self.auth_context.is_owner():
+            raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))
 

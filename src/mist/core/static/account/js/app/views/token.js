@@ -30,18 +30,6 @@ define('app/views/token', ['ember'],
                 }
             }),
             isCollapsed: true,
-            orgName: Ember.computed('token.org', function() {
-                if (this.get('token.org')) {
-                    return Mist.orgs
-                        .filter(function(org) {
-                            console.log(org, this.get('token.org'));
-                            return org.id == this.get('token.org');
-                        }, this)
-                        .shift().name;
-                }
-
-                return null;
-            }),
 
             //
             // Actions

@@ -20,20 +20,22 @@ define('app/controllers/organization', ['ember'],
                 this.clear();
             },
 
-
-            add: function() {
+            addOrganization: function(args) {
                 var that = this;
-                Mist.organizationsController.addOrganization({
-                    organization: that.get('newOrganization'),
-                    callback: function(success) {
-                        if (success) {
-                            that.close();
-                            Ember.run.next(function() {
-                                $('body').enhanceWithin();
-                            })
-                        }
-                    }
-                })
+                that.set('addingOrganization', true);
+                Mist.ajax
+                    .POST('/org', {
+                        'name': that.newOrganization.name
+                    })
+                    .success(function(organization) {
+                        that._addOrganization(organization);
+                    })
+                    .error(function(message) {
+                        Mist.notificationController.notify(message);
+                    })
+                    .complete(function(success) {
+                        that.set('addingOrganization', false);
+                    });
             },
 
             close: function() {
@@ -46,6 +48,29 @@ define('app/controllers/organization', ['ember'],
                     name: ''
                 });
                 this.set('formReady', false);
+            },
+
+            _addOrganization: function(organization) {
+                Mist.orgs.pushObject({
+                    id: organization.id,
+                    name: organization.name
+                });
+                $('#organization-add-popup').popup('close');
+
+                Ember.run.later(function() {
+                    Mist.dialogController.open({
+                        type: DIALOG_TYPES.OK_CANCEL,
+                        head: 'New Organization',
+                        body: [{
+                            paragraph: 'Organization "' + organization.name + '" was created successfully. Do you want to switch context?'
+                        }],
+                        callback: function(didConfirm) {
+                            if (didConfirm) {
+                                window.location.href = '/switch_context/' + organization.id;
+                            }
+                        }
+                    });
+                }, 100);
             },
 
             _updateFormReady: function() {
