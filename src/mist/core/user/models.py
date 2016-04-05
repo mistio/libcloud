@@ -177,35 +177,6 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
-class Owner(me.Document):
-
-    id = me.StringField(primary_key=True,
-                        default=lambda: uuid4().hex)
-
-    activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
-    total_machine_count = me.IntField()
-
-    meta = {
-        'allow_inheritance': True,
-        'ordering': ['-activation_date'],
-    }
-
-    def get_id(self):
-        # TODO: This must be deprecated
-        if not self.id:
-            self.id = lambda:uuid.uuid4().hex
-        return self.id
-
-    def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.id, key_salt=service,
-                                          no_iv=True)
-
-    def as_dict(self):
-        # FIXME: Now, this is just silly
-        return json.loads(self.to_json())
-
-
 class Metric(me.Document):
     """A custom metric"""
 
@@ -253,6 +224,40 @@ class Rule(me.Document):
         return json.loads(self.to_json())
 
 
+class Owner(me.Document):
+
+    id = me.StringField(primary_key=True,
+                        default=lambda: uuid4().hex)
+
+    activation_date = me.FloatField()  # TODO: Use datetime object
+    rule_counter = me.IntField()
+    total_machine_count = me.IntField()
+
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+    rules = me.MapField(field=me.ReferenceField(Rule))
+
+    plans = me.EmbeddedDocumentListField(Plan)
+
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-activation_date'],
+    }
+
+    def get_id(self):
+        # TODO: This must be deprecated
+        if not self.id:
+            self.id = lambda:uuid.uuid4().hex
+        return self.id
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
+                                          no_iv=True)
+
+    def as_dict(self):
+        # FIXME: Now, this is just silly
+        return json.loads(self.to_json())
+
+
 class User(Owner):
     email = HtmlSafeStrField()
     mist_api_token = me.StringField()
@@ -290,9 +295,6 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
-    rules = me.MapField(field=me.ReferenceField(Rule))
-    plans = me.EmbeddedDocumentListField(Plan)
 
     can_create_org = me.BooleanField(default=False)
 
