@@ -102,6 +102,7 @@ class Plan(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
     def __str__(self):
+        import mist.core.helpers
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial,
                                                 self.promo_code),
@@ -177,35 +178,6 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
-class Owner(me.Document):
-
-    id = me.StringField(primary_key=True,
-                        default=lambda: uuid4().hex)
-
-    activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
-    total_machine_count = me.IntField()
-
-    meta = {
-        'allow_inheritance': True,
-        'ordering': ['-activation_date'],
-    }
-
-    def get_id(self):
-        # TODO: This must be deprecated
-        if not self.id:
-            self.id = lambda:uuid.uuid4().hex
-        return self.id
-
-    def get_external_id(self, service):
-        return mist.core.helpers.encrypt2(self.id, key_salt=service,
-                                          no_iv=True)
-
-    def as_dict(self):
-        # FIXME: Now, this is just silly
-        return json.loads(self.to_json())
-
-
 class Metric(me.Document):
     """A custom metric"""
 
@@ -253,6 +225,55 @@ class Rule(me.Document):
         return json.loads(self.to_json())
 
 
+class Owner(me.Document):
+
+    id = me.StringField(primary_key=True,
+                        default=lambda: uuid4().hex)
+
+    activation_date = me.FloatField()  # TODO: Use datetime object
+    rule_counter = me.IntField()
+    total_machine_count = me.IntField()
+
+    metrics = me.MapField(field=me.ReferenceField(Metric))
+    rules = me.MapField(field=me.ReferenceField(Rule))
+
+    plans = me.EmbeddedDocumentListField(
+        Plan,
+        default=lambda: [Plan(
+            title='Startup',
+            machine_limit=20,
+            started=time(),
+            expiration=time() + 60 * 60 * 24 * 15,
+            isTrial=True,
+        )]
+    )
+
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-activation_date'],
+        'strict': False,
+    }
+
+    def count_mon_machines(self):
+        from mist.core.cloud.models import Cloud, Machine
+        clouds = Cloud.objects(owner=self)
+        return Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
+
+    def get_id(self):
+        # TODO: This must be deprecated
+        if not self.id:
+            self.id = lambda:uuid.uuid4().hex
+        return self.id
+
+    def get_external_id(self, service):
+        return mist.core.helpers.encrypt2(self.id, key_salt=service,
+                                          no_iv=True)
+
+    def as_dict(self):
+        # FIXME: Now, this is just silly
+        return json.loads(self.to_json())
+
+
 class User(Owner):
     email = HtmlSafeStrField()
     mist_api_token = me.StringField()
@@ -290,21 +311,11 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
-    rules = me.MapField(field=me.ReferenceField(Rule))
-    plans = me.EmbeddedDocumentListField(Plan)
 
     can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
         return self.email
-
-    def count_mon_machines(self):
-        import mist.core.cloud.models
-        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
-        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
-                                                       hasMonitoring=True).count()
-        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -453,7 +464,7 @@ class Organization(Owner):
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
-    email = me.StringField(default="beta@mist.io")
+    #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
@@ -541,9 +552,6 @@ class Organization(Owner):
             owners = self.teams.get(name='Owners')
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
-
-        if not self.email:
-            self.email = owners.members[0].email   # TODO org should not have an email??
 
         # make sure that owners team is not empty
         if not owners.members:
