@@ -1218,6 +1218,7 @@ def invite_member_to_team(request):
     # invitation, otherwise just send email with invitation
     if user.status == 'pending':
         body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                   auth_context.user.email,
                                                    auth_context.org.name,
                                                    team.name,
                                                    config.CORE_URI,
@@ -1230,6 +1231,7 @@ def invite_member_to_team(request):
                                                    config.CORE_URI)
     else:
         body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                                auth_context.user.email,
                                                                 auth_context.org.name,
                                                                 team.name,
                                                                 config.CORE_URI,
