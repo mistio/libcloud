@@ -548,6 +548,49 @@ SOCIAL_AUTH_SETTINGS = {
 ###############################################################
 # END OF SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################
+
+ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has changed"
+
+###############################################################
+# NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
+###############################################################
+USER_NOTIFY_ORG_TEAM_ADDITION = \
+"""Hi %s,
+
+You have been added to the team %s of organization %s
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+
+###############################################################
+# END OF NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
+###############################################################
+
+###############################################################
+# NOTIFY USER THAT HE WAS REMOVED FROM ORG TEAM
+###############################################################
+USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
+"""Hi %s,
+
+You have been removed from team %s of organization %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+
+###############################################################
+# NOTIFY USER THAT HE WAS REMOVED FROM ORG TEAM
+###############################################################
+
 ###############################################################
 # INVITE AN EXISTING USER TO ORGANIZATION
 ###############################################################
@@ -580,22 +623,19 @@ Cloud management in your pocket
 ###############################################################
 
 ###############################################################
-# INVITE NEW MEMBER TO ORGANIZATION
+# INVITE USER TO JOIN MIST.IO AND ORGANIZATION
 ###############################################################
 ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
 
-ORG_INVITATION_EMAIL_BODY = \
+REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY = \
 """Hi %s,
 
 You have been invited by %s to join the %s organization
 as a member of the %s team.
 
 Before joining the team you must also activate your account in  mist.io and set
-a password. To activate your account, please click on the following link:
-
-%s/confirm?key=%s
-
-If you want to activate your account and directly join the team
+a password. To activate your account and join the team, please click on the
+following link:
 
 %s/confirm?key=%s&invitoken=%s
 
@@ -613,7 +653,7 @@ The mist.io bot
 Cloud management in your pocket
 """
 ###############################################################
-# END OF INVITE NEW MEMBER TO ORGANIZATION
+# INVITE USER TO JOIN MIST.IO AND ORGANIZATION
 ###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
