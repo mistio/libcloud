@@ -38,7 +38,7 @@ from mist.core.helpers import log_event
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric
+from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
@@ -710,14 +710,14 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
 #         user.save()
 
 
-def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                           cloud_id='', machine_id='', action=''):
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
 
     if value is None:
@@ -731,11 +731,11 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
             action = rule.action
         if rule.metric in config.BUILTIN_METRICS:
             metric = Metric(config.BUILTIN_METRICS[rule.metric])
-        elif rule.metric in user.metrics:
-            metric = user.metrics[rule.metric]
+        elif rule.metric in owner.metrics:
+            metric = owner.metrics[rule.metric]
         else:
             raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                                  "nor defined in user.metrics." % rule.metric)
+                                  "nor defined in .metrics." % rule.metric)
         label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
             operator = '<'
@@ -824,12 +824,12 @@ def _log_alert(owner, rule_id, value, triggered, timestamp, incident_id,
     log_event(**event_kwargs)
 
 
-def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
+def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
                   cloud_id='', machine_id='', action=''):
-    """Notify user that alert was triggered.
+    """Notify owner that alert was triggered.
 
     params:
-        user: The user object of the user whose alert is being triggered.
+        owner: The owner object of the owner whose alert is being triggered.
         rule_id: The id of the rule triggered. None if it's a dummy rule.
         value: The current value of the rules metric. None if no data alert.
         cloud_id, machine_id: Required iff rule_id is None.
@@ -837,15 +837,22 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
         trigger: Not sure what this is, but it sure is required.
     """
 
-    info = _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+    if isinstance(owner, User):
+        email = owner.email
+    elif isinstance(owner, Organization):
+        email = owner.get_email()
+    else:
+        raise TypeError(repr(owner))
+
+    info = _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                                  cloud_id, machine_id, action)
 
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
@@ -866,31 +873,31 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                                       info['since'],
                                       machine_link)
 
-    return mist.core.tasks.send_email.delay(subject, body, user.email, sender,
+    return mist.core.tasks.send_email.delay(subject, body, email, sender,
                                             bcc=config.EMAIL_ALERTS_BCC)
 
 
-def _nodata_action(user, cloud_id, machine_id, triggered,
+def _nodata_action(owner, cloud_id, machine_id, triggered,
                    notification_level, timestamp, incident_id):
     """This is called when a nodata rule is triggered or when there is no data
-    for a user defined rule."""
+    for a owner defined rule."""
     NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         action = "Disable monitoring"
     else:
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
-        _log_alert(user, None, None, triggered, timestamp, incident_id,
+        _log_alert(owner, None, None, triggered, timestamp, incident_id,
                    cloud_id, machine_id, action)
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
+        disable_monitoring(owner, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
-        log_event(user.id, 'incident', 'disable_monitoring',
+        log_event(owner.id, 'incident', 'disable_monitoring',
                   cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 
     _alert_action(
-        user,
+        owner,
         rule_id=None,
         value=None,
         triggered=triggered,
@@ -902,89 +909,90 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
     )
 
 
-def rule_triggered(user, cloud_id, machine_id, rule_id,
+def rule_triggered(owner, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
     if rule_id == "nodata":
         if triggered:
-            log.info("NoData rule triggered for user %s.", user.email)
+            log.info("NoData rule triggered for user %s.", owner.id)
         else:
             log.info("NoData rule: back to normal")
-        return _nodata_action(user, cloud_id, machine_id, triggered,
+        return _nodata_action(owner, cloud_id, machine_id, triggered,
                               notification_level, timestamp, incident_id)
-    if rule_id not in user.rules:
+    if rule_id not in owner.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
 
     # Process alert
-    rule = user.rules[rule_id]
+    rule = owner.rules[rule_id]
     if rule.action == 'alert':
         if notification_level == 0:
-            _log_alert(user, rule_id, value, triggered, timestamp, incident_id)
-        _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
+            _log_alert(owner, rule_id, value, triggered, timestamp,
+                       incident_id)
+        _alert_action(owner, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
-        log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.id, user.email)
+        log.info("Executing command '%s' for machine with uuid '%s' for owner "
+                 "%s", rule.command, machine.id, owner.id)
         action = "Command: '%s'" % rule.command
         if triggered:
             if notification_level == 0:
                 try:
-                    output = ssh_command(user, cloud_id, machine_id,
+                    output = ssh_command(owner, cloud_id, machine_id,
                                          machine.public_ips[0], rule.command)
                 except:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id=incident_id, action=action,
                            output=output)
                 action += "\nOutput: %s" % output
             else:
                 action += " -- Reminder %d" % (notification_level)
-        _alert_action(user, rule_id, value, triggered, timestamp,
+        _alert_action(owner, rule_id, value, triggered, timestamp,
                       incident_id=incident_id, action=action)
     elif rule.action == 'reboot':
         if triggered:
             if notification_level == 0:
-                log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                         machine.id, user.email)
+                log.info("Rebooting machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    reboot_machine(user, rule.cloud, rule.machine)
+                    reboot_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s'"
-                              " for user '%s'.", exc, machine.id, user.email)
+                              " for owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
                 action = rule.action
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
             else:
                 action = "%s -- Reminder %d" % (rule.action,
                                                 notification_level)
-            _alert_action(user, rule_id, value, triggered,
+            _alert_action(owner, rule_id, value, triggered,
                           timestamp, incident_id, action=action)
     elif rule.action == 'destroy':
         if triggered:
             if notification_level == 0:
-                log.info("Destroying machine with uuid '%s' for user '%s'.",
-                         machine.id, user.email)
+                log.info("Destroying machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    destroy_machine(user, rule.cloud, rule.machine)
+                    destroy_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
-                              "user '%s'.", exc, machine.id, user.email)
+                              "owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
-                _alert_action(user, rule_id, value, triggered, timestamp,
+                _alert_action(owner, rule_id, value, triggered, timestamp,
                               incident_id)
             else:
                 log.error("We still get triggered to destroy!!!")

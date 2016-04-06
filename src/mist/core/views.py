@@ -3217,8 +3217,6 @@ def rule_triggered(request):
         machine = Machine.objects.get(id=machine_uuid)
     except DoesNotExist:
         raise NotFoundError('Machine with id %s does not exist' % machine_uuid)
-    cloud = machine.cloud
-    user = cloud.owner
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -3228,10 +3226,11 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, machine.cloud.id, machine.machine_id,
-                                     rule_id, value, triggered, timestamp,
-                                     notification_level,
-                                     incident_id=incident_id)
+    mist.core.methods.rule_triggered(
+        machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
+        value, triggered, timestamp, notification_level,
+        incident_id=incident_id,
+    )
     return OK
 
 
