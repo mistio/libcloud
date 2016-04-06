@@ -848,6 +848,30 @@ def show_user_organization(request):
     return org_dict
 
 
+@view_config(route_name='user_invitations', request_method='GET', renderer='json')
+def show_user_pending_invitations(request):
+    """
+    Show user's pending invitations.
+    Returns a list with user's invitations that are not confirmed by the user
+    ---
+    :return: List
+    """
+    auth_context = auth_context_from_request(request)
+
+    user_id = request.matchdict['user_id']
+
+    try:
+        user = User.objects.get(id=user_id)
+    except DoesNotExist:
+        raise UserNotFoundError()
+
+    user_invitations = \
+        MemberInvitation.objects.\
+            get(user=user, org_id=auth_context.org.id).only('team_id', 'token')
+
+    return user_invitations
+
+
 @view_config(route_name='org_info', request_method='GET', renderer='json')
 def show_organization(request):
     """
