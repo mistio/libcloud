@@ -61,6 +61,9 @@ def main(global_config, **settings):
     config.add_route('add-script', '/add-script')
     config.add_route('job', '/jobs/{job_id}')
     config.add_route('story', '/stories/{story_id}')
+    config.add_route('templates', '/templates')
+    config.add_route('template', '/templates/{template_id}')
+    config.add_route('add-template', '/add-template')
 
     config.add_route('about', '/about')
     config.add_route('pledge', '/pledge')
