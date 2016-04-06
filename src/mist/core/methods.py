@@ -1568,7 +1568,7 @@ def add_script(user, name, script, location_type,
     if not name:
         raise RequiredParameterMissingError('name')
     if Script.objects(owner=user, name=name, deleted=False):
-        raise ConflictError("Script with name '%s' exists" % name)
+        raise ScriptNameExistsError("%s" % name)
 
     # if name in [script_obj.name for script_obj in user.get_scripts()]:
     #

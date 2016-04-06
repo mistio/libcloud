@@ -189,6 +189,7 @@ class MemberNotFound(NotFoundError):
 class MemberConflictError(ConflictError):
     msg = 'Member exists'
 
+
 class PolicyError(BadRequestError):
     msg = "Policy Rule Error"
 
