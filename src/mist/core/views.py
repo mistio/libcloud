@@ -1016,7 +1016,7 @@ def edit_team(request):
         raise TeamNotFound()
 
     team.name = name
-    team.description = description  # TODO if description is not None
+    team.description = description if description else ''
 
     try:
         auth_context.org.save()
