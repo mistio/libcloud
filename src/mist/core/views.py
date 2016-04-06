@@ -1309,7 +1309,7 @@ def confirm_invitation(request):
     if user.status == 'pending':
         key = params.get('key')
         if not key:
-            raise RequiredParameterMissingError('key')
+            key = user.activation_key
         uri = request.route_url('confirm',
                                 _query={'key': key, 'invitoken': invitoken})
         raise RedirectError(uri)
@@ -1329,8 +1329,13 @@ def confirm_invitation(request):
     except DoesNotExist:
         raise NotFoundError('Could not find organization')
 
-    org.add_member_to_team_by_id(invitation.team_id,
-                                 auth_context.user)
+    for team_id in invitation.teams:
+        try:
+            org.add_member_to_team_by_id(team_id,
+                                         user)
+        except:
+            pass
+    org.invitations.remove(invitation)
     org.save()
     invitation.delete()
 
