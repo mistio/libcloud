@@ -213,6 +213,8 @@ class Rule(me.Document):
     rule_action = me.StringField()
     metric = me.StringField()  # metric_id for builtin or custom metric
     value = me.FloatField()
+    cloud = me.StringField()
+    machine = me.StringField()
     ## machine_password = StrField()
     operator = me.StringField()
     command = me.StringField()

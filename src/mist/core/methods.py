@@ -629,7 +629,7 @@ def find_metrics(user, cloud_id, machine_id):
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
-    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.id)
+    url = "%s/machines/%s/metrics" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(url)
     except Exception as exc:
@@ -730,7 +730,8 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
         if not action:
             action = rule.action
         if rule.metric in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[rule.metric])
+            mdict = config.BUILTIN_METRICS[rule.metric]
+            metric = Metric(name=mdict['name'], unit=mdict['unit'])
         elif rule.metric in owner.metrics:
             metric = owner.metrics[rule.metric]
         else:
