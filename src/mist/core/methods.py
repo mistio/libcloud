@@ -1184,13 +1184,9 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
     except DoesNotExist:
         pass
     try:
-        promo = Promo.objects.get(url_token=promo_code)
+        promo = Promo.objects.get(url_token=promo_token)
     except DoesNotExist:
         pass
-    if promo_code:
-        promo.get_from_code(promo_code)
-    else:
-        promo.get_from_token(promo_token)
     if not promo:
         raise NotFoundError("promo")
     if user.email in promo.users and not force:
