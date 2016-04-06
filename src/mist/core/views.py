@@ -119,10 +119,14 @@ def exception_handler_mist(exc, request):
     """
     # mongoengine ValidationError
     if isinstance(exc, ValidationError):
+        trace = traceback.format_exc()
+        log.warning("Uncaught me.ValidationError!\n%s", trace)
         return Response("Validation Error", 400)
 
     # mongoengine NotUniqueError
     if isinstance(exc, NotUniqueError):
+        trace = traceback.format_exc()
+        log.warning("Uncaught me.NotUniqueError!\n%s", trace)
         return Response("NotUniqueError", 409)
 
     # stripe errors. send error response to user, let it as a non MistError
@@ -2914,6 +2918,7 @@ def update_metric(request):
     cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if cloud_id and machine_id:
         if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
             raise UnauthorizedError()
@@ -3148,7 +3153,7 @@ def update_rule(request):
       type: string
       required: true
     value:
-      type: string
+      type: float
       required: true
     metric:
       type: string
@@ -3172,27 +3177,13 @@ def update_rule(request):
     """
     params = params_from_request(request)
     operator = params.get('operator')
-    value = params.get('value')
+    value = float(params.get('value', 0))
     action = params.get('action')
     command = params.get('command')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
     cloud_id = params.get('cloudId')  # why CamelCase?
     machine_id = params.get('machineId')
-    auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
-    try:
-        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
-    except me.DoesNotExist:
-        machine_uuid = ""
-    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
     if reminder_offset is not None:
         try:
             # sanitize reminder offset (cast to int) and enforce that it's a
@@ -3217,6 +3208,26 @@ def update_rule(request):
         'network-rx': 'interface.total.if_octets.rx',
         'network-tx': 'interface.total.if_octets.tx',
     }.get(metric, metric)
+
+    auth_context = auth_context_from_request(request)
+
+    if rule_id:  # Existing rule
+        rule = auth_context.owner.rules[rule_id]
+        cloud_id, machine_id = rule.cloud, rule.machine
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
+                                 machine_tags):
+        raise ForbiddenError()
 
     if not rule_id:
         if not aggregate:
@@ -3305,8 +3316,6 @@ def rule_triggered(request):
         machine = Machine.objects.get(id=machine_uuid)
     except DoesNotExist:
         raise NotFoundError('Machine with id %s does not exist' % machine_uuid)
-    cloud = machine.cloud
-    user = cloud.owner
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -3316,10 +3325,11 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, machine.cloud.id, machine.machine_id,
-                                     rule_id, value, triggered, timestamp,
-                                     notification_level,
-                                     incident_id=incident_id)
+    mist.core.methods.rule_triggered(
+        machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
+        value, triggered, timestamp, notification_level,
+        incident_id=incident_id,
+    )
     return OK
 
 
