@@ -598,7 +598,7 @@ USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
 """Hi %s,
 
 You have been invited by %s to join the %s organization
-as a member of the %s team.
+as a member of the %s.
 
 To confirm your invitation, please click on the following link:
 
@@ -606,9 +606,7 @@ To confirm your invitation, please click on the following link:
 
 Once you are done with the confirmation process,
 you will be able to login to your Mist.io user account
-as a member of the %s team.
-
-This request originated from the IP address %s.
+as a member of the team%s.
 
 Best regards,
 The mist.io bot
@@ -631,7 +629,7 @@ REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY = \
 """Hi %s,
 
 You have been invited by %s to join the %s organization
-as a member of the %s team.
+as a member of the %s.
 
 Before joining the team you must also activate your account in  mist.io and set
 a password. To activate your account and join the team, please click on the
@@ -641,9 +639,7 @@ following link:
 
 Once you are done with the registration process,
 you will be able to login to your Mist.io user account
-as a member of the %s team.
-
-This request originated from the IP address %s.
+as a member of the team%s.
 
 Best regards,
 The mist.io bot

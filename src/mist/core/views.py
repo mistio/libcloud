@@ -1190,7 +1190,6 @@ def invite_member_to_team(request):
 
     invitoken = None
     org = auth_context.org
-    pending_team_invitations = []
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
     # if user status is pending then send user email with link for
     # registration/invitation.
@@ -1198,28 +1197,26 @@ def invite_member_to_team(request):
         # check if there is a pending invitation for the user for the same team.
         # if there is no invitation for team create one.
         # Also create a list of all the teams the user has been invited to.
-        invitations = [invitation for invitation in org.invitations
-                       if invitation.user == user]
-        for invitation in invitations:
-            try:
-                _team = org.get_team_by_id(invitation.team_id)
-                pending_team_invitations.append(_team.name)
-            except:
-                # team does not exist any more. delete invitation
-                invitation.delete()
-            if invitation.team_id == team_id:
-                # user has already been invited for this team. resend
+        for invitation in org.invitations:
+            if user == invitation.user:
+                # user has already been invited for this organizaton resend
                 # registration/invitation email.
+                if team_id not in invitation.teams:
+                    invitation.teams.append(team_id)
+                    invitation.save()
+                pending_teams = invitation.teams
                 invitoken = invitation.token
+                break
 
         if not invitoken:
             # if there is no invitation create it
             new_invitation = MemberInvitation()
             new_invitation.user = user
             new_invitation.org_id = auth_context.org.id
-            new_invitation.team_id = team_id
+            new_invitation.teams.append(team_id)
             new_invitation.token = invitoken = get_secure_rand_token()
             new_invitation.save()
+            pending_teams = new_invitation.teams
             try:
                 auth_context.org.invitations.append(new_invitation)
                 auth_context.org.save()
@@ -1234,30 +1231,40 @@ def invite_member_to_team(request):
                 'email': user.email,
                 'pending': True
             }
-
         else:
             return_val = user.id
 
         # create appropriate email body
+        if len(pending_teams) > 1:
+            team_name = 'following teams: '
+            pending_team_names = []
+            for pending_team_id in pending_teams:
+                try:
+                    pending_team = org.get_team_by_id(pending_team_id)
+                    pending_team_names.append(pending_team.name)
+                except:
+                    pass
+            team_name += ', '.join(pending_team_names)
+        else:
+            team_name = team.name + ' team'
         if user.status == 'pending':
             body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (user.email,
                                                                         auth_context.user.email,
                                                                         org.name,
-                                                                        team.name,
+                                                                        team_name,
                                                                         config.CORE_URI,
                                                                         user.activation_key,
                                                                         invitoken,
-                                                                        team.name,
-                                                                        ip_from_request(request),
+                                                                        's' if len(pending_teams) > 1 else '',
                                                                         config.CORE_URI)
         else:
             body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
                                                                     auth_context.user.email,
                                                                     org.name,
-                                                                    team.name,
+                                                                    team_name,
                                                                     config.CORE_URI,
                                                                     invitoken,
-                                                                    team.name,
+                                                                    's' if len(pending_teams) > 1 else '',
                                                                     config.CORE_URI)
 
         log.info("Sending invitation to user with email '%s' for team %s of org"

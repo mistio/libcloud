@@ -466,7 +466,7 @@ class MemberInvitation(me.Document):
     # org_id is because Organization is defined 3 lines later and team_id
     # because Team is an embedded doc and cannot be referenced
     org_id = me.StringField(required=True)
-    team_id = me.StringField(required=True)
+    teams = me.ListField(me.StringField(), required=True)
     token = me.StringField(required=True)
 
 
