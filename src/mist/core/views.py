@@ -1272,7 +1272,11 @@ def invite_member_to_team(request):
                  auth_context.org.name, invitoken)
 
     else:
+        team = org.get_team_by_id(team_id)
+        if user in team.members:
+            raise MemberConflictError('Member already in team')
         org.add_member_to_team_by_id(team_id, user)
+        org.save()
         body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (user.email,
                                                        team.name,
                                                        org.name,
