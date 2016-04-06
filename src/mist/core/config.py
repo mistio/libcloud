@@ -177,6 +177,8 @@ if NO_VERIFY_HOSTS:
     httplib_ssl.LibcloudHTTPSConnection._real_verify_hostname = httplib_ssl.LibcloudHTTPSConnection._verify_hostname
     httplib_ssl.LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
 
+# number of api tokens user can have
+ACTIVE_APITOKEN_NUM = settings.get('ACTIVE_APITOKEN_NUM', 20)
 ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)

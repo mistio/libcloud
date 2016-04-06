@@ -229,6 +229,7 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
+    # FIXME: should call an optimized methods.list_tokens
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
     data = show_user_organization(request)
@@ -4137,6 +4138,7 @@ def list_tokens(request):
     List user's api tokens
     ---
     """
+    # FIXME: should call an optimized methods.list_tokens
     user = user_from_request(request)
     api_tokens = ApiToken.objects(user_id=user.id, revoked=False)
     tokens_list = []
@@ -4209,7 +4211,7 @@ def create_token(request):
     password = params.get('password', '')
     api_token_name = params.get('name', '')
     org_id = params.get('org_id', '')
-    ttl = params.get('ttl', 0)
+    ttl = params.get('ttl', 60 * 60)
     if not email:
         raise RequiredParameterMissingError("No email provided")
     if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
@@ -4258,15 +4260,27 @@ def create_token(request):
         session.name = api_token_name
     else:
         api_token_name = get_random_name_for_token(concerned_user)
+    api_tokens = ApiToken.objects(user_id=concerned_user.id, revoked=False)
+    tokens_list = []
+    for token in api_tokens:
+        if token.is_valid():
+            token_view = token.get_public_view()
+            if token_view['last_accessed_at'] == 'None':
+                token_view['last_accessed_at'] = 'Never'
+            tokens_list.append(token_view)
 
-    new_api_token = ApiToken()
-    new_api_token.name = api_token_name
-    new_api_token.org = org
-    new_api_token.ttl = ttl
-    new_api_token.set_user(concerned_user)
-    new_api_token.ip_address = ip_from_request(request)
-    new_api_token.user_agent = request.user_agent
-    new_api_token.save()
+    # FIXME: should call an optimized methods.list_tokens(active=True)
+    if len(api_tokens) < config.ACTIVE_APITOKEN_NUM:
+        new_api_token = ApiToken()
+        new_api_token.name = api_token_name
+        new_api_token.org = org
+        new_api_token.ttl = ttl
+        new_api_token.set_user(concerned_user)
+        new_api_token.ip_address = ip_from_request(request)
+        new_api_token.user_agent = request.user_agent
+        new_api_token.save()
+    else:
+        raise BadRequestError("MAX number of %s active tokens reached" % config.APITOKEN_NUM)
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
