@@ -1166,8 +1166,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         ret = stripe.Coupon.create(**coupon)
         log.error('stripe create coupon %s', ret)
         # TODO: check all went well
-
-    promo.create()    # TODO vasilis
+    promo.save()    # TODO vasilis
     return promo
 
 
@@ -1185,13 +1184,9 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
     except DoesNotExist:
         pass
     try:
-        promo = Promo.objects.get(url_token=promo_code)
+        promo = Promo.objects.get(url_token=promo_token)
     except DoesNotExist:
         pass
-    if promo_code:
-        promo.get_from_code(promo_code)
-    else:
-        promo.get_from_token(promo_token)
     if not promo:
         raise NotFoundError("promo")
     if user.email in promo.users and not force:
