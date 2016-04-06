@@ -1166,8 +1166,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         ret = stripe.Coupon.create(**coupon)
         log.error('stripe create coupon %s', ret)
         # TODO: check all went well
-
-    promo.create()    # TODO vasilis
+    promo.save()    # TODO vasilis
     return promo
 
 
