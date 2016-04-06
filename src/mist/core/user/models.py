@@ -212,7 +212,7 @@ class Rule(me.Document):
 
     rule_action = me.StringField()
     metric = me.StringField()  # metric_id for builtin or custom metric
-    value = me.StringField()
+    value = me.FloatField()
     ## machine_password = StrField()
     operator = me.StringField()
     command = me.StringField()
@@ -231,7 +231,7 @@ class Owner(me.Document):
                         default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
+    rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
 
     metrics = me.MapField(field=me.ReferenceField(Metric))
