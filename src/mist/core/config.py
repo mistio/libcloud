@@ -554,7 +554,7 @@ SOCIAL_AUTH_SETTINGS = {
 USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
 """Hi %s,
 
-You have been invited to join the %s organization
+You have been invited by %s to join the %s organization
 as a member of the %s team.
 
 To confirm your invitation, please click on the following link:
@@ -587,7 +587,7 @@ ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
 ORG_INVITATION_EMAIL_BODY = \
 """Hi %s,
 
-You have been invited to join the %s organization
+You have been invited by %s to join the %s organization
 as a member of the %s team.
 
 Before joining the team you must also activate your account in  mist.io and set
