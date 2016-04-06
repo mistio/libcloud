@@ -850,28 +850,38 @@ def show_user_organization(request):
     return org_dict
 
 
-@view_config(route_name='user_invitations', request_method='GET', renderer='json')
+@view_config(route_name='user_invitations', request_method='GET',
+             renderer='json')
 def show_user_pending_invitations(request):
     """
     Show user's pending invitations.
-    Returns a list with user's invitations that are not confirmed by the user
+    Returns a list of dicts with all of user's pending invitations
     ---
-    :return: List
     """
     auth_context = auth_context_from_request(request)
-
-    user_id = request.matchdict['user_id']
-
-    try:
-        user = User.objects.get(id=user_id)
-    except DoesNotExist:
-        raise UserNotFoundError()
-
-    user_invitations = \
-        MemberInvitation.objects.\
-            get(user=user, org_id=auth_context.org.id).only('team_id', 'token')
-
-    return user_invitations
+    user_invitations = MemberInvitation.objects(user=auth_context.user)
+    invitations = []
+    for invitation in user_invitations:
+        invitation_view = {}
+        try:
+            org = Organization.objects.get(id=invitation.org_id)
+            invitation_view['org'] = org.name
+            invitation_view['org_id'] = org.id
+            invitation_view['token'] = invitation.token
+            invitation_view['teams'] = []
+            for team_id in invitation.teams:
+                try:
+                    team = org.get_team_by_id(team_id)
+                    invitation_view['teams'].append({
+                        'id': team.id,
+                        'name': team.name
+                    })
+                except:
+                    pass
+            invitations.append(invitation_view)
+        except:
+            pass
+    return invitations
 
 
 @view_config(route_name='org_info', request_method='GET', renderer='json')
