@@ -1275,7 +1275,8 @@ def invite_member_to_team(request):
         org.add_member_to_team_by_id(team_id, user)
         body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (user.email,
                                                        team.name,
-                                                       org.name)
+                                                       org.name,
+                                                       config.CORE_URI)
         return_val = user.id
 
     tasks.send_email.delay(subject, body, user.email)
