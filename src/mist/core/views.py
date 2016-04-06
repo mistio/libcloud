@@ -1403,9 +1403,6 @@ def delete_member_from_team(request):
     """
     auth_context = auth_context_from_request(request)
 
-    # params = params_from_request(request)
-    # user_id =params.get('user_id')
-
     user_id = request.matchdict['user_id']
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1429,6 +1426,20 @@ def delete_member_from_team(request):
 
     # check_if_user_Id exists as member of a team
     if user not in team.members:
+        # check if there is an invitation for the user
+        for invitation in auth_context.org.invitations:
+            if invitation.user == user:
+                if team_id not in invitation.teams:
+                    raise NotFoundError
+                invitation.teams.remove(team_id)
+                if len(invitation.teams) == 0:
+                    auth_context.org.invitations.remove(invitation)
+                    auth_context.org.save()
+                    invitation.delete()
+                else:
+                    invitation.save()
+                return OK
+
         raise MemberNotFound()
 
     # if user belongs in more than this team, remove him from this team only
