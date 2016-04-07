@@ -64,6 +64,9 @@ def main(global_config, **settings):
     config.add_route('templates', '/templates')
     config.add_route('template', '/templates/{template_id}')
     config.add_route('add-template', '/add-template')
+    config.add_route('stacks', '/stacks')
+    config.add_route('stack', '/stack/{stack_id}')
+    config.add_route('create-stack', '/create-stack/{template_id}')
 
     config.add_route('about', '/about')
     config.add_route('pledge', '/pledge')

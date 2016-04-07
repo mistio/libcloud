@@ -693,6 +693,9 @@ def list_plans(request):
 @view_config(route_name='templates', request_method='GET')
 @view_config(route_name='template', request_method='GET')
 @view_config(route_name='add-template', request_method='GET')
+@view_config(route_name='stacks', request_method='GET')
+@view_config(route_name='stack', request_method='GET')
+@view_config(route_name='create-stack', request_method='GET')
 def home(request):
     """User visits home page.
 
