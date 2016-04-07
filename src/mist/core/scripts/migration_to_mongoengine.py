@@ -1,5 +1,5 @@
 from mist.core.deprecated_model import get_all_users
-from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
+from mist.core.user.models import User, Metric, Feedback, Plan
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus
 from mist.core.cloud.models import Cloud, KeyAssociation
@@ -8,6 +8,8 @@ from mist.core.script.models import Script
 from mist.core.user.models import Rule
 
 from mist.core.auth.models import get_secure_rand_token
+
+import mongoengine as me
 
 
 def migrate_users():
@@ -21,6 +23,7 @@ def migrate_users():
     users = get_all_users()
     unique_cloud_ids = {}
     for user in users:
+
         user_dict = user.as_dict()
         del user_dict["clouds"]
         del user_dict["feedback"]
@@ -33,6 +36,7 @@ def migrate_users():
         new_user = User(**user_dict)
         new_user.id = user.get_id()
         new_user.save()
+
         for cloud_id in user.clouds:
             cloud = user.clouds[cloud_id]
             cloud_dict = cloud.as_dict()
@@ -62,11 +66,12 @@ def migrate_users():
                 new_machine.monitor_server = monitor_server["uri"]
                 new_machine.machine_id = machine_id
                 new_machine.cloud = cloud_id
-                new_machine.uuid = uuid
+                new_machine.id = uuid
                 new_machine.cloud = new_cloud
-                # new_cloud.machines.append(new_machine)
-            # new_cloud.save()
-            # new_user.clouds.append(new_cloud)
+                new_cloud.machines.append(new_machine)
+            new_cloud.save()
+            new_user.clouds.append(new_cloud)
+
         for script in user.get_scripts():
             script_dict = script.as_dict()
             script_id = script_dict["script_id"]
@@ -77,12 +82,6 @@ def migrate_users():
             new_script.owner = new_user
             new_script.save()
 
-    # keypair = me.ReferenceField(Keypair)
-    # last_used = me.IntField(default=0)
-    # ssh_user = me.StringField()
-    # sudo = me.BooleanField()
-    # port = me.IntField(default=22)
-
         for keypair_id in user.keypairs:
             keypair = user.keypairs[keypair_id].as_dict()
             key_associations = keypair["machines"]
@@ -92,39 +91,50 @@ def migrate_users():
             new_keypair.name = keypair_id
             new_keypair.owner = new_user
             new_keypair.save()
+
             for key_assoc in key_associations:
-                s_cloud = Cloud.objects(owner=new_user, id=key_assoc[0]).first()
-                if s_cloud:
-                    machine = Machine.objects(cloud=s_cloud, machine_id=key_assoc[1])
-                    new_key_assoc = KeyAssociation(last_used=key_assoc[2],
-                                                   ssh_user=key_assoc[3],
-                                                   sudo=key_assoc[4],
-                                                   port=key_assoc[5],
-                                                   keypair=new_keypair)
-                    machine.modify(upsert=True, new=True, add_to_set__key_associations=new_key_assoc)
-            # new_user.keypairs.append(new_keypair)
+                cloud_id = key_assoc[0]
+                machine_id = key_assoc[1]
+                last_used = key_assoc[2]
+                ssh_user = key_assoc[3]
+                sudo = key_assoc[4]
+                port = key_assoc[5]
+
+                s_cloud = Cloud.objects.get(owner=new_user, id=cloud_id)
+                try:
+                    machine = Machine.objects.get(cloud=s_cloud, id=machine_id)
+                except me.DoesNotExist:
+                    machine = Machine()
+                    machine.machine_id = machine_id
+                    machine.cloud = s_cloud
+                    machine.save()
+
+                new_key_assoc = KeyAssociation()
+                new_key_assoc.keypair = new_keypair
+                new_key_assoc.ssh_user = ssh_user
+                new_key_assoc.last_used = last_used
+                new_key_assoc.sudo = sudo
+                new_key_assoc.port = port
+
+                machine.key_associations.append(new_key_assoc)
+                machine.save()
 
         for metric_id in user.metrics:
             metric = user.metrics[metric_id].as_dict()
             new_metric = Metric(**metric)
             new_metric.save()
-            new_user.metrics[metric_id.replace(".","").replace("$","")] = new_metric
+            new_user.metrics[metric_id.replace(".", "").replace("$", "")] = new_metric
 
         for plan in user.plans:
             plan = plan.as_dict()
             new_plan = Plan(**plan)
             new_user.plans.append(new_plan)
+
         for rule_id in user.rules:
             rule = user.rules[rule_id].as_dict()
             new_rule = Rule(**rule)
             new_rule.save()
             new_user.rules[rule_id.replace(".","").replace("$","")] = new_rule
-        # for social_auth_user_id in user.social_auth_users:
-        #     social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
-        #     new_social_auth_user = SocialAuthUser(**social_auth_user)
-        #     new_social_auth_user.id = social_auth_user_id
-        #     new_social_auth_user.save()
-        #     new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
 
 
         tags = user.get_tags_for_resource_type(resource_type="machine")
