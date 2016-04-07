@@ -286,17 +286,18 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
         raise MonitorServerUnavailableError()
 
 
+def get_metrics_as_dict(owner):
+    return {metric.metric_id: {'name': metric.name, 'unit': metric.unit}
+            for metric in Metric.objects(owner=owner)}
+
+
 def check_monitoring(user):
     """ Return the machines with monitoring enabled, the rules and the user
     details
     """
-    custom_metrics = {}
-    for metric_id in user.metrics:
-        metric_dict = user.metrics[metric_id].as_dict()
-        if not metric_dict['name']:
-            metric_dict['name'] = metric_id.replace(".", " ").capitalize()
-        metric_dict['machines'] = []
-        custom_metrics[metric_id] = metric_dict
+    custom_metrics = get_metrics_as_dict(user)
+    for metric in custom_metrics.values():
+        metric['machines'] = []
     monitored_machines = []
     monitored_machines_2 = {}
     clouds = Cloud.objects(owner=user)
@@ -307,8 +308,7 @@ def check_monitoring(user):
             monitored_machines_2[machine.id] = {
                 'cloud_id': machine.cloud.id,
                 'machine_id': machine.machine_id,
-                'installation_status':
-                    machine.installation_status.as_dict(),
+                'installation_status': machine.installation_status.as_dict(),
             }
             for metric_id in machine.metrics:
                 if metric_id in custom_metrics:
@@ -528,18 +528,19 @@ def _clean_monitor_metrics(user, data):
         del item['alias']
         item['_target'] = item['target']
         del item['target']
-        if metric_id in user.metrics:
-            metric = user.metrics[metric_id]
+        user_metrics = get_metrics_as_dict(user)
+        if metric_id in user_metrics:
+            metric = user_metrics[metric_id]
             priority = -100
         elif metric_id in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[metric_id])
+            metric = config.BUILTIN_METRICS[metric_id]
             priority = -50
         else:
             return metric_id, item
-        if metric.name:
-            item['name'] = metric.name
-        if metric.unit:
-            item['unit'] = metric.unit
+        if metric.get('name'):
+            item['name'] = metric['name']
+        if metric.get('unit'):
+            item['unit'] = metric['unit']
         if item['priority'] > priority:
             item['priority'] = priority
         return metric_id, item
@@ -600,26 +601,20 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
 
 
 def update_metric(user, metric_id, name="", unit=""):
-    if metric_id not in user.metrics:
-        # create metric
-        metric = Metric()
-        metric.name = name
-        metric.unit = unit
-        user.metrics[metric_id] = metric
-        metric.save()
-        user.save()
-        return
-    metric = user.metrics[metric_id]
-    if (not name or name == metric.name) and (not unit or unit == metric.unit):
-        return
-    metric = user.metrics[metric_id]
-    if name:
-        metric.name = name
-    if unit:
-        metric.unit = unit
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+        if (not name or name == metric.name):
+            if (not unit or unit == metric.unit):
+                return
+        if name:
+            metric.name = name
+        if unit:
+            metric.unit = unit
+    except Metric.DoesNotExist:
+        metric = Metric(owner=user, metric_id=metric_id, name=name, unit=unit)
     metric.save()
-    user.save()
     trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def find_metrics(user, cloud_id, machine_id):
@@ -661,18 +656,17 @@ def find_metrics(user, cloud_id, machine_id):
     return metrics
 
 
-def assoc_metric(user, cloud_id, machine_id, metric_id):
+def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
-    if metric_id in machine.metrics:
-        return
-    if metric_id not in user.metrics:
-        update_metric(user, metric_id)
-    machine.metrics.append(metric_id)
-    machine.save()
+    metric = update_metric(user, metric_id, name, unit)
+    if metric_id not in machine.metrics:
+        machine.metrics.append(metric_id)
+        machine.save()
     trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
@@ -680,11 +674,12 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
-    if metric_id not in user.metrics:
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+    except Metric.DoesNotExist:
         raise NotFoundError("Invalid metric_id")
     if metric_id not in machine.metrics:
         raise NotFoundError("Metric isn't associated with this machine")
-    metric = user.metrics[metric_id]
     for rule_id, rule in user.rules.items():
         if rule.cloud == cloud_id and rule.machine == machine_id:
             if rule.metric == metric_id:
@@ -731,12 +726,16 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
             action = rule.action
         if rule.metric in config.BUILTIN_METRICS:
             mdict = config.BUILTIN_METRICS[rule.metric]
-            metric = Metric(name=mdict['name'], unit=mdict['unit'])
-        elif rule.metric in owner.metrics:
-            metric = owner.metrics[rule.metric]
+            metric = Metric(metric_id=rule.metric, name=mdict['name'],
+                            unit=mdict['unit'])
         else:
-            raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                                  "nor defined in .metrics." % rule.metric)
+            try:
+                metric = Metric.objects.get(owner=owner, metric_id=rule.metric)
+            except Metric.DoesNotExist:
+                raise BadRequestError(
+                    "Metric '%s' is not a builtin rule metric, "
+                    "nor defined in .metrics." % rule.metric
+                )
         label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
             operator = '<'
@@ -1006,8 +1005,7 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
-    cloud = Cloud.objects.get(owner=user, id=rule.cloud)
+    cloud = Cloud.objects.get(id=rule.cloud, owner=user)
     machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
 
     # Remove from monitor server.
