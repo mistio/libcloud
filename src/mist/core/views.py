@@ -1240,8 +1240,7 @@ def invite_member_to_team(request):
     return_val = {
         'id': user.id,
         'name': name,
-        'email': user.email,
-        'pending': False
+        'email': user.email
     }
 
     invitoken = None
