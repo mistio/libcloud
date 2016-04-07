@@ -4379,7 +4379,7 @@ def create_token(request):
         new_api_token.user_agent = request.user_agent
         new_api_token.save()
     else:
-        raise BadRequestError("MAX number of %s active tokens reached" % config.APITOKEN_NUM)
+        raise BadRequestError("MAX number of %s active tokens reached" % config.ACTIVE_APITOKEN_NUM)
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
