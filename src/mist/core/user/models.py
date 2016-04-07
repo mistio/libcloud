@@ -539,7 +539,7 @@ class Organization(Owner):
         view["members"] = []
         for member in self.members:
             name = ""
-            name = (member.first_name or '') + (member.last_name or '')
+            name = (member.first_name or ' ') + (member.last_name or '')
             name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,
@@ -551,7 +551,7 @@ class Organization(Owner):
         for invitation in self.invitations:
             member = invitation.user
             name = ""
-            name = (member.first_name or '') + (member.last_name or '')
+            name = (member.first_name or ' ') + (member.last_name or '')
             name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,

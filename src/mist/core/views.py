@@ -1235,7 +1235,7 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
-    name = (user.first_name or '') + (user.last_name or '')
+    name = (user.first_name or ' ') + (user.last_name or '')
     name = (name.strip() or user.email)
     return_val = {
         'id': user.id,
@@ -1433,34 +1433,59 @@ def delete_member_from_team(request):
     except DoesNotExist:
         raise UserNotFoundError()
 
-    # check_if_user_Id exists as member of a team
+    # check if user has a pending invitation.
     if user not in team.members:
-        # check if there is an invitation for the user
         for invitation in auth_context.org.invitations:
             if invitation.user == user:
+                # remove team from user's invitation. if there are no more teams
+                # then revoke the invitation.
                 if team_id not in invitation.teams:
                     raise NotFoundError
                 invitation.teams.remove(team_id)
                 if len(invitation.teams) == 0:
+                    subject = config.NOTIFY_INVITATION_REVOKED
+                    body = config.NOTIFY_INVITATION_REVOKED % (user.email,
+                                                               auth_context.org.name,
+                                                               config.CORE_URI)
                     auth_context.org.invitations.remove(invitation)
-                    auth_context.org.save()
-                    invitation.delete()
+                    try:
+                        auth_context.org.save()
+                        invitation.delete()
+                    except ValidationError as e:
+                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                    except OperationError:
+                        raise TeamOperationError()
+                    # notify user that his invitation has been revoked
+                    tasks.send_email.delay(subject, body, user.email)
                 else:
-                    invitation.save()
+                    try:
+                        invitation.save()
+                    except ValidationError as e:
+                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                    except OperationError:
+                        raise TeamOperationError()
+
                 return OK
 
         raise MemberNotFound()
 
-    # if user belongs in more than this team, remove him from this team only
-    # else delete him from org
-    count = 0
+    # if user belongs in more than one teams then just remove him from the team
+    # otherwise remove him both from team and the organization.
+    remove_from_org = True
+    auth_context.org.remove_member_from_team_by_id(team_id, user)
     for team in auth_context.org.teams:
-        if user in team.members:
-            count += 1
-    if count > 1:
-        auth_context.org.remove_member_from_team_by_id(team_id, user)
-    else:
+        if user in team.members and team.id != team_id:
+            # if user is in some other team too then just remove him from the
+            # team.
+            remove_from_org = False
+            break
+
+    subject = config.ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT
+    if remove_from_org:
+        body = config.NOTIFY_REMOVED_FROM_ORG % ()
         auth_context.org.remove_member_from_members(user)
+    else:
+        body = config.NOTIFY_REMOVED_FROM_TEAM % ()
 
     try:
         auth_context.org.save()
@@ -1468,6 +1493,9 @@ def delete_member_from_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
+    tasks.send_email.delay(subject, body, user.email)
+
     return OK
 
 
