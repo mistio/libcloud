@@ -1782,12 +1782,6 @@ def edit_rule_to_policy(request):
     team_id = request.matchdict['team_id']
     index_id = int(request.matchdict['index_id'])
 
-    if auth_context.org.id != org_id:
-        raise OrganizationAuthorizationFailure()
-
-    if auth_context.org is None or not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
     # Check if user is authorized
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
