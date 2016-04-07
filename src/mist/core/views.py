@@ -3002,10 +3002,9 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, machine.cloud.id,
-                                       machine.machine_id, metric_id)
+        metric = mist.core.methods.assoc_metric(user, machine.cloud.id,
+                                                machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
-        metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
             mist.core.methods.update_metric(user, metric_id, name=name,
                                             unit=unit)
@@ -3305,8 +3304,8 @@ def delete_rule(request):
       type: string
     """
     rule_id = request.matchdict['rule']
-    user = user_from_request(request)
-    mist.core.methods.delete_rule(user, rule_id)
+    auth_context = auth_context_from_request(request)
+    mist.core.methods.delete_rule(auth_context.owner, rule_id)
     return OK
 
 
