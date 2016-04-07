@@ -13,16 +13,12 @@ import mongoengine as me
 
 
 def migrate_users():
-    Cloud.drop_collection()
-    User.drop_collection()
-    Machine.drop_collection()
-    Keypair.drop_collection()
-    Tag.drop_collection()
-    Script.drop_collection()
-    Rule.drop_collection()
-    users = get_all_users()
+
+    for model in (User, Cloud, Machine, Keypair, Tag, Script, Rule, Metric):
+        model.drop_collection()
+
     unique_cloud_ids = {}
-    for user in users:
+    for user in get_all_users():
 
         user_dict = user.as_dict()
         del user_dict["clouds"]
@@ -52,25 +48,24 @@ def migrate_users():
             new_cloud = Cloud(**cloud_dict)
             new_cloud.owner = new_user
             new_cloud.save()
-            for machine_id in cloud.machines:
-                machine = cloud.machines[machine_id]
-                installation_status = machine.installation_status.as_dict()
-                monitor_server = machine.monitor_server.as_dict()
-                uuid = machine.uuid
-                machine = machine.as_dict()
-                del machine["installation_status"]
-                del machine["monitor_server"]
-                del machine["uuid"]
-                new_machine = Machine(**machine)
-                new_machine.installation_status = InstallationStatus(**installation_status)
-                new_machine.monitor_server = monitor_server["uri"]
-                new_machine.machine_id = machine_id
-                new_machine.cloud = cloud_id
-                new_machine.id = uuid
-                new_machine.cloud = new_cloud
-                new_cloud.machines.append(new_machine)
-            new_cloud.save()
-            new_user.clouds.append(new_cloud)
+            for machine_id, machine in cloud.machines.items():
+                new_machine = Machine(
+                    id=machine.uuid,
+                    machine_id=machine_id,
+                    cloud=new_cloud,
+                    monitor_server=machine.monitor_server.uri,
+                    installation_status = InstallationStatus(
+                        **{attr: getattr(machine.installation_status, attr)
+                           for attr in ('state', 'manual', 'started_at',
+                                        'finished_at', 'stdout', 'error_msg')}
+                    ),
+                )
+                for attr in ('dns_name', 'public_ips', 'name', 'ssh_port',
+                             'remote_desktop_port', 'hasMonitoring',
+                             'collectd_password', 'metrics'):
+                    # simply copy these attributes from old model to new
+                    setattr(new_machine, attr, getattr(machine, attr))
+                new_machine.save()
 
         for script in user.get_scripts():
             script_dict = script.as_dict()
@@ -82,48 +77,37 @@ def migrate_users():
             new_script.owner = new_user
             new_script.save()
 
-        for keypair_id in user.keypairs:
-            keypair = user.keypairs[keypair_id].as_dict()
-            key_associations = keypair["machines"]
-            del keypair["machines"]
-
-            new_keypair = Keypair(**keypair)
-            new_keypair.name = keypair_id
-            new_keypair.owner = new_user
+        for keypair_id, keypair in user.keypairs.items():
+            new_keypair = Keypair(
+                owner=new_user,
+                name=keypair_id,
+                private=keypair.private,
+                public=keypair.public,
+                default=keypair.default,
+            )
             new_keypair.save()
-
-            for key_assoc in key_associations:
-                cloud_id = key_assoc[0]
-                machine_id = key_assoc[1]
-                last_used = key_assoc[2]
-                ssh_user = key_assoc[3]
-                sudo = key_assoc[4]
-                port = key_assoc[5]
-
-                s_cloud = Cloud.objects.get(owner=new_user, id=cloud_id)
+            for key_assoc in keypair.machines:
+                cloud_id, machine_id = key_assoc[:2]
                 try:
-                    machine = Machine.objects.get(cloud=s_cloud, id=machine_id)
-                except me.DoesNotExist:
-                    machine = Machine()
-                    machine.machine_id = machine_id
-                    machine.cloud = s_cloud
-                    machine.save()
-
-                new_key_assoc = KeyAssociation()
-                new_key_assoc.keypair = new_keypair
-                new_key_assoc.ssh_user = ssh_user
-                new_key_assoc.last_used = last_used
-                new_key_assoc.sudo = sudo
-                new_key_assoc.port = port
-
-                machine.key_associations.append(new_key_assoc)
+                    machine = Machine.objects.get(cloud=cloud_id,
+                                                  machine_id=machine_id)
+                except Machine.DoesNotExist:
+                    machine = Machine(
+                        machine_id=machine_id,
+                        cloud=cloud_id
+                    )
+                machine.key_associations.append(KeyAssociation(
+                    keypair=new_keypair,
+                    last_used=key_assoc[2],
+                    ssh_user=key_assoc[3],
+                    sudo=key_assoc[4],
+                    port=key_assoc[5],
+                ))
                 machine.save()
 
-        for metric_id in user.metrics:
-            metric = user.metrics[metric_id].as_dict()
-            new_metric = Metric(**metric)
-            new_metric.save()
-            new_user.metrics[metric_id.replace(".", "").replace("$", "")] = new_metric
+        for metric_id, metric in user.metrics.items():
+            Metric(owner=new_user, metric_id=metric_id,
+                   name=metric.name, unit=metric.unit).save()
 
         for plan in user.plans:
             plan = plan.as_dict()
@@ -159,3 +143,7 @@ def migrate_users():
         new_user.feedback = Feedback(**feedback)
         new_user.save()
         print(new_user.to_json())
+
+
+if __name__ == '__main__':
+    migrate_users()
