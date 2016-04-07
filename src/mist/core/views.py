@@ -1174,9 +1174,17 @@ def delete_teams(request):
 def invite_member_to_team(request):
     """
     Invite a member to team.
-    It means add member to team. If user is already a member of the team an
-    error will be produced. Otherwise an email will be sent to the user to
-    confirm invitation.
+    For each user there can be one invitation per organization, but each
+    invitation could be for multiple teams.
+    There are three cases:
+    1) If user is not a member of the organization:
+        a) If user is registered in the service then an email will be sent with
+           a link to confirm the invitation
+        b) If user is not registered then a new entry will be created and an
+           email will be sent inviting him to set a password and confirm his
+           invitation to the organization
+    2) User is already a member then add the user directly to the organization
+       and send an email notification about the change in status.
     ---
     org_id:
       description: The team's org id
@@ -1227,6 +1235,15 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
+    name = (user.first_name or '') + (user.last_name or '')
+    name = (name.strip() or user.email)
+    return_val = {
+        'id': user.id,
+        'name': name,
+        'email': user.email,
+        'pending': False
+    }
+
     invitoken = None
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
@@ -1262,17 +1279,6 @@ def invite_member_to_team(request):
             except:
                 TeamOperationError('Could not send invitation')
 
-            name = (user.first_name or '') + (user.last_name or '')
-            name = (name.strip() or user.email)
-            return_val = {
-                'id': user.id,
-                'name': name,
-                'email': user.email,
-                'pending': True
-            }
-        else:
-            return_val = user.id
-
         # create appropriate email body
         if len(pending_teams) > 1:
             team_name = 'following teams: '
@@ -1305,7 +1311,7 @@ def invite_member_to_team(request):
                                                                     invitoken,
                                                                     's' if len(pending_teams) > 1 else '',
                                                                     config.CORE_URI)
-
+        return_val['pending'] = True
         log.info("Sending invitation to user with email '%s' for team %s of org"
                  " %s with token %s", user.email, team.name,
                  auth_context.org.name, invitoken)
@@ -1320,7 +1326,7 @@ def invite_member_to_team(request):
                                                        team.name,
                                                        org.name,
                                                        config.CORE_URI)
-        return_val = user.id
+        return_val['pending'] = False
 
     tasks.send_email.delay(subject, body, user.email)
 
