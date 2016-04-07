@@ -695,6 +695,27 @@ Cloud management in your pocket
 # END NOTIFY REMOVED FROM ORGANIZATION
 ###############################################################
 
+###############################################################
+# NOTIFY INVITATION REVOKED
+###############################################################
+NOTIFY_INVITATION_REVOKED = "Invitation for organization revoked"
+
+NOTIFY_INVITATION_REVOKED = \
+"""Hi %s,
+
+Your invitation to the organization %s has been revoked.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+###############################################################
+# END NOTIFY INVITATION REVOKED
+###############################################################
+
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
 
 CONFIRMATION_EMAIL_SUBJECT = "[mist.io] Confirm your registration"
