@@ -86,7 +86,7 @@ class MistUserMixin(UserMixin):
                 except me.DoesNotExist:
                     pass
 
-        if user is None
+        if user is None:
             log.info('User has not been found')
         else:
             if user.status == 'pending':
