@@ -20,6 +20,7 @@ import mist.io.methods
 import mist.core.methods
 
 from mist.core import config
+from mist.core import tasks
 
 from mist.core.exceptions import *
 
@@ -118,10 +119,14 @@ def exception_handler_mist(exc, request):
     """
     # mongoengine ValidationError
     if isinstance(exc, ValidationError):
+        trace = traceback.format_exc()
+        log.warning("Uncaught me.ValidationError!\n%s", trace)
         return Response("Validation Error", 400)
 
     # mongoengine NotUniqueError
     if isinstance(exc, NotUniqueError):
+        trace = traceback.format_exc()
+        log.warning("Uncaught me.NotUniqueError!\n%s", trace)
         return Response("NotUniqueError", 409)
 
     # stripe errors. send error response to user, let it as a non MistError
@@ -229,6 +234,7 @@ def account(request):
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
     sessions = list_sessions(request)
     tokens = list_tokens(request)
+    # FIXME: should call an optimized methods.list_tokens
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
     data = show_user_organization(request)
@@ -848,28 +854,38 @@ def show_user_organization(request):
     return org_dict
 
 
-@view_config(route_name='user_invitations', request_method='GET', renderer='json')
+@view_config(route_name='user_invitations', request_method='GET',
+             renderer='json')
 def show_user_pending_invitations(request):
     """
     Show user's pending invitations.
-    Returns a list with user's invitations that are not confirmed by the user
+    Returns a list of dicts with all of user's pending invitations
     ---
-    :return: List
     """
     auth_context = auth_context_from_request(request)
-
-    user_id = request.matchdict['user_id']
-
-    try:
-        user = User.objects.get(id=user_id)
-    except DoesNotExist:
-        raise UserNotFoundError()
-
-    user_invitations = \
-        MemberInvitation.objects.\
-            get(user=user, org_id=auth_context.org.id).only('team_id', 'token')
-
-    return user_invitations
+    user_invitations = MemberInvitation.objects(user=auth_context.user)
+    invitations = []
+    for invitation in user_invitations:
+        invitation_view = {}
+        try:
+            org = Organization.objects.get(id=invitation.org_id)
+            invitation_view['org'] = org.name
+            invitation_view['org_id'] = org.id
+            invitation_view['token'] = invitation.token
+            invitation_view['teams'] = []
+            for team_id in invitation.teams:
+                try:
+                    team = org.get_team_by_id(team_id)
+                    invitation_view['teams'].append({
+                        'id': team.id,
+                        'name': team.name
+                    })
+                except:
+                    pass
+            invitations.append(invitation_view)
+        except:
+            pass
+    return invitations
 
 
 @view_config(route_name='org_info', request_method='GET', renderer='json')
@@ -1039,7 +1055,7 @@ def edit_team(request):
         raise TeamNotFound()
 
     team.name = name
-    team.description = description  # TODO if description is not None
+    team.description = description if description else ''
 
     try:
         auth_context.org.save()
@@ -1197,20 +1213,9 @@ def invite_member_to_team(request):
     if not email or '@' not in email:
         raise RequiredParameterMissingError('email')
 
-    invitoken = None
     # check if user exists
     try:
         user = User.objects.get(email=email)
-        if user in team.members:
-            raise MemberConflictError("%s is already a member of this team."
-                                      % email)
-        try:
-            # check if there is already an invitation for the user
-            invitoken = MemberInvitation.objects.get(user=user,
-                                                     org_id=auth_context.org.id,
-                                                     team_id=team_id).token
-        except DoesNotExist:
-            pass
     except DoesNotExist:
         # If user doesn't exist then create one.
         if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
@@ -1222,56 +1227,104 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
+    invitoken = None
+    org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
-    # if user is not in db, create an invitation token, send him an email with
-    # registration and invitation token
-    if not invitoken:
-        new_invitation = MemberInvitation()
-        new_invitation.user = user
-        new_invitation.org_id = auth_context.org.id
-        new_invitation.team_id = team_id
-        new_invitation.token = invitoken = get_secure_rand_token()
-        new_invitation.save()
-        try:
-            auth_context.org.invitations.append(new_invitation)
-            auth_context.org.save()
-        except:
-            TeamOperationError('Could not send invitation')
+    # if user status is pending then send user email with link for
+    # registration/invitation.
+    if user not in org.members:
+        # check if there is a pending invitation for the user for the same team.
+        # if there is no invitation for team create one.
+        # Also create a list of all the teams the user has been invited to.
+        for invitation in org.invitations:
+            if user == invitation.user:
+                # user has already been invited for this organizaton resend
+                # registration/invitation email.
+                if team_id not in invitation.teams:
+                    invitation.teams.append(team_id)
+                    invitation.save()
+                pending_teams = invitation.teams
+                invitoken = invitation.token
+                break
 
-    # if user status is pending then send email with links for confirming and
-    # invitation, otherwise just send email with invitation
-    if user.status == 'pending':
-        body = config.ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                   auth_context.user.email,
-                                                   auth_context.org.name,
-                                                   team.name,
-                                                   config.CORE_URI,
-                                                   user.activation_key,
-                                                   config.CORE_URI,
-                                                   user.activation_key,
-                                                   invitoken,
-                                                   team.name,
-                                                   ip_from_request(request),
-                                                   config.CORE_URI)
+        if not invitoken:
+            # if there is no invitation create it
+            new_invitation = MemberInvitation()
+            new_invitation.user = user
+            new_invitation.org_id = auth_context.org.id
+            new_invitation.teams.append(team_id)
+            new_invitation.token = invitoken = get_secure_rand_token()
+            new_invitation.save()
+            pending_teams = new_invitation.teams
+            try:
+                auth_context.org.invitations.append(new_invitation)
+                auth_context.org.save()
+            except:
+                TeamOperationError('Could not send invitation')
+
+            name = (user.first_name or '') + (user.last_name or '')
+            name = (name.strip() or user.email)
+            return_val = {
+                'id': user.id,
+                'name': name,
+                'email': user.email,
+                'pending': True
+            }
+        else:
+            return_val = user.id
+
+        # create appropriate email body
+        if len(pending_teams) > 1:
+            team_name = 'following teams: '
+            pending_team_names = []
+            for pending_team_id in pending_teams:
+                try:
+                    pending_team = org.get_team_by_id(pending_team_id)
+                    pending_team_names.append(pending_team.name)
+                except:
+                    pass
+            team_name += ', '.join(pending_team_names)
+        else:
+            team_name = team.name + ' team'
+        if user.status == 'pending':
+            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                                        auth_context.user.email,
+                                                                        org.name,
+                                                                        team_name,
+                                                                        config.CORE_URI,
+                                                                        user.activation_key,
+                                                                        invitoken,
+                                                                        's' if len(pending_teams) > 1 else '',
+                                                                        config.CORE_URI)
+        else:
+            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
+                                                                    auth_context.user.email,
+                                                                    org.name,
+                                                                    team_name,
+                                                                    config.CORE_URI,
+                                                                    invitoken,
+                                                                    's' if len(pending_teams) > 1 else '',
+                                                                    config.CORE_URI)
+
+        log.info("Sending invitation to user with email '%s' for team %s of org"
+                 " %s with token %s", user.email, team.name,
+                 auth_context.org.name, invitoken)
+
     else:
-        body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                                auth_context.user.email,
-                                                                auth_context.org.name,
-                                                                team.name,
-                                                                config.CORE_URI,
-                                                                invitoken,
-                                                                team.name,
-                                                                ip_from_request(request),
-                                                                config.CORE_URI)
-    # TODO with delay
-    # from mist.core import tasks
-    #         tasks.send_email.delay()
-    if not send_email(subject, body, user.email):
-        raise ServiceUnavailableError("Could not send invitation email.")
+        team = org.get_team_by_id(team_id)
+        if user in team.members:
+            raise MemberConflictError('Member already in team')
+        org.add_member_to_team_by_id(team_id, user)
+        org.save()
+        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (user.email,
+                                                       team.name,
+                                                       org.name,
+                                                       config.CORE_URI)
+        return_val = user.id
 
-    log.info("Sent invitation to user with email '%s' for team %s of org %s.",
-             user.email, team.name, auth_context.org.name)
-    return OK
+    tasks.send_email.delay(subject, body, user.email)
+
+    return return_val
 
 
 @view_config(route_name='confirm_invitation', request_method='GET')
@@ -1300,7 +1353,7 @@ def confirm_invitation(request):
     if user.status == 'pending':
         key = params.get('key')
         if not key:
-            raise RequiredParameterMissingError('key')
+            key = user.activation_key
         uri = request.route_url('confirm',
                                 _query={'key': key, 'invitoken': invitoken})
         raise RedirectError(uri)
@@ -1320,8 +1373,13 @@ def confirm_invitation(request):
     except DoesNotExist:
         raise NotFoundError('Could not find organization')
 
-    org.add_member_to_team_by_id(invitation.team_id,
-                                 auth_context.user)
+    for team_id in invitation.teams:
+        try:
+            org.add_member_to_team_by_id(team_id,
+                                         user)
+        except:
+            pass
+    org.invitations.remove(invitation)
     org.save()
     invitation.delete()
 
@@ -1349,9 +1407,6 @@ def delete_member_from_team(request):
     """
     auth_context = auth_context_from_request(request)
 
-    # params = params_from_request(request)
-    # user_id =params.get('user_id')
-
     user_id = request.matchdict['user_id']
     org_id = request.matchdict['org_id']
     team_id = request.matchdict['team_id']
@@ -1375,6 +1430,20 @@ def delete_member_from_team(request):
 
     # check_if_user_Id exists as member of a team
     if user not in team.members:
+        # check if there is an invitation for the user
+        for invitation in auth_context.org.invitations:
+            if invitation.user == user:
+                if team_id not in invitation.teams:
+                    raise NotFoundError
+                invitation.teams.remove(team_id)
+                if len(invitation.teams) == 0:
+                    auth_context.org.invitations.remove(invitation)
+                    auth_context.org.save()
+                    invitation.delete()
+                else:
+                    invitation.save()
+                return OK
+
         raise MemberNotFound()
 
     # if user belongs in more than this team, remove him from this team only
@@ -2251,7 +2320,6 @@ def register(request):
         # if user requested a demo then notify the mist.io team
         subject = "Demo request"
         body = "User %s has requested a demo\n" % user.email
-        from mist.core import tasks
         tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['demo'])
         user.requested_demo = True
         user.demo_request_date = time()
@@ -2844,6 +2912,7 @@ def update_metric(request):
     cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
     auth_context = auth_context_from_request(request)
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
     if cloud_id and machine_id:
         if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
             raise UnauthorizedError()
@@ -3078,7 +3147,7 @@ def update_rule(request):
       type: string
       required: true
     value:
-      type: string
+      type: float
       required: true
     metric:
       type: string
@@ -3102,27 +3171,13 @@ def update_rule(request):
     """
     params = params_from_request(request)
     operator = params.get('operator')
-    value = params.get('value')
+    value = float(params.get('value', 0))
     action = params.get('action')
     command = params.get('command')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
     cloud_id = params.get('cloudId')  # why CamelCase?
     machine_id = params.get('machineId')
-    auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
-    try:
-        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
-    except me.DoesNotExist:
-        machine_uuid = ""
-    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
     if reminder_offset is not None:
         try:
             # sanitize reminder offset (cast to int) and enforce that it's a
@@ -3147,6 +3202,26 @@ def update_rule(request):
         'network-rx': 'interface.total.if_octets.rx',
         'network-tx': 'interface.total.if_octets.tx',
     }.get(metric, metric)
+
+    auth_context = auth_context_from_request(request)
+
+    if rule_id:  # Existing rule
+        rule = auth_context.owner.rules[rule_id]
+        cloud_id, machine_id = rule.cloud, rule.machine
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
+        raise UnauthorizedError()
+
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud_id, machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
+                                 machine_tags):
+        raise ForbiddenError()
 
     if not rule_id:
         if not aggregate:
@@ -3235,8 +3310,6 @@ def rule_triggered(request):
         machine = Machine.objects.get(id=machine_uuid)
     except DoesNotExist:
         raise NotFoundError('Machine with id %s does not exist' % machine_uuid)
-    cloud = machine.cloud
-    user = cloud.owner
     if not machine.hasMonitoring:
         raise BadRequestError("machine doesn't have monitoring enabled")
 
@@ -3246,10 +3319,11 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
-    mist.core.methods.rule_triggered(user, machine.cloud.id, machine.machine_id,
-                                     rule_id, value, triggered, timestamp,
-                                     notification_level,
-                                     incident_id=incident_id)
+    mist.core.methods.rule_triggered(
+        machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
+        value, triggered, timestamp, notification_level,
+        incident_id=incident_id,
+    )
     return OK
 
 
@@ -4131,6 +4205,7 @@ def list_tokens(request):
     List user's api tokens
     ---
     """
+    # FIXME: should call an optimized methods.list_tokens
     user = user_from_request(request)
     api_tokens = ApiToken.objects(user_id=user.id, revoked=False)
     tokens_list = []
@@ -4203,7 +4278,7 @@ def create_token(request):
     password = params.get('password', '')
     api_token_name = params.get('name', '')
     org_id = params.get('org_id', '')
-    ttl = params.get('ttl', 0)
+    ttl = params.get('ttl', 60 * 60)
     if not email:
         raise RequiredParameterMissingError("No email provided")
     if (isinstance(ttl, str) or isinstance(ttl, unicode)) and not ttl.isdigit():
@@ -4252,15 +4327,27 @@ def create_token(request):
         session.name = api_token_name
     else:
         api_token_name = get_random_name_for_token(concerned_user)
+    api_tokens = ApiToken.objects(user_id=concerned_user.id, revoked=False)
+    tokens_list = []
+    for token in api_tokens:
+        if token.is_valid():
+            token_view = token.get_public_view()
+            if token_view['last_accessed_at'] == 'None':
+                token_view['last_accessed_at'] = 'Never'
+            tokens_list.append(token_view)
 
-    new_api_token = ApiToken()
-    new_api_token.name = api_token_name
-    new_api_token.org = org
-    new_api_token.ttl = ttl
-    new_api_token.set_user(concerned_user)
-    new_api_token.ip_address = ip_from_request(request)
-    new_api_token.user_agent = request.user_agent
-    new_api_token.save()
+    # FIXME: should call an optimized methods.list_tokens(active=True)
+    if len(api_tokens) < config.ACTIVE_APITOKEN_NUM:
+        new_api_token = ApiToken()
+        new_api_token.name = api_token_name
+        new_api_token.org = org
+        new_api_token.ttl = ttl
+        new_api_token.set_user(concerned_user)
+        new_api_token.ip_address = ip_from_request(request)
+        new_api_token.user_agent = request.user_agent
+        new_api_token.save()
+    else:
+        raise BadRequestError("MAX number of %s active tokens reached" % config.APITOKEN_NUM)
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'
