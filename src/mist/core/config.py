@@ -551,7 +551,8 @@ SOCIAL_AUTH_SETTINGS = {
 # END OF SOCIAL AUTH LIBRARY CONSTANTS
 ###############################################################
 
-ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has changed"
+ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has" \
+                                       " changed"
 
 ###############################################################
 # NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
@@ -651,7 +652,47 @@ The mist.io bot
 Cloud management in your pocket
 """
 ###############################################################
-# INVITE USER TO JOIN MIST.IO AND ORGANIZATION
+# END INVITE USER TO JOIN MIST.IO AND ORGANIZATION
+###############################################################
+
+###############################################################
+# NOTIFY REMOVED FROM TEAM
+###############################################################
+NOTIFY_REMOVED_FROM_TEAM = \
+"""Hi %s,
+
+You have been removed from team %s of organization %s by the
+administrator %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+###############################################################
+# END NOTIFY REMOVED FROM TEAM
+###############################################################
+
+###############################################################
+# NOTIFY REMOVED FROM ORGANIZATION
+###############################################################
+NOTIFY_REMOVED_FROM_ORG = \
+"""Hi %s,
+
+You have been removed from team %s of organization %s by the
+administrator %s.
+
+Best regards,
+The mist.io bot
+
+--
+%s
+Cloud management in your pocket
+"""
+###############################################################
+# END NOTIFY REMOVED FROM ORGANIZATION
 ###############################################################
 
 BETA_ACCESS_USERS = settings.get('BETA_ACCESS_USERS', [])
