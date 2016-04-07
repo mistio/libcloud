@@ -1327,6 +1327,10 @@ def invite_member_to_team(request):
                                                        config.CORE_URI)
         return_val['pending'] = False
 
+        # if one of the org owners adds him/herself to a team don't send email
+        if user == auth_context.user:
+            return return_val
+
     tasks.send_email.delay(subject, body, user.email)
 
     return return_val
