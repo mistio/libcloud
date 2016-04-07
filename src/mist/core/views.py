@@ -2358,7 +2358,20 @@ def register(request):
         user.demo_request_date = time()
         user.save()
 
-    return {'user_ga_id': user.get_external_id('ga')}
+        msg = "Dear %s %s, we will contact you within 24 hours to schedule a " \
+              "demo. In the meantime, we sent you an activation email so you" \
+              " can create an account to test Mist.io. If the email doesn't" \
+              " appear in your inbox, check your spam folder." \
+              % (user.first_name, user.last_name)
+    else:
+        msg = "Dear %s %s, you will soon receive an activation email. If it " \
+              "doesn't appear in your Inbox within a few minutes, please " \
+              "check your spam folder." % (user.first_name, user.last_name)
+
+    return {
+        'msg': msg,
+        'user_ga_id': user.get_external_id('ga')
+    }
 
 
 @view_config(route_name='confirm', request_method='GET')
