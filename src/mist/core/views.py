@@ -1486,10 +1486,16 @@ def delete_member_from_team(request):
 
     subject = config.ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT
     if remove_from_org:
-        body = config.NOTIFY_REMOVED_FROM_ORG % ()
+        body = config.NOTIFY_REMOVED_FROM_ORG % (user.email,
+                                                 auth_context.org.name,
+                                                 config.CORE_URI)
         auth_context.org.remove_member_from_members(user)
     else:
-        body = config.NOTIFY_REMOVED_FROM_TEAM % ()
+        body = config.NOTIFY_REMOVED_FROM_TEAM % (user.email,
+                                                  team.name,
+                                                  auth_context.org.name,
+                                                  auth_context.user.email,
+                                                  config.CORE_URI)
 
     try:
         auth_context.org.save()
@@ -1498,7 +1504,8 @@ def delete_member_from_team(request):
     except OperationError:
         raise TeamOperationError()
 
-    tasks.send_email.delay(subject, body, user.email)
+    if user != auth_context.user:
+        tasks.send_email.delay(subject, body, user.email)
 
     return OK
 

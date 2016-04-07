@@ -681,8 +681,7 @@ Cloud management in your pocket
 NOTIFY_REMOVED_FROM_ORG = \
 """Hi %s,
 
-You have been removed from team %s of organization %s by the
-administrator %s.
+You are no longer a member of the organization %s.
 
 Best regards,
 The mist.io bot
