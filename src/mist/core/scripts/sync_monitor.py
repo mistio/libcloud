@@ -5,7 +5,7 @@ import json
 from mist.core import config
 import sys
 
-from mist.core.model import get_all_users
+from mist.core.deprecated_model import get_all_users
 
 
 log = logging.getLogger(__name__)
