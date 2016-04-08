@@ -264,7 +264,7 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def show_user_initations(self, api_token):
+    def show_user_invitations(self, api_token):
         req = MistRequests(uri=self.uri + '/user_invitations',
                            api_token=api_token)
 

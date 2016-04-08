@@ -886,6 +886,7 @@ def show_user_pending_invitations(request):
             invitations.append(invitation_view)
         except:
             pass
+
     return invitations
 
 
@@ -1255,7 +1256,7 @@ def invite_member_to_team(request):
         # Also create a list of all the teams the user has been invited to.
         for invitation in org.invitations:
             if user == invitation.user:
-                # user has already been invited for this organizaton resend
+                # user has already been invited for this organizaiton, resend
                 # registration/invitation email.
                 if team_id not in invitation.teams:
                     invitation.teams.append(team_id)
@@ -3919,6 +3920,9 @@ def add_cronjob_entry(request):
     """
 
     auth_context = auth_context_from_request(request)
+
+    if auth_context.owner:
+        raise CronjobForbidden()
     params = params_from_request(request)
     ptask = mist.core.methods.add_cronjob_entry(auth_context.owner, params)
     return ptask
@@ -3934,6 +3938,10 @@ def list_cronjobs_entries(request):
     """
 
     auth_context = auth_context_from_request(request)
+
+    if auth_context.owner:
+        raise CronjobForbidden()
+
     users_ptasks_sorted = UserPeriodicTask.objects(owner=auth_context.owner).\
         order_by('-_id')
     return [ptask for ptask in users_ptasks_sorted]
@@ -3950,6 +3958,10 @@ def show_cronjob_entry(request):
     """
 
     auth_context = auth_context_from_request(request)
+
+    if auth_context.owner:
+        raise CronjobForbidden()
+
     cronjob_id = request.matchdict['cronjob_id']
     try:
         return UserPeriodicTask.objects.get(id=cronjob_id,
@@ -3972,6 +3984,10 @@ def delete_cronjob(request):
     """
 
     auth_context = auth_context_from_request(request)
+
+    if auth_context.owner:
+        raise CronjobForbidden()
+
     cronjob_id = request.matchdict['cronjob_id']
 
     # Check if entry exists
@@ -4027,6 +4043,10 @@ def edit_cronjob_entry(request):
     """
 
     auth_context = auth_context_from_request(request)
+
+    if auth_context.owner:
+        raise CronjobForbidden()
+
     params = params_from_request(request)
     cronjob_id = request.matchdict['cronjob_id']
     ptask = mist.core.methods.edit_cronjob_entry(auth_context.owner,

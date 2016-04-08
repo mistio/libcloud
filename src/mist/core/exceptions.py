@@ -140,6 +140,10 @@ class InvalidCron(BadRequestError):
     msg ="Cron is not valid"
 
 
+class CronjobForbidden(ForbiddenError):
+    msg = "Cronjob is only for personal context, coming soon for org!"
+
+
 class InvalidApiToken(MistError):
     msg = 'Api Token is not valid'
 
