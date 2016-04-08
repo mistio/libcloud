@@ -75,7 +75,6 @@ from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
-from mist.core.auth.methods import find_last_active_context
 
 from mist.core.auth.models import ApiToken
 from mist.core.auth.models import AuthToken
@@ -2189,7 +2188,11 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    reissue_cookie_session(request, user, org=find_last_active_context(user))
+    org = None
+    old_session = SessionToken.objects(user_id=user.id).first()
+    if old_session is not None:
+        org = old_session.org
+    reissue_cookie_session(request, user, org=org)
     user.last_login = time()
     user.user_agent = request.user_agent
     user.save()
