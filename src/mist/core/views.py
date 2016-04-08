@@ -885,6 +885,7 @@ def show_user_pending_invitations(request):
             invitations.append(invitation_view)
         except:
             pass
+
     return invitations
 
 
@@ -1238,7 +1239,7 @@ def invite_member_to_team(request):
         # Also create a list of all the teams the user has been invited to.
         for invitation in org.invitations:
             if user == invitation.user:
-                # user has already been invited for this organizaton resend
+                # user has already been invited for this organizaiton, resend
                 # registration/invitation email.
                 if team_id not in invitation.teams:
                     invitation.teams.append(team_id)
