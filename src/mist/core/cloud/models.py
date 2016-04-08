@@ -122,7 +122,6 @@ class Machine(me.Document):
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
-    metrics = me.ListField()
     cloud = me.ReferenceField(Cloud, required=True)
 
     @property

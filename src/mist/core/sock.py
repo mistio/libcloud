@@ -84,7 +84,11 @@ class LogsConnection(mist.io.sock.MistConnection):
 
     def on_ready(self):
         if not self.enabled:
+            for stype in ('incident', 'job', 'shell', 'session'):
+                self.send('open_' + stype + 's', [])
+            self.send('logs', [])
             return
+
         if self.consumer is None:
             self.consumer = LogsConsumer(self.enforce_logs_for or '*',
                                          self.emit_event)

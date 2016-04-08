@@ -75,6 +75,7 @@ from mist.core.auth.methods import reissue_cookie_session
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
+from mist.core.auth.methods import find_last_active_context
 
 from mist.core.auth.models import ApiToken
 from mist.core.auth.models import AuthToken
@@ -1175,9 +1176,17 @@ def delete_teams(request):
 def invite_member_to_team(request):
     """
     Invite a member to team.
-    It means add member to team. If user is already a member of the team an
-    error will be produced. Otherwise an email will be sent to the user to
-    confirm invitation.
+    For each user there can be one invitation per organization, but each
+    invitation could be for multiple teams.
+    There are three cases:
+    1) If user is not a member of the organization:
+        a) If user is registered in the service then an email will be sent with
+           a link to confirm the invitation
+        b) If user is not registered then a new entry will be created and an
+           email will be sent inviting him to set a password and confirm his
+           invitation to the organization
+    2) User is already a member then add the user directly to the organization
+       and send an email notification about the change in status.
     ---
     org_id:
       description: The team's org id
@@ -1228,6 +1237,14 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
+    name = (user.first_name or ' ') + (user.last_name or '')
+    name = (name.strip() or user.email)
+    return_val = {
+        'id': user.id,
+        'name': name,
+        'email': user.email
+    }
+
     invitoken = None
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
@@ -1263,17 +1280,6 @@ def invite_member_to_team(request):
             except:
                 TeamOperationError('Could not send invitation')
 
-            name = (user.first_name or '') + (user.last_name or '')
-            name = (name.strip() or user.email)
-            return_val = {
-                'id': user.id,
-                'name': name,
-                'email': user.email,
-                'pending': True
-            }
-        else:
-            return_val = user.id
-
         # create appropriate email body
         if len(pending_teams) > 1:
             team_name = 'following teams: '
@@ -1306,7 +1312,7 @@ def invite_member_to_team(request):
                                                                     invitoken,
                                                                     's' if len(pending_teams) > 1 else '',
                                                                     config.CORE_URI)
-
+        return_val['pending'] = True
         log.info("Sending invitation to user with email '%s' for team %s of org"
                  " %s with token %s", user.email, team.name,
                  auth_context.org.name, invitoken)
@@ -1321,7 +1327,11 @@ def invite_member_to_team(request):
                                                        team.name,
                                                        org.name,
                                                        config.CORE_URI)
-        return_val = user.id
+        return_val['pending'] = False
+
+        # if one of the org owners adds him/herself to a team don't send email
+        if user == auth_context.user:
+            return return_val
 
     tasks.send_email.delay(subject, body, user.email)
 
@@ -1383,6 +1393,7 @@ def confirm_invitation(request):
     org.invitations.remove(invitation)
     org.save()
     invitation.delete()
+    reissue_cookie_session(request, auth_context.user, org=org)
 
     return HTTPFound('/')
 
@@ -1429,34 +1440,65 @@ def delete_member_from_team(request):
     except DoesNotExist:
         raise UserNotFoundError()
 
-    # check_if_user_Id exists as member of a team
+    # check if user has a pending invitation.
     if user not in team.members:
-        # check if there is an invitation for the user
         for invitation in auth_context.org.invitations:
             if invitation.user == user:
+                # remove team from user's invitation. if there are no more teams
+                # then revoke the invitation.
                 if team_id not in invitation.teams:
                     raise NotFoundError
                 invitation.teams.remove(team_id)
                 if len(invitation.teams) == 0:
+                    subject = config.NOTIFY_INVITATION_REVOKED
+                    body = config.NOTIFY_INVITATION_REVOKED % (user.email,
+                                                               auth_context.org.name,
+                                                               config.CORE_URI)
                     auth_context.org.invitations.remove(invitation)
-                    auth_context.org.save()
-                    invitation.delete()
+                    try:
+                        auth_context.org.save()
+                        invitation.delete()
+                    except ValidationError as e:
+                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                    except OperationError:
+                        raise TeamOperationError()
+                    # notify user that his invitation has been revoked
+                    tasks.send_email.delay(subject, body, user.email)
                 else:
-                    invitation.save()
+                    try:
+                        invitation.save()
+                    except ValidationError as e:
+                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                    except OperationError:
+                        raise TeamOperationError()
+
                 return OK
 
         raise MemberNotFound()
 
-    # if user belongs in more than this team, remove him from this team only
-    # else delete him from org
-    count = 0
+    # if user belongs in more than one teams then just remove him from the team
+    # otherwise remove him both from team and the organization.
+    remove_from_org = True
+    auth_context.org.remove_member_from_team_by_id(team_id, user)
     for team in auth_context.org.teams:
-        if user in team.members:
-            count += 1
-    if count > 1:
-        auth_context.org.remove_member_from_team_by_id(team_id, user)
-    else:
+        if user in team.members and team.id != team_id:
+            # if user is in some other team too then just remove him from the
+            # team.
+            remove_from_org = False
+            break
+
+    subject = config.ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT
+    if remove_from_org:
+        body = config.NOTIFY_REMOVED_FROM_ORG % (user.email,
+                                                 auth_context.org.name,
+                                                 config.CORE_URI)
         auth_context.org.remove_member_from_members(user)
+    else:
+        body = config.NOTIFY_REMOVED_FROM_TEAM % (user.email,
+                                                  team.name,
+                                                  auth_context.org.name,
+                                                  auth_context.user.email,
+                                                  config.CORE_URI)
 
     try:
         auth_context.org.save()
@@ -1464,6 +1506,10 @@ def delete_member_from_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
+    if user != auth_context.user:
+        tasks.send_email.delay(subject, body, user.email)
+
     return OK
 
 
@@ -2143,7 +2189,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    reissue_cookie_session(request, user)
+    reissue_cookie_session(request, user, org=find_last_active_context(user))
     user.last_login = time()
     user.user_agent = request.user_agent
     user.save()
@@ -2326,7 +2372,20 @@ def register(request):
         user.demo_request_date = time()
         user.save()
 
-    return {'user_ga_id': user.get_external_id('ga')}
+        msg = "Dear %s %s, we will contact you within 24 hours to schedule a " \
+              "demo. In the meantime, we sent you an activation email so you" \
+              " can create an account to test Mist.io. If the email doesn't" \
+              " appear in your inbox, check your spam folder." \
+              % (user.first_name, user.last_name)
+    else:
+        msg = "Dear %s %s, you will soon receive an activation email. If it " \
+              "doesn't appear in your Inbox within a few minutes, please " \
+              "check your spam folder." % (user.first_name, user.last_name)
+
+    return {
+        'msg': msg,
+        'user_ga_id': user.get_external_id('ga')
+    }
 
 
 @view_config(route_name='confirm', request_method='GET')
@@ -2970,10 +3029,9 @@ def new_metrics(request):
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
-        mist.core.methods.assoc_metric(user, machine.cloud.id,
-                                       machine.machine_id, metric_id)
+        metric = mist.core.methods.assoc_metric(user, machine.cloud.id,
+                                                machine.machine_id, metric_id)
         # save metric metadata if not already there (from other machine)
-        metric = user.metrics[metric_id]
         if not metric.name and name and not metric.unit and unit:
             mist.core.methods.update_metric(user, metric_id, name=name,
                                             unit=unit)
@@ -3273,8 +3331,8 @@ def delete_rule(request):
       type: string
     """
     rule_id = request.matchdict['rule']
-    user = user_from_request(request)
-    mist.core.methods.delete_rule(user, rule_id)
+    auth_context = auth_context_from_request(request)
+    mist.core.methods.delete_rule(auth_context.owner, rule_id)
     return OK
 
 
@@ -4348,7 +4406,7 @@ def create_token(request):
         new_api_token.user_agent = request.user_agent
         new_api_token.save()
     else:
-        raise BadRequestError("MAX number of %s active tokens reached" % config.APITOKEN_NUM)
+        raise BadRequestError("MAX number of %s active tokens reached" % config.ACTIVE_APITOKEN_NUM)
 
     token_view = new_api_token.get_public_view()
     token_view['last_accessed_at'] = 'Never'

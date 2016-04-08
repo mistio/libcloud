@@ -333,7 +333,7 @@ var Mist = {
                         selected_plan: selected_plan,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -342,7 +342,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // google analytics, fire tracking event
@@ -454,7 +458,7 @@ var Mist = {
                         email: email,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -463,7 +467,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // // google analytics, fire tracking event

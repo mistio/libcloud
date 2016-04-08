@@ -41,6 +41,7 @@ setup(name='mist.core',
             'gh_exc = mist.core.scripts.gh_exc:main',
             'mixpanel_job = mist.core.scripts.mixpanel_job:main',
             'stream_logs = mist.core.scripts.stream_logs:main',
+            'mongoengine_migrate = mist.core.scripts.migration_to_mongoengine:migrate_users'
          ],
         'paste.app_factory': [
             'main = mist.core:main',

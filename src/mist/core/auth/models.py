@@ -52,7 +52,10 @@ class AuthToken(me.Document):
 
     context = me.DictField()
 
-    meta = {'allow_inheritance': True}
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-last_accessed_at'],
+    }
 
     def expires(self):
         if self.ttl:

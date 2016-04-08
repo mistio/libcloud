@@ -240,3 +240,11 @@ def get_random_name_for_token(user):
             pass
     raise InternalServerError('Could not produce random api token name for '
                               'user %s' % user.email)
+
+
+def find_last_active_context(user):
+    """Return org if last active session was in org context, else None"""
+    for session in SessionToken.objects(user_id=user.id,
+                                        revoked=False).limit(20):
+        if session.is_valid():
+            return session.org

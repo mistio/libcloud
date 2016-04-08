@@ -178,35 +178,6 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
-class Metric(me.Document):
-    """A custom metric"""
-
-    name = me.StringField()
-    unit = me.StringField()
-
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }
-
-
 class Rule(me.Document):
     """The basic Rule Model."""
 
@@ -236,7 +207,6 @@ class Owner(me.Document):
     rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
 
-    metrics = me.MapField(field=me.ReferenceField(Metric))
     rules = me.MapField(field=me.ReferenceField(Rule))
 
     plans = me.EmbeddedDocumentListField(
@@ -539,7 +509,7 @@ class Organization(Owner):
         view["members"] = []
         for member in self.members:
             name = ""
-            name = (member.first_name or '') + (member.last_name or '')
+            name = (member.first_name or ' ') + (member.last_name or '')
             name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,
@@ -551,7 +521,7 @@ class Organization(Owner):
         for invitation in self.invitations:
             member = invitation.user
             name = ""
-            name = (member.first_name or '') + (member.last_name or '')
+            name = (member.first_name or ' ') + (member.last_name or '')
             name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,
@@ -609,3 +579,40 @@ class Organization(Owner):
                                      "already exists." % self.name)
 
         super(Organization, self).clean()
+
+
+class Metric(me.Document):
+    """A custom metric"""
+
+    owner = me.ReferenceField(Owner, required=True)
+    metric_id = me.StringField(required=True, unique_with='owner')
+    name = me.StringField()
+    unit = me.StringField()
+
+    def clean(self):
+        if not self.name and self.metric_id:
+            self.name = self.metric_id.replace('.', ' ').capitalize()
+        super(Metric, self).clean()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+    def as_dict(self):
+        return {
+            "metric_id": self.metric_id,
+            "name": self.name,
+            "unit": self.unit,
+        }

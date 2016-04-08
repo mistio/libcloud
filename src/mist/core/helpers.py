@@ -443,6 +443,7 @@ def log_event(owner_id, event_type, action, error=None, story_id='',
         }
         if user_id:
             event['user_id'] = user_id
+            event['email'] = mist.core.user.models.User.objects.get(id=user_id).email
         for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
