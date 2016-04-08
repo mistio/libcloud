@@ -54,5 +54,3 @@ def update_customer_data():
             )
         except:
             pass
-
-update_customer_data()
