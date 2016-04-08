@@ -4375,7 +4375,7 @@ def create_token(request):
         try:
             org = Organization.objects.get(id=org_id)
         except me.DoesNotExist:
-            raise ForbiddenError("Invalid org id '%s'" % org_id)
+            raise BadRequestError("Invalid org id '%s'" % org_id)
         if concerned_user not in org.members:
             raise ForbiddenError()
 
