@@ -10,7 +10,7 @@ except ImportError:
     names_is_imported = False
     pass
 
-from mist.core.model import User
+from mist.core.user.models import User
 
 EMAIL_PROVIDERS = [
     'gmail.com',
