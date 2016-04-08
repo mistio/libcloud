@@ -46,16 +46,14 @@ class TestRBACWithMultipleUsers:
         pprint(response.json(), indent=3, stream=sys.stdout)
         print "Success!!!!"
 
-    def create_personal_tokens_for_members(self, pretty_print, mist_core, cache,
-                                        member1_email,
-                                       member1_password,
-                                       member2_email, member2_password):
+    def test_create_personal_tokens_for_members(self, pretty_print, mist_core,
+                                                cache, member1_email,
+                                                member1_password, member2_email,
+                                                member2_password):
         print "\n>>> GETing / to get org of both members"
 
-        org_id = cache.get('rbac/org_id', '')
-
         response = mist_core.check_auth(email=member1_email,
-                                          password=member1_password).post()
+                                        password=member1_password).post()
 
         assert_response_ok(response)
         api_token_id = response.json().get('id', None)
@@ -64,10 +62,8 @@ class TestRBACWithMultipleUsers:
         cache.set('rbac/member1_api_token_id', api_token_id)
         cache.set('rbac/member1_api_token', api_token)
 
-        #member1_api_token = api_token
-
         response = mist_core.check_auth(email=member2_email,
-                                          password=member2_password).post()
+                                        password=member2_password).post()
 
         assert_response_ok(response)
         api_token_id = response.json().get('id', None)
@@ -76,29 +72,31 @@ class TestRBACWithMultipleUsers:
         cache.set('rbac/member2_api_token_id', api_token_id)
         cache.set('rbac/member2_api_token', api_token)
 
-        #member2_api_token = api_token
         print "Success!!!!"
 
-    def test_invite_members_to_team(self, cache, pretty_print, mist_core,
-                                     owner_api_token, org_name, owner_email,
-                                     owner_password, member1_email, member1_password,
-                                      member2_email, member2_password):
-        print "\n>>> Posting / to add members to team"
-
+    def test_add_teams(self, cache, pretty_print, mist_core, owner_api_token):
+        print "\n>>> POSTing /teams to add a team to org"
         org_id = cache.get('rbac/org_id', '')
-        # owner_api_token_id = cache.get('rbac/owner_api_token_id', '')
-        # owner_api_token = cache.get('rbac/owner_api_token', '')
-
-        org_id = cache.get('rbac/org_id', '')
-
         member1_api_token = cache.get('rbac/member1_api_token', '')
-        member2_api_token = cache.get('rbac/member2_api_token', '')
-        print member1_api_token
 
-        # create an new team
+        # get a random new team name
+        response = mist_core.list_teams(org_id=org_id,
+                                        api_token=owner_api_token).get()
+        assert_response_ok(response)
+        cache.set('rbac/member1_team_name',
+                  get_random_team_name(json.loads(response.content)))
+
+        # try to add a team with a random user
+        response = mist_core.add_team(
+            name=cache.get('rbac/member1_team_name', ''),
+            description='bla',
+            org_id=org_id,
+            api_token=member1_api_token).post()
+        assert_response_unauthorized(response)
+
         # add a team using the org owner
         response = mist_core.add_team(
-            name= "skata",                  # cache.get('rbac/member1_team_name', ''),
+            name=cache.get('rbac/member1_team_name', ''),
             description='bla',
             org_id=org_id,
             api_token=owner_api_token).post()
@@ -108,45 +106,73 @@ class TestRBACWithMultipleUsers:
                            "Did not get an id back in the response")
         cache.set('rbac/member1_team_id', rjson['id'])
 
-        #invite members
-        # o owner kanei invite
-        #member accept to invitation
-        #     # add member1 to new team
-        response = mist_core.invite_member_to_team(org_id=org_id,
-                                                   team_id=cache.get(
-                                                       'rbac/member1_team_id', ''),
-                                                   email=member1_email,
-                                                   api_token=owner_api_token).post()
+        # get another random team name and add a second team
+        response = mist_core.list_teams(org_id=org_id,
+                                        api_token=owner_api_token).get()
         assert_response_ok(response)
-        member_id = json.loads(response.content)
-        assert_is_not_none(member_id,
+        cache.set('rbac/member2_team_name',
+                  get_random_team_name(json.loads(response.content)))
+
+        response = mist_core.add_team(
+            name=cache.get('rbac/member2_team_name', ''),
+            description='bla',
+            org_id=org_id,
+            api_token=owner_api_token).post()
+        assert_response_ok(response)
+        rjson = json.loads(response.content)
+        assert_is_not_none(rjson.get('id'),
                            "Did not get an id back in the response")
-        cache.set('rbac/member1_id', member_id)
-        import ipdb
-        ipdb.set_trace()
-        response = mist_core.show_user_invitations(api_token=member1_api_token).get()
-        print response.content
+        cache.set('rbac/member2_team_id', rjson['id'])
+        print "Success!!!"
 
-        # inv_json = response.json()
-        # pprint(response.json(), indent=3, stream=sys.stdout)
-        # org_id = None
-        # for org in org_json:
-        #     if org_name == org['name']:
-        #         org_id = org['id']
-        #         break
-        # assert_is_not_none(org_id)
-        # cache.set('rbac/org_id', org_id)
+    def test_list_teams(self, pretty_print, mist_core, cache, owner_api_token):
+        print "\n>>> GETing /teams to list an org's teams"
+        org_id = cache.get('rbac/org_id', '')
+        member1_api_token = cache.get('rbac/member1_api_token', '')
+        member2_api_token = cache.get('rbac/member2_api_token', '')
 
+        response = mist_core.list_teams(org_id=org_id,
+                                        api_token=owner_api_token).get()
+        response1 = mist_core.list_teams(org_id=org_id,
+                                         api_token=member1_api_token).get()
+        response2 = mist_core.list_teams(org_id=org_id,
+                                         api_token=member2_api_token).get()
+        assert_response_ok(response)
+        assert_response_unauthorized(response1)
+        assert_response_unauthorized(response2)
+        teams = json.loads(response.content)
+        for team in teams:
+            if team['name'].lower() == 'owners':
+                cache.set('rbac/owners_team_id', team['id'])
 
+        print "Success!!!!"
 
+    def test_show_team_for_owner(self, pretty_print, mist_core, cache):
+        print "\n>>> GETing /teams to check each of one an org's teams"
+        org_id = cache.get('rbac/org_id', '')
+        teams = cache.get('rbac/teams', '')
 
+        member1_api_token = cache.get('rbac/member1_api_token', '')
+        member2_api_token = cache.get('rbac/member2_api_token', '')
 
+        owner_api_token = cache.get('rbac/owner_api_token', '')
+        response = mist_core.show_team(api_token=owner_api_token,
+                                       org_id=org_id, team_id=team_id).get()
+        assert_response_ok(response)
 
+        team_id = teams[0][0]
+        assert_response_unauthorized(
+            mist_core.show_team(api_token=member1_api_token, org_id=org_id,
+                                team_id=team_id).get())
+        assert_response_unauthorized(
+            mist_core.show_team(api_token=member2_api_token, org_id=org_id,
+                                team_id=team_id).get())
+        print "Success!!!!"
 
     def test_show_user_org_for_members(self, pretty_print, mist_core, cache,
-                                       member1_api_token, member1_email,
-                                       member1_password, member2_api_token,
-                                       member2_email, member2_password):
+                                   member1_api_token, member1_email,
+                                   member1_password, member2_api_token,
+                                   member2_email, member2_password):
         print "\n>>> GETing / to get org of both members"
 
         org_id = cache.get('rbac/org_id', '')
@@ -189,80 +215,61 @@ class TestRBACWithMultipleUsers:
                      "Member's organization id does not match owner's")
         print "Success!!!!"
 
-    #
-    # def test_list_teams(self, pretty_print, mist_core, cache):
-    #     print "\n>>> GETing /teams to list an org's teams"
+    def test_edit_team(self, cache, pretty_print, mist_core,
+                       member1_api_token):
+        print "\n>>> PUTing /team to edit an org's team"
+        org_id = cache.get('rbac/org_id', '')
+        team_id = cache.get('rbac/member1_team_id', '')
+        owner_api_token = cache.get('rbac/owner_api_token', '')
+
+        # get another random team name to rename first team
+        response = mist_core.list_teams(org_id=org_id,
+                                        api_token=owner_api_token).get()
+        assert_response_ok(response)
+        teams_list = json.loads(response.content)
+
+        member1_team_name = get_random_team_name(teams_list)
+
+        # use a random user to edit team
+        response = mist_core.edit_team(org_id=org_id, team_id=team_id,
+                                       name='bla',
+                                       description='description2',
+                                       api_token=member1_api_token).put()
+        assert_response_unauthorized(response)
+
+        # edit team with the organization owner
+        response = mist_core.edit_team(org_id=org_id, team_id=team_id,
+                                       name=member1_team_name,
+                                       description='description2',
+                                       api_token=owner_api_token).put()
+        assert_response_ok(response)
+
+        # make sure that the team name has been updated
+        response = mist_core.show_team(api_token=owner_api_token,
+                                       org_id=org_id, team_id=team_id).get()
+        assert_response_ok(response)
+        assert_equal(member1_team_name, json.loads(response.content)['name'])
+
+        # set new team name to cache
+        cache.set('rbac/member1_team_name', member1_team_name)
+
+        print "Success!!!!"
+
+    # def test_invite_members_to_team(self, cache, pretty_print, mist_core,
+    #                                  owner_api_token, org_name, owner_email,
+    #                                  owner_password, member1_email, member1_password,
+    #                                   member2_email, member2_password):
+    #     print "\n>>> Posting / to add members to team"
+    #     import ipdb
+    #     ipdb.set_trace()
     #     org_id = cache.get('rbac/org_id', '')
     #     member1_api_token = cache.get('rbac/member1_api_token', '')
     #     member2_api_token = cache.get('rbac/member2_api_token', '')
     #
-    #     owner_api_token = cache.get('rbac/owner_api_token', '')
-    #     response = mist_core.list_teams(org_id=org_id,
-    #                                     api_token=owner_api_token).get()
-    #     response1 = mist_core.list_teams(org_id=org_id,
-    #                                      api_token=member1_api_token).get()
-    #     response2 = mist_core.list_teams(org_id=org_id,
-    #                                      api_token=member2_api_token).get()
-    #     assert_response_ok(response)
-    #     assert_response_unauthorized(response1)
-    #     assert_response_unauthorized(response2)
-    #     team_ids = []
-    #     teams = json.loads(response.content)
-    #     for team in teams:
-    #         team_ids.append((team['id'], team['name']))
-    #     assert_list_not_empty(team_ids,
-    #                           "No teams found in owner's organization")
-    #     cache.set('rbac/teams', team_ids)
-    #     print "Success!!!!"
-    #
-    # def test_show_team_for_owner(self, pretty_print, mist_core, cache):
-    #     print "\n>>> GETing /teams to check each of one an org's teams"
-    #     org_id = cache.get('rbac/org_id', '')
-    #     teams = cache.get('rbac/teams', '')
-    #
-    #     member1_api_token = cache.get('rbac/member1_api_token', '')
-    #     member2_api_token = cache.get('rbac/member2_api_token', '')
-    #
-    #     owner_api_token = cache.get('rbac/owner_api_token', '')
-    #     for team_id, team_name in teams:
-    #         response = mist_core.show_team(api_token=owner_api_token,
-    #                                        org_id=org_id, team_id=team_id).get()
-    #         assert_response_ok(response)
-    #
-    #     team_id = teams[0][0]
-    #     assert_response_unauthorized(
-    #         mist_core.show_team(api_token=member1_api_token, org_id=org_id,
-    #                             team_id=team_id).get())
-    #     assert_response_unauthorized(
-    #         mist_core.show_team(api_token=member2_api_token, org_id=org_id,
-    #                             team_id=team_id).get())
-    #     print "Success!!!!"
-    #
-    # def test_add_teams(self, cache, pretty_print, mist_core,
-    #                    member1_api_token):
-    #     print "\n>>> POSTing /teams to add a team to org"
-    #     org_id = cache.get('rbac/org_id', '')
-    #     owner_api_token = cache.get('rbac/owner_api_token', '')
-    #
-    #     # get a random new team name
-    #     response = mist_core.list_teams(org_id=org_id,
-    #                                     api_token=owner_api_token).get()
-    #     assert_response_ok(response)
-    #     cache.set('rbac/member1_team_name',
-    #               get_random_team_name(json.loads(response.content)))
-    #
-    #     # try to add a team with a random user
+    #     # create an new team
     #     response = mist_core.add_team(
-    #         name=cache.get('rbac/member1_team_name', ''),
-    #         description='bla',
-    #         org_id=org_id,
-    #         api_token=member1_api_token).post()
-    #     assert response.status_code == 401 or response.status_code == 404
-    #
-    #     # add a team using the org owner
-    #     response = mist_core.add_team(
-    #         name=cache.get('rbac/member1_team_name', ''),
-    #         description='bla',
+    #         name= "skata",                  # cache.get('rbac/member1_team_name', ''),
+    #         description='',
     #         org_id=org_id,
     #         api_token=owner_api_token).post()
     #     assert_response_ok(response)
@@ -271,74 +278,29 @@ class TestRBACWithMultipleUsers:
     #                        "Did not get an id back in the response")
     #     cache.set('rbac/member1_team_id', rjson['id'])
     #
-    #     # get another random team name and add a second team
-    #     response = mist_core.list_teams(org_id=org_id,
-    #                                     api_token=owner_api_token).get()
+    #     # add member1 to new team
+    #     response = mist_core.invite_member_to_team(org_id=org_id,
+    #                                                team_id=cache.get(
+    #                                                    'rbac/member1_team_id',
+    #                                                    ''),
+    #                                                email=member1_email,
+    #                                                api_token=owner_api_token).post()
     #     assert_response_ok(response)
-    #     cache.set('rbac/member2_team_name',
-    #               get_random_team_name(json.loads(response.content)))
-    #
-    #     response = mist_core.add_team(
-    #         name=cache.get('rbac/member2_team_name', ''),
-    #         description='bla',
-    #         org_id=org_id,
-    #         api_token=owner_api_token).post()
-    #     assert_response_ok(response)
-    #     rjson = json.loads(response.content)
-    #     assert_is_not_none(rjson.get('id'),
+    #     member_id = json.loads(response.content)
+    #     assert_is_not_none(member_id,
     #                        "Did not get an id back in the response")
-    #     cache.set('rbac/member2_team_id', rjson['id'])
-    #     print "Success!!!"
+    #     cache.set('rbac/member1_id', member_id)
     #
-    # def test_edit_team(self, cache, pretty_print, mist_core,
-    #                    member1_api_token):
-    #     print "\n>>> PUTing /team to edit an org's team"
-    #     org_id = cache.get('rbac/org_id', '')
-    #     team_id = cache.get('rbac/member1_team_id', '')
-    #     owner_api_token = cache.get('rbac/owner_api_token', '')
+    #     response = mist_core.show_user_invitations(api_token=member1_api_token).get()
     #
-    #     # get another random team name to rename first team
-    #     response = mist_core.list_teams(org_id=org_id,
-    #                                     api_token=owner_api_token).get()
-    #     assert_response_ok(response)
-    #     teams_list = json.loads(response.content)
-    #
-    #     member1_team_name = get_random_team_name(teams_list)
-    #
-    #     # use a random user to edit team
-    #     response = mist_core.edit_team(org_id=org_id, team_id=team_id,
-    #                                    name='bla',
-    #                                    description='description2',
-    #                                    api_token=member1_api_token).put()
-    #     assert_response_unauthorized(response)
-    #
-    #     # edit team with the organization owner
-    #     response = mist_core.edit_team(org_id=org_id, team_id=team_id,
-    #                                    name=member1_team_name,
-    #                                    description='description2',
-    #                                    api_token=owner_api_token).put()
-    #     assert_response_ok(response)
-    #
-    #     # make sure that the team name has been updated
-    #     response = mist_core.show_team(api_token=owner_api_token,
-    #                                    org_id=org_id, team_id=team_id).get()
-    #     assert_response_ok(response)
-    #     assert_equal(member1_team_name, json.loads(response.content)['name'])
-    #
-    #     # set new team name to cache
-    #     cache.set('rbac/member1_team_name', member1_team_name)
-    #
-    #     print "Success!!!!"
-
-
-
-
-
-
-
-
-
-
+    #     inv_json = response.json()
+    #     org_id = None
+    #     for org in inv_json:
+    #         if org_name == org['name']:
+    #             org_id = org['id']
+    #             break
+    #     assert_is_not_none(org_id)
+    #     cache.set('rbac/org_id', org_id)
     #
     # def test_member_to_team(self, cache, pretty_print, mist_core,
     #                         member1_email, member2_email):
