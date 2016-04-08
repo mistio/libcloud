@@ -155,7 +155,7 @@ def push_user(user,mp=None):
         'Status': user.status,
         'Clouds': clouds.count(),
         'Keypairs': keypairs.count(),
-        'Machines': user.total_machine_count,
+#        'Machines': user.total_machine_count,
         'Monitored': user.count_mon_machines(),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
@@ -181,7 +181,12 @@ def push_events(start=0, mp=None):
              nice_date(start), nice_date(stop))
     for event in get_log_events(start=start, stop=stop, newest=False):
         try:
-            user_id = event.pop('user_id')
+            try:
+                user_id = event['user_id']
+            except:
+                user_id = ''
+            if not user_id:
+                continue
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
