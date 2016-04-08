@@ -1,3 +1,9 @@
+import time
+
+from pymongo import MongoClient
+
+from mist.core import config
+
 from mist.core.deprecated_model import get_all_users
 from mist.core.user.models import User, Metric, Feedback, Plan
 from mist.core.keypair.models import Keypair
@@ -8,8 +14,6 @@ from mist.core.script.models import Script
 from mist.core.user.models import Rule
 
 from mist.core.auth.models import get_secure_rand_token
-
-import mongoengine as me
 
 
 def migrate_users():
@@ -145,5 +149,44 @@ def migrate_users():
         print(new_user.to_json())
 
 
+def migrate_logs():
+    threshold = time.time() - 60 * 60 * 24 * 30
+    conn = MongoClient(config.MONGO_URI)
+
+    logs = conn['mist'].logging
+    removed = logs.remove({'time': {'$lt': threshold}})
+    print "Removed %d logs" % removed['n']
+    logs_changed = 0
+    for log_entry in logs.find():
+        if 'email' in log_entry:
+            try:
+                user = User.objects.get(email=log_entry['email'])
+            except User.DoesNotExist:
+                continue
+            log_entry['owner_id'] = user.id
+            log_entry['user_id'] = user.id
+            logs.save(log_entry)
+            logs_changed += 1
+    print "Changed %d logs." % logs_changed
+
+    stories = conn['mist'].stories
+    removed = stories.remove({'started_at': {'$lt': threshold}})
+    print "Removed %d stories" % removed['n']
+    stories_changed = 0
+    for story in stories.find():
+        if 'email' in story:
+            try:
+                user = User.objects.get(email=story['email'])
+            except User.DoesNotExist:
+                continue
+            story['owner_id'] = user.id
+            story['user_id'] = user.id
+            stories.save(story)
+            stories_changed += 1
+    print "Changed %d stories." % stories_changed
+
+
 if __name__ == '__main__':
     migrate_users()
+    print
+    migrate_logs()
