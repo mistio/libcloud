@@ -19,7 +19,8 @@ class AuthContext(object):
         self.org = None
         if token is not None:
             assert isinstance(token, mist.core.auth.models.AuthToken)
-            if token.org:
+            if token.org and isinstance(token.org,
+                                        mist.core.user.models.Organization):
                 self.org = token.org
         self.token = token
 
