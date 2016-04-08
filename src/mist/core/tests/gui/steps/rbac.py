@@ -30,7 +30,7 @@ def search_team(context):
 
 
 @then(u'I should see the team added within {seconds}' u'seconds')
-def assert_machine_added(context, seconds):
+def team_added(context, seconds):
     if context.mist_config.get('random_team_name'):
         name = context.mist_config.get('random_team_name')
 
@@ -38,6 +38,21 @@ def assert_machine_added(context, seconds):
     while time() < end_time:
         team = get_team(context, name)
         if team:
+            return
+        sleep(2)
+
+    assert False, u'%s is not added' % name
+
+
+@then(u'I should see the team name changed within {seconds}' u'seconds')
+def team_name_changed(context, seconds):
+    if context.mist_config.get('random_team_name'):
+        name = context.mist_config.get('random_team_name')
+
+    end_time = time() + int(seconds)
+    while time() < end_time:
+        title = context.browser.find_element_by_class_name('ui-title').text
+        if name == title:
             return
         sleep(2)
 

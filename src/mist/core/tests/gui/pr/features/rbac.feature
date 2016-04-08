@@ -47,3 +47,15 @@ Feature: RBAC
     Then I click the button to delete the rbac_member1
     And I click the button "Yes"
     Then I expect for the rbac_member1 to be deleted after 5 seconds
+    Then I click the button "Edit"
+    Then I expect for "team-edit-popup-popup" popup to appear within max 5 seconds
+    Then I give a random team name for edit team
+    And I click the "save" button inside the "Edit Team" popup
+    Then I expect for "team-edit-popup-popup" popup to disappear within max 5 seconds
+    Then I should see the team name changed within 5 seconds
+    And I click the button "Delete"
+    And I expect for "dialog-popup" modal to appear within max 4 seconds
+    And I click the button "Yes"
+    Then I wait for 2 seconds
+    And I clear the search bar
+    Then the random team should be deleted
