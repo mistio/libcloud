@@ -257,6 +257,11 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
         if operator not in ['ALLOW', 'DENY']:
             raise PolicyError('Operator must be either ALLOW or DENY')
 
+    if validate['rtype']:
+        if rtype != '' and rtype not in PERMISSIONS.keys():
+            raise PolicyError('Resource type must be one off '
+                              '%s' % PERMISSIONS.keys())
+
     if validate['action']:
         if action != '':
             if rtype == '' and action not in ['read', 'edit']:
@@ -264,11 +269,6 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             elif action not in PERMISSIONS[rtype]:
                 raise PolicyError('This action is not allowed for this'
                                   ' resource type')
-
-    if validate['rtype']:
-        if rtype != '' and rtype not in PERMISSIONS.keys():
-            raise PolicyError('Resource type must be one off '
-                              '%s' % PERMISSIONS.keys())
 
     if validate['rid']:
         if rid != '':
