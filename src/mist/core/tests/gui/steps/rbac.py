@@ -110,8 +110,12 @@ def switch_organization(context, org):
     user_button = context.browser.find_element_by_id("me-btn")
     user_button.click()
     orgs_list = context.browser.find_element_by_class_name("orgs-list")
-    link = orgs_list.find_element_by_link_text(org)
-    link.click()
+    if orgs_list.find_element_by_class_name('org-active').text == org:
+        context.browser.find_element_by_id("user-menu-popup-screen").click()
+        return
+    else:
+        link = orgs_list.find_element_by_link_text(org)
+        link.click()
 
 
 @then(u'I expect the {user} to appear on the team members within max {seconds}' u'seconds')
@@ -135,22 +139,19 @@ def user_in_team_members(context, user, seconds):
     except StaleElementReferenceException:
         return None
 
-
-@then(u'I expect for the {popup} popup to hide within max {seconds}' u'seconds')
-def popup_hide(context, popup, seconds):
-    placeholder = context.browser.find_element_by_css_selector("md-title")
-
+@then(u'I expect for the {user} to be deleted after {seconds}' u'seconds')
+def deleted_from_team(context, user, seconds):
+    if user == 'rbac_member1':
+        email = context.mist_config.get('RBAC_MEMBER_EMAIL')
     try:
-        end_time = time() + int(seconds)
-        while time() < end_time:
-            placeholder = context.browser.find_element_by_id("team-members-list")
-            members = placeholder.find_elements_by_tag_name("tr")
-            for member in members:
-                sections = member.find_elements_by_tag_name("td")
-                for section in sections:
-                    if section.text == email:
-                        return
-            sleep(2)
+        sleep(float(seconds))
+        placeholder = context.browser.find_element_by_id("team-members-list")
+        members = placeholder.find_elements_by_tag_name("tr")
+        for member in members:
+            sections = member.find_elements_by_tag_name("td")
+            for section in sections:
+                if section.text == email:
+                    assert False, u'User %s was not deleted' % name
     except NoSuchElementException:
         return None
     except StaleElementReferenceException:
@@ -169,7 +170,7 @@ def user_in_team_members(context, user):
             sections = member.find_elements_by_tag_name("td")
             for section in sections:
                 if section.text == email:
-                    link = section.find_elements_by_class_name("icon-xx")
+                    link = section.find_elements_by_xpath("..")[0].find_elements_by_class_name("icon-xx")[0]
                     link.click()
                     return
     except NoSuchElementException:
