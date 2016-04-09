@@ -9,7 +9,6 @@ from datetime import datetime, timedelta
 from mist.core.config import MONGO_URI
 from mist.core.user.models import User, Organization
 from mist.core.rbac.models import Policy
-from mist.core.helpers import user_from_email
 from mist.core.exceptions import UserNotFoundError
 
 try:
@@ -53,7 +52,10 @@ class AuthToken(me.Document):
 
     context = me.DictField()
 
-    meta = {'allow_inheritance': True}
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-last_accessed_at'],
+    }
 
     def expires(self):
         if self.ttl:
@@ -101,7 +103,7 @@ class AuthToken(me.Document):
             _user = user
         elif isinstance(user, basestring):
             if '@' in user:
-                _user = user_from_email(user)
+                _user = User.objects.get(email=user)
             else:
                 _user = User.objects.get(id=user)
         else:
@@ -137,7 +139,7 @@ class AuthToken(me.Document):
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
             'org_id': self.org.id if self.org is not None else None,
-            'org_name': self.org.name if self.org is not None else '',
+            'org_name': self.org.name if self.org is not None and hasattr(self.org, 'name') else '',
             'user_id': self.user_id,
         }
 

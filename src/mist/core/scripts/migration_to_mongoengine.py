@@ -1,5 +1,11 @@
+import time
+
+from pymongo import MongoClient
+
+from mist.core import config
+
 from mist.core.deprecated_model import get_all_users
-from mist.core.user.models import User, Metric, Feedback, Plan, SocialAuthUser
+from mist.core.user.models import User, Metric, Feedback, Plan
 from mist.core.keypair.models import Keypair
 from mist.core.cloud.models import Machine, InstallationStatus
 from mist.core.cloud.models import Cloud, KeyAssociation
@@ -11,16 +17,13 @@ from mist.core.auth.models import get_secure_rand_token
 
 
 def migrate_users():
-    Cloud.drop_collection()
-    User.drop_collection()
-    Machine.drop_collection()
-    Keypair.drop_collection()
-    Tag.drop_collection()
-    Script.drop_collection()
-    Rule.drop_collection()
-    users = get_all_users()
+
+    for model in (User, Cloud, Machine, Keypair, Tag, Script, Rule, Metric):
+        model.drop_collection()
+
     unique_cloud_ids = {}
-    for user in users:
+    for user in get_all_users():
+
         user_dict = user.as_dict()
         del user_dict["clouds"]
         del user_dict["feedback"]
@@ -33,6 +36,7 @@ def migrate_users():
         new_user = User(**user_dict)
         new_user.id = user.get_id()
         new_user.save()
+
         for cloud_id in user.clouds:
             cloud = user.clouds[cloud_id]
             cloud_dict = cloud.as_dict()
@@ -48,25 +52,25 @@ def migrate_users():
             new_cloud = Cloud(**cloud_dict)
             new_cloud.owner = new_user
             new_cloud.save()
-            for machine_id in cloud.machines:
-                machine = cloud.machines[machine_id]
-                installation_status = machine.installation_status.as_dict()
-                monitor_server = machine.monitor_server.as_dict()
-                uuid = machine.uuid
-                machine = machine.as_dict()
-                del machine["installation_status"]
-                del machine["monitor_server"]
-                del machine["uuid"]
-                new_machine = Machine(**machine)
-                new_machine.installation_status = InstallationStatus(**installation_status)
-                new_machine.monitor_server = monitor_server["uri"]
-                new_machine.machine_id = machine_id
-                new_machine.cloud = cloud_id
-                new_machine.uuid = uuid
-                new_machine.cloud = new_cloud
-                # new_cloud.machines.append(new_machine)
-            # new_cloud.save()
-            # new_user.clouds.append(new_cloud)
+            for machine_id, machine in cloud.machines.items():
+                new_machine = Machine(
+                    id=machine.uuid,
+                    machine_id=machine_id,
+                    cloud=new_cloud,
+                    monitor_server=machine.monitor_server.uri,
+                    installation_status = InstallationStatus(
+                        **{attr: getattr(machine.installation_status, attr)
+                           for attr in ('state', 'manual', 'started_at',
+                                        'finished_at', 'stdout', 'error_msg')}
+                    ),
+                )
+                for attr in ('dns_name', 'public_ips', 'name', 'ssh_port',
+                             'remote_desktop_port', 'hasMonitoring',
+                             'collectd_password', 'metrics'):
+                    # simply copy these attributes from old model to new
+                    setattr(new_machine, attr, getattr(machine, attr))
+                new_machine.save()
+
         for script in user.get_scripts():
             script_dict = script.as_dict()
             script_id = script_dict["script_id"]
@@ -77,54 +81,48 @@ def migrate_users():
             new_script.owner = new_user
             new_script.save()
 
-    # keypair = me.ReferenceField(Keypair)
-    # last_used = me.IntField(default=0)
-    # ssh_user = me.StringField()
-    # sudo = me.BooleanField()
-    # port = me.IntField(default=22)
-
-        for keypair_id in user.keypairs:
-            keypair = user.keypairs[keypair_id].as_dict()
-            key_associations = keypair["machines"]
-            del keypair["machines"]
-
-            new_keypair = Keypair(**keypair)
-            new_keypair.name = keypair_id
-            new_keypair.owner = new_user
+        for keypair_id, keypair in user.keypairs.items():
+            new_keypair = Keypair(
+                owner=new_user,
+                name=keypair_id,
+                private=keypair.private,
+                public=keypair.public,
+                default=keypair.default,
+            )
             new_keypair.save()
-            for key_assoc in key_associations:
-                s_cloud = Cloud.objects(owner=new_user, id=key_assoc[0]).first()
-                if s_cloud:
-                    machine = Machine.objects(cloud=s_cloud, machine_id=key_assoc[1])
-                    new_key_assoc = KeyAssociation(last_used=key_assoc[2],
-                                                   ssh_user=key_assoc[3],
-                                                   sudo=key_assoc[4],
-                                                   port=key_assoc[5],
-                                                   keypair=new_keypair)
-                    machine.modify(upsert=True, new=True, add_to_set__key_associations=new_key_assoc)
-            # new_user.keypairs.append(new_keypair)
+            for key_assoc in keypair.machines:
+                cloud_id, machine_id = key_assoc[:2]
+                try:
+                    machine = Machine.objects.get(cloud=cloud_id,
+                                                  machine_id=machine_id)
+                except Machine.DoesNotExist:
+                    machine = Machine(
+                        machine_id=machine_id,
+                        cloud=cloud_id
+                    )
+                machine.key_associations.append(KeyAssociation(
+                    keypair=new_keypair,
+                    last_used=key_assoc[2],
+                    ssh_user=key_assoc[3],
+                    sudo=key_assoc[4],
+                    port=key_assoc[5],
+                ))
+                machine.save()
 
-        for metric_id in user.metrics:
-            metric = user.metrics[metric_id].as_dict()
-            new_metric = Metric(**metric)
-            new_metric.save()
-            new_user.metrics[metric_id.replace(".","").replace("$","")] = new_metric
+        for metric_id, metric in user.metrics.items():
+            Metric(owner=new_user, metric_id=metric_id,
+                   name=metric.name, unit=metric.unit).save()
 
         for plan in user.plans:
             plan = plan.as_dict()
             new_plan = Plan(**plan)
             new_user.plans.append(new_plan)
+
         for rule_id in user.rules:
             rule = user.rules[rule_id].as_dict()
             new_rule = Rule(**rule)
             new_rule.save()
             new_user.rules[rule_id.replace(".","").replace("$","")] = new_rule
-        # for social_auth_user_id in user.social_auth_users:
-        #     social_auth_user = user.social_auth_users[social_auth_user_id].as_dict()
-        #     new_social_auth_user = SocialAuthUser(**social_auth_user)
-        #     new_social_auth_user.id = social_auth_user_id
-        #     new_social_auth_user.save()
-        #     new_user.social_auth_users[social_auth_user_id] = new_social_auth_user
 
 
         tags = user.get_tags_for_resource_type(resource_type="machine")
@@ -149,3 +147,46 @@ def migrate_users():
         new_user.feedback = Feedback(**feedback)
         new_user.save()
         print(new_user.to_json())
+
+
+def migrate_logs():
+    threshold = time.time() - 60 * 60 * 24 * 30
+    conn = MongoClient(config.MONGO_URI)
+
+    logs = conn['mist'].logging
+    removed = logs.remove({'time': {'$lt': threshold}})
+    print "Removed %d logs" % removed['n']
+    logs_changed = 0
+    for log_entry in logs.find():
+        if 'email' in log_entry:
+            try:
+                user = User.objects.get(email=log_entry['email'])
+            except User.DoesNotExist:
+                continue
+            log_entry['owner_id'] = user.id
+            log_entry['user_id'] = user.id
+            logs.save(log_entry)
+            logs_changed += 1
+    print "Changed %d logs." % logs_changed
+
+    stories = conn['mist'].stories
+    removed = stories.remove({'started_at': {'$lt': threshold}})
+    print "Removed %d stories" % removed['n']
+    stories_changed = 0
+    for story in stories.find():
+        if 'email' in story:
+            try:
+                user = User.objects.get(email=story['email'])
+            except User.DoesNotExist:
+                continue
+            story['owner_id'] = user.id
+            story['user_id'] = user.id
+            stories.save(story)
+            stories_changed += 1
+    print "Changed %d stories." % stories_changed
+
+
+if __name__ == '__main__':
+    migrate_users()
+    print
+    migrate_logs()

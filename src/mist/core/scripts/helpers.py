@@ -4,6 +4,7 @@ from hashlib import sha256
 from pymongo import MongoClient
 from mist.core.carbonclient import bulkupdate
 
+from mist.core.user.models import User
 from mist.core import config
 from mist.core.user.models import User
 from mist.core.helpers import user_from_email

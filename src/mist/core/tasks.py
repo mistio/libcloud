@@ -43,7 +43,7 @@ def send_email(self, subject, body, recipients, sender=None, bcc=None):
 @app.task
 def deploy_collectd(owner, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
-    if owner.find("@"):
+    if isinstance(owner, basestring) and '@' in owner:
         owner = User.objects.get(email=owner)
     else:
         owner = Owner.objects.get(id=owner)
@@ -103,7 +103,7 @@ def deploy_collectd(owner, cloud_id, machine_id, extra_vars, job_id='',
 
 @app.task
 def undeploy_collectd(owner, cloud_id, machine_id):
-    if owner.find("@"):
+    if isinstance(owner, basestring) and '@' in owner:
         owner = User.objects.get(email=owner)
     else:
         owner = Owner.objects.get(id=owner)
