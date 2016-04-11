@@ -341,18 +341,10 @@ def logout(context):
     context.execute_steps(u'''
         Then I wait for 2 seconds
     ''')
-    user_menu = context.browser.find_element_by_id('user-menu-popup')
 
-    docs_button = search_for_button(context, 'docs',
-                                    user_menu.find_elements_by_class_name('ui-btn'))
-    account_button = search_for_button(context, 'account',
-                                        user_menu.find_elements_by_class_name('ui-btn'))
-    button_to_use = account_button if account_button else docs_button
-    ActionChains(context.browser)\
-        .move_to_element(button_to_use)\
-        .move_by_offset(10, 3 * button_to_use.size['height']/2)\
-        .click()\
-        .perform()
+    container = context.browser.find_element_by_id("user-menu-popup")
+    container.find_element_by_class_name('icon-x').click()
+
     try:
         WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))
