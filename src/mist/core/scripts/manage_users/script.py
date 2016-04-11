@@ -8,7 +8,7 @@ from pprint import pformat
 from pymongo import MongoClient
 
 from mist.core import config
-from mist.core.model import get_all_users
+from mist.core.user.methods import get_all_users
 from mist.core.scripts.manage_users.complexpr import ExprParser
 from mist.core.scripts.manage_users.base import FILTERS, METRICS, ACTIONS
 from mist.core.scripts.manage_users.base import Filter

@@ -1,32 +1,24 @@
 <a id="me-btn" {{action "meClicked" target=view}}>
-	<span class="owner {{if view.hasName 'name'}}">{{view.gravatarName}}</span>
+    <span class="owner {{if view.hasName 'name'}} {{if view.hasOrganization 'org'}}">{{view.gravatarName}}</span>
 
-	{{#if view.gravatarURL}}
-		<img class="gravatar-image" src="{{view.gravatarURL}}" />
-	{{else}}
-		<span class="gravatar-image user"></span>
-	{{/if}}
-&nbsp;</a>
+    {{#if view.gravatarURL}}
+        <img class="gravatar-image" src="{{view.gravatarURL}}" />
+    {{else}}
+        <span class="gravatar-image user"></span>
+    {{/if}}
+    &nbsp;</a>
 
 <div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn img" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
-	<div class="ui-header user-email">{{view.gravatarName}}</div>
-
-	<ul class="ui-listview">
-
-        <li><a href="http://docs.mist.io/contact"
-           target="_blank"
-           class="ui-btn ui-btn-icon-left ui-mini icon-support">
+    <div class="ui-header user-email">{{view.gravatarName}}</div>
+    <ul class="ui-listview">
+        <li><a href="http://docs.mist.io/contact" target="_blank" class="ui-btn ui-btn-icon-left ui-mini icon-support">
            Support</a></li>
 
-        <li><a href="http://docs.mist.io/"
-           target="_blank"
-           class="ui-btn ui-btn-icon-left ui-mini icon-docs">
+        <li><a href="http://docs.mist.io/" target="_blank" class="ui-btn ui-btn-icon-left ui-mini icon-docs">
            Docs</a></li>
 
-        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x"
-            {{action "logoutClicked" target=view}}>Logout</a></li>
-
+        <li><a class="ui-btn ui-btn-icon-left ui-mini icon-x" {{action "logoutClicked" target=view}}>Logout</a></li>
     </ul>
 </div>
 

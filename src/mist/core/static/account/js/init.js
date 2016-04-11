@@ -43,8 +43,10 @@ var loadApp = function(
     App.set('plan_records', USER_PLANS || []);
     App.set('sessions', SESSIONS || []);
     App.set('tokens', TOKENS || []);
-    App.set('mon_count', MON_COUNT);
     App.set('promo_codes', PROMO_CODES);
+    App.set('organization', ORGANIZATION);
+    App.set('can_create_org', CAN_CREATE_ORG);
+    App.set('orgs', ORGS);
     App.set('isClientMobile',
         (/iPhone|iPod|iPad|Android|BlackBerry|Windows Phone/)
         .test(navigator.userAgent)

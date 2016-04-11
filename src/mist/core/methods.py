@@ -13,16 +13,19 @@ functions operating on objects imported from mist.core.model.
 
 import re
 import uuid
-import struct
-import base64
-import logging
-import requests
 import json
 import datetime
+import requests
+
 from time import time
 
 import stripe
-from mongoengine import ValidationError, NotUniqueError, OperationError
+import mongoengine as me
+
+from mongoengine import Q
+from mongoengine import ValidationError
+from mongoengine import NotUniqueError
+from mongoengine import OperationError
 
 from celery.schedules import crontab_parser
 
@@ -31,13 +34,17 @@ from yaml.parser import ParserError as YamlParserError
 from yaml.scanner import ScannerError as YamlScannerError
 
 from mist.core import config
-from mist.core.helpers import send_email, log_event, choose_monitor_server
-from mist.core.helpers import get_rand_token, curr_plan_as_dict
-from mist.core.helpers import mac_sign, mac_verify
-from mist.core.helpers import tarball_from_files
-from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.model import Script, Tag
-from mist.core.model import InstallationStatus
+from mist.core.helpers import log_event
+from mist.core.helpers import choose_monitor_server
+from mist.core.helpers import curr_plan_as_dict
+# from mist.core.model import Machine, Rule, Plan, Promo, Metric
+from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
+from mist.core.cloud.models import Machine, Cloud, InstallationStatus
+from mist.core.script.models import Script
+from mist.core.keypair.models import Keypair
+from mist.core.tag.models import Tag
+
+from mist.core.auth.models import get_secure_rand_token
 
 from mist.core.exceptions import BadRequestError, MethodNotAllowedError
 from mist.core.exceptions import NotFoundError, ServiceUnavailableError
@@ -57,15 +64,21 @@ from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
 from mist.core.exceptions import InvalidCron
 
-import mist.io.methods
+from mongoengine import DoesNotExist
+
+from mist.io.methods import list_keys
+from mist.io.methods import list_clouds
+from mist.io.methods import list_machines
 from mist.io.methods import ssh_command
-from mist.io.methods import reboot_machine, destroy_machine
+from mist.io.methods import reboot_machine
+from mist.io.methods import destroy_machine
+from mist.io.methods import set_machine_tags
+from mist.io.methods import deploy_python_plugin
+from mist.io.methods import get_deploy_collectd_command_unix
+from mist.io.methods import get_deploy_collectd_command_windows
+from mist.io.methods import get_deploy_collectd_command_coreos
+
 from mist.io.helpers import trigger_session_update
-from mist.io.inventory import MistInventory
-
-from mist.io.shell import Shell
-
-from mist.io.tasks import ssh_command as async_ssh_command
 
 import mist.core.tasks
 import mist.io.tasks
@@ -95,7 +108,7 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
 
     log.info("%s: Enabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     extra_vars = _enable_monitoring_prepare(
         user,
@@ -106,13 +119,13 @@ def enable_monitoring(user, cloud_id, machine_id,
         public_ips=public_ips
     )
 
-    unix_command = mist.io.methods.get_deploy_collectd_command_unix(
+    unix_command = get_deploy_collectd_command_unix(
         **extra_vars
     )
-    windows_command = mist.io.methods.get_deploy_collectd_command_windows(
+    windows_command = get_deploy_collectd_command_windows(
         **extra_vars
     )
-    coreos_command = mist.io.methods.get_deploy_collectd_command_coreos(
+    coreos_command = get_deploy_collectd_command_coreos(
         **extra_vars
     )
 
@@ -125,39 +138,40 @@ def enable_monitoring(user, cloud_id, machine_id,
     if dry:
         return ret_dict
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        # reset installation status field
-        machine.installation_status = InstallationStatus()
-        machine.installation_status.started_at = time()
-        machine.installation_status.state = 'preparing'
-        machine.installation_status.manual = no_ssh
-        machine.hasMonitoring = True
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+
+    """
+    machine = user.clouds_dict.get
+    """
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    # reset installation status field
+    machine.installation_status = InstallationStatus()
+    machine.installation_status.started_at = time()
+    machine.installation_status.state = 'preparing'
+    machine.installation_status.manual = no_ssh
+    machine.hasMonitoring = True
+    machine.save()
+    trigger_session_update(user, ['monitoring'])
 
     # attempt to contact monitor server and enable monitoring for the machine
     try:
         _enable_monitoring_monitor(user, cloud_id, machine_id)
     except Exception as exc:
-        with user.lock_n_load():
-            machine = user.clouds[cloud_id].machines[machine_id]
-            machine.installation_status.state = 'failed'
-            machine.installation_status.error_msg = repr(exc)
-            machine.installation_status.finished_at = time()
-            machine.hasMonitoring = False
-            user.save()
-        trigger_session_update(user.email, ['monitoring'])
+
+        machine.installation_status.state = 'failed'
+        machine.installation_status.error_msg = repr(exc)
+        machine.installation_status.finished_at = time()
+        machine.hasMonitoring = False
+        machine.save()
+        trigger_session_update(user, ['monitoring'])
         raise
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if no_ssh:
-            machine.installation_status.state = 'installing'
-        else:
-            machine.installation_status.state = 'pending'
-        user.save()
-        trigger_session_update(user.email, ['monitoring'])
+    if no_ssh:
+        machine.installation_status.state = 'installing'
+    else:
+        machine.installation_status.state = 'pending'
+    machine.save()
+    trigger_session_update(user, ['monitoring'])
 
     if not no_ssh:
         # install collectd to the machine
@@ -165,7 +179,7 @@ def enable_monitoring(user, cloud_id, machine_id,
         if deploy_async:
             deploy = deploy.delay
         deploy(
-            user.email, cloud_id, machine_id, extra_vars, job_id=job_id,
+            user.id, cloud_id, machine_id, extra_vars, job_id=job_id,
             plugins=plugins,
         )
 
@@ -181,16 +195,16 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     """
 
     log.info("%s: Preparing machine '%s'/'%s' for monitoring.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if monitoring already enabled
-    if machine_id in user.clouds[cloud_id].machines:
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if machine.hasMonitoring:
-            raise BadRequestError("Machine already has monitoring enabled.")
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+    if machine and machine.hasMonitoring:
+        raise BadRequestError("Machine already has monitoring enabled.")
 
     # check if plan allows to enable monitoring
-    plan = user.plans.get_curr_plan()
+    plan = user.plans[-1] if user.plans else None
     mon_count = user.count_mon_machines()
     if plan is None and mon_count:
         raise PaymentRequiredError("Please upgrade to a plan to enable"
@@ -201,24 +215,21 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if plan and mon_count >= plan.machine_limit:
         log.error("User %s tried to enable monitoring for a machine but "
                   "there are already %d machines with monitoring enabled.",
-                  user.email, mon_count)
+                  user.id, mon_count)
         raise PaymentRequiredError("Monitoring is limited to %s machines for "
                                    "your plan. Please upgrade your plan."
                                    % mon_count)
         # TODO: redirect to plans page?
 
     # if machine has an entry, just update it
-    if machine_id in user.clouds[cloud_id].machines:
-        machine = user.clouds[cloud_id].machines[machine_id]
-    else:  # else create the machine object
-        machine = Machine()
+    # else create the machine object
+    if not machine:
+        machine = Machine(cloud=cloud)
 
     if not machine.monitor_server:
-        machine.monitor_server = choose_monitor_server()
-    if not machine.uuid:
-        machine.uuid = get_rand_token(128)
+        machine.monitor_server = config.MONITOR_URI
     if not machine.collectd_password:
-        machine.collectd_password = get_rand_token(64)
+        machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
         machine.dns_name = dns_name
     if name:
@@ -236,21 +247,13 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
                 "address specified."
             )
     machine.hasMonitoring = False
-
-    # save to db and create an entry in user2uuid
-    with user.lock_n_load():
-        user.clouds[cloud_id].machines[machine_id] = machine
-        uuid_entry = user.get_uuid_entry()
-        if machine.uuid not in uuid_entry.machine_list:
-            uuid_entry.machine_list.append(machine.uuid)
-            uuid_entry.save()
-        user.save()
-        log.debug("Updating user %s monitor information in mongo.", user.email)
+    machine.save()
+    log.debug("Updating user %s monitor information in mongo.", user.id)
     return {
-        'uuid': machine.uuid,
+        'uuid': machine.id,
         'password': machine.collectd_password,
         'monitor': config.COLLECTD_HOST,
-        'port': config.COLLECTD_PORT,
+        'port': config.COLLECTD_PORT if hasattr(config, 'COLLETD_PORT') else 25826,
     }
 
 
@@ -260,11 +263,13 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
     have already taken place.
 
     """
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+
     # attempt to contact monitor server and enable monitoring for the machine
     payload = {'passwd': machine.collectd_password}
     try:
-        uri = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        uri = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.put(uri, params=payload)
         if ret.status_code == 200:
             log.info("Added machine to monitor server.")
@@ -281,33 +286,34 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
         raise MonitorServerUnavailableError()
 
 
+def get_metrics_as_dict(owner):
+    return {metric.metric_id: {'name': metric.name, 'unit': metric.unit}
+            for metric in Metric.objects(owner=owner)}
+
+
 def check_monitoring(user):
     """ Return the machines with monitoring enabled, the rules and the user
     details
     """
-    custom_metrics = {}
-    for metric_id in user.metrics:
-        metric_dict = user.metrics[metric_id].as_dict()
-        if not metric_dict['name']:
-            metric_dict['name'] = metric_id.replace(".", " ").capitalize()
-        metric_dict['machines'] = []
-        custom_metrics[metric_id] = metric_dict
+    custom_metrics = get_metrics_as_dict(user)
+    for metric in custom_metrics.values():
+        metric['machines'] = []
     monitored_machines = []
     monitored_machines_2 = {}
-    for cloud_id, cloud in user.clouds.iteritems():
-        for machine_id, machine in cloud.machines.iteritems():
-            if machine.hasMonitoring:
-                monitored_machines.append([cloud_id, machine_id])
-                monitored_machines_2[machine.uuid] = {
-                    'cloud_id': cloud_id,
-                    'machine_id': machine_id,
-                    'installation_status':
-                        machine.installation_status.as_dict(),
-                }
-                for metric_id in machine.metrics:
-                    if metric_id in custom_metrics:
-                        machines = custom_metrics[metric_id]['machines']
-                        machines.append((cloud_id, machine_id))
+    clouds = Cloud.objects(owner=user)
+    machines = Machine.objects(cloud__in=clouds, hasMonitoring=True)
+    for machine in machines:
+        if machine.hasMonitoring:
+            monitored_machines.append([machine.cloud.id, machine.machine_id])
+            monitored_machines_2[machine.id] = {
+                'cloud_id': machine.cloud.id,
+                'machine_id': machine.machine_id,
+                'installation_status': machine.installation_status.as_dict(),
+            }
+            for metric_id in machine.metrics:
+                if metric_id in custom_metrics:
+                    machines = custom_metrics[metric_id]['machines']
+                    machines.append((machine.cloud.id, machine.machine_id))
     rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
     ret = {
         'current_plan': curr_plan_as_dict(user),
@@ -316,18 +322,12 @@ def check_monitoring(user):
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
-        'user_details': {
-            'name': "%s %s" % (user.first_name, user.last_name),
-            'company_name': user.feedback.company_name,
-            'country': user.feedback.country,
-            'number_of_servers': user.feedback.number_of_servers,
-            'number_of_people': user.feedback.number_of_people
-        }
     }
     for key in ('rules', 'builtin_metrics', 'custom_metrics'):
         for id in ret[key]:
             ret[key][id]['id'] = id
     return ret
+
 
 
 def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
@@ -343,21 +343,22 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """
 
     log.info("%s: Disabling monitoring for machine '%s' in cloud '%s'.",
-             user.email, machine_id, cloud_id)
+             user.id, machine_id, cloud_id)
 
     # check if machine has monitoring enabled
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
 
     if not no_ssh:
-        mist.core.tasks.undeploy_collectd.delay(user.email,
+        mist.core.tasks.undeploy_collectd.delay(user.id,
                                                 cloud_id, machine_id)
 
     # tell monitor server to no longer monitor this uuid
     try:
-        url = "%s/machines/%s" % (machine.monitor_server.uri, machine.uuid)
+        url = "%s/machines/%s" % (machine.monitor_server, machine.id)
         ret = requests.delete(url)
         if ret.status_code == 404:
             log.warning("Monitor server couldn't find uuid, continuing..")
@@ -372,35 +373,36 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
         # raise MonitorServerUnavailableError()
 
     # since we succesfully disabled in monitor server, update local database
-    with user.lock_n_load():
-        # delete rules
-        for rule_id, rule in user.rules.items():
-            if rule.cloud == cloud_id and rule.machine == machine_id:
-                del user.rules[rule_id]
-        # update monitoring information
-        user.clouds[cloud_id].machines[machine_id].hasMonitoring = False
-        user.save()
+    # delete rules
+    for rule_id, rule in user.rules.items():
+        if rule.cloud == cloud_id and rule.machine == machine_id:
+            user.rules[rule_id].delete()
+            del user.rules[rule_id]
+    # update monitoring information
+    machine.hasMonitoring = False
+    machine.save()
 
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def disable_monitoring_cloud(user, cloud_id, no_ssh=False):
     """Disable monitoring for all machines of specified cloud."""
-    cloud = user.clouds[cloud_id]
-    for machine_id, machine in cloud.machines.items():
-        if machine.hasMonitoring:
-            try:
-                disable_monitoring(user, cloud_id, machine_id,
-                                   no_ssh=no_ssh)
-            except Exception as exc:
-                log.error("While disabling all monitoring for %s, we got "
-                          "error %r. Will continue.", user.email, exc)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machines = Machine.objects(cloud=cloud, hasMonitoring=True).only("id")
+    for machine in machines:
+        try:
+            disable_monitoring(user, cloud_id, machine.id,
+                               no_ssh=no_ssh)
+        except Exception as exc:
+            log.error("While disabling all monitoring for %s, we got "
+                      "error %r. Will continue.", user.id, exc)
 
 
 def disable_monitoring_all(user, no_ssh=False):
     """Disable monitoring for all machines of all clouds."""
-    for cloud_id in user.clouds:
-        disable_monitoring_cloud(user, cloud_id, no_ssh=no_ssh)
+    clouds = Cloud.objects(owner=user).only("id")
+    for cloud in clouds:
+        disable_monitoring_cloud(user, cloud.id, no_ssh=no_ssh)
 
 
 def cancel_plan(user):
@@ -413,12 +415,11 @@ def cancel_plan(user):
         cancel = cu.cancel_subscription(at_period_end=True)
         period_end = cancel.get('current_period_end')
         # plan will be cancelled at end of period
-        with user.lock_n_load():
-            user.plans[-1].expiration = period_end
-            user.save()
+        user.plans[-1].expiration = period_end
+        user.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
 
 
 def purchase_plan(user, plan_title, promo_code='', card=''):
@@ -433,11 +434,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     plan = plans[plan_title]
 
     limit = plan['machine_limit']
-    mon_count = 0
-    for cloud in user.clouds.values():
-        for machine in cloud.machines.values():
-            if machine.hasMonitoring:
-                mon_count += 1
+    mon_count = user.count_mon_machines()
+
     if mon_count > limit:
         raise MethodNotAllowedError("You have %d monitored machines, but the "
                                     "new plan allows only %d."
@@ -449,9 +447,9 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         if promo_code not in user.promo_codes:
             raise ForbiddenError("User doesn't have '%s' promo assigned.",
                                  promo_code)
-        promo = Promo()
-        promo.get_from_code(promo_code)
-        if not promo:
+        try:
+            promo = Promo.objects.get(code=promo_code)
+        except DoesNotExist:
             raise NotFoundError("promo code")
         if not promo.stripe_coupon_id:
             # no stripe only in case of non-stripe promo
@@ -467,9 +465,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
                 description=user.email,
                 email=user.email
             )
-            with user.lock_n_load():
-                user.customerId = customer.id
-                user.save()
+            user.customerId = customer.id
+            user.save()
         # retrieve user and update subscription
         subscription = {'plan': plan.get('stripe_plan_id', plan_title)}
         if card:
@@ -479,28 +476,26 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         customer = stripe.Customer.retrieve(user.customerId)
         customer.update_subscription(**subscription)
         customer = stripe.Customer.retrieve(user.customerId)
-        with user.lock_n_load():
-            user.card = customer['cards']['data'][0]['last4']
-            user.save()
-
-    with user.lock_n_load():
-        # expire previous plan, if it exists
-        if user.plans:
-            user.plans[-1].expiration = time()
-        # create and append new plan
-        new_plan = Plan()
-        new_plan.title = plan['title']
-        new_plan.machine_limit = plan['machine_limit']
-        new_plan.started = time()
-        if no_stripe:
-            # 100% discount non-stripe promo
-            new_plan.expiration = time() + promo.duration * 24 * 60 * 60
-        if promo:
-            new_plan.promo_code = promo.code
-            user.promo_codes.remove(promo.code)
-        user.plans.append(new_plan)
+        user.card = customer['cards']['data'][0]['last4']
         user.save()
-    trigger_session_update(user.email, ['monitoring'])
+
+    # expire previous plan, if it exists
+    if user.plans:
+        user.plans[-1].expiration = time()
+    # create and append new plan
+    new_plan = Plan()
+    new_plan.title = plan['title']
+    new_plan.machine_limit = plan['machine_limit']
+    new_plan.started = time()
+    if no_stripe:
+        # 100% discount non-stripe promo
+        new_plan.expiration = time() + promo.duration * 24 * 60 * 60
+    if promo:
+        new_plan.promo_code = promo.code
+        user.promo_codes.remove(promo.code)
+    user.plans.append(new_plan)
+    user.save()
+    trigger_session_update(user, ['monitoring'])
 
     price = float(plan['price'])
     if promo:
@@ -516,9 +511,8 @@ def add_card(user, card):
         customer.card = card
         customer.save()
         card_last4 = customer['cards']['data'][0]['last4']
-        with user.lock_n_load():
-            user.card = card_last4
-            user.save()
+        user.card = card_last4
+        user.save()
         log.info("Updated credit card (%s) for %s.", user.card, user.email)
     else:
         raise BadRequestError("User doesn't have a customer id set.")
@@ -534,18 +528,19 @@ def _clean_monitor_metrics(user, data):
         del item['alias']
         item['_target'] = item['target']
         del item['target']
-        if metric_id in user.metrics:
-            metric = user.metrics[metric_id]
+        user_metrics = get_metrics_as_dict(user)
+        if metric_id in user_metrics:
+            metric = user_metrics[metric_id]
             priority = -100
         elif metric_id in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[metric_id])
+            metric = config.BUILTIN_METRICS[metric_id]
             priority = -50
         else:
             return metric_id, item
-        if metric.name:
-            item['name'] = metric.name
-        if metric.unit:
-            item['unit'] = metric.unit
+        if metric.get('name'):
+            item['name'] = metric['name']
+        if metric.get('unit'):
+            item['unit'] = metric['unit']
         if item['priority'] > priority:
             item['priority'] = priority
         return metric_id, item
@@ -561,7 +556,8 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -571,7 +567,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     metrics = config.BUILTIN_METRICS.keys() + machine.metrics
 
     params = {'metrics': metrics, 'start': start, 'stop': stop, 'step': step}
-    uri = "%s/machines/%s/stats" % (machine.monitor_server.uri, machine.uuid)
+    uri = "%s/machines/%s/stats" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(uri, data=json.dumps(params), timeout=8)
     except Exception as exc:
@@ -592,49 +588,43 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
                     for point in item['datapoints']
                     if point[1] >= machine.installation_status.started_at):
             if val is not None:
-                with user.lock_n_load():
-                    machine = user.clouds[cloud_id].machines[machine_id]
-                    if not machine.installation_status.finished_at:
-                        machine.installation_status.finished_at = time()
-                    machine.installation_status.activated_at = time()
-                    machine.installation_status.state = 'succeeded'
-                    user.save()
-                trigger_session_update(user.email, ['monitoring'])
+                if not machine.installation_status.finished_at:
+                    machine.installation_status.finished_at = time()
+                machine.installation_status.activated_at = time()
+                machine.installation_status.state = 'succeeded'
+                machine.save()
+
+                trigger_session_update(user, ['monitoring'])
                 break
 
     return data
 
 
 def update_metric(user, metric_id, name="", unit=""):
-    if metric_id not in user.metrics:
-        # create metric
-        with user.lock_n_load():
-            metric = Metric()
-            metric.name = name
-            metric.unit = unit
-            user.metrics[metric_id] = metric
-            user.save()
-        return
-    metric = user.metrics[metric_id]
-    if (not name or name == metric.name) and (not unit or unit == metric.unit):
-        return
-    with user.lock_n_load():
-        metric = user.metrics[metric_id]
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+        if (not name or name == metric.name):
+            if (not unit or unit == metric.unit):
+                return
         if name:
             metric.name = name
         if unit:
             metric.unit = unit
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    except Metric.DoesNotExist:
+        metric = Metric(owner=user, metric_id=metric_id, name=name, unit=unit)
+    metric.save()
+    trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def find_metrics(user, cloud_id, machine_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
-    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.uuid)
+    url = "%s/machines/%s/metrics" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(url)
     except Exception as exc:
@@ -666,38 +656,37 @@ def find_metrics(user, cloud_id, machine_id):
     return metrics
 
 
-def assoc_metric(user, cloud_id, machine_id, metric_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
-    if metric_id in machine.metrics:
-        return
-    if metric_id not in user.metrics:
-        update_metric(user, metric_id)
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
+    metric = update_metric(user, metric_id, name, unit)
+    if metric_id not in machine.metrics:
         machine.metrics.append(metric_id)
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+        machine.save()
+    trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if not machine.hasMonitoring:
-            raise ForbiddenError("Machine doesn't have monitoring enabled")
-        if metric_id not in user.metrics:
-            raise NotFoundError("Invalid metric_id")
-        if metric_id not in machine.metrics:
-            raise NotFoundError("Metric isn't associated with this machine")
-        metric = user.metrics[metric_id]
-        for rule_id, rule in user.rules.items():
-            if rule.cloud == cloud_id and rule.machine == machine_id:
-                if rule.metric == metric_id:
-                    delete_rule(user, rule_id)
-        machine.metrics.remove(metric_id)
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    if not machine.hasMonitoring:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+    except Metric.DoesNotExist:
+        raise NotFoundError("Invalid metric_id")
+    if metric_id not in machine.metrics:
+        raise NotFoundError("Metric isn't associated with this machine")
+    for rule_id, rule in user.rules.items():
+        if rule.cloud == cloud_id and rule.machine == machine_id:
+            if rule.metric == metric_id:
+                delete_rule(user, rule_id)
+    machine.metrics.remove(metric_id)
+    machine.save()
+    trigger_session_update(user, ['monitoring'])
 
 
 # def remove_metric(user, metric_id):
@@ -708,7 +697,7 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
 #         for rule_id, rule in user.rules.items():
 #             if rule.metric == metric_id:
 #                 delete_rule(user, rule_id)
-#         for cloud_id, cloud in user.clouds.items():
+#         for cloud_id, cloud in user.clouds_dict.items():
 #             for machine_id, machine in cloud.machines.items():
 #                 if metric_id in machine.metrics:
 #                     machine.metrics.remove(metric_id)
@@ -716,14 +705,15 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
 #         user.save()
 
 
-def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                           cloud_id='', machine_id='', action=''):
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
 
     if value is None:
         # no data alert
@@ -735,12 +725,17 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         if not action:
             action = rule.action
         if rule.metric in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[rule.metric])
-        elif rule.metric in user.metrics:
-            metric = user.metrics[rule.metric]
+            mdict = config.BUILTIN_METRICS[rule.metric]
+            metric = Metric(metric_id=rule.metric, name=mdict['name'],
+                            unit=mdict['unit'])
         else:
-            raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                                  "nor defined in user.metrics." % rule.metric)
+            try:
+                metric = Metric.objects.get(owner=owner, metric_id=rule.metric)
+            except Metric.DoesNotExist:
+                raise BadRequestError(
+                    "Metric '%s' is not a builtin rule metric, "
+                    "nor defined in .metrics." % rule.metric
+                )
         label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
             operator = '<'
@@ -804,14 +799,14 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
     }
 
 
-def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
+def _log_alert(owner, rule_id, value, triggered, timestamp, incident_id,
                cloud_id='', machine_id='', action='', **kwargs):
     info = _alert_pretty_details(
-        user, rule_id, value, triggered, timestamp,
+        owner, rule_id, value, triggered, timestamp,
         cloud_id, machine_id, action
     )
     event_kwargs = {
-        'email': user.email,
+        'owner_id': owner.id,
         'event_type': 'incident',
         'action': 'rule_triggered' if triggered else 'rule_untriggered',
         'cloud_id': info['cloud_id'],
@@ -829,12 +824,12 @@ def _log_alert(user, rule_id, value, triggered, timestamp, incident_id,
     log_event(**event_kwargs)
 
 
-def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
+def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
                   cloud_id='', machine_id='', action=''):
-    """Notify user that alert was triggered.
+    """Notify owner that alert was triggered.
 
     params:
-        user: The user object of the user whose alert is being triggered.
+        owner: The owner object of the owner whose alert is being triggered.
         rule_id: The id of the rule triggered. None if it's a dummy rule.
         value: The current value of the rules metric. None if no data alert.
         cloud_id, machine_id: Required iff rule_id is None.
@@ -842,16 +837,23 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
         trigger: Not sure what this is, but it sure is required.
     """
 
-    info = _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+    if isinstance(owner, User):
+        email = owner.email
+    elif isinstance(owner, Organization):
+        email = owner.get_email()
+    else:
+        raise TypeError(repr(owner))
+
+    info = _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                                  cloud_id, machine_id, action)
 
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    machine = user.clouds[cloud_id].machines[machine_id]
-
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
     # construct email
@@ -871,31 +873,31 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                                       info['since'],
                                       machine_link)
 
-    return mist.core.tasks.send_email.delay(subject, body, user.email, sender,
+    return mist.core.tasks.send_email.delay(subject, body, email, sender,
                                             bcc=config.EMAIL_ALERTS_BCC)
 
 
-def _nodata_action(user, cloud_id, machine_id, triggered,
+def _nodata_action(owner, cloud_id, machine_id, triggered,
                    notification_level, timestamp, incident_id):
     """This is called when a nodata rule is triggered or when there is no data
-    for a user defined rule."""
+    for a owner defined rule."""
     NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         action = "Disable monitoring"
     else:
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
-        _log_alert(user, None, None, triggered, timestamp, incident_id,
+        _log_alert(owner, None, None, triggered, timestamp, incident_id,
                    cloud_id, machine_id, action)
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
+        disable_monitoring(owner, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
-        log_event(user.email, 'incident', 'disable_monitoring',
+        log_event(owner.id, 'incident', 'disable_monitoring',
                   cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 
     _alert_action(
-        user,
+        owner,
         rule_id=None,
         value=None,
         triggered=triggered,
@@ -907,88 +909,90 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
     )
 
 
-def rule_triggered(user, cloud_id, machine_id, rule_id,
+def rule_triggered(owner, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
     if rule_id == "nodata":
         if triggered:
-            log.info("NoData rule triggered for user %s.", user.email)
+            log.info("NoData rule triggered for user %s.", owner.id)
         else:
             log.info("NoData rule: back to normal")
-        return _nodata_action(user, cloud_id, machine_id, triggered,
+        return _nodata_action(owner, cloud_id, machine_id, triggered,
                               notification_level, timestamp, incident_id)
-    if rule_id not in user.rules:
+    if rule_id not in owner.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
 
     # Process alert
-    rule = user.rules[rule_id]
+    rule = owner.rules[rule_id]
     if rule.action == 'alert':
         if notification_level == 0:
-            _log_alert(user, rule_id, value, triggered, timestamp, incident_id)
-        _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
+            _log_alert(owner, rule_id, value, triggered, timestamp,
+                       incident_id)
+        _alert_action(owner, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
-        log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.uuid, user.email)
+        log.info("Executing command '%s' for machine with uuid '%s' for owner "
+                 "%s", rule.command, machine.id, owner.id)
         action = "Command: '%s'" % rule.command
         if triggered:
             if notification_level == 0:
                 try:
-                    output = ssh_command(user, cloud_id, machine_id,
+                    output = ssh_command(owner, cloud_id, machine_id,
                                          machine.public_ips[0], rule.command)
                 except:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id=incident_id, action=action,
                            output=output)
                 action += "\nOutput: %s" % output
             else:
                 action += " -- Reminder %d" % (notification_level)
-        _alert_action(user, rule_id, value, triggered, timestamp,
+        _alert_action(owner, rule_id, value, triggered, timestamp,
                       incident_id=incident_id, action=action)
     elif rule.action == 'reboot':
         if triggered:
             if notification_level == 0:
-                log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                log.info("Rebooting machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    reboot_machine(user, rule.cloud, rule.machine)
+                    reboot_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s'"
-                              " for user '%s'.", exc, machine.uuid, user.email)
+                              " for owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
                 action = rule.action
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
             else:
                 action = "%s -- Reminder %d" % (rule.action,
                                                 notification_level)
-            _alert_action(user, rule_id, value, triggered,
+            _alert_action(owner, rule_id, value, triggered,
                           timestamp, incident_id, action=action)
     elif rule.action == 'destroy':
         if triggered:
             if notification_level == 0:
-                log.info("Destroying machine with uuid '%s' for user '%s'.",
-                         machine.uuid, user.email)
+                log.info("Destroying machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    destroy_machine(user, rule.cloud, rule.machine)
+                    destroy_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
-                              "user '%s'.", exc, machine.uuid, user.email)
+                              "owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
-                _alert_action(user, rule_id, value, triggered, timestamp,
+                _alert_action(owner, rule_id, value, triggered, timestamp,
                               incident_id)
             else:
                 log.error("We still get triggered to destroy!!!")
@@ -1001,25 +1005,27 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    machine = user.clouds[rule.cloud].machines[rule.machine]
+    cloud = Cloud.objects.get(id=rule.cloud, owner=user)
+    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     req = requests.delete(uri)
     # TODO: check response?
 
     # Delete rule from local mongo
-    with user.lock_n_load():
-        del user.rules[rule_id]
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    user.rules[rule_id].delete()
+    del user.rules[rule_id]
+    user.save()
+    trigger_session_update(user, ['monitoring'])
 
 
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    machine = user.clouds[cloud_id].machines[machine_id]
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     # update rule locally
     rule = Rule()
     rule.cloud = cloud_id
@@ -1031,19 +1037,19 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
     rule.action = action
     rule.aggregate = aggregate
     rule.reminder_offset = reminder_offset
-    with user.lock_n_load():
-        rule_id = 'rule%d' % user.rule_counter
-        rule.rule_id = rule_id
-        user.rules[rule_id] = rule
-        user.rule_counter += 1
-        user.save()
+    rule_id = 'rule%d' % user.rule_counter
+    rule.rule_id = rule_id
+    rule.save()
+    user.rules[rule_id] = rule
+    user.rule_counter += 1
+    user.save()
     # push rule to mist.monitor and remove it in case of error
     if not _push_rule(user, rule_id):
-        with user.lock_n_load():
-            del user.rules[rule_id]
-            user.save()
+        user.rules[rule_id].delete()
+        del user.rules[rule_id]
+        user.save()
         raise InternalServerError("Rule could not be saved")
-    trigger_session_update(user.email, ['monitoring'])
+    trigger_session_update(user, ['monitoring'])
     return rule_id
 
 
@@ -1067,11 +1073,10 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         rule.reminder_offset = reminder_offset
     if not _push_rule(user, rule_id):
         raise InternalServerError("Rule could not be saved")
-    with user.lock_n_load():
-        # lock_n_load refreshes the user object so we set the rule again
-        user.rules[rule_id] = rule
-        user.save()
-    trigger_session_update(user.email, ['monitoring'])
+    rule.save()
+    user.rules[rule_id] = rule
+    user.save()
+    trigger_session_update(user, ['monitoring'])
 
 
 def _push_rule(user, rule_id):
@@ -1080,7 +1085,9 @@ def _push_rule(user, rule_id):
     This is called whenever updating or adding a new rule.
     """
     rule = user.rules[rule_id]
-    machine = user.clouds[rule.cloud].machines[rule.machine]
+    # machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
+    cloud = Cloud.objects.get(owner=user, id=rule.cloud)
+    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     payload = {
         'metric': rule.metric,  # aka metric_id
         'operator': rule.operator,
@@ -1091,7 +1098,7 @@ def _push_rule(user, rule_id):
     json_data = json.dumps(payload)
     headers = {'Content-type': 'application/json', 'Accept': 'text/plain'}
     uri = "%s/machines/%s/rules/%s" % \
-        (machine.monitor_server.uri, machine.uuid, rule_id)
+        (machine.monitor_server, machine.id, rule_id)
     log.debug("Push rule '%s' payload is '%s'", rule_id, payload)
     try:
         resp = requests.put(uri, headers=headers, data=json_data)
@@ -1146,7 +1153,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
     promo.plans = plans
     promo.discount = discount
     promo.max_users = max_users
-    promo.url_token = get_rand_token(64)
+    promo.url_token = get_secure_rand_token(64)
 
     if use_stripe:
         promo.stripe_coupon_id = promo.code
@@ -1166,53 +1173,53 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         ret = stripe.Coupon.create(**coupon)
         log.error('stripe create coupon %s', ret)
         # TODO: check all went well
-
-    promo.create()
+    promo.save()    # TODO vasilis
     return promo
 
 
 def assign_promo(user, promo_code='', promo_token='', force=False):
     """Assign a promo to some user.
 
-    If user has already been assigned the promo, it won't be readded, unless
+    If user has already been assigned the promo, it won't be read, unless
     force is true.
 
     """
     if not promo_code and not promo_token:
         raise RequiredParameterMissingError("promo_code or promo_token")
-    promo = Promo()
-    if promo_code:
-        promo.get_from_code(promo_code)
-    else:
-        promo.get_from_token(promo_token)
+    try:
+        promo = Promo.objects.get(code=promo_code)
+    except DoesNotExist:
+        pass
+    try:
+        promo = Promo.objects.get(url_token=promo_token)
+    except DoesNotExist:
+        pass
     if not promo:
         raise NotFoundError("promo")
     if user.email in promo.users and not force:
         raise ForbiddenError("user has already been assigned the promo.")
-    with user.lock_n_load():
-        user.promo_codes.append(promo.code)
-        user.save()
+    user.promo_codes.append(promo.code)
+    user.save()
     promo.users.append(user.email)
     promo.save()
 
 
 def assign_enterprise_plan(user, price, machine_limit):
     plan = stripe.Plan.create(
-        id=get_rand_token(),
+        id=get_secure_rand_token(),
         amount=price * 100,
         name='Enterprise plan',
         interval='month',
         currency='usd',
     )
-    with user.lock_n_load():
-        user.enterprise_plan = {
-            'title': 'Enterprise',
-            'description': '',
-            'price': price,
-            'machine_limit': machine_limit,
-            'stripe_plan_id': plan.id,
-        }
-        user.save()
+    user.enterprise_plan = {
+        'title': 'Enterprise',
+        'description': '',
+        'price': price,
+        'machine_limit': machine_limit,
+        'stripe_plan_id': plan.id,
+    }
+    user.save()
 
 
 def remove_enterprise_plan(user):
@@ -1225,99 +1232,350 @@ def remove_enterprise_plan(user):
         plan.delete()
     except:
         pass
-    with user.lock_n_load():
-        user.enterprise_plan.clear()
-        user.save()
+    user.enterprise_plan.clear()
+    user.save()
 
 
-def list_tags(user, resource_type, **kwargs):
-    "List tags for specified resource_type"
-    cloud_id = kwargs.get('cloud_id')
-    machine_id = kwargs.get('machine_id')
-    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
-    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
+# def migrate_tags(user):
+#     tags = user.get_tags_for_resource_type(resource_type="machine")
+#     if tags:
+#         for tag in tags:
+#             resource = {
+#                 "resource_type": "machine",
+#                 "primary_id": tag["cloud_id"],
+#                 "secondary_id": tag["machine_id"]
+#             }
+#             if not tag["value"]:
+#                 tag["value"] = None
+#             tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
+#                               value=tag["value"])
+#             tag.modify(upsert=True, new=True,
+#                        add_to_set__resources=resource)
+#         user.remove_tags("machine")
 
+
+def list_tags(user, key=None, resource_type=None):
+    "List tags"
+    query = {}
+    if key:
+        query["key"] = key
+    if resource_type:
+        query["resource_type__exact"] = resource_type
+
+    tags = Tag.objects(owner=user, **query).only("key", "value")
+    tags = tags.as_pymongo()
     return tags
 
 
-def get_tag(user, tag_key, resource_type, **kwargs):
-    "Return tag from the db"
-    tag = user.get_tag(tag_key=tag_key, resource_type=resource_type, **kwargs)
-    return tag
+def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
+    "List tag resources"
+    # check deprecated tagging system
+    query = {}
+    query["key"] = key
+    if value:
+        query["value"] = value
+    if resource_type:
+        query["resource_type__exact"] = resource_type
+    onlyprops = ["name", "id"]
+    if resource_property:
+        onlyprops.append(resource_property)
+    resources = Tag.objects(owner=user, **query).only("resource")
+    resources = resources.only(*onlyprops).as_pymongo()
+
+    return resources
 
 
-def set_tags(user, tags, resource_type, **kwargs):
-    "Set tags in the db"
-    # remove existing tags
-    user.remove_tags(resource_type=resource_type, **kwargs)
-    # set tags
-    for tag in tags:
-        # set in the db
-        for tag_key, tag_value in tag.items():
-            if type(tag_key) == unicode:
-                tag_key = tag_key.encode('utf-8')
-            if type(tag_value) == unicode:
-                tag_value = tag_value.encode('utf-8')
-            try:
-                set_tag(user, tag_key, tag_value, resource_type='machine', **kwargs)
-            except:
-                continue
+def get_cloud_tags(user, cloud_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
+    cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
+    return cloud_tags
+
+
+def get_script_tags(user, script_id):
+    script = Script.objects.get(owner=user, id=script_id)
+    return get_script_tags_no_query(user, script)
+
+
+def get_script_tags_no_query(user, script):
+    script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
+    script_tags = [{tag.key: tag.value} for tag in script_tags]
+    return script_tags
+
+
+def get_template_tags(user, template_id):
+    template = Template.objects.get(owner=user, id=template_id)
+    template_tags = Tag.objects(owner=user, resource=template).only("key", "value")
+    template_tags = [{tag.key: tag.value} for tag in template_tags]
+    return template_tags
+
+
+def get_stack_tags(user, stack_id):
+    stack = Stack.objects.get(owner=user, id=stack_id)
+    stack_tags = Tag.objects(owner=user, resource=stack).only("key", "value")
+    stack_tags = [{tag.key: tag.value} for tag in stack_tags]
+    return stack_tags
+
+
+def get_keypair_tags(user, keypair_id):
+    keypair = Keypair.objects.get(owner=user, name=keypair_id)
+    keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
+    keypair_tags = [{tag.key: tag.value} for tag in keypair_tags]
+    return keypair_tags
+
+
+def get_network_tags(user, cloud_id, network_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    network = Network.objects.get(cloud=cloud, network_id=network_id)
+    network_tags = Tag.objects(owner=user, resource=network).only("key", "value")
+    network_tags = [{tag.key:tag.value} for tag in network_tags]
+    return network_tags
+
+
+def get_image_tags(user, cloud_id, image_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    image_tags = Tag.objects(owner=user, resource=image).only("key", "value")
+    image_tags = [{tag.key:tag.value} for tag in image_tags]
+    return image_tags
+
+
+def get_machine_tags(user, cloud_id, machine_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+    if machine:
+        machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
+        machine_tags = [{tag.key:tag.value} for tag in machine_tags]
+        return machine_tags
+    else:
+        return []
+
+# def set_network_tags(user, tags, cloud_id, network_id):
+#     cloud = Cloud.objects(owner=user, id=cloud_id)
+#     network = Network.objects.get(cloud=cloud, network_id=network_id)
+#     network = network.modify(upsert=True, new=True, network_id=network_id)
+#     for key in tags:
+#         value = tags[key]
+#         tag = NetworkTag.objects(owner=user, key=key, resource=network)
+#         tag.modify(upsert=True, new=True, value=value)
+#     return {"ok": True}
+
+# def set_image_tags(user, tags, cloud_id, image_id):
+#     cloud = Cloud.objects(owner=user, id=cloud_id)
+#     image = Image.objects(cloud=cloud, image_id=image_id)
+#     image = image.modify(upsert=True, new=True, image_id=image_id)
+#     for key in tags:
+#         value = tags[key]
+#         tag = ImageTag.objects(owner=user, key=key, resource=image)
+#         tag.modify(upsert=True, new=True, value=value)
+#     return {"ok": True}
+
+
+def set_machine_tags(user, tags, cloud_id, machine_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
+    machine = machine.modify(upsert=True, new=True, machine_id=machine_id)
+
+    # FIXME: ui always uses set_machine_tags, never delete
+    # This means that if a tag is deleted or its key is modified, the list of
+    # tags sent from the frontend will be set, but any previous tags won't be
+    # removed. The ui should use delete_machine_tag and perhaps we should also
+    # create an update_machine_tags view, but for now a quick fix is to delete
+    # all machine tags and then save the new set of tags.
+    Tag.objects(owner=user, resource=machine).delete()
+
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=machine)
+        tag.modify(upsert=True, new=True, value=value)
 
     if config.SAVE_TAGS_ON_PROVIDER:
+        tags = get_machine_tags(user, cloud.id, machine.machine_id)
         try:
-        # set in the provider
-            mist.io.methods.set_machine_tags(user, kwargs.get('cloud_id'), kwargs.get('machine_id'), tags)
+            # try to set tag in the providers
+            set_machine_tags(user, cloud.id,
+                             machine.machine_id, tags)
         except:
             pass
-    tags = list_tags(user, resource_type='machine', **kwargs)
-
-    return tags
+    return {"ok": True}
 
 
-def set_tag(user, tag_key, tag_value, resource_type, **kwargs):
-    "Saves tag in the db for specified resource_type"
-    if not tag_key:
-        raise RequiredParameterMissingError('tag_key')
-    if not resource_type:
-        raise RequiredParameterMissingError('resource_type')
-    tag_obj = get_tag(user, tag_key, resource_type, **kwargs)
-
-    if tag_obj:
-        tag_obj.value = tag_value
-        tag_obj.save()
-    else:
-        tag_obj = Tag()
-        tag_obj.tag_id = tag_key
-        tag_obj.value = tag_value
-        tag_obj.email = user.email
-        tag_obj.resource_type = resource_type
-        tag_obj.machine_id = kwargs.get('machine_id')
-        tag_obj.cloud_id = kwargs.get('cloud_id')
-        tag_obj.create()
-    return {tag_obj.tag_id: tag_obj.value}
+def set_cloud_tags(user, tags, cloud_id):
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=cloud)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
 
 
-def delete_tag(user, tag, resource_type, **kwargs):
-    "Delete tag in the db for specified resource_type"
-    tag_obj = get_tag(user, tag, resource_type, **kwargs)
+def set_script_tags(user, tags, script_id):
+    script = Script.objects.get(owner=user, id=script_id)
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=script)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
 
-    if tag_obj:
-        tag_obj.delete()
-    else:
-        raise BadRequestError("tag not found")
 
-    tags = user.get_tags_for_resource_type(resource_type=resource_type, **kwargs)
-    tags = [{tag.get('tag_id'):tag.get('value')} for tag in tags]
-    return tags
+def set_template_tags(user, tags, template_id):
+    template = Template.objects.get(owner=user, id=template_id)
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=template)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+
+def set_stack_tags(user, tags, stack_id):
+    stack = Stack.objects.get(owner=user, id=stack_id)
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=stack)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+
+def set_keypair_tags(user, tags, keypair_id):
+    keypair = Keypair.objects.get(owner=user, name=keypair_id)
+    for key in tags:
+        value = tags[key]
+        tag = Tag.objects(owner=user, key=key, resource=keypair)
+        tag.modify(upsert=True, new=True, value=value)
+    return {"ok": True}
+
+
+def delete_cloud_tag(user, key, value, cloud_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_script_tag(user, key, value, script_id):
+    script = Script.objects(owner=user, id=script_id)
+    Tag.objects(owner=user, resource=script, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_template_tag(user, key, value, template_id):
+    template = Template.objects(owner=user, id=template_id)
+    Tag.objects(owner=user, resource=template, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_stack_tag(user, key, value, stack_id):
+    stack = Stack.objects(owner=user, id=stack_id)
+    Tag.objects(owner=user, resource=stack, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_keypair_tag(user, key, value, keypair_id):
+    keypair = Keypair.objects(owner=user, id=keypair_id)
+    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+
+    return {"ok": True}
+
+
+def delete_network_tag(user, key, value, cloud_id, network_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    network = Network.objects.get(cloud=cloud, network_id=network_id)
+    Tag.objects(owner=user, key=key, value=value, resource=network).delete()
+
+    return {"ok": True}
+
+
+def delete_image_tag(user, key, value, cloud_id, image_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    image = Image.objects.get(cloud=cloud, image_id=image_id)
+    Tag.objects(owner=user, key=key, value=value, resource=image).delete()
+
+    return {"ok": True}
+
+
+def delete_machine_tag(user, key, value, cloud_id, machine_id):
+    cloud = Cloud.objects(owner=user, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
+
+    return {"ok": True}
+
+
+# def delete_resource_tag(user, key, value, resource_type, primary_id,
+#                          secondary_id=None):
+#     "Delete tag on a resource"
+#     user_id = user.get_id()
+#     resource = {
+#         "resource_type": resource_type,
+#         "primary_id": primary_id,
+#     }
+#     if secondary_id:
+#         resource["secondary_id"] = secondary_id
+#     resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
+#                                 resources__exact=resource)
+#     while resource_tags.modify(pull__resources=resource):
+#         pass
+#     if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
+#         try:
+#             # try to set tag in the providers
+#             tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
+#             mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
+#                                              tags)
+#         except:
+#             pass
+
+#     return {"ok": True}
+
+
+def untag_resources(user, key, value, resources):
+    resource_func = {
+        "cloud": delete_cloud_tag,
+        "keypair": delete_keypair_tag,
+        "script": delete_script_tag,
+        "template": delete_template_tag,
+        "stack": delete_stack_tag,
+        "machine": delete_machine_tag,
+        "network": delete_network_tag,
+        "image": delete_image_tag
+    }
+    for resource in resources:
+        resource_type = resource[0]
+        del resource[0]
+        resource_func[resource_type](user, key, value, *resource)
+
+    return {"ok": True}
+
+
+def tag_resources(user, key, value, resources):
+    resource_func = {
+        "cloud": set_cloud_tags,
+        "keypair": set_keypair_tags,
+        "script": set_script_tags,
+        "template": set_template_tags,
+        "stack": set_stack_tags,
+        "machine": set_machine_tags,
+        # "network": set_network_tags,
+        # "image": set_image_tags
+    }
+    for resource in resources:
+        resource_type = resource[0]
+        del resource[0]
+        resource_func[resource_type](user, [{key, value}], *resource)
+
+    return {"ok": True}
 
 
 def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):
+    # user_id = user.get_id()
     if not name:
         raise RequiredParameterMissingError('name')
-    if name in [script_obj.name for script_obj in user.get_scripts()]:
-        raise ConflictError("Script with same name '%s' exists" % name)
+    if Script.objects(owner=user, name=name, deleted=False):
+        raise ScriptNameExistsError("%s" % name)
     if not script:
         raise RequiredParameterMissingError('script')
     if not location_type:
@@ -1362,21 +1620,19 @@ def add_script(user, name, script, location_type,
             yaml.load(script)
         except (YamlParserError, YamlScannerError):
             raise ScriptFormatError
-    script_obj = Script()
-    script_obj.script_id = uuid.uuid4().hex
-    script_obj.user = user.email
+
+    script_obj = Script(owner=user)
     script_obj.name = name
     script_obj.description = description
-    script_obj.location_type = location_type
     script_obj.exec_type = exec_type
-    script_obj.entrypoint = entrypoint
+    script_obj.location_type = location_type
     script_obj.script = script
+    script_obj.entrypoint = entrypoint
     script_obj.extra = kwargs
-    script_obj.create()
-    with user.lock_n_load():
-        user.script_ids.append(script_obj.script_id)
-        user.save()
-    return script_obj.script_id
+    # TODO try except for save?
+    script_obj.save()
+
+    return script_obj.id
 
 
 def add_collectd_python_plugin_as_script(user, name, read_function,
@@ -1388,7 +1644,8 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 
 def delete_script(user, script_id):
-    script = user.get_script(script_id)
+    script = Script.objects.get(owner=user, id=script_id)
+    # script = user.get_script(script_id)
     script.deleted = True
     script.save()
 
@@ -1399,25 +1656,18 @@ def edit_script(user, script_id, new_name, new_description):
         raise RequiredParameterMissingError("script_id")
     if not new_name:
         raise RequiredParameterMissingError("new_name")
-    script = user.get_script(script_id)
-    if not script:
-        raise ScriptNotFoundError(script_id)
-    for s in user.get_scripts():
-        if s.name == new_name and script.name != new_name:
-            raise ScriptNameExistsError(new_name)
-
+    # script = user.get_script(script_id)
+    script = Script.objects.get(owner=user, id=script_id)
     script.name = new_name
-    if new_description.__class__ is str or new_description.__class__ is unicode:
-        script.description = new_description
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user.email, ['scripts'])
+    # trigger_session_update(user, ['scripts'])
 
 
-def run_script(user, script_id, cloud_id, machine_id, params=None):
-    script = user.get_script(script_id)
+def run_script(owner, script_id, cloud_id, machine_id, params=None):
+    Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
-    mist.core.tasks.run_script.delay(user.email, script_id,
+    mist.core.tasks.run_script.delay(owner.id, script_id,
                                      cloud_id, machine_id, params=params,
                                      job_id=job_id)
     return job_id
@@ -1425,7 +1675,8 @@ def run_script(user, script_id, cloud_id, machine_id, params=None):
 
 def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
                                                script_id, host):
-    script = user.get_script(script_id)
+    # script = user.get_script(script_id)
+    script = Script.objects.get(owner=user, id=script_id)
     if script.exec_type != 'collectd_python_plugin':
         raise BadRequestError("Script should have exec_type of "
                               "'collectd_python_plugin'.")
@@ -1435,7 +1686,7 @@ def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,
     plugin_id = re.sub('_+', '_', plugin_id)
     plugin_id = re.sub('^_', '', plugin_id)
     plugin_id = re.sub('_$', '', plugin_id)
-    ret = mist.io.methods.deploy_python_plugin(
+    ret = deploy_python_plugin(
         user, cloud_id, machine_id, plugin_id,
         script.extra.get('value_type', 'gauge'), script.script, host
     )
@@ -1462,7 +1713,8 @@ def fetch_xml_field(route, xml_fragment):
         if xml_fragment is None:
             raise ValueError('No xml provided to traverse')
         if type(route) is not list and type(route) is not str:
-            raise TypeError('Path given should be either a string or list of strings')
+            raise TypeError('Path given should be either a string or list of '
+                            'strings')
         elif type(route) is str:
             route = [route]
 
@@ -1484,6 +1736,90 @@ def fetch_xml_field(route, xml_fragment):
         return texts
 
 
+def filter_list_clouds(auth_context, clouds=None):
+
+    if clouds is None:
+        clouds = list_clouds(auth_context.owner)
+    for i in reversed(range(len(clouds))):
+        cloud_id = clouds[i]['id']
+        tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Cloud(id=cloud_id))}
+        if not auth_context.has_perm('cloud', 'read', cloud_id, tags):
+            clouds.pop(i)
+    return clouds
+
+
+def filter_list_keys(auth_context, keypairs=None):
+    """
+    This function will make sure to check every keypair in the list provided
+    from the arguments or the one returned from list_keys and filter out any
+    keypair that the user is not authorized to view. To ensure maximum
+    compatibility with the way that keys are saved in the database for now
+    the query for credentials will be based both on the name of the key (the
+    old id) and the _real_id (the id of every object in the database).
+    """
+    if keypairs is None:
+       keypairs = list_keys(auth_context.owner)
+
+    i = 0
+    while i < len(keypairs):
+        keypair = keypairs[i]
+        keypair_id = keypair['_real_id']
+        keypair_name = keypair['id']
+        tags = {tag.key: tag.value
+
+                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
+
+        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
+        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
+        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+
+        if not perm_check:
+            keypairs.pop(i)
+        else:
+            i += 1
+    return keypairs
+
+
+def filter_list_machines(auth_context, cloud_id='', machines=None):
+    if machines is None:
+        assert cloud_id
+        machines = list_machines(auth_context.owner, cloud_id)
+    cloud_tags = {tag.key: tag.value
+                  for tag in Tag.objects(resource=Cloud(id=cloud_id))}
+    if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
+        return
+    for i in reversed(range(len(machines))):
+        machine_id = machines[i]['id']
+        try:
+            machine_model = Machine.objects.get(cloud=cloud_id,
+                                                machine_id=machine_id)
+        except me.DoesNotExist:
+            uuid = ''
+            tags = {}
+        else:
+            uuid = machine_model.id
+            tags = {tag.key: tag.value
+                    for tag in Tag.objects(resource=machine_model)}
+        if not auth_context.has_perm('machine', 'read', uuid, tags):
+            machines.pop(i)
+    return machines
+
+
+def filter_list_scripts(auth_context, scripts=None):
+    if scripts is None:
+        scripts = Script.objects(owner=auth_context.owner)
+    scripts_to_see = []
+    for script in scripts:
+        script_id = script.id
+        tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Script(id=script_id))}
+        if auth_context.has_perm('script', 'read', script_id, tags):
+            scripts_to_see.append(script)
+    return scripts_to_see
+
+
 def validate_cronjob_entry(cronj_entry):
     try:
         for k, v in cronj_entry.items():
@@ -1501,18 +1837,24 @@ def validate_cronjob_entry(cronj_entry):
         raise InvalidCron()
 
 
-def add_cronjob_entry(user, params):
+def add_cronjob_entry(owner, params):
     """Add an entry to user cronjobs in the db"""
     name = params.get('name')
     if name is None or name == '':
         raise RequiredParameterMissingError('name')
 
-    script_id = params.get('script_id','')
+    script_id = params.get('script_id', '')
     if script_id:
-        if script_id not in user.script_ids:
-            raise BadRequestError("Script id is not one of user's scripts")
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
 
-    action = params.get('action','')
+    action = params.get('action', '')
 
     if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
         raise BadRequestError("Action is not correct")
@@ -1520,21 +1862,21 @@ def add_cronjob_entry(user, params):
     pt_args = {k: v for k, v in params.items()
                if k in UserPeriodicTask.api_fields}
     pt_args.update({
-        'user': user.email,
+        'owner': owner,
         'kwargs': {},
     })
 
     if params.get('action'):
         pt_args.update({
             'task': 'mist.core.tasks.group_machines_actions',
-            'args': [user.email, params.get('action'),
+            'args': [owner.id, params.get('action'),
                      params.get('name'),
                      params.get('machines_per_cloud')],
         })
     else:
         pt_args.update({
             'task': 'mist.core.tasks.group_run_script',
-            'args': [user.email,
+            'args': [owner.id,
                      script_id,
                      params.get('machines_per_cloud')],
         })
@@ -1592,29 +1934,35 @@ def add_cronjob_entry(user, params):
     return ptask
 
 
-def edit_cronjob_entry(user, cronjob_id, params):
+def edit_cronjob_entry(owner, cronjob_id, params):
     """Edit a cronjob entry in the db"""
 
     # Check if entry exists
     try:
-        ptask = UserPeriodicTask.objects.get(id=cronjob_id)
+        ptask = UserPeriodicTask.objects.get(id=cronjob_id, owner=owner)
     except UserPeriodicTask.DoesNotExist:
         raise PeriodicTaskNotFound()
 
     # Check if the user is authorized
-    if ptask.user != user.email:
+    if ptask.owner != owner:
         raise PeriodicTaskAuthorizationFailure()
 
     script_id = params.get('script_id','')
     if script_id:
-        if script_id not in user.script_ids:
-            raise BadRequestError("Script id is not one of user's scripts")
+        # if script_id not in Script.objects(owner=owner).only('id'):
+        #     raise BadRequestError("Script id is not one of user's scripts")
+        try:
+            Script.objects.get(
+                Q(owner=owner) & (Q(id=script_id) | Q(name=script_id)))
+        except me.DoesNotExist:
+            raise ScriptNotFoundError('Script with id %s does not '
+                                      'exist' % script_id)
 
     action = params.get('action','')
     if action not in ['', 'reboot', 'destroy', 'start', 'shutdown']:
         raise BadRequestError("Action is not correct")
 
-    #check what the user previous has, script or action
+    # check what the user previous has, script or action
     if ptask.script_id and params.get('action'):
         raise BadRequestError("You cannot change from script to action")
     if ptask.action and script_id:
@@ -1657,12 +2005,12 @@ def edit_cronjob_entry(user, cronjob_id, params):
                               ' contact Marty McFly')
 
     if params.get('action') or params.get('machines_per_cloud'):
-        pt_args.update({'args': [user.email, params.get('action', ptask.action),
+        pt_args.update({'args': [owner, params.get('action', ptask.action),
                                  params.get('machines_per_cloud',
                                             ptask.machines_per_cloud)]})
 
     if params.get('script_id') or params.get('machines_per_cloud'):
-        pt_args.update({'args': [user.email, params.get('script_id',
+        pt_args.update({'args': [owner, params.get('script_id',
                                                         ptask.script_id),
                                  params.get('machines_per_cloud',
                                             ptask.machines_per_cloud)]})
