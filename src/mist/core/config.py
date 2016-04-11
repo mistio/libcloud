@@ -697,7 +697,7 @@ Cloud management in your pocket
 ###############################################################
 # NOTIFY INVITATION REVOKED
 ###############################################################
-NOTIFY_INVITATION_REVOKED = "Invitation for organization revoked"
+NOTIFY_INVITATION_REVOKED_SUBJECT = "Invitation for organization revoked"
 
 NOTIFY_INVITATION_REVOKED = \
 """Hi %s,
