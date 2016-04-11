@@ -911,7 +911,7 @@ def show_user_pending_invitations(request):
     for invitation in user_invitations:
         invitation_view = {}
         try:
-            org = Organization.objects.get(id=invitation.org_id)
+            org = invitation.org
             invitation_view['org'] = org.name
             invitation_view['org_id'] = org.id
             invitation_view['token'] = invitation.token
@@ -1509,7 +1509,7 @@ def delete_member_from_team(request):
                 raise NotFoundError
             invitation.teams.remove(team_id)
             if len(invitation.teams) == 0:
-                subject = config.NOTIFY_INVITATION_REVOKED
+                subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
                 body = config.NOTIFY_INVITATION_REVOKED % (user.email,
                                                            auth_context.org.name,
                                                            config.CORE_URI)
