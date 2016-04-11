@@ -1441,14 +1441,23 @@ def confirm_invitation(request):
     if invitation.user != auth_context.user:
         return HTTPFound('/')
 
-    org = Organization.objects.get(id=invitation.org_id)
+    org = invitation.org
     for team_id in invitation.teams:
         try:
             org.add_member_to_team_by_id(team_id, user)
         except:
             pass
 
-    invitation.delete()
+    try:
+        org.save()
+    except:
+        raise TeamOperationError
+
+    try:
+        invitation.delete()
+    except:
+        pass
+
     reissue_cookie_session(request, auth_context.user, org=org)
 
     return HTTPFound('/')
@@ -2506,7 +2515,11 @@ def confirm(request):
     invitoken = params.get('invitoken')
     url = request.route_url('set_password', _query={'key': key})
     if invitoken:
-        url += '&invitoken=' + invitoken
+        try:
+            MemberInvitation.objects.get(token=invitoken)
+            url += '&invitoken=' + invitoken
+        except DoesNotExist:
+            pass
 
     return HTTPFound(url)
 
@@ -2699,7 +2712,11 @@ def set_password(request):
             ret['sendToPurchase'] = promo.send_to_purchase
 
         if invitoken:
-            confirm_invitation(request)
+            try:
+                MemberInvitation.objects.get(token=invitoken)
+                confirm_invitation(request)
+            except DoesNotExist:
+                pass
 
         return render_to_response('json', ret, request)
     else:
