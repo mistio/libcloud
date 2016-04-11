@@ -36,7 +36,6 @@ class Script(me.Document):
 
     deleted = me.BooleanField(default=False)
 
-    # owner = me.ReferenceField(models.Owner, required=True)
     owner = me.ReferenceField(Owner, required=True)
 
     # def get_jobs(self):
@@ -47,7 +46,7 @@ class Script(me.Document):
     #     # FIXME
 
     def as_dict(self):  # ToDO to_json
-        """Data represantation for api calls."""
+        """Data representation for api calls."""
         return {
             "script_id": str(self.id),
             "name": self.name,

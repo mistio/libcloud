@@ -135,7 +135,13 @@ def migrate_users():
                 }
                 if not tag["value"]:
                     tag["value"] = None
-                c = Cloud.objects.get(owner=new_user, id=tag["cloud_id"])
+                try:
+                    c = Cloud.objects.get(owner=new_user, id=tag["cloud_id"])
+                except Cloud.DoesNotExist:
+                    print ("Found tag for cloud with id %s in user %s, but "
+                           "cloud doesn't exist." % (tag['cloud_id'],
+                                                     user.email))
+                    continue
                 m = Machine.objects(cloud=c, machine_id=tag["machine_id"])
                 m = m.modify(upsert=True, new=True, machine_id=tag["machine_id"])
                 tag = Tag.objects(owner=new_user, key=tag["tag_id"],
@@ -146,7 +152,6 @@ def migrate_users():
         feedback = user.feedback.as_dict()
         new_user.feedback = Feedback(**feedback)
         new_user.save()
-        print(new_user.to_json())
 
 
 def migrate_logs():
