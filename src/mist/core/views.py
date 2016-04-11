@@ -911,7 +911,7 @@ def show_user_pending_invitations(request):
     for invitation in user_invitations:
         invitation_view = {}
         try:
-            org = Organization.objects.get(id=invitation.org_id)
+            org = invitation.org
             invitation_view['org'] = org.name
             invitation_view['org_id'] = org.id
             invitation_view['token'] = invitation.token
@@ -1318,31 +1318,29 @@ def invite_member_to_team(request):
         # check if there is a pending invitation for the user for the same team.
         # if there is no invitation for team create one.
         # Also create a list of all the teams the user has been invited to.
-        for invitation in org.invitations:
-            if user == invitation.user:
-                # user has already been invited for this organizaiton, resend
-                # registration/invitation email.
-                if team_id not in invitation.teams:
-                    invitation.teams.append(team_id)
-                    invitation.save()
-                pending_teams = invitation.teams
-                invitoken = invitation.token
-                break
+        org_invitations = MemberInvitation.objects(org=org, user=user)
+        for invitation in org_invitations:
+            # user has already been invited for this organization, resend
+            # registration/invitation email.
+            if team_id not in invitation.teams:
+                invitation.teams.append(team_id)
+                invitation.save()
+            pending_teams = invitation.teams
+            invitoken = invitation.token
+            break
 
         if not invitoken:
             # if there is no invitation create it
             new_invitation = MemberInvitation()
             new_invitation.user = user
-            new_invitation.org_id = auth_context.org.id
+            new_invitation.org = org
             new_invitation.teams.append(team_id)
             new_invitation.token = invitoken = get_secure_rand_token()
-            new_invitation.save()
-            pending_teams = new_invitation.teams
             try:
-                auth_context.org.invitations.append(new_invitation)
-                auth_context.org.save()
+                new_invitation.save()
             except:
                 TeamOperationError('Could not send invitation')
+            pending_teams = new_invitation.teams
 
         # create appropriate email body
         if len(pending_teams) > 1:
@@ -1443,20 +1441,23 @@ def confirm_invitation(request):
     if invitation.user != auth_context.user:
         return HTTPFound('/')
 
-    try:
-        org = Organization.objects.get(id=invitation.org_id)
-    except DoesNotExist:
-        raise NotFoundError('Could not find organization')
-
+    org = invitation.org
     for team_id in invitation.teams:
         try:
-            org.add_member_to_team_by_id(team_id,
-                                         user)
+            org.add_member_to_team_by_id(team_id, user)
         except:
             pass
-    org.invitations.remove(invitation)
-    org.save()
-    invitation.delete()
+
+    try:
+        org.save()
+    except:
+        raise TeamOperationError
+
+    try:
+        invitation.delete()
+    except:
+        pass
+
     reissue_cookie_session(request, auth_context.user, org=org)
 
     return HTTPFound('/')
@@ -1509,39 +1510,37 @@ def delete_member_from_team(request):
 
     # check if user has a pending invitation.
     if user not in team.members:
-        for invitation in auth_context.org.invitations:
-            if invitation.user == user:
-                # remove team from user's invitation. if there are no more teams
-                # then revoke the invitation.
-                if team_id not in invitation.teams:
-                    raise NotFoundError
-                invitation.teams.remove(team_id)
-                if len(invitation.teams) == 0:
-                    subject = config.NOTIFY_INVITATION_REVOKED
-                    body = config.NOTIFY_INVITATION_REVOKED % (user.email,
-                                                               auth_context.org.name,
-                                                               config.CORE_URI)
-                    auth_context.org.invitations.remove(invitation)
-                    try:
-                        auth_context.org.save()
-                        invitation.delete()
-                    except ValidationError as e:
-                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-                    except OperationError:
-                        raise TeamOperationError()
-                    # notify user that his invitation has been revoked
-                    tasks.send_email.delay(subject, body, user.email)
-                else:
-                    try:
-                        invitation.save()
-                    except ValidationError as e:
-                        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-                    except OperationError:
-                        raise TeamOperationError()
+        try:
+            invitation = MemberInvitation.objects.get(user=user, org=auth_context.org)
+            # remove team from user's invitation. if there are no more teams
+            # then revoke the invitation.
+            if team_id not in invitation.teams:
+                raise NotFoundError
+            invitation.teams.remove(team_id)
+            if len(invitation.teams) == 0:
+                subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
+                body = config.NOTIFY_INVITATION_REVOKED % (user.email,
+                                                           auth_context.org.name,
+                                                           config.CORE_URI)
+                try:
+                    invitation.delete()
+                except ValidationError as e:
+                    raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                except OperationError:
+                    raise TeamOperationError()
+                # notify user that his invitation has been revoked
+                tasks.send_email.delay(subject, body, user.email)
+            else:
+                try:
+                    invitation.save()
+                except ValidationError as e:
+                    raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+                except OperationError:
+                    raise TeamOperationError()
 
-                return OK
-
-        raise MemberNotFound()
+            return OK
+        except:
+            raise MemberNotFound()
 
     # if user belongs in more than one teams then just remove him from the team
     # otherwise remove him both from team and the organization.
@@ -2314,7 +2313,7 @@ def switch_org(request):
             raise ForbiddenError()
         if user not in org.members:
             raise ForbiddenError()
-    reissue_cookie_session(request, user, org=org)
+    reissue_cookie_session(request, user, org=org, after=1)
     raise RedirectError('/')
 
 
@@ -2516,7 +2515,11 @@ def confirm(request):
     invitoken = params.get('invitoken')
     url = request.route_url('set_password', _query={'key': key})
     if invitoken:
-        url += '&invitoken=' + invitoken
+        try:
+            MemberInvitation.objects.get(token=invitoken)
+            url += '&invitoken=' + invitoken
+        except DoesNotExist:
+            pass
 
     return HTTPFound(url)
 
@@ -2709,7 +2712,11 @@ def set_password(request):
             ret['sendToPurchase'] = promo.send_to_purchase
 
         if invitoken:
-            confirm_invitation(request)
+            try:
+                MemberInvitation.objects.get(token=invitoken)
+                confirm_invitation(request)
+            except DoesNotExist:
+                pass
 
         return render_to_response('json', ret, request)
     else:
@@ -3524,7 +3531,7 @@ def update_rule(request):
     return ret_dict
 
 
-### SEC FIXME check permissions
+### SEC
 @view_config(route_name='api_v1_rule', request_method='DELETE')
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
@@ -3540,6 +3547,35 @@ def delete_rule(request):
     """
     rule_id = request.matchdict['rule']
     auth_context = auth_context_from_request(request)
+
+    if rule_id not in auth_context.user.rules:
+        raise NotFoundError('No such rule id')
+    rule = auth_context.user.rules[rule_id]
+
+    try:
+        cloud = Cloud.objects.get(id=rule.cloud, owner=auth_context.owner)
+    except DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud.id)
+
+    ### SEC check permission READ on cloud
+    if not auth_context.has_perm("cloud", "read", cloud.id, cloud_tags):
+        raise UnauthorizedError()
+    ### /SEC
+
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    except DoesNotExist:
+        raise
+
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud.id, machine.id)
+    ### SEC check permission EDIT_RULES on machine
+    if not auth_context.has_perm("machine", "edit_rules", machine.id,
+                                 machine_tags):
+        raise ForbiddenError()
+    ### /SEC
+
     mist.core.methods.delete_rule(auth_context.owner, rule_id)
     return OK
 

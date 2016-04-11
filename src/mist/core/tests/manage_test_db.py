@@ -60,7 +60,7 @@ def add_org(owner, name):
 
     try:
         org = Organization.objects.get(name=name)
-        clean(owner)
+        clean_owner(owner)
     except:
         org = Organization()
     org.add_member_to_team('Owners', owner)

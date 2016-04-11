@@ -384,3 +384,11 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             title, "%s\n\n%s" % (ret['stdout'], ret['error']), team = 'dev'
         )
     return ret
+
+
+@app.task
+def revoke_token(token):
+    from mist.core.auth.models import AuthToken
+    auth_token = AuthToken.objects.get(token=token)
+    auth_token.invalidate()
+    auth_token.save()
