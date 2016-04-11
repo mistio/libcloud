@@ -5,8 +5,8 @@ import json
 from mist.core import config
 import sys
 
-from mist.core.deprecated_model import get_all_users
-
+from mist.core.user.models import User, Rule
+from mist.core.cloud.models import Cloud, Machine
 
 log = logging.getLogger(__name__)
 
@@ -25,33 +25,29 @@ def reset(key):
 
     # create data payload
     data = {}
-    for user in get_all_users():
-        for cloud in user.clouds.values():
-            for machine in cloud.machines.values():
-                if machine.hasMonitoring:
-                    if machine.uuid:
-                        data[machine.uuid] = {
-                            'collectd_password': machine.collectd_password,
-                            'rules': {},
-                        }
-                    else:
-                        log.error("Found machine without uuid")
+    for user in User.objects.all():
+        for cloud in Cloud.objects(owner=user):
+            for machine in Machine.objects(cloud=cloud, hasMonitoring=True):
+                data[machine.id] = {
+                    'collectd_password': machine.collectd_password,
+                    'rules': {},
+                }
         for rule_id, rule in user.rules.items():
-            uuid = ""
-            if rule.cloud in user.clouds:
-                cloud = user.clouds[rule.cloud]
-                if rule.machine in cloud.machines:
-                    uuid = cloud.machines[rule.machine].uuid
-            if uuid not in data:
-                log.error("We found a rule for a non existing machine...")
+            try:
+                machine = Machine.objects.get(cloud=rule.cloud,
+                                              machine_id=rule.machine,
+                                              hasMonitoring=True)
+            except Machine.DoesNotExist:
+                user.rules.pop(rule_id)
                 continue
-            data[uuid]['rules'][rule_id] = {
+            data[machine.id]['rules'][rule_id] = {
                 'metric': rule.metric,
                 'operator': rule.operator,
                 'value': rule.value,
                 'aggregate': rule.aggregate,
                 'reminder_offset': rule.reminder_offset,
             }
+        user.save()
     print_data(data)
     ## # send request
     resp = requests.post(
