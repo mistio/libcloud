@@ -943,6 +943,7 @@ def show_organization(request):
       required: true
       type: string
     """
+    # TODO NEXT ITERATION
     raise ForbiddenError("The proper request is /org")
     auth_context = auth_context_from_request(request)
 
@@ -2325,7 +2326,7 @@ def login_get(request):
     """User visits login form.
 
     If there is a 'return_to' parameter the user will be redirected to this
-    local url upon successfull authentication.
+    local url upon successful authentication.
 
     There is also an optional 'service' parameter, mainly meant to be used for
     SSO.
