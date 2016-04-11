@@ -10,7 +10,9 @@ import mixpanel
 import httplib, urllib
 
 from mist.core import config
-from mist.core.model import get_all_users
+from mist.core.user.models import User
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
 from mist.core.helpers import user_from_email
 
@@ -41,6 +43,11 @@ EVENTS = {
         'run_script',
         'add_script',
         'delete_script',
+        'edit_team',
+        'delete_team',
+        'add_team',
+        'invite_member_to_team',
+        'delete_member_from_team',
     ),
     'incident': (
         'login_rate_limiting',
@@ -112,7 +119,7 @@ def push_people(mp=None, pushall=False):
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
     count = 0
     started = time.time()
-    for user in get_all_users():
+    for user in User.objects.all():
         if pushall:
             try:
                 push_user(user)
@@ -121,7 +128,7 @@ def push_people(mp=None, pushall=False):
                 continue
             count += 1
         else:
-            if user.email in USERS:
+            if user.id in USERS:
                 push_user(user)
                 count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
@@ -131,25 +138,33 @@ def push_people(mp=None, pushall=False):
 def push_user(user,mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
-    mp.people_set(user.email, {
+    try:
+        mp.alias(user.id, user.email)
+    except:
+        pass
+    clouds = Cloud.objects(owner=user)
+    keypairs = Keypair.objects(owner=user)
+    if user.plans[-1].isTrial:
+        trial = True
+    else:
+        trial = False
+    mp.people_set(user.id, {
         '$email': user.email,
         '$first_name': user.first_name,
         '$last_name': user.last_name,
         'Status': user.status,
-        'Clouds': len(user.clouds),
-        'Keypairs': len(user.keypairs),
-        'Machines': user.total_machine_count,
-        'Monitored': sum([machine.hasMonitoring
-                          for cloud in user.clouds.values()
-                          for machine in cloud.machines.values()]),
+        'Clouds': clouds.count(),
+        'Keypairs': keypairs.count(),
+#        'Machines': user.total_machine_count,
+        'Monitored': user.count_mon_machines(),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
         'Activation date': nice_date(user.activation_date),
         'Last login': nice_date(user.last_login),
         'Role': user.role or 'user',
-        'Plan': user.plans.get_curr_plan().title,
-        'Trial': user.plans.get_curr_plan().isTrial,
-        'Expiration': user.plans.get_curr_plan().expiration,
+        'Plan': user.plans[-1].title,
+        'Trial': trial,
+        'Expiration': user.plans[-1].expiration,
     })
     log.debug("Pushed info for %s.", user.email)
 
@@ -166,27 +181,36 @@ def push_events(start=0, mp=None):
              nice_date(start), nice_date(stop))
     for event in get_log_events(start=start, stop=stop, newest=False):
         try:
-            email = event.pop('email')
+            try:
+                user_id = event['user_id']
+            except:
+                user_id = ''
+            if not user_id:
+                continue
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
-        if not (email and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
+        try:
+            email = event['email']
+        except:
+            email = ''
+        if not (user_id and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
-            if email not in USERS:
-                USERS.append(email)
+            if user_id not in USERS:
+                USERS.append(user_id)
 
             #Mixpanel
-            mp.track(email, ename, event)
+            mp.track(user_id, ename, event)
             if action == 'connect':
-                mp.people_set(email, {
+                mp.people_set(user_id, {
                     'Last Connected': nice_date(event['time']),
                 })
 

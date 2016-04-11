@@ -7,9 +7,9 @@ import mongoengine as me
 
 from mist.core.helpers import log_event
 from mist.core.helpers import send_email
+from mist.core.helpers import ip_from_request
+from mist.core.helpers import user_from_email
 
-from mist.core.auth.methods import ip_from_request
-from mist.core.auth.methods import user_from_email
 from mist.core.auth.social.methods import fix_unicode_or_none
 
 from social.storage.base import BaseStorage
@@ -60,30 +60,40 @@ class MistUserMixin(UserMixin):
     @classmethod
     def user_exists(cls, *args, **kwargs):
         """
-        Return True/False if a User instance exists with the given arguments.
-        Arguments are directly passed to filter() manager method.
+        Check if User exists and return the object, otherwise return None.
         """
         log.info('Social auth library asked if user exists with args: %s' %
                  str(kwargs))
+        user = None
         if 'username' in kwargs:
             try:
-                return mist.core.user.models.User.objects(
-                    email=kwargs['username'])
+                user = mist.core.user.models.User.objects.get(email=kwargs['username'])
+                log.info('User has been found with email %s' % kwargs['username'])
             except me.DoesNotExist:
                 pass
-        if 'email' in kwargs:
+        if user is None and 'email' in kwargs:
             try:
-                return mist.core.user.models.User.objects(email=kwargs['email'])
+                user = mist.core.user.models.User.objects.get(email=kwargs['email'])
+                log.info('User has been found with email %s' % kwargs['email'])
             except me.DoesNotExist:
                 pass
         if 'verified_emails' in kwargs:
             for email in kwargs['verified_emails']:
                 try:
-                    return mist.core.user.models.User.objects(email=email)
+                    user = mist.core.user.models.User.objects.get(email=email)
+                    log.info('User has been found with email %s' % email)
+                    break
                 except me.DoesNotExist:
                     pass
-        log.info('User has not been found')
-        return None
+
+        if user is None:
+            log.info('User has not been found')
+        else:
+            if user.status == 'pending':
+                user.status = 'confirmed'
+                user.save()
+
+        return user
 
     @classmethod
     def create_user(cls, verified_emails, first_name, last_name,

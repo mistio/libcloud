@@ -102,6 +102,7 @@ class Plan(me.EmbeddedDocument):
         return json.loads(self.to_json())
 
     def __str__(self):
+        import mist.core.helpers
         return "\n".join([
             "title: %s (trial=%s, promo=%s)" % (self.title, self.isTrial,
                                                 self.promo_code),
@@ -177,19 +178,58 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
+class Rule(me.Document):
+    """The basic Rule Model."""
+
+    rule_action = me.StringField()
+    metric = me.StringField()  # metric_id for builtin or custom metric
+    value = me.FloatField()
+    cloud = me.StringField()
+    machine = me.StringField()
+    ## machine_password = StrField()
+    operator = me.StringField()
+    command = me.StringField()
+    action = me.StringField()
+    aggregate = me.StringField(default='all')  # must be in ('all','avg','any')
+    reminder_offset = me.IntField()  # seconds to wait
+    # before sending notifications
+
+    def as_dict(self):
+        return json.loads(self.to_json())
+
+
 class Owner(me.Document):
 
     id = me.StringField(primary_key=True,
                         default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
+    rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
+
+    rules = me.MapField(field=me.ReferenceField(Rule))
+
+    plans = me.EmbeddedDocumentListField(
+        Plan,
+        default=lambda: [Plan(
+            title='Startup',
+            machine_limit=20,
+            started=time(),
+            expiration=time() + 60 * 60 * 24 * 15,
+            isTrial=True,
+        )]
+    )
 
     meta = {
         'allow_inheritance': True,
         'ordering': ['-activation_date'],
+        'strict': False,
     }
+
+    def count_mon_machines(self):
+        from mist.core.cloud.models import Cloud, Machine
+        clouds = Cloud.objects(owner=self)
+        return Machine.objects(cloud__in=clouds, hasMonitoring=True).count()
 
     def get_id(self):
         # TODO: This must be deprecated
@@ -203,53 +243,6 @@ class Owner(me.Document):
 
     def as_dict(self):
         # FIXME: Now, this is just silly
-        return json.loads(self.to_json())
-
-
-class Metric(me.Document):
-    """A custom metric"""
-
-    name = me.StringField()
-    unit = me.StringField()
-
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }
-
-
-class Rule(me.Document):
-    """The basic Rule Model."""
-
-    rule_action = me.StringField()
-    metric = me.StringField()  # metric_id for builtin or custom metric
-    value = me.StringField()
-    ## machine_password = StrField()
-    operator = me.StringField()
-    command = me.StringField()
-    action = me.StringField()
-    aggregate = me.StringField(default='all')  # must be in ('all','avg','any')
-    reminder_offset = me.IntField()  # seconds to wait
-    # before sending notifications
-
-    def as_dict(self):
         return json.loads(self.to_json())
 
 
@@ -290,21 +283,11 @@ class User(Owner):
     user_agent = me.StringField()
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
-    metrics = me.MapField(field=me.ReferenceField(Metric))
-    rules = me.MapField(field=me.ReferenceField(Rule))
-    plans = me.EmbeddedDocumentListField(Plan)
 
     can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
         return self.email
-
-    def count_mon_machines(self):
-        import mist.core.cloud.models
-        clouds = mist.core.cloud.models.Cloud.objects(owner=self)
-        count = mist.core.cloud.models.Machine.objects(cloud__in=clouds,
-                                                       hasMonitoring=True).count()
-        return count
 
     def set_password(self, password):
         """Update user's password."""
@@ -374,6 +357,16 @@ class User(Owner):
     def __eq__(self, other):
         return self.id == other.id
 
+    def clean(self):
+        # make sure user.email is unique - we can't use the unique keyword on
+        # the field definition because both User and Organization subclass
+        # Owner but only user has an email field
+        if User.objects(email=self.email, id__ne=self.id):
+            raise me.ValidationError("User with email '%s' already exists."
+                                     % self.email)
+
+        super(User, self).clean()
+
 
 class Promo(me.Document):
     code = me.StringField()
@@ -439,25 +432,32 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
-class MemberInvitation(me.EmbeddedDocument):
+class MemberInvitation(me.Document):
+    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
     user = me.ReferenceField(User, required=True)
-    team = me.StringField(required=True)  # team name
-    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
+    # org_id is because Organization is defined 3 lines later and team_id
+    # because Team is an embedded doc and cannot be referenced
+    org_id = me.StringField(required=True)
+    teams = me.ListField(me.StringField(), required=True)
+    token = me.StringField(required=True)
 
 
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
-    invitations = me.EmbeddedDocumentListField(MemberInvitation)
+    invitations = me.ListField(me.ReferenceField(MemberInvitation))
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
-    email = me.StringField(default="beta@mist.io")
+    #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
         return '%s (%d teams - %d members)' % (self.name, len(self.teams),
                                                len(self.members))
+
+    def get_email(self):
+        return self.teams.get(name='Owners').members[0].email
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)
@@ -509,17 +509,34 @@ class Organization(Owner):
         view["members"] = []
         for member in self.members:
             name = ""
-            if member.first_name:
-                name = member.first_name
-            if member.last_name:
-                name += " " + member.last_name
-            if not name:
-                name = member.email
+            name = (member.first_name or ' ') + (member.last_name or '')
+            name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,
                 "name": name,
-                "email": member.email
+                "email": member.email,
+                "pending": False
             })
+        team_pending_members = {}
+        for invitation in self.invitations:
+            member = invitation.user
+            name = ""
+            name = (member.first_name or ' ') + (member.last_name or '')
+            name = (name.strip() or member.email)
+            view["members"].append({
+                "id": member.id,
+                "name": name,
+                "email": member.email,
+                "pending": True
+            })
+            for team_id in invitation.teams:
+                if team_id not in team_pending_members:
+                    team_pending_members[team_id] = []
+                team_pending_members[team_id].append(member.id)
+        for team in view['teams']:
+            if team['id'] in team_pending_members:
+                team['members'].extend(team_pending_members[team['id']])
+
         return view
 
     def clean(self):
@@ -542,9 +559,6 @@ class Organization(Owner):
         except me.DoesNotExist:
             raise me.ValidationError("Owners team can't be removed.")
 
-        if not self.email:
-            self.email = owners.members[0].email   # TODO org should not have an email??
-
         # make sure that owners team is not empty
         if not owners.members:
             raise me.ValidationError("Owners team can't be empty.")
@@ -556,3 +570,49 @@ class Organization(Owner):
         # make sure owners policy doesn't contain specific rules
         if owners.policy.rules:
             raise me.ValidationError("Can't set policy rules for Owners team.")
+
+        # make sure org name is unique - we can't use the unique keyword on the
+        # field definition because both User and Organization subclass Owner
+        # but only Organization has a name
+        if Organization.objects(name=self.name, id__ne=self.id):
+            raise me.ValidationError("Organization with name '%s' "
+                                     "already exists." % self.name)
+
+        super(Organization, self).clean()
+
+
+class Metric(me.Document):
+    """A custom metric"""
+
+    owner = me.ReferenceField(Owner, required=True)
+    metric_id = me.StringField(required=True, unique_with='owner')
+    name = me.StringField()
+    unit = me.StringField()
+
+    def clean(self):
+        if not self.name and self.metric_id:
+            self.name = self.metric_id.replace('.', ' ').capitalize()
+        super(Metric, self).clean()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+    def as_dict(self):
+        return {
+            "metric_id": self.metric_id,
+            "name": self.name,
+            "unit": self.unit,
+        }
