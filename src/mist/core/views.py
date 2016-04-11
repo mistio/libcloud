@@ -1441,19 +1441,13 @@ def confirm_invitation(request):
     if invitation.user != auth_context.user:
         return HTTPFound('/')
 
-    try:
-        org = Organization.objects.get(id=invitation.org_id)
-    except DoesNotExist:
-        raise NotFoundError('Could not find organization')
-
+    org = Organization.objects.get(id=invitation.org_id)
     for team_id in invitation.teams:
         try:
-            org.add_member_to_team_by_id(team_id,
-                                         user)
+            org.add_member_to_team_by_id(team_id, user)
         except:
             pass
-    org.invitations.remove(invitation)
-    org.save()
+
     invitation.delete()
     reissue_cookie_session(request, auth_context.user, org=org)
 
