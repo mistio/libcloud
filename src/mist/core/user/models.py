@@ -489,7 +489,6 @@ class Organization(Owner):
                 break
 
     def as_dict(self):
-
         view = json.loads(self.to_json())
         view_id = view["_id"]
         del view["_id"]
@@ -507,7 +506,8 @@ class Organization(Owner):
                 "pending": False
             })
         team_pending_members = {}
-        for invitation in self.invitations:
+        invitations = MemberInvitation.objects(org=self)
+        for invitation in invitations:
             member = invitation.user
             name = ""
             name = (member.first_name or ' ') + (member.last_name or '')
