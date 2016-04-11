@@ -1318,31 +1318,29 @@ def invite_member_to_team(request):
         # check if there is a pending invitation for the user for the same team.
         # if there is no invitation for team create one.
         # Also create a list of all the teams the user has been invited to.
-        for invitation in org.invitations:
-            if user == invitation.user:
-                # user has already been invited for this organizaiton, resend
-                # registration/invitation email.
-                if team_id not in invitation.teams:
-                    invitation.teams.append(team_id)
-                    invitation.save()
-                pending_teams = invitation.teams
-                invitoken = invitation.token
-                break
+        org_invitations = MemberInvitation.objects(org=org, user=user)
+        for invitation in org_invitations:
+            # user has already been invited for this organization, resend
+            # registration/invitation email.
+            if team_id not in invitation.teams:
+                invitation.teams.append(team_id)
+                invitation.save()
+            pending_teams = invitation.teams
+            invitoken = invitation.token
+            break
 
         if not invitoken:
             # if there is no invitation create it
             new_invitation = MemberInvitation()
             new_invitation.user = user
-            new_invitation.org_id = auth_context.org.id
+            new_invitation.org = org
             new_invitation.teams.append(team_id)
             new_invitation.token = invitoken = get_secure_rand_token()
-            new_invitation.save()
-            pending_teams = new_invitation.teams
             try:
-                auth_context.org.invitations.append(new_invitation)
-                auth_context.org.save()
+                new_invitation.save()
             except:
                 TeamOperationError('Could not send invitation')
+            pending_teams = new_invitation.teams
 
         # create appropriate email body
         if len(pending_teams) > 1:
