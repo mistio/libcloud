@@ -435,7 +435,6 @@ class Team(me.EmbeddedDocument):
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
-    invitations = me.ListField(me.ReferenceField(MemberInvitation))
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
