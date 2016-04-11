@@ -3531,7 +3531,7 @@ def update_rule(request):
     return ret_dict
 
 
-### SEC FIXME check permissions
+### SEC
 @view_config(route_name='api_v1_rule', request_method='DELETE')
 @view_config(route_name='rule', request_method='DELETE')
 def delete_rule(request):
@@ -3547,6 +3547,35 @@ def delete_rule(request):
     """
     rule_id = request.matchdict['rule']
     auth_context = auth_context_from_request(request)
+
+    if rule_id not in auth_context.user.rules:
+        raise NotFoundError('No such rule id')
+    rule = auth_context.user.rules[rule_id]
+
+    try:
+        cloud = Cloud.objects.get(id=rule.cloud, owner=auth_context.owner)
+    except DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
+    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud.id)
+
+    ### SEC check permission READ on cloud
+    if not auth_context.has_perm("cloud", "read", cloud.id, cloud_tags):
+        raise UnauthorizedError()
+    ### /SEC
+
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    except DoesNotExist:
+        raise
+
+    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
+                                                      cloud.id, machine.id)
+    ### SEC check permission EDIT_RULES on machine
+    if not auth_context.has_perm("machine", "edit_rules", machine.id,
+                                 machine_tags):
+        raise ForbiddenError()
+    ### /SEC
+
     mist.core.methods.delete_rule(auth_context.owner, rule_id)
     return OK
 
