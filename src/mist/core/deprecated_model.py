@@ -1,7 +1,7 @@
 """Mist Core Model
 
 Here we define the schema of our data structure in an object oriented
-way. Mist.core.model imports and extends mist.io.model.
+way. Mist.core.model imports and extends model_io.
 
 Simple, low level, helper functions can also be added to the
 following classes. (eg user.get_num_mon_machines(), user.keys.unused()).
@@ -17,12 +17,12 @@ from pymongo import MongoClient
 from memcache import Client as MemcacheClient
 from passlib.context import CryptContext
 
-from mist.io.dal import StrField, HtmlSafeStrField
-from mist.io.dal import IntField, FloatField, BoolField
-from mist.io.dal import ListField, DictField
-from mist.io.dal import OODict, FieldsList, make_field
-from mist.core.dal import FieldsDict  # escapes mongo dots
-from mist.core.dal import OODictMongo, OODictMongoMemcacheLock
+from mist.io.deprecated_dal import StrField, HtmlSafeStrField
+from mist.io.deprecated_dal import IntField, FloatField, BoolField
+from mist.io.deprecated_dal import ListField, DictField
+from mist.io.deprecated_dal import OODict, FieldsList, make_field
+from mist.core.deprecated_dal import FieldsDict  # escapes mongo dots
+from mist.core.deprecated_dal import OODictMongo, OODictMongoMemcacheLock
 
 from mongoengine import ObjectIdField, StringField, BooleanField, DateTimeField, EmbeddedDocumentField, ValidationError, MapField
 from mongoengine import ListField as LField
@@ -33,11 +33,8 @@ from mist.core.exceptions import RuleNotFoundError, UserNotFoundError
 from mist.io.exceptions import MachineNotFoundError
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import SocialAuthUserNotFound
-from mist.io.model import Keypair
 
-
-
-import mist.io.model
+import mist.io.deprecated_model as model_io
 import mist.core.helpers
 from mist.core import config
 from mist.core.cronjobs.models import UserPeriodicTask   #don't delete this
@@ -205,7 +202,7 @@ class InstallationStatus(OODict):
     error_msg = StrField()
 
 
-class Machine(mist.io.model.Machine):
+class Machine(model_io.Machine):
     """A monitored machine in the machines list of some cloud"""
 
     hasMonitoring = BoolField()
@@ -222,12 +219,12 @@ class Machines(FieldsDict):
     _key_error = MachineNotFoundError
 
 
-class Cloud(mist.io.model.Cloud):
+class Cloud(model_io.Cloud):
     """A cloud vm provider cloud"""
     machines = make_field(Machines)()
 
 
-class Clouds(mist.io.model.Clouds):
+class Clouds(model_io.Clouds):
     _item_type = make_field(Cloud)
 
 
@@ -280,7 +277,7 @@ class SocialAuthUsers(FieldsDict):
     _key_error = SocialAuthUserNotFound
 
 
-class User(mist.io.model.User):
+class User(model_io.User):
     """The basic model class is User. It contains all the methods
     necessary to find and save users in memcache and in mongo.
     It transforms the user dict into an object with consistent

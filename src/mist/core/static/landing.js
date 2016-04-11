@@ -10,6 +10,7 @@ var Mist = {
     service: null,
     returnTo: null,
     key: null,
+    invitoken: '',
     pw_reset: null,
     pw_set: null,
     login: null,
@@ -50,7 +51,8 @@ var Mist = {
         Mist.promoUrlToken = (window.PROMO_TOKEN === undefined) ? null : window.PROMO_TOKEN;
         Mist.service = (window.SERVICE === undefined) ? null : window.SERVICE;
         Mist.returnTo = window.RETURN_TO || window.location.hash;
-        Mist.key = window.location.search.split('?key=')[1];
+        Mist.invitoken = Mist._getURLParameter('invitoken');
+        Mist.key = Mist._getURLParameter('key');
         Mist.pw_reset = (window.PW_RESET === undefined) ? null : window.PW_RESET;
         Mist.pw_set = (window.PW_SET === undefined) ? null : window.PW_SET;
         Mist.login = (window.LOGIN === undefined) ? null : window.LOGIN;
@@ -331,7 +333,7 @@ var Mist = {
                         selected_plan: selected_plan,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -340,7 +342,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // google analytics, fire tracking event
@@ -452,7 +458,7 @@ var Mist = {
                         email: email,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -461,7 +467,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // // google analytics, fire tracking event
@@ -570,7 +580,8 @@ var Mist = {
                     password = myform.find('input[name="password"]').val().trim(),
                     inputs = myform.find('input, button'),
                     service = Mist.service,
-                    returnTo = Mist.returnTo;
+                    returnTo = Mist.returnTo,
+                    invitoken = Mist.invitoken;
 
                 Mist.hideErrors(myform);
 
@@ -585,7 +596,8 @@ var Mist = {
                         email: email,
                         password: password,
                         service: service,
-                        return_to: returnTo
+                        return_to: returnTo,
+                        invitoken: invitoken
                     }),
                     success: function(data) {
                         sessionStorage.setItem('promo', null);
@@ -686,6 +698,7 @@ var Mist = {
                 var myform = $(form),
                     password = myform.find('input[name="password"]').val().trim(),
                     key = Mist.key,
+                    invitoken = Mist.invitoken,
                     inputs = myform.find('input, button');
 
                 Mist.hideErrors(myform);
@@ -699,7 +712,8 @@ var Mist = {
                     cache: false,
                     data: JSON.stringify({
                         password: password,
-                        key: key
+                        key: key,
+                        invitoken: invitoken
                     }),
                     success: function(data) {
                         sessionStorage.clear();
@@ -809,6 +823,7 @@ var Mist = {
                 var myform = $(form),
                     password = myform.find('input[name="password"]').val().trim(),
                     key = Mist.key,
+                    invitoken = Mist.invitoken,
                     inputs = myform.find('input, button');
 
                 Mist.hideErrors(myform);
@@ -822,7 +837,8 @@ var Mist = {
                     cache: false,
                     data: JSON.stringify({
                         password: password,
-                        key: key
+                        key: key,
+                        invitoken: invitoken
                     }),
                     success: function() {
                         // Close popup
@@ -1042,5 +1058,8 @@ var Mist = {
             }, 2000);
         });
 
+    },
+    _getURLParameter: function(name) {
+        return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.search) || [, ""])[1].replace(/\+/g, '%20')) || '';
     }
 };

@@ -12,7 +12,7 @@ from datetime import datetime
 
 from mist.core.helpers import send_email
 from mist.core.helpers import ts_to_str
-from mist.core.model import Promo
+from mist.core.user.models import Promo
 from mist.core.scripts.manage_users.base import action
 from mist.core.scripts.manage_users.chaos_migration import migrate_chaos
 

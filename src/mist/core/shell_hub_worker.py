@@ -3,7 +3,8 @@ import time
 
 import mist.core
 import mist.io.hub.shell
-import mist.core.model
+import mist.core.cloud.models
+import mist.core.user.models
 import mist.core.helpers
 
 
@@ -12,7 +13,8 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
         super(ShellHubWorker, self).__init__(*args, **kwargs)
         self.capture = []
         self.capture_started_at = 0
-        self.user = mist.core.helpers.user_from_email(self.params['email'])
+        self.stopped = False
+
 
     def on_ready(self, msg=''):
         super(ShellHubWorker, self).on_ready(msg)
@@ -29,13 +31,15 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
             self.capture.append((time.time(), 'resize', res))
 
     def stop(self):
-        if self.shell:
+        if self.shell and not self.stopped:
             # if not self.shell then namespace initialized
             # but shell_open has happened
             if self.capture:
                 # save captured data
-                capture = mist.core.model.ShellCapture()
-                capture.email = self.user.email
+                capture = mist.core.cloud.models.ShellCapture()
+                capture.owner = mist.core.user.models.Owner(
+                    id=self.params['owner_id']
+                )
                 capture.capture_id = self.uuid
                 capture.cloud_id = self.params['cloud_id']
                 capture.machine_id = self.params['machine_id']
@@ -51,6 +55,7 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
                 capture.save()
             mist.core.helpers.log_event(action='close', event_type='shell',
                                         shell_id=self.uuid, **self.params)
+            self.stopped = True
         super(ShellHubWorker, self).stop()
 
 

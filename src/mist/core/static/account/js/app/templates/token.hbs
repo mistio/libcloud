@@ -66,6 +66,16 @@
                         {{view.createdTime}}
                     </td>
                 </tr>
+                {{#if token.org_name}}
+                <tr>
+                    <td>
+                        Context
+                    </td>
+                    <td>
+                        {{token.org_name}}
+                    </td>
+                </tr>
+                {{/if}}
             </tbody>
         </table>
     </div>

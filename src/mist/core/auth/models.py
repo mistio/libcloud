@@ -1,14 +1,18 @@
-from datetime import datetime, timedelta
+import random
+import string
 
 import mongoengine as me
 
-from mist.core import config
-from mist.core.helpers import user_from_email, get_secure_rand_token
-from mist.core.model import User
+from functools import partial
+from datetime import datetime, timedelta
+
+from mist.core.config import MONGO_URI
+from mist.core.user.models import User, Organization
+from mist.core.rbac.models import Policy
 from mist.core.exceptions import UserNotFoundError
 
 try:
-    me.connect(db='mist2', host=config.MONGO_URI)
+    me.connect(db='mist2', host=MONGO_URI)
 except:
     pass
 
@@ -19,12 +23,21 @@ def datetime_to_str(dt):
     return 'Never'
 
 
+def get_secure_rand_token(num_of_chars=64):
+    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
+                    for _ in range(num_of_chars))
+    return token
+
+
 class AuthToken(me.Document):
-    token = me.StringField(required=True, unique=True, min_length=64,
-                           max_length=64, default=get_secure_rand_token)
+    token = me.StringField(required=True, unique=True,
+                           min_length=64, max_length=64,
+                           default=partial(get_secure_rand_token,
+                                           num_of_chars=64))
 
     user_id = me.StringField()
     su = me.StringField()
+    org = me.ReferenceField(Organization, required=False, null=True)
 
     created_at = me.DateTimeField(default=datetime.utcnow)
     ttl = me.IntField(min_value=0, default=0)
@@ -39,7 +52,10 @@ class AuthToken(me.Document):
 
     context = me.DictField()
 
-    meta = {'allow_inheritance': True}
+    meta = {
+        'allow_inheritance': True,
+        'ordering': ['-last_accessed_at'],
+    }
 
     def expires(self):
         if self.ttl:
@@ -67,14 +83,13 @@ class AuthToken(me.Document):
     def get_user(self, effective=True):
         """Return `su` user, if `effective` else `user`"""
         if self.user_id:
-            user = User()
             try:
                 if effective and self.su:
-                    user.get_from_id(self.su)
+                    user = User.objects.get(id=self.su)
                 else:
-                    user.get_from_id(self.user_id)
+                    user = User.objects.get(id=self.user_id)
                 return user
-            except UserNotFoundError:
+            except me.DoesNotExist:
                 pass
         return None
 
@@ -88,10 +103,9 @@ class AuthToken(me.Document):
             _user = user
         elif isinstance(user, basestring):
             if '@' in user:
-                _user = user_from_email(user)
+                _user = User.objects.get(email=user)
             else:
-                _user = User()
-                _user.get_from_id(user)
+                _user = User.objects.get(id=user)
         else:
             raise UserNotFoundError()
         user_id = _user.get_id()
@@ -117,32 +131,35 @@ class AuthToken(me.Document):
         msg += "Revoked: %s" % self.revoked
         return msg
 
-
-class ApiToken(AuthToken):
-    name = me.StringField(required=True)
-
     def get_public_view(self):
         return {
             'id': str(self.id),
-            'name': self.name,
             'created_at': str(self.created_at),
             'last_accessed_at': str(self.last_accessed_at),
             'ip_address': self.ip_address,
             'user_agent': self.user_agent,
-            'ttl': self.ttl,
-            'token': self.token[:4] + "..."
+            'org_id': self.org.id if self.org is not None else None,
+            'org_name': self.org.name if self.org is not None and hasattr(self.org, 'name') else '',
+            'user_id': self.user_id,
         }
+
+
+class ApiToken(AuthToken):
+    name = me.StringField(required=True)
+    policy = me.EmbeddedDocumentField(Policy)
+
+    def get_public_view(self):
+        view = super(ApiToken, self).get_public_view()
+        view.update({
+            'name': self.name,
+            'ttl': self.ttl,
+            'token': self.token[:4] + "...",
+            'policy': str(self.policy),
+        })
+        return view
 
 
 class SessionToken(AuthToken):
-    csrf_token = me.StringField(default=get_secure_rand_token,
-                                min_length=64, max_length=64)
-
-    def get_public_view(self):
-        return {
-            'created_at': str(self.created_at),
-            'last_accessed_at': str(self.last_accessed_at),
-            'ip_address': self.ip_address,
-            'user_agent': self.user_agent,
-            "id": str(self.id)
-        }
+    csrf_token = me.StringField(min_length=64, max_length=64,
+                                default=partial(get_secure_rand_token,
+                                                num_of_chars=64))

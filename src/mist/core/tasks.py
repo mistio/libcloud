@@ -9,6 +9,11 @@ from celery import group
 
 from mist.io.tasks import app
 
+from mist.core.user.models import Owner
+from mist.core.user.models import User
+from mist.core.user.models import Organization
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.script.models import Script
 from mist.core import config
 
 import mist.core.methods
@@ -29,38 +34,42 @@ log = logging.getLogger(__name__)
 
 @app.task(bind=True, default_retry_delay=5, max_retries=3)
 def send_email(self, subject, body, recipients, sender=None, bcc=None):
-    if not mist.core.methods.send_email(subject, body, recipients,
+    if not mist.core.helpers.send_email(subject, body, recipients,
                                         sender=sender, bcc=bcc, attempts=1):
         raise self.retry()
     return True
 
 
 @app.task
-def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
+def deploy_collectd(owner, cloud_id, machine_id, extra_vars, job_id='',
                     plugins=None):
-    user = mist.core.helpers.user_from_email(email)
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        machine.installation_status.state = 'installing'
-        user.save()
-    mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
+    if isinstance(owner, basestring) and '@' in owner:
+        owner = User.objects.get(email=owner)
+    else:
+        owner = Owner.objects.get(id=owner)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    machine.installation_status.state = 'installing'
+    machine.save()
+
+    mist.io.helpers.trigger_session_update(owner, ['monitoring'])
 
     log_dict = {
-        'email': email,
+        'owner_id': owner.id,
         'event_type': 'job',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'job_id': job_id or uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='deploy_collectd_started', **log_dict)
-    ret_dict = mist.io.methods.deploy_collectd(user, cloud_id, machine_id,
+    ret_dict = mist.io.methods.deploy_collectd(owner, cloud_id, machine_id,
                                                extra_vars)
     error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     if plugins and not error:
         for script_id in plugins:
             try:
                 ret = mist.core.methods.deploy_and_assoc_python_plugin_from_script(
-                    user, cloud_id, machine_id, script_id, ret_dict['host']
+                    owner, cloud_id, machine_id, script_id, ret_dict['host']
                 )
             except Exception as exc:
                 mist.core.helpers.log_event(
@@ -81,31 +90,32 @@ def deploy_collectd(email, cloud_id, machine_id, extra_vars, job_id='',
                                 stdout=ret_dict['stdout'],
                                 **log_dict)
 
-    with user.lock_n_load():
-        machine = user.clouds[cloud_id].machines[machine_id]
-        if ret_dict['success']:
-            machine.installation_status.state = 'succeeded'
-        else:
-            machine.installation_status.state = 'failed'
-        machine.installation_status.finished_at = time.time()
-        machine.installation_status.stdout = ret_dict['stdout']
-        machine.installation_status.error_msg = ret_dict['error_msg']
-        user.save()
-    mist.io.helpers.trigger_session_update(user.email, ['monitoring'])
+    if ret_dict['success']:
+        machine.installation_status.state = 'succeeded'
+    else:
+        machine.installation_status.state = 'failed'
+    machine.installation_status.finished_at = time.time()
+    machine.installation_status.stdout = ret_dict['stdout']
+    machine.installation_status.error_msg = ret_dict['error_msg']
+    machine.save()
+    mist.io.helpers.trigger_session_update(owner, ['monitoring'])
 
 
 @app.task
-def undeploy_collectd(email, cloud_id, machine_id):
-    user = mist.core.helpers.user_from_email(email)
+def undeploy_collectd(owner, cloud_id, machine_id):
+    if isinstance(owner, basestring) and '@' in owner:
+        owner = User.objects.get(email=owner)
+    else:
+        owner = Owner.objects.get(id=owner)
     log_dict = {
-        'email': email,
+        'owner_id': owner.id,
         'event_type': 'job',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'job_id': uuid.uuid4().hex,
     }
     mist.core.helpers.log_event(action='undeploy_collectd_started', **log_dict)
-    ret_dict = mist.io.methods.undeploy_collectd(user, cloud_id, machine_id)
+    ret_dict = mist.io.methods.undeploy_collectd(owner, cloud_id, machine_id)
     error = False if ret_dict['success'] else (ret_dict['error_msg'] or True)
     mist.core.helpers.log_event(action='undeploy_collectd_finished',
                                 error=error,
@@ -114,7 +124,7 @@ def undeploy_collectd(email, cloud_id, machine_id):
 
 
 @app.task
-def group_machines_actions(user_email, action, name, machines_per_cloud):
+def group_machines_actions(owner, action, name, machines_per_cloud):
     """
     Accepts a list of lists in form  cloud_id,machine_id and pass them
     to run_machine_action like a group
@@ -128,13 +138,13 @@ def group_machines_actions(user_email, action, name, machines_per_cloud):
     glist = []
 
     for cloud_id, machine_id in machines_per_cloud:
-        glist.append(run_machine_action.s(user_email, action, name,
+        glist.append(run_machine_action.s(owner.id, action, name,
                                           cloud_id, machine_id))
     return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_machine_action(email, action, name, cloud_id, machine_id):
+def run_machine_action(owner_id, action, name, cloud_id, machine_id):
     """
     Calls specific action for a machine and log the info
     :param email:
@@ -144,23 +154,25 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
     :param machine_id:
     :return:
     """
-    user = mist.core.helpers.user_from_email(email)
+    # user = mist.core.helpers.user_from_email(email)
     cronjob_id = mist.core.cronjobs.models.\
-        UserPeriodicTask.objects.get(user=email, name=name).id
+        UserPeriodicTask.objects.get(owner=owner_id, name=name).id
 
     log_dict = {
-        'email': email,
+        'owner_id': owner_id,
         'event_type': 'cronjob',
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'cronjob_id': str(cronjob_id),
     }
 
+    owner = Owner.objects.get(id=owner_id)
+
     if action in ('start', 'stop', 'reboot', 'destroy'):
         if action == 'start':
             mist.core.helpers.log_event(action='Start', **log_dict)
             try:
-                mist.io.methods.start_machine(user, cloud_id, machine_id)
+                mist.io.methods.start_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Start failed',
                                             error=str(exc), **log_dict)
@@ -170,7 +182,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'stop':
             mist.core.helpers.log_event(action='Stop', **log_dict)
             try:
-                mist.io.methods.stop_machine(user, cloud_id, machine_id)
+                mist.io.methods.stop_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Stop failed', error=str(exc),
                                             **log_dict)
@@ -179,7 +191,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'reboot':
             mist.core.helpers.log_event(action='Reboot', **log_dict)
             try:
-                mist.io.methods.reboot_machine(user, cloud_id, machine_id)
+                mist.io.methods.reboot_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Reboot failed',
                                             error=str(exc), **log_dict)
@@ -189,7 +201,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
         elif action == 'destroy':
             mist.core.helpers.log_event(action='Destroy', **log_dict)
             try:
-                mist.io.methods.destroy_machine(user, cloud_id, machine_id)
+                mist.io.methods.destroy_machine(owner, cloud_id, machine_id)
             except Exception as exc:
                 mist.core.helpers.log_event(action='Destroy failed',
                                             error=str(exc),
@@ -200,7 +212,7 @@ def run_machine_action(email, action, name, cloud_id, machine_id):
 
 
 @app.task
-def group_run_script(user_email, script_id, machines_per_cloud):
+def group_run_script(owner, script_id, machines_per_cloud):
     """
     Accepts a list of lists in form  cloud_id,machine_id and pass them
     to run_machine_action like a group
@@ -212,18 +224,24 @@ def group_run_script(user_email, script_id, machines_per_cloud):
     """
     glist = []
     for cloud_id, machine_id in machines_per_cloud:
-            glist.append(run_script.s(user_email, script_id,
+            glist.append(run_script.s(owner.id, script_id,
                                       cloud_id, machine_id))
     return group(glist)()
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_script(email, script_id, cloud_id, machine_id, params='', host='',
+def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
                key_id='', username='', password='', port=22, job_id='',
                action_prefix=''):
+    if not isinstance(owner, Owner):
+        if isinstance(owner, basestring):
+            if '@' in owner:
+                owner = User.objects.get(email=owner)
+            else:
+                owner = Owner.objects.get(id=owner)
     ret = {
+        'owner_id': owner.id,
         'job_id': job_id or uuid.uuid4().hex,
-        'email': email,
         'script_id': script_id,
         'cloud_id': cloud_id,
         'machine_id': machine_id,
@@ -242,11 +260,10 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
     started_at = time.time()
     machine_name = ''
     try:
-        user = mist.core.helpers.user_from_email(email)
-        script = user.get_script(script_id)
-        cloud = user.clouds[cloud_id]
+        cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+        script = Script.objects.get(owner=owner, id=script_id)
         if not host:
-            for machine in mist.io.methods.list_machines(user, cloud_id):
+            for machine in mist.io.methods.list_machines(owner, cloud_id):
                 if machine['id'] == machine_id:
                     ips = [ip for ip in machine['public_ips']
                            if ':' not in ip]
@@ -259,7 +276,7 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
             raise MistError("No host provided and none could be discovered.")
         shell = mist.io.shell.Shell(host)
         ret['key_id'], ret['ssh_user'] = shell.autoconfigure(
-            user, cloud_id, machine_id, username, password, port
+            owner, cloud_id, machine_id, username, password, port
         )
         if script.location_type == 'inline':
             path = "/tmp/mist_script_%s" % ret['job_id']
@@ -352,7 +369,7 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
     title = "Execution of '%s' script " % script.name
     title += "failed" if ret['error'] else "succeeded"
     mist.io.methods.notify_user(
-        user, title,
+        owner, title,
         cloud_id=cloud_id,
         machine_id=machine_id,
         machine_name=machine_name,
@@ -362,8 +379,16 @@ def run_script(email, script_id, cloud_id, machine_id, params='', host='',
         error=ret['error'],
     )
     if ret['error']:
-        title += " for user %s" % user.email
+        title += " for user %s" % owner.id
         mist.io.methods.notify_admin(
             title, "%s\n\n%s" % (ret['stdout'], ret['error']), team = 'dev'
         )
     return ret
+
+
+@app.task
+def revoke_token(token):
+    from mist.core.auth.models import AuthToken
+    auth_token = AuthToken.objects.get(token=token)
+    auth_token.invalidate()
+    auth_token.save()

@@ -145,7 +145,7 @@ def enter_creds(context, kind, action):
     if action not in ['login', 'signup', 'signup_password_set',
                       'password_reset_request', 'password_reset']:
         raise ValueError("Cannot input %s credentials" % action)
-    if kind not in ['standard', 'alt'] and not kind.startswith('invalid'):
+    if kind not in ['standard', 'alt', 'rbac_owner', 'rbac_member'] and not kind.startswith('invalid'):
         raise ValueError("No idea what %s credentials are" % kind)
     if action == 'login':
         try:
@@ -155,14 +155,25 @@ def enter_creds(context, kind, action):
             raise TimeoutException("Email input did not appear after 4 seconds")
         email_input = context.browser.find_element_by_id("signin-email")
         if kind == 'invalid_email':
+            clear_input_and_send_keys(email_input, 'tester')
+        elif kind == 'rbac_owner':
             clear_input_and_send_keys(email_input,
-                                      context.mist_config['EMAIL'][:-3])
+                                      context.mist_config['RBAC_OWNER_EMAIL'])
+        elif kind == 'rbac_member':
+            clear_input_and_send_keys(email_input,
+                                      context.mist_config['RBAC_MEMBER_EMAIL'])
         else:
             clear_input_and_send_keys(email_input, context.mist_config['EMAIL'])
         password_input = context.browser.find_element_by_id("signin-password")
         if kind == 'alt':
             clear_input_and_send_keys(password_input,
                                       context.mist_config['PASSWORD2'])
+        elif kind == 'rbac_owner':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['RBAC_OWNER_PASSWORD'])
+        elif kind == 'rbac_member':
+            clear_input_and_send_keys(password_input,
+                                      context.mist_config['RBAC_MEMBER_PASSWORD'])
         elif kind == 'invalid_no_password':
             clear_input_and_send_keys(password_input, '')
         else:
@@ -264,6 +275,37 @@ def given_logged_in(context):
     context.execute_steps(u'Then I wait for the mist.io splash page to load')
 
 
+@given(u'I am logged in to mist.core as {kind}')
+def given_logged_in(context, kind):
+    if not i_am_in_homepage(context):
+        context.execute_steps(u'When I visit mist.core')
+
+    try:
+        context.browser.find_element_by_id("top-signup-button")
+        if kind == 'rbac_owner':
+            context.execute_steps(u"""
+                When I open the login popup
+                Then I click the email button in the landing page popup
+                And I enter my rbac_owner credentials for login
+                And I click the sign in button in the landing page popup
+            """)
+        elif kind == 'rbac_member':
+            context.execute_steps(u"""
+                When I open the login popup
+                Then I click the email button in the landing page popup
+                And I enter my rbac_member credentials for login
+                And I click the sign in button in the landing page popup
+            """)
+    except NoSuchElementException:
+        try:
+            context.browser.find_element_by_id("splash")
+        except NoSuchElementException:
+            raise NoSuchElementException("I am not in the landing page or the"
+                                         " home page")
+
+    context.execute_steps(u'Then I wait for the mist.io splash page to load')
+
+
 @given(u'I am not logged in to mist.core')
 def given_not_logged_in(context):
     if not i_am_in_homepage(context):
@@ -299,18 +341,10 @@ def logout(context):
     context.execute_steps(u'''
         Then I wait for 2 seconds
     ''')
-    user_menu = context.browser.find_element_by_id('user-menu-popup')
 
-    docs_button = search_for_button(context, 'docs',
-                                    user_menu.find_elements_by_class_name('ui-btn'))
-    account_button = search_for_button(context, 'account',
-                                        user_menu.find_elements_by_class_name('ui-btn'))
-    button_to_use = account_button if account_button else docs_button
-    ActionChains(context.browser)\
-        .move_to_element(button_to_use)\
-        .move_by_offset(10, 3 * button_to_use.size['height']/2)\
-        .click()\
-        .perform()
+    container = context.browser.find_element_by_id("user-menu-popup")
+    container.find_element_by_class_name('icon-x').click()
+
     try:
         WebDriverWait(context.browser, 10).until(
             EC.element_to_be_clickable((By.ID, "top-signup-button")))

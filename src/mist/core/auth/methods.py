@@ -1,17 +1,25 @@
-import urllib
-import logging
 import random
 import string
+import urllib
+import logging
 
 from mongoengine import DoesNotExist
 
+import mist.core.helpers
+
 from mist.io.exceptions import ConflictError
-from mist.core.helpers import user_from_email, ip_from_request
-from mist.core.exceptions import RedirectError, UserNotFoundError
-from mist.core.exceptions import UserUnauthorizedError, AdminUnauthorizedError
+
+from mist.core.exceptions import RedirectError
+from mist.core.exceptions import UserNotFoundError
+from mist.core.exceptions import UserUnauthorizedError
+from mist.core.exceptions import AdminUnauthorizedError
 from mist.core.exceptions import InternalServerError
 
-from .models import SessionToken, ApiToken
+from mist.core.user.models import Organization
+from mist.core.rbac.methods import AuthContext
+
+from mist.core.auth.models import ApiToken
+from mist.core.auth.models import SessionToken
 
 
 log = logging.getLogger(__name__)
@@ -54,7 +62,7 @@ def migrate_old_api_token(request):
         token = ApiToken.objects.get(token=padded_mist_api_token)
     except DoesNotExist:
         try:
-            user = user_from_email(email)
+            user = mist.core.helpers.user_from_email(email)
         except UserNotFoundError:
             return
         if not user.mist_api_token or user.mist_api_token != mist_api_token:
@@ -67,7 +75,7 @@ def migrate_old_api_token(request):
 
         token = ApiToken(token=padded_mist_api_token, user_id=user.get_id(),
                          name=get_random_name_for_token(user),
-                         ip_address=ip_from_request(request),
+                         ip_address=mist.core.helpers.ip_from_request(request),
                          user_agent=request.user_agent)
         token.save()
     return token
@@ -102,8 +110,10 @@ def session_from_request(request):
         except DoesNotExist:
             pass
     if session is None:
-        session = SessionToken(user_agent=request.user_agent,
-                               ip_address=ip_from_request(request))
+        session = SessionToken(
+            user_agent=request.user_agent,
+            ip_address=mist.core.helpers.ip_from_request(request)
+        )
         session.save()
     request.environ['session'] = session
     return session
@@ -156,7 +166,31 @@ def user_from_session_id(session_id):
     raise UserUnauthorizedError()
 
 
-def reissue_cookie_session(request, user_id='', su='', **kwargs):
+def auth_context_from_auth_token(token):
+    user = token.get_user()
+    if user is None:
+        raise UserUnauthorizedError()
+    # TODO: Currently we only allow one organization and in that case only
+    # organizational context. We must allow user to switch between multiple
+    # organizational and a personal context.
+    return AuthContext(user, token)
+
+
+def auth_context_from_request(request):
+    return auth_context_from_auth_token(session_from_request(request))
+
+
+def auth_context_from_session_id(session_id):
+    """Returns auth_context associated with given cookie session id"""
+    try:
+        session = SessionToken.objects.get(token=session_id)
+    except DoesNotExist:
+        raise UserUnauthorizedError()
+    return auth_context_from_auth_token(session)
+
+
+def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
+                           **kwargs):
     """Invalidate previous cookie session and issue a fresh one
 
     Params `user_id` and `su` can be instances of `User`, `user_id`s or emails.
@@ -166,8 +200,12 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
     session = session_from_request(request)
     if not isinstance(session, SessionToken):
         raise Exception("Can not reissue an API token session.")
-    session.invalidate()
-    session.save()
+    if after:
+        from mist.core.tasks import revoke_token
+        revoke_token.apply_async(args=(session.token, ), countdown=after)
+    else:
+        session.invalidate()
+        session.save()
 
     # And then issue the new session
     session = SessionToken()
@@ -179,8 +217,9 @@ def reissue_cookie_session(request, user_id='', su='', **kwargs):
         session.ttl = kwargs['ttl']
     if kwargs.get('timeout') and kwargs.get('timeout') >= 0:
         session.timeout = kwargs['timeout']
-    session.ip_address = ip_from_request(request)
+    session.ip_address = mist.core.helpers.ip_from_request(request)
     session.user_agent = request.user_agent
+    session.org = org
     session.save()
     request.environ['session'] = session
     return session

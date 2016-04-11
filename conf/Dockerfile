@@ -9,7 +9,7 @@ RUN mkdir -p /data/whisper /data/mongodb && \
     apt-get install -y python-dev build-essential git erlang erlang-nox libvirt-bin libvirt-dev libpcre3 libpcre3-dev && \
     apt-get install -y libffi-dev libssl-dev telnet libcairo2 libcairo2-dev python-cairo pkg-config && \
     apt-get install -y memcached rabbitmq-server mongodb-server nginx && \
-    apt-get install -y htop vim less nodejs && \
+    apt-get install -y htop vim less multitail zsh nodejs && \
     npm install -g bower grunt-cli && \
     rm -rf /etc/uwsgi/* && \
     rm -rf /var/lib/apt/lists/* && \
@@ -58,7 +58,6 @@ ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
 ADD uwsgi-monitor.ini /mist.core/conf/uwsgi-monitor.ini
-ADD settings.py /mist.core/settings.py
 ADD core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv

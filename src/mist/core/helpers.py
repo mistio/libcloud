@@ -1,16 +1,19 @@
 import os
+import sys
 import json
 import zlib
 import struct
 import tarfile
 import StringIO
 import memcache
-import random
-import string
 import datetime
 import logging
 import smtplib
 import traceback
+
+import mongoengine as me
+
+from mongoengine import Q
 
 from time import time, sleep, strftime
 from email.utils import formatdate, make_msgid
@@ -27,15 +30,21 @@ from base64 import urlsafe_b64encode
 
 from pyramid.view import view_config as pyramid_view_config
 
-import mist.core.model
-
 from mist.core import config
+
 from mist.core.exceptions import *
-from mist.io.helpers import amqp_subscribe, amqp_publish
+import mist.io.helpers
+import mist.core.user.models
 
 from social.exceptions import MissingBackend
-from pyramid.httpexceptions import HTTPNotFound, HTTPError
-from social.apps.pyramid_app.utils import load_backend, load_strategy
+
+from pyramid.httpexceptions import HTTPNotFound
+from pyramid.httpexceptions import HTTPError
+
+from social.apps.pyramid_app.utils import load_backend
+from social.apps.pyramid_app.utils import load_strategy
+
+from mist.core.rbac.models import PERMISSIONS
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -44,6 +53,9 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 all_routes = {}
+
+
+import mist.core.auth.methods
 
 
 def snake_to_camel(s):
@@ -115,15 +127,18 @@ def logging_view_decorator(func):
         # log user
         session = request.environ['session']
         user = session.get_user(effective=False)
-        #if user.email == "tester.mist.io@gmail.com":
         #    swagIt(request,response,func)
         if user is not None:
-            log_dict['email'] = user.email
+            log_dict['user_id'] = user.id
             sudoer = session.get_user()
             if sudoer != user:
-                log_dict['sudoer'] = sudoer.email
+                log_dict['sudoer'] = sudoer.id
+            auth_context = mist.core.auth.methods.auth_context_from_request(request)
+            log_dict['owner_id'] = auth_context.owner.id
         else:
-            log_dict['email'] = None
+            log_dict['user_id'] = None
+            log_dict['owner_id'] = None
+
         from mist.core.auth.models import ApiToken, datetime_to_str
         if isinstance(session, ApiToken):
             if not 'dummy' in session.name:
@@ -270,26 +285,16 @@ def params_from_request(request):
 
 
 def user_from_email(email):
-    """Given request and email, initiate User from request settings
+    """Given request and email, initiate User model from request settings
     and find user by email.
 
     """
-    user = mist.core.model.User()
-    user.get_from_email(email)
-    return user
+
+    return mist.core.user.models.User.objects.get(email=email)
 
 
 def user_from_field(key, value):
-    user = mist.core.model.User()
-    user.get_from_field(key, value)
-    return user
-
-
-def user_from_uuid(uuid):
-    user2uuid = mist.core.model.User2UUID()
-    user2uuid.get_from_uuid(uuid)
-    user = user_from_email(user2uuid.email)
-    return user
+    return mist.core.user.models.User.objects.get(**{key:value})
 
 
 class CheckSumError(Exception):
@@ -418,8 +423,8 @@ def clear_cache(key):
     log.info("clearing cache for key %s" % key)
 
 
-def log_event(email, event_type, action, error=None, story_id='',
-              _mongo_conn=None, **kwargs):
+def log_event(owner_id, event_type, action, error=None, story_id='',
+              user_id=None, _mongo_conn=None, **kwargs):
     """Log dict of the keyword arguments passed"""
     conn = _mongo_conn if _mongo_conn else MongoClient(config.MONGO_URI)
     coll = conn['mist'].logging
@@ -429,13 +434,16 @@ def log_event(email, event_type, action, error=None, story_id='',
             return {'_python_object': str(obj)}
 
         event = {
-            'email': str(email),
+            'owner_id': str(owner_id),
             'type': str(event_type),
             'action': str(action),
             'time': time(),
             'error': error if error is not None else False,
             'extra': json.dumps(kwargs, default=_default),
         }
+        if user_id:
+            event['user_id'] = user_id
+            event['email'] = mist.core.user.models.User.objects.get(id=user_id).email
         for key in ('cloud_id', 'machine_id', 'script_id', 'rule_id',
                     'job_id', 'shell_id', 'session_id', 'incident_id'):
             if key in kwargs:
@@ -445,32 +453,33 @@ def log_event(email, event_type, action, error=None, story_id='',
             stories = log_story(event, _mongo_conn=conn)
         except Exception as exc:
             log.error("failed to log story: %s %s %s %s %s Error %r",
-                      email, event_type, error, action, kwargs, exc)
+                      owner_id, event_type, error, action, kwargs, exc)
             stories = []
     except Exception as exc:
         log.error("failed to log event: %s %s %s %s %s Error %r",
-                  email, event_type, error, action, kwargs, exc)
+                  owner_id, event_type, error, action, kwargs, exc)
         return
     finally:
         if not _mongo_conn:
             conn.close()
 
     # broadcast events to rabbitmq 'events' exchange
-    keys = [str(event[key]).lower().replace('.', '^')
-            for key in ('email', 'type', 'action')]
+    parts = ['owner_id', 'type', 'action']
+    keys = [str(event[key]).lower().replace('.', '^') for key in parts]
     keys.append('true' if event['error'] else 'false')
     routing_key = '.'.join(keys)
     _event = event.copy()
     _event['_stories'] = stories
-    amqp_publish('events', routing_key, _event, ex_type='topic',
-                 ex_declare=True)
+    mist.io.helpers.amqp_publish('events', routing_key, _event,
+                                 ex_type='topic', ex_declare=True)
     event.pop('extra')
     event.update(kwargs)
     return event
 
 
 def log_story(event, _mongo_conn=None):
-    fields = ('email', 'cloud_id', 'machine_id', 'script_id', 'rule_id',
+    fields = ('owner_id', 'user_id',
+              'cloud_id', 'machine_id', 'script_id', 'rule_id',
               'job_id', 'incident_id', 'shell_id', 'session_id')
     story = {'log_ids': [event['_id']], 'error': event['error'],
              'started_at': event['time'], 'finished_at': 0}
@@ -501,11 +510,12 @@ def log_story(event, _mongo_conn=None):
     # close any relevant incidents if appropriate
     closes_inc = ('update_rule', 'delete_rule', 'destroy_machine',
                   'disable_monitoring')
-    if event.get('email') and eaction in closes_inc:
+    if event.get('owner_id') and eaction in closes_inc:
         log.error('event will close incident(s): %s', event)
         incident_stories = []
         # find all open incidents matching this event
-        query = {'email': event['email'], 'type': 'incident', 'finished_at': 0}
+        query = {'owner_id': event['owner_id'],
+                 'type': 'incident', 'finished_at': 0}
         for key in ('cloud_id', 'machine_id', 'rule_id'):
             if key in event:
                 query[key] = event[key]
@@ -665,20 +675,22 @@ def log_story(event, _mongo_conn=None):
 
 
 def close_story(story_id):
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)    # todo vasilief
     conn['mist'].stories.remove({'story_id': story_id})
     conn.close()
 
 
-def get_stories(story_type='', email='', cloud_id='', machine_id='',
-                script_id='', rule_id='',
+def get_stories(story_type='', owner_id='', user_id='',
+                cloud_id='', machine_id='', script_id='', rule_id='',
                 error=False, pending=None, sort='started_at', sort_order=-1,
                 limit=0, **kwargs):
     query = kwargs
     if story_type:
         query['type'] = story_type
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if cloud_id:
         query['cloud_id'] = cloud_id
     if machine_id:
@@ -694,7 +706,7 @@ def get_stories(story_type='', email='', cloud_id='', machine_id='',
     if error:
         query['error'] = {'$nin': [None, False]}
 
-    conn = MongoClient(config.MONGO_URI)
+    conn = MongoClient(config.MONGO_URI)   # todo vasil
     coll = conn['mist'].stories
     stories = list(coll.find(query or {}).sort(sort, sort_order).limit(limit))
     log_ids = [ObjectId(log_id)
@@ -733,6 +745,7 @@ def get_story(story_id):
 
 
 def subscribe_log_events_raw(callback=None, routing_keys=('#')):
+    raise NotImplementedError()  # change email to owner.id etc
     def preparse_event_dec(func):
         def wrapped(msg):
             try:
@@ -766,27 +779,31 @@ def subscribe_log_events_raw(callback=None, routing_keys=('#')):
         callback = echo
     callback = preparse_event_dec(callback)
     log.info('Subscribing to log events with routing keys %s', routing_keys)
-    amqp_subscribe('events', callback, ex_type='topic',
-                   routing_keys=routing_keys)
+    mist.io.helpers.amqp_subscribe('events', callback, ex_type='topic',
+                                   routing_keys=routing_keys)
 
 
 def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
                          error='*'):
+    raise NotImplementedError()  # change email to owner.id etc
     keys = [str(var).lower().replace('.', '^')
             for var in (email, event_type, action, error)]
     routing_key = '.'.join(keys)
     subscribe_log_events_raw(callback, [routing_key])
 
 
-def get_log_events(email='', event_type='', action='', error=None,
-                   start=0, stop=0, limit=0, newest=True, **kwargs):
+def get_log_events(owner_id='', user_id='', event_type='', action='',
+                   error=None, start=0, stop=0, limit=0, newest=True,
+                   **kwargs):
     """Get logging events"""
 
-    connection = MongoClient(config.MONGO_URI)
+    connection = MongoClient(config.MONGO_URI)   # todo vasilis
     logging = connection['mist'].logging
     query = kwargs
-    if email:
-        query['email'] = email
+    if owner_id:
+        query['owner_id'] = owner_id
+    if user_id:
+        query['user_id'] = user_id
     if event_type:
         if isinstance(event_type, basestring):
             event_type = event_type.split(',')
@@ -832,6 +849,9 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     sender: the email address of the sender. default value taken from config
 
     """
+    if isinstance(subject, str):
+        subject = subject.decode('utf-8', 'ignore')
+
     if not sender:
         sender = config.EMAIL_FROM
     if isinstance(recipients, basestring):
@@ -846,7 +866,13 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
     if bcc:
         headers.append("Bcc: %s" % bcc)
         recipients.append(bcc)
+
+    if isinstance(body, str):
+        body = body.decode('utf8')
+
     message = "%s\r\n\r\n%s" % ("\r\n".join(headers), body)
+    message = message.encode('utf-8', 'ignore')
+
     mail_settings = config.MAILER_SETTINGS
     host = mail_settings.get('mail.host')
     port = mail_settings.get('mail.port', '5555')
@@ -866,6 +892,7 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 server.starttls()
             if username:
                 server.login(username, password)
+
             ret = server.sendmail(sender, recipients, message)
             server.quit()
             return True
@@ -878,18 +905,6 @@ def send_email(subject, body, recipients, sender=None, bcc=None, attempts=3):
                 log.warn("Could not send email! Error: %r", exc)
                 log.warn("Retrying in 5 seconds...")
                 sleep(5)
-
-
-def request_demo(user):
-    subject = "Demo request"
-    body = "User %s has requested a demo\n" % user.email
-    if not send_email(subject, body, config.NOTIFICATION_EMAIL['demo']):
-        return False
-
-    with user.lock_n_load():
-        user.requested_demo = True
-        user.demo_request_date = time()
-        user.save()
 
 
 def ip_from_request(request):
@@ -969,27 +984,6 @@ def get_subscription_history(user):
     return history
 
 
-def get_rand_token(bits=256):
-    """Generate a random number of specified length and return its hex string.
-
-    Default is to generate 256 bits = 32 bytes, resulting in a 64 characters
-    token to be generated (since a byte needs 2 hex chars).
-
-    """
-    # this was the old problematic algorithm
-    # token = hex(getrandbits(bits))[2:-1]
-
-    # this will round down the number of chars that will pe produced
-    token = get_secure_rand_token(bits/4)
-    return token
-
-
-def get_secure_rand_token(num_of_chars=64):
-    token = ''.join(random.SystemRandom().choice(string.hexdigits[:16])
-                    for _ in range(num_of_chars))
-    return token
-
-
 def has_beta_access(user):
     """Returns flag defining whether the frontend will display beta features"""
     if user.role == 'Admin':
@@ -1067,13 +1061,40 @@ def tarball_from_files(files):
     return fobj.read()
 
 
-def initiate_social_auth_login(request):
-    from mist.core.auth.methods import user_from_request
-    backend = request.matchdict.get('backend')
+def transform_resource_properties(params):
+    resource_type_params = {
+        "image": ["cloud_id", "image_id"],
+        "network": ["cloud_id", "network_id"],
+        "machine": ["cloud_id", "machine_id"],
+        "script": ["script_id"],
+        "key": ["key_id"],
+        "cloud": ["cloud_id"],
+        "template": ["template_id"],
+        "stack": ["stack_id"]
+    }
+    args = []
+    for resource_type in resource_type_params:
+        valid = True
+        for param in resource_type_params[resource_type]:
+            if not params.get(param):
+                valid = False
+        if valid:
+            break
+    if valid:
+        for param in resource_type_params[resource_type]:
+            args.append(params.get(param))
+    else:
+        return "", []
+    return resource_type, args
+
+
+def initiate_social_auth_request(request, backend=None):
     if not backend:
-        log.info('Backend was not found in the request. Request object was '
-                 '%s', request.__dict__)
-        raise HTTPNotFound('Missing backend')
+        backend = request.matchdict.get('backend')
+        if not backend:
+            log.info('Backend was not found in the request. Request object was '
+                     '%s', request.__dict__)
+            raise HTTPNotFound('Missing backend')
 
     uri = request.route_url('social.auth.complete', backend=backend)
 
@@ -1087,9 +1108,19 @@ def initiate_social_auth_login(request):
         raise HTTPNotFound("Mist.io does not support oauth2 authentication "
                            "with %s\n" % backend)
 
-    try:
-        user_from_request(request)
-        raise RedirectError('/')
-    except UserUnauthorizedError:
-        pass
+rtype_to_classpath = {
+    'machine': 'mist.core.cloud.models.Machine',
+    'cloud': 'mist.core.cloud.models.Cloud',
+    'script': 'mist.core.script.models.Script',
+    'key': 'mist.core.keypair.models.Keypair',
+    'keypair': 'mist.core.keypair.models.Keypair'
+}
+
+
+def get_resource_model(rtype):
+    model_path = rtype_to_classpath[rtype]
+    mod, member = model_path.rsplit('.', 1)
+    __import__(mod)
+    return getattr(sys.modules[mod], member)
+
 

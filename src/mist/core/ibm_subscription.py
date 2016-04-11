@@ -12,7 +12,8 @@ from httplib2 import ServerNotFoundError
 from mist.core.methods import fetch_xml_field
 from mist.io.exceptions import NotFoundError
 from mist.core.exceptions import UserNotFoundError
-from mist.core.model import User, Plan, get_users_count
+from mist.core.user.models import User, Plan
+from mist.core.user.methods import get_users_count
 from mist.core.helpers import log_event, ip_from_request, send_email
 
 import xml.etree.ElementTree as ParseXml
