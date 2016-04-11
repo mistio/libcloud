@@ -5,8 +5,8 @@ import json
 from mist.core import config
 import sys
 
-from mist.core.user.model import User, Rule
-from mist.core.cloud.model import Cloud, Machine
+from mist.core.user.models import User, Rule
+from mist.core.cloud.models import Cloud, Machine
 
 log = logging.getLogger(__name__)
 
