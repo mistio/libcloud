@@ -2313,7 +2313,7 @@ def switch_org(request):
             raise ForbiddenError()
         if user not in org.members:
             raise ForbiddenError()
-    reissue_cookie_session(request, user, org=org)
+    reissue_cookie_session(request, user, org=org, after=1)
     raise RedirectError('/')
 
 
