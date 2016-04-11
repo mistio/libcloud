@@ -432,16 +432,6 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
-class MemberInvitation(me.Document):
-    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
-    user = me.ReferenceField(User, required=True)
-    # org_id is because Organization is defined 3 lines later and team_id
-    # because Team is an embedded doc and cannot be referenced
-    org_id = me.StringField(required=True)
-    teams = me.ListField(me.StringField(), required=True)
-    token = me.StringField(required=True)
-
-
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
@@ -579,6 +569,14 @@ class Organization(Owner):
                                      "already exists." % self.name)
 
         super(Organization, self).clean()
+
+
+class MemberInvitation(me.Document):
+    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
+    user = me.ReferenceField(User, required=True)
+    org = me.ReferenceField(Organization, required=True)
+    teams = me.ListField(me.StringField(), required=True)
+    token = me.StringField(required=True)
 
 
 class Metric(me.Document):
