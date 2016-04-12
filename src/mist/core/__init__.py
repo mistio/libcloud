@@ -138,6 +138,12 @@ def main(global_config, **settings):
     config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
     config.add_route('job', '/jobs/{job_id}')
 
+    #orchestration endpoints
+    config.add_route('api_v1_templates', '/api/v1/templates')
+    config.add_route('templates', '/templates')
+    config.add_route('api_v1_template', '/api/v1/template/{template_id}')
+    config.add_route('template', '/template/{template_id}')
+
     config.add_route('api_v1_story', '/api/v1/stories/{story_id}')
     config.add_route('story', '/stories/{story_id}')
 
