@@ -10,7 +10,9 @@ from zohocrm.crm import CRM
 import httplib, urllib
 
 from mist.core import config
-from mist.core.model import get_all_users
+from mist.core.user.models import User
+from mist.core.cloud.models import Cloud, Machine
+from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
 from mist.core.helpers import user_from_email
 
@@ -126,7 +128,7 @@ def push_people(pushall=False):
     count = 0
     started = time.time()
 
-    for user in get_all_users():
+    for user in User.objects.all():
         if pushall:
             try:
                 if not user.email in EXCLUDED:
@@ -138,7 +140,7 @@ def push_people(pushall=False):
                 continue
             count += 1
         else:
-            if user.email in USERS:
+            if user.id in USERS:
                 push_user(user)
                 count += 1
 
@@ -197,12 +199,9 @@ def push_user(user,pushall=False):
             u"Email" : user.email,
             u"Registration Date" : nice_date(user.registration_date) or nice_date(time.time()),
             u"Source": 'SaaS',
-            u"Clouds": len(user.clouds),
+            u"Clouds": Cloud.objects(owner=user).count(),
             u"Last Seen": nice_date(user.last_login) or nice_date(time.time()),
-            u"Machines": user.total_machine_count,
-            u"Monitored": sum([machine.hasMonitoring
-                          for cloud in user.clouds.values()
-                          for machine in cloud.machines.values()]),
+            u"Monitored": user.count_mon_machines(),
             u"Plan": plan
     }
 
@@ -226,23 +225,25 @@ def push_events(start=0, end=0):
              nice_date(start), nice_date(stop))
     for event in get_log_events(start=start, stop=stop, newest=False):
         try:
-            email = event.pop('email')
+            try:
+                user_id = event['user_id']
+            except:
+                user_id = ''
+            if not user_id:
+                continue
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
-        if not (email and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
-            log.warning("Will not push event with (email, type, action) -> "
-                        "(%s, %s, %s)", email, etype, action)
-            skipped += 1
-            continue
+        try:
+            email = event['email']
+        except:
+            email = ''
 
-        ename = action.capitalize().replace('_', ' ')
-
-        if email not in USERS:
-            USERS.append(email)
+        if user_id and user_id not in USERS:
+            USERS.append(user_id)
         count += 1
     log.info("Scanned %d log entries in %.2f seconds. "
              "ok/skipped/error/total: %s/%s/%s/%s",

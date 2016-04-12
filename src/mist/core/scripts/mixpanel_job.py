@@ -26,6 +26,7 @@ EVENTS = {
         'generate_keypair',
         'add_key',
         'delete_key',
+        'edit_key',
         'create_machine',
         'destroy_machine',
         'reboot_machine',
@@ -48,6 +49,14 @@ EVENTS = {
         'add_team',
         'invite_member_to_team',
         'delete_member_from_team',
+        'create_organization',
+        'edit_team_policy',
+        'revoke_session',
+        'reset_password',
+        'set_machine_tags',
+        'star_image',
+        'create_token',
+        'revoke_token',
     ),
     'incident': (
         'login_rate_limiting',
@@ -142,12 +151,23 @@ def push_user(user,mp=None):
         mp.alias(user.id, user.email)
     except:
         pass
+
     clouds = Cloud.objects(owner=user)
     keypairs = Keypair.objects(owner=user)
-    if user.plans[-1].isTrial:
-        trial = True
-    else:
+
+
+    if not user.plans:
+        plan = ''
         trial = False
+        expiration = ''
+    else:
+        plan = user.plans[-1].title
+        expiration = user.plans[-1].expiration
+        if user.plans[-1].isTrial:
+            trial = True
+        else:
+            trial = False
+
     mp.people_set(user.id, {
         '$email': user.email,
         '$first_name': user.first_name,
@@ -162,9 +182,9 @@ def push_user(user,mp=None):
         'Activation date': nice_date(user.activation_date),
         'Last login': nice_date(user.last_login),
         'Role': user.role or 'user',
-        'Plan': user.plans[-1].title,
+        'Plan': plan,
         'Trial': trial,
-        'Expiration': user.plans[-1].expiration,
+        'Expiration': expiration,
     })
     log.debug("Pushed info for %s.", user.email)
 
@@ -185,8 +205,7 @@ def push_events(start=0, mp=None):
                 user_id = event['user_id']
             except:
                 user_id = ''
-            if not user_id:
-                continue
+
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
@@ -197,22 +216,34 @@ def push_events(start=0, mp=None):
             email = event['email']
         except:
             email = ''
-        if not (user_id and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
+        if not ((user_id or email) and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
-            if user_id not in USERS:
-                USERS.append(user_id)
+            if not user_id:
+                if email:
+                    mp.track(email, ename, event)
+                    if action == 'connect':
+                        mp.people_set(user_id, {
+                            'Last Connected': nice_date(event['time']),
+                        })
+                else:
+                    log.warning("Will not push event with (email, type, action) -> "
+                                "(%s, %s, %s)", email, etype, action)
+                    skipped += 1
+                    continue
+            else:
+                if user_id not in USERS:
+                    USERS.append(user_id)
 
-            #Mixpanel
-            mp.track(user_id, ename, event)
-            if action == 'connect':
-                mp.people_set(user_id, {
-                    'Last Connected': nice_date(event['time']),
-                })
+                mp.track(user_id, ename, event)
+                if action == 'connect':
+                    mp.people_set(user_id, {
+                        'Last Connected': nice_date(event['time']),
+                    })
 
             #Google Analytics events
             if etype == "session":
