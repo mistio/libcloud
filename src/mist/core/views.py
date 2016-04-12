@@ -3883,10 +3883,10 @@ def show_job(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
-    if job['email'] != user.email:
+    if job['owner_id'] != auth_context.owner.id:
         return NotFoundError(job_id)
     return job
 
