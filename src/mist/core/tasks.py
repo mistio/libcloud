@@ -320,10 +320,13 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             wscript = fobj.read()
 
         # check whether python exists
+
         exit_code, wstdout = shell.command("command -v python")
 
         if exit_code > 0:
             command = "/bin/bash %s %s" % (path, params)
+            if su:
+                command = 'sudo ' + command
         else:
             command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
         ret['command'] = command
