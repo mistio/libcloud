@@ -146,6 +146,11 @@ def main(global_config, **settings):
     config.add_route('policy_rule',
                      '/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
+    #orchestration endpoints
+    config.add_route('api_v1_templates', '/api/v1/templates')
+    config.add_route('api_v1_template', '/api/v1/template/{template_id}')
+
+
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
     config.add_route('feedback', '/feedback')

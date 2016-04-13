@@ -4149,6 +4149,11 @@ def run_script(request):
     params = params_from_request(request)
     cloud_id = params['cloud_id']
     machine_id = params['machine_id']
+    script_params = params.get('params', '')
+    su = params.get("su")
+    env = params.get("env")
+    if isinstance(env, dict):
+        env = json.dumps(env)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -4179,8 +4184,8 @@ def run_script(request):
     ### /SEC
 
     job_id = mist.core.methods.run_script(
-        auth_context.owner, script_id,
-        cloud_id, machine_id, params.get('params', '')
+        auth_context.owner, script_id, cloud_id,
+        machine_id, params=script_params, env=env, su=su
     )
     return {'job_id': job_id}
 
@@ -4378,10 +4383,10 @@ def show_job(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
-    if job['email'] != user.email:
+    if job['owner_id'] != auth_context.owner.id:
         return NotFoundError(job_id)
     return job
 
