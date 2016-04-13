@@ -205,16 +205,132 @@ nav a.button-collapse i {
     width: 47.45%;
 }
 
+
+/* hero - rotating words */
+#hero .left-text,
+#hero .right-text{
+    position: relative;
+    z-index: 5;
+    text-shadow: 0.03em 0 #f5f5f5,-0.03em 0 #f5f5f5,0.05em 0 #f5f5f5,-0.05em 0 #f5f5f5,0.09em 0 #f5f5f5,-0.075em 0 #f5f5f5;
+
+}
+#hero .left-text {
+    margin-left: 50px;
+}
+#hero h5 em {
+    color: #0099cc;
+    font-style: normal;
+}
+.typed {
+    font-weight: 500;
+}
+
+.typed-cursor{
+    opacity: 1;
+    -webkit-animation: blink 0.7s infinite;
+    -moz-animation: blink 0.7s infinite;
+    animation: blink 0.7s infinite;
+}
+@keyframes blink{
+    0% { opacity:1; }
+    50% { opacity:0; }
+    100% { opacity:1; }
+}
+@-webkit-keyframes blink{
+    0% { opacity:1; }
+    50% { opacity:0; }
+    100% { opacity:1; }
+}
+@-moz-keyframes blink{
+    0% { opacity:1; }
+    50% { opacity:0; }
+    100% { opacity:1; }
+}
+#rotating-list {
+    display: inline-block;
+    position: relative;
+    min-height: inherit;
+    vertical-align: top;
+    transition: all 500ms ease-in;
+    width: 3.3000000000000003em;
+    text-align: center;
+}
+
+.rotating-item {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    text-align: center;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 10px;
+    perspective: 100px;
+    -webkit-transform: rotate3d(1, 0, 0, -180deg);
+    transform: rotate3d(1, 0, 0, -180deg);
+    opacity: 0;
+    z-index: 0;
+    background-color: #f2f2f2;
+    transition: all 500ms ease-in;
+}
+
+.rotating-item.active {
+    border-bottom: 1px solid #bababa;
+    background-color: #f2f2f2;
+    opacity: 1;
+    color: inherit;
+    perspective: 0;
+    -webkit-transform: perspective(0) rotate3d(1, 0, 0, 0);
+    transform: rotate3d(1, 0, 0, 0);
+    z-index: 2;
+}
+.rotating-item.next {
+    background-color: #f2f2f2;
+    perspective: 100px;
+    -webkit-transform: translate3d(-1px,-13px,0) rotate3d(1, 0, 0, 90deg);
+    transform: translate3d(-1px,-13px,0) rotate3d(1, 0, 0, 90deg);
+    opacity: 0;
+    z-index: 1;
+}
+@media screen and (max-width: 1100px) {
+    #rotating-list {
+        display: block;
+        min-height: 0.9em;
+        height: 1.5em;
+        margin: 10px auto 0 auto;
+    }
+    #hero .left-text {
+        margin-left: 0;
+    }
+}
+
+
 /* Features */
 
 #features {
     position: relative;
-    background-color: #fff;
+    background-color: #f2f2f2;
     margin-bottom: 0;
     padding: 4rem 0 0;
 }
 #features .col {
     min-height: 300px;
+}
+
+.with-label {
+    position: relative;
+}
+.em-label {
+    position: absolute;
+    top: 5em;
+    background-color: #0099cc;
+    color: #fff;
+    font-size: 0.8em;
+    border-radius: 2px;
+    padding: 1px 4px;
+    width: 100px;
+    left: calc(50% - 50px);
+    font-style: normal;
 }
 
 /* Providers */
@@ -301,7 +417,7 @@ a.play-btn {
 /* Testimonials */
 
 #testimonials {
-    background-color: #f2f2f2;
+    background-color: #fff;
 }
 .testimonial {
     margin: 30px 5px 0;
@@ -315,6 +431,46 @@ a.play-btn {
 .slider ul.indicators {
     z-index: 3;
 }
+.slider .indicators .indicator-item.active {
+    background-color: #0099cc;
+}
+
+/* Choose your mist.io */
+
+#choose {
+    background-color: #fff;
+}
+
+.items {
+    margin-top: 5em;
+    margin-bottom: 5em;
+}
+
+.choose-item p {
+    padding: 0 3em;
+}
+
+.choose-item i {
+    color: #0099cc;
+}
+
+ /* Tablet Devices <= 992px */
+ @media screen and (max-width: 992px) {
+    .items {
+        margin-top: 0;
+        margin-bottom: 0;
+    }
+    .choose-item {
+        margin-top: 3em;
+        margin-bottom: 3em;
+    }
+    .choose-item p {
+        padding: 0 5em;
+        max-width: 450px;
+        margin: 0 auto;
+    }
+ }
+
 
 /* FAQ */
 
@@ -348,7 +504,7 @@ a.play-btn {
 
 #bottom-signup {
     background-color: #f2f2f2;
-    padding: 2em;
+    padding: 5em 0;
 }
 #bottom-signup-button {
     background-color: #0099cc !important;

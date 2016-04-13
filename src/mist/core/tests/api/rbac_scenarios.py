@@ -144,6 +144,7 @@ class TestRBACWithMultipleUsers:
         for team in teams:
             if team['name'].lower() == 'owners':
                 cache.set('rbac/owners_team_id', team['id'])
+                break
 
         print "Success!!!!"
 

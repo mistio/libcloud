@@ -226,6 +226,14 @@ module.exports = function(grunt) {
                     force: true
                 }
             },
+            typed: {
+                target: '../bower_components/typed.js/dist/',
+                link: 'dist/typed',
+                options: {
+                    overwrite: true,
+                    force: true
+                }
+            },
             images: {
                 target: '../src/mist.io/src/mist/io/static/images',
                 link: 'dist/images',
@@ -362,6 +370,7 @@ module.exports = function(grunt) {
                         'dist/Materialize/dist/js/materialize.min.js',
                         'dist/masonry/dist/masonry.pkgd.min.js',
                         'dist/imagesloaded/imagesloaded.pkgd.min.js',
+                        'dist/typed/typed.min.js',
                         'dist/landing.min.js'
                     ]
                 }
@@ -400,6 +409,7 @@ module.exports = function(grunt) {
         'symlink:font_awesome',
         'symlink:masonry',
         'symlink:imagesloaded',
+        'symlink:typed',
         'symlink:images',
         'symlink:core_images',
         'symlink:fonts',
