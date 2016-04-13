@@ -107,11 +107,15 @@ if ETCD_EXISTS:
     SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = etcd_get(client, 'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '', type='string')
     SOCIAL_AUTH_GITHUB_KEY = etcd_get(client, 'SOCIAL_AUTH_GITHUB_KEY', '', type='string')
     SOCIAL_AUTH_GITHUB_SECRET = etcd_get(client, 'SOCIAL_AUTH_GITHUB_SECRET', '', type='string')
+    SOCIAL_AUTH_INTRALOT_OAUTH2_KEY = etcd_get(client, 'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY', type='string')
+    SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET = etcd_get(client, 'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET', type='string')
     SOCIAL_AUTH_KEYS = {
         'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY': SOCIAL_AUTH_GOOGLE_OAUTH2_KEY,
         'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET': SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET,
         'SOCIAL_AUTH_GITHUB_KEY': SOCIAL_AUTH_GITHUB_KEY,
-        'SOCIAL_AUTH_GITHUB_SECRET': SOCIAL_AUTH_GITHUB_SECRET
+        'SOCIAL_AUTH_GITHUB_SECRET': SOCIAL_AUTH_GITHUB_SECRET,
+        'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY': SOCIAL_AUTH_INTRALOT_OAUTH2_KEY,
+        'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET': SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET
     }
     CUSTOMERIO_SITEID = etcd_get(client, 'CUSTOMERIO_SITEID', '', type='string')
     CUSTOMERIO_APIKEY = etcd_get(client, 'CUSTOMERIO_APIKEY', '', type='string')
@@ -120,6 +124,25 @@ if ETCD_EXISTS:
     MIXPANEL_TOKEN = etcd_get(client, 'MIXPANEL_TOKEN', '', type='string')
     ZOHO_TOKEN = etcd_get(client, 'ZOHO_TOKEN', '', type='string')
     GOOGLE_ANALYTICS_ID = etcd_get(client, 'GOOGLE_ANALYTICS_ID', '', type='string')
+    USE_EXTERNAL_AUTHENTICATION = etcd_get(client, 'USE_EXTERNAL_AUTHENTICATION', 'Nope', type='string')
+    INTRALOT_OAUTH2_SERVER_URL = etcd_get(client, 'INTRALOT_OAUTH2_SERVER_URL', 'http://localhost:9999/',
+                                          type='string')
+    INTRALOT_OAUTH2_AUTHORIZATION_URL = etcd_get(client, 'INTRALOT_OAUTH2_AUTHORIZATION_URL',
+                                                 INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/authorize",
+                                                 type='string')
+    INTRALOT_OAUTH2_ACCESS_TOKEN_URL = etcd_get(client, 'INTRALOT_OAUTH2_ACCESS_TOKEN_URL',
+                                                INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token",
+                                                type='string')
+    INTRALOT_JWT_KEY_URL = etcd_get(client, 'INTRALOT_JWT_KEY_URL',
+                                    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key",
+                                    type='string')
+    INTRALOT_OAUTH2_COMPLETE_PASSWORD = etcd_get(client, 'INTRALOT_OAUTH2_COMPLETE_PASSWORD', 'a',
+                                                 type='string')
+    INTRALOT_ORG_NAME = etcd_get(client, 'INTRALOT_ORG_NAME', 'intralot', type='string')
+    INTRALOT_AUTOREMOVE_USER_FROM_TEAMS = etcd_get(client, 'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True, type='boolean')
+    INTRALOT_AUTOUPDATE_USERS_TEAMS = etcd_get(client, 'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True, type='boolean')
+    INTRALOT_OAUTH2_MAX_SESSION_DURATION = etcd_get(client, 'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400,
+                                                    type='integer')
 else:
     log.warning("Using legacy settings.py import")
     CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
@@ -157,7 +180,9 @@ else:
         'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
             settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
         'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
-        'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET')
+        'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET'),
+        'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY': settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_KEY'),
+        'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET': settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET')
     }
     CUSTOMERIO_SITEID = settings.get("CUSTOMERIO_SITEID", "")
     CUSTOMERIO_APIKEY = settings.get("CUSTOMERIO_APIKEY", "")
@@ -166,6 +191,28 @@ else:
     MIXPANEL_TOKEN = settings.get("MIXPANEL_TOKEN", "")
     ZOHO_TOKEN = settings.get("ZOHO_TOKEN", "")
     GOOGLE_ANALYTICS_ID = settings.get("GOOGLE_ANALYTICS_ID", "")
+    USE_EXTERNAL_AUTHENTICATION = settings.get('USE_EXTERNAL_AUTHENTICATION',
+                                               'Nope')
+    INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
+                                              'http://localhost:9999/')
+    INTRALOT_OAUTH2_AUTHORIZATION_URL = settings.get(
+        'INTRALOT_OAUTH2_AUTHORIZATION_URL',
+        INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/authorize")
+    INTRALOT_OAUTH2_ACCESS_TOKEN_URL = settings.get(
+        'INTRALOT_OAUTH2_ACCESS_TOKEN_URL',
+        INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token")
+    INTRALOT_JWT_KEY_URL = settings.get(
+        'INTRALOT_JWT_KEY_URL',
+        INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key")
+    INTRALOT_OAUTH2_COMPLETE_PASSWORD = settings.get(
+        'INTRALOT_OAUTH2_COMPLETE_PASSWORD', 'a')
+    INTRALOT_ORG_NAME = settings.get('INTRALOT_ORG_NAME', "intralot")
+    INTRALOT_AUTOREMOVE_USER_FROM_TEAMS = settings.get(
+        'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+    INTRALOT_AUTOUPDATE_USERS_TEAMS = settings.get(
+        'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
+    INTRALOT_OAUTH2_MAX_SESSION_DURATION = settings.get(
+        'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400)
 
 if NO_VERIFY_HOSTS:
     def _new_verify_hostname(self, hostname, cert,
@@ -183,18 +230,6 @@ ALLOW_CONNECT_LOCALHOST = settings.get('ALLOW_CONNECT_LOCALHOST', True)
 ALLOW_CONNECT_PRIVATE = settings.get('ALLOW_CONNECT_PRIVATE', True)
 SAVE_TAGS_ON_PROVIDER = settings.get('SAVE_TAGS_ON_PROVIDER', True)
 ALLOW_LIBVIRT_LOCALHOST = settings.get('ALLOW_LIBVIRT_LOCALHOST', False)
-
-SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
-SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
-
-# necessary change for listening in localhost
-MAILER_SETTINGS = settings.get(
-    "MAILER_SETTINGS",
-    {
-        'mail.host': 'localhost',
-        'mail.port': '8025',
-    }
-)
 
 EMAIL_FROM = settings.get("EMAIL_FROM", "mist.io <we@mist.io>")
 EMAIL_ALERTS = settings.get("EMAIL_ALERTS", "alert@mist.io")
@@ -397,50 +432,6 @@ if CORE_URI.startswith('https'):
 ###############################################################
 # SOCIAL AUTH LIBRARY SETTINGS
 ###############################################################
-
-USE_EXTERNAL_AUTHENTICATION = settings.get('USE_EXTERNAL_AUTHENTICATION',
-                                           'Nope')
-
-SOCIAL_AUTH_KEYS = {
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_KEY':
-        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY'),
-    'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET':
-        settings.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET'),
-    'SOCIAL_AUTH_GITHUB_KEY': settings.get('SOCIAL_AUTH_GITHUB_KEY'),
-    'SOCIAL_AUTH_GITHUB_SECRET': settings.get('SOCIAL_AUTH_GITHUB_SECRET'),
-    'SOCIAL_AUTH_INTRALOT_OAUTH2_KEY':
-        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_KEY'),
-    'SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET':
-        settings.get('SOCIAL_AUTH_INTRALOT_OAUTH2_SECRET')
-}
-
-INTRALOT_OAUTH2_SERVER_URL = settings.get('INTRALOT_OAUTH2_SERVER_URL',
-                                          'http://localhost:9999/')
-INTRALOT_OAUTH2_AUTHORIZATION_URL = settings.get(
-    'INTRALOT_OAUTH2_AUTHORIZATION_URL',
-    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/authorize")
-
-INTRALOT_OAUTH2_ACCESS_TOKEN_URL = settings.get(
-    'INTRALOT_OAUTH2_ACCESS_TOKEN_URL',
-    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token")
-
-INTRALOT_JWT_KEY_URL = settings.get(
-    'INTRALOT_JWT_KEY_URL',
-    INTRALOT_OAUTH2_SERVER_URL + "uaa/oauth/token_key")
-
-INTRALOT_OAUTH2_COMPLETE_PASSWORD = settings.get(
-    'INTRALOT_OAUTH2_COMPLETE_PASSWORD', 'a')
-
-INTRALOT_ORG_NAME = settings.get('INTRALOT_ORG_NAME', "intralot")
-
-INTRALOT_AUTOREMOVE_USER_FROM_TEAMS = settings.get(
-    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
-
-INTRALOT_AUTOUPDATE_USERS_TEAMS = settings.get(
-    'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
-
-INTRALOT_OAUTH2_MAX_SESSION_DURATION = settings.get(
-    'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400)
 
 SOCIAL_AUTH_SETTINGS = {
 
