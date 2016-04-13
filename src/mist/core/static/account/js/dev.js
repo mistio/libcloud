@@ -101,7 +101,6 @@ var loadFiles = function (callback) {
         'app/controllers/tokens',
         'app/controllers/feedback',
         'app/controllers/dialog',
-        'app/controllers/organization',
 
         'app/helpers/isEqual',
         'app/helpers/isContained'

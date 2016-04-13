@@ -189,7 +189,8 @@ def auth_context_from_session_id(session_id):
     return auth_context_from_auth_token(session)
 
 
-def reissue_cookie_session(request, user_id='', su='', org=None, **kwargs):
+def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
+                           **kwargs):
     """Invalidate previous cookie session and issue a fresh one
 
     Params `user_id` and `su` can be instances of `User`, `user_id`s or emails.
@@ -199,8 +200,12 @@ def reissue_cookie_session(request, user_id='', su='', org=None, **kwargs):
     session = session_from_request(request)
     if not isinstance(session, SessionToken):
         raise Exception("Can not reissue an API token session.")
-    session.invalidate()
-    session.save()
+    if after:
+        from mist.core.tasks import revoke_token
+        revoke_token.apply_async(args=(session.token, ), countdown=after)
+    else:
+        session.invalidate()
+        session.save()
 
     # And then issue the new session
     session = SessionToken()

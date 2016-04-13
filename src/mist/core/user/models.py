@@ -178,41 +178,14 @@ class SocialAuthUser(me.Document):
         return get_backend(backends, self.provider)
 
 
-class Metric(me.Document):
-    """A custom metric"""
-
-    name = me.StringField()
-    unit = me.StringField()
-
-    def format_value(self, value):
-        if self.unit in ('B', 'B/s'):
-            if value < 1024:
-                fval = "%d B" % int(value)
-            elif value < 1024 * 1024:
-                fval = "%.1f KB" % (float(value) / 1024)
-            else:
-                fval = "%.1f MB" % (float(value) / 1024 / 1024)
-            if self.unit == 'B/s':
-                fval += '/s'
-        elif self.unit in ('%',):
-            fval = "%.1f%%" % float(value)
-        else:
-            fval = "%s %s" % (value, self.unit)
-        return fval
-
-    def as_dict(self):
-        return {
-            "name": self.name,
-            "unit": self.unit
-        }
-
-
 class Rule(me.Document):
     """The basic Rule Model."""
 
     rule_action = me.StringField()
     metric = me.StringField()  # metric_id for builtin or custom metric
-    value = me.StringField()
+    value = me.FloatField()
+    cloud = me.StringField()
+    machine = me.StringField()
     ## machine_password = StrField()
     operator = me.StringField()
     command = me.StringField()
@@ -231,10 +204,9 @@ class Owner(me.Document):
                         default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
-    rule_counter = me.IntField()
+    rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
 
-    metrics = me.MapField(field=me.ReferenceField(Metric))
     rules = me.MapField(field=me.ReferenceField(Rule))
 
     plans = me.EmbeddedDocumentListField(
@@ -460,16 +432,9 @@ class Team(me.EmbeddedDocument):
         return '%s (%d members)' % (self.name, len(self.members))
 
 
-class MemberInvitation(me.EmbeddedDocument):
-    user = me.ReferenceField(User, required=True)
-    team = me.StringField(required=True)  # team name
-    token = me.StringField(required=True, default=lambda: uuid.uuid4().hex)
-
-
 class Organization(Owner):
     name = me.StringField(required=True) #, unique=True)
     members = me.ListField(me.ReferenceField(User), required=True)
-    invitations = me.EmbeddedDocumentListField(MemberInvitation)
     teams = me.EmbeddedDocumentListField(
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
@@ -524,7 +489,6 @@ class Organization(Owner):
                 break
 
     def as_dict(self):
-
         view = json.loads(self.to_json())
         view_id = view["_id"]
         del view["_id"]
@@ -533,17 +497,35 @@ class Organization(Owner):
         view["members"] = []
         for member in self.members:
             name = ""
-            if member.first_name:
-                name = member.first_name
-            if member.last_name:
-                name += " " + member.last_name
-            if not name:
-                name = member.email
+            name = (member.first_name or ' ') + (member.last_name or '')
+            name = (name.strip() or member.email)
             view["members"].append({
                 "id": member.id,
                 "name": name,
-                "email": member.email
+                "email": member.email,
+                "pending": False
             })
+        team_pending_members = {}
+        invitations = MemberInvitation.objects(org=self)
+        for invitation in invitations:
+            member = invitation.user
+            name = ""
+            name = (member.first_name or ' ') + (member.last_name or '')
+            name = (name.strip() or member.email)
+            view["members"].append({
+                "id": member.id,
+                "name": name,
+                "email": member.email,
+                "pending": True
+            })
+            for team_id in invitation.teams:
+                if team_id not in team_pending_members:
+                    team_pending_members[team_id] = []
+                team_pending_members[team_id].append(member.id)
+        for team in view['teams']:
+            if team['id'] in team_pending_members:
+                team['members'].extend(team_pending_members[team['id']])
+
         return view
 
     def clean(self):
@@ -586,3 +568,48 @@ class Organization(Owner):
                                      "already exists." % self.name)
 
         super(Organization, self).clean()
+
+
+class MemberInvitation(me.Document):
+    id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
+    user = me.ReferenceField(User, required=True)
+    org = me.ReferenceField(Organization, required=True)
+    teams = me.ListField(me.StringField(), required=True)
+    token = me.StringField(required=True)
+
+
+class Metric(me.Document):
+    """A custom metric"""
+
+    owner = me.ReferenceField(Owner, required=True)
+    metric_id = me.StringField(required=True, unique_with='owner')
+    name = me.StringField()
+    unit = me.StringField()
+
+    def clean(self):
+        if not self.name and self.metric_id:
+            self.name = self.metric_id.replace('.', ' ').capitalize()
+        super(Metric, self).clean()
+
+    def format_value(self, value):
+        if self.unit in ('B', 'B/s'):
+            if value < 1024:
+                fval = "%d B" % int(value)
+            elif value < 1024 * 1024:
+                fval = "%.1f KB" % (float(value) / 1024)
+            else:
+                fval = "%.1f MB" % (float(value) / 1024 / 1024)
+            if self.unit == 'B/s':
+                fval += '/s'
+        elif self.unit in ('%',):
+            fval = "%.1f%%" % float(value)
+        else:
+            fval = "%s %s" % (value, self.unit)
+        return fval
+
+    def as_dict(self):
+        return {
+            "metric_id": self.metric_id,
+            "name": self.name,
+            "unit": self.unit,
+        }

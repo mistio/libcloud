@@ -38,7 +38,7 @@ from mist.core.helpers import log_event
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric
+from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
@@ -286,17 +286,18 @@ def _enable_monitoring_monitor(user, cloud_id, machine_id):
         raise MonitorServerUnavailableError()
 
 
+def get_metrics_as_dict(owner):
+    return {metric.metric_id: {'name': metric.name, 'unit': metric.unit}
+            for metric in Metric.objects(owner=owner)}
+
+
 def check_monitoring(user):
     """ Return the machines with monitoring enabled, the rules and the user
     details
     """
-    custom_metrics = {}
-    for metric_id in user.metrics:
-        metric_dict = user.metrics[metric_id].as_dict()
-        if not metric_dict['name']:
-            metric_dict['name'] = metric_id.replace(".", " ").capitalize()
-        metric_dict['machines'] = []
-        custom_metrics[metric_id] = metric_dict
+    custom_metrics = get_metrics_as_dict(user)
+    for metric in custom_metrics.values():
+        metric['machines'] = []
     monitored_machines = []
     monitored_machines_2 = {}
     clouds = Cloud.objects(owner=user)
@@ -307,8 +308,7 @@ def check_monitoring(user):
             monitored_machines_2[machine.id] = {
                 'cloud_id': machine.cloud.id,
                 'machine_id': machine.machine_id,
-                'installation_status':
-                    machine.installation_status.as_dict(),
+                'installation_status': machine.installation_status.as_dict(),
             }
             for metric_id in machine.metrics:
                 if metric_id in custom_metrics:
@@ -528,18 +528,19 @@ def _clean_monitor_metrics(user, data):
         del item['alias']
         item['_target'] = item['target']
         del item['target']
-        if metric_id in user.metrics:
-            metric = user.metrics[metric_id]
+        user_metrics = get_metrics_as_dict(user)
+        if metric_id in user_metrics:
+            metric = user_metrics[metric_id]
             priority = -100
         elif metric_id in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[metric_id])
+            metric = config.BUILTIN_METRICS[metric_id]
             priority = -50
         else:
             return metric_id, item
-        if metric.name:
-            item['name'] = metric.name
-        if metric.unit:
-            item['unit'] = metric.unit
+        if metric.get('name'):
+            item['name'] = metric['name']
+        if metric.get('unit'):
+            item['unit'] = metric['unit']
         if item['priority'] > priority:
             item['priority'] = priority
         return metric_id, item
@@ -600,26 +601,20 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
 
 
 def update_metric(user, metric_id, name="", unit=""):
-    if metric_id not in user.metrics:
-        # create metric
-        metric = Metric()
-        metric.name = name
-        metric.unit = unit
-        user.metrics[metric_id] = metric
-        metric.save()
-        user.save()
-        return
-    metric = user.metrics[metric_id]
-    if (not name or name == metric.name) and (not unit or unit == metric.unit):
-        return
-    metric = user.metrics[metric_id]
-    if name:
-        metric.name = name
-    if unit:
-        metric.unit = unit
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+        if (not name or name == metric.name):
+            if (not unit or unit == metric.unit):
+                return
+        if name:
+            metric.name = name
+        if unit:
+            metric.unit = unit
+    except Metric.DoesNotExist:
+        metric = Metric(owner=user, metric_id=metric_id, name=name, unit=unit)
     metric.save()
-    user.save()
     trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def find_metrics(user, cloud_id, machine_id):
@@ -629,7 +624,7 @@ def find_metrics(user, cloud_id, machine_id):
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
         raise NotFoundError("Monitor server not found.")
-    url = "%s/machines/%s/metrics" % (machine.monitor_server.uri, machine.id)
+    url = "%s/machines/%s/metrics" % (machine.monitor_server, machine.id)
     try:
         resp = requests.get(url)
     except Exception as exc:
@@ -661,18 +656,17 @@ def find_metrics(user, cloud_id, machine_id):
     return metrics
 
 
-def assoc_metric(user, cloud_id, machine_id, metric_id):
+def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
-    if metric_id in machine.metrics:
-        return
-    if metric_id not in user.metrics:
-        update_metric(user, metric_id)
-    machine.metrics.append(metric_id)
-    machine.save()
+    metric = update_metric(user, metric_id, name, unit)
+    if metric_id not in machine.metrics:
+        machine.metrics.append(metric_id)
+        machine.save()
     trigger_session_update(user, ['monitoring'])
+    return metric
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
@@ -680,11 +674,12 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
-    if metric_id not in user.metrics:
+    try:
+        metric = Metric.objects.get(owner=user, metric_id=metric_id)
+    except Metric.DoesNotExist:
         raise NotFoundError("Invalid metric_id")
     if metric_id not in machine.metrics:
         raise NotFoundError("Metric isn't associated with this machine")
-    metric = user.metrics[metric_id]
     for rule_id, rule in user.rules.items():
         if rule.cloud == cloud_id and rule.machine == machine_id:
             if rule.metric == metric_id:
@@ -710,14 +705,14 @@ def disassoc_metric(user, cloud_id, machine_id, metric_id):
 #         user.save()
 
 
-def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                           cloud_id='', machine_id='', action=''):
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
 
     if value is None:
@@ -730,12 +725,17 @@ def _alert_pretty_details(user, rule_id, value, triggered, timestamp,
         if not action:
             action = rule.action
         if rule.metric in config.BUILTIN_METRICS:
-            metric = Metric(config.BUILTIN_METRICS[rule.metric])
-        elif rule.metric in user.metrics:
-            metric = user.metrics[rule.metric]
+            mdict = config.BUILTIN_METRICS[rule.metric]
+            metric = Metric(metric_id=rule.metric, name=mdict['name'],
+                            unit=mdict['unit'])
         else:
-            raise BadRequestError("Metric '%s' is not a builtin rule metric, "
-                                  "nor defined in user.metrics." % rule.metric)
+            try:
+                metric = Metric.objects.get(owner=owner, metric_id=rule.metric)
+            except Metric.DoesNotExist:
+                raise BadRequestError(
+                    "Metric '%s' is not a builtin rule metric, "
+                    "nor defined in .metrics." % rule.metric
+                )
         label = metric.name or rule.metric.replace(".", " ")
         if rule.operator == 'lt':
             operator = '<'
@@ -824,12 +824,12 @@ def _log_alert(owner, rule_id, value, triggered, timestamp, incident_id,
     log_event(**event_kwargs)
 
 
-def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
+def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
                   cloud_id='', machine_id='', action=''):
-    """Notify user that alert was triggered.
+    """Notify owner that alert was triggered.
 
     params:
-        user: The user object of the user whose alert is being triggered.
+        owner: The owner object of the owner whose alert is being triggered.
         rule_id: The id of the rule triggered. None if it's a dummy rule.
         value: The current value of the rules metric. None if no data alert.
         cloud_id, machine_id: Required iff rule_id is None.
@@ -837,15 +837,22 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
         trigger: Not sure what this is, but it sure is required.
     """
 
-    info = _alert_pretty_details(user, rule_id, value, triggered, timestamp,
+    if isinstance(owner, User):
+        email = owner.email
+    elif isinstance(owner, Organization):
+        email = owner.get_email()
+    else:
+        raise TypeError(repr(owner))
+
+    info = _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                                  cloud_id, machine_id, action)
 
     if rule_id:
         # not a nodata rule
-        rule = user.rules[rule_id]
+        rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
 
@@ -866,31 +873,31 @@ def _alert_action(user, rule_id, value, triggered, timestamp, incident_id,
                                       info['since'],
                                       machine_link)
 
-    return mist.core.tasks.send_email.delay(subject, body, user.email, sender,
+    return mist.core.tasks.send_email.delay(subject, body, email, sender,
                                             bcc=config.EMAIL_ALERTS_BCC)
 
 
-def _nodata_action(user, cloud_id, machine_id, triggered,
+def _nodata_action(owner, cloud_id, machine_id, triggered,
                    notification_level, timestamp, incident_id):
     """This is called when a nodata rule is triggered or when there is no data
-    for a user defined rule."""
+    for a owner defined rule."""
     NOTIFICATION_THRESHOLD = 3  # 24 hours
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
         action = "Disable monitoring"
     else:
         action = "Alert"
     if notification_level in (0, NOTIFICATION_THRESHOLD):
-        _log_alert(user, None, None, triggered, timestamp, incident_id,
+        _log_alert(owner, None, None, triggered, timestamp, incident_id,
                    cloud_id, machine_id, action)
     if triggered and notification_level == NOTIFICATION_THRESHOLD:
-        disable_monitoring(user, cloud_id, machine_id, no_ssh=True)
+        disable_monitoring(owner, cloud_id, machine_id, no_ssh=True)
         # extra log for disable_monitoring call to close all incidents
-        log_event(user.id, 'incident', 'disable_monitoring',
+        log_event(owner.id, 'incident', 'disable_monitoring',
                   cloud_id=cloud_id, machine_id=machine_id,
                   incident_id=incident_id)
 
     _alert_action(
-        user,
+        owner,
         rule_id=None,
         value=None,
         triggered=triggered,
@@ -902,89 +909,90 @@ def _nodata_action(user, cloud_id, machine_id, triggered,
     )
 
 
-def rule_triggered(user, cloud_id, machine_id, rule_id,
+def rule_triggered(owner, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
     if rule_id == "nodata":
         if triggered:
-            log.info("NoData rule triggered for user %s.", user.email)
+            log.info("NoData rule triggered for user %s.", owner.id)
         else:
             log.info("NoData rule: back to normal")
-        return _nodata_action(user, cloud_id, machine_id, triggered,
+        return _nodata_action(owner, cloud_id, machine_id, triggered,
                               notification_level, timestamp, incident_id)
-    if rule_id not in user.rules:
+    if rule_id not in owner.rules:
         raise NotFoundError("Rule '%s'." % rule_id)
 
     # Process alert
-    rule = user.rules[rule_id]
+    rule = owner.rules[rule_id]
     if rule.action == 'alert':
         if notification_level == 0:
-            _log_alert(user, rule_id, value, triggered, timestamp, incident_id)
-        _alert_action(user, rule_id, value, triggered, timestamp, incident_id)
+            _log_alert(owner, rule_id, value, triggered, timestamp,
+                       incident_id)
+        _alert_action(owner, rule_id, value, triggered, timestamp, incident_id)
     elif rule.action == 'command':
-        log.info("Executing command '%s' for machine with uuid '%s' for user "
-                 "%s", rule.command, machine.id, user.email)
+        log.info("Executing command '%s' for machine with uuid '%s' for owner "
+                 "%s", rule.command, machine.id, owner.id)
         action = "Command: '%s'" % rule.command
         if triggered:
             if notification_level == 0:
                 try:
-                    output = ssh_command(user, cloud_id, machine_id,
+                    output = ssh_command(owner, cloud_id, machine_id,
                                          machine.public_ips[0], rule.command)
                 except:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
                     raise InternalServerError("Could not execute command.")
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id=incident_id, action=action,
                            output=output)
                 action += "\nOutput: %s" % output
             else:
                 action += " -- Reminder %d" % (notification_level)
-        _alert_action(user, rule_id, value, triggered, timestamp,
+        _alert_action(owner, rule_id, value, triggered, timestamp,
                       incident_id=incident_id, action=action)
     elif rule.action == 'reboot':
         if triggered:
             if notification_level == 0:
-                log.info("Rebooting machine with uuid '%s' for user '%s'.",
-                         machine.id, user.email)
+                log.info("Rebooting machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    reboot_machine(user, rule.cloud, rule.machine)
+                    reboot_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't reboot machine.")
                     log.error("Error %r rebooting machine with uuid '%s'"
-                              " for user '%s'.", exc, machine.id, user.email)
+                              " for owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
                 action = rule.action
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
             else:
                 action = "%s -- Reminder %d" % (rule.action,
                                                 notification_level)
-            _alert_action(user, rule_id, value, triggered,
+            _alert_action(owner, rule_id, value, triggered,
                           timestamp, incident_id, action=action)
     elif rule.action == 'destroy':
         if triggered:
             if notification_level == 0:
-                log.info("Destroying machine with uuid '%s' for user '%s'.",
-                         machine.id, user.email)
+                log.info("Destroying machine with uuid '%s' for owner '%s'.",
+                         machine.id, owner.id)
                 try:
-                    destroy_machine(user, rule.cloud, rule.machine)
+                    destroy_machine(owner, rule.cloud, rule.machine)
                 except Exception as exc:
-                    _log_alert(user, rule_id, value, triggered, timestamp,
+                    _log_alert(owner, rule_id, value, triggered, timestamp,
                                incident_id, error="Couldn't destroy machine.")
                     log.error("Error %r rebooting machine with uuid '%s' for "
-                              "user '%s'.", exc, machine.id, user.email)
+                              "owner '%s'.", exc, machine.id, owner.id)
                     raise InternalServerError()
-                _log_alert(user, rule_id, value, triggered, timestamp,
+                _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id)
-                _alert_action(user, rule_id, value, triggered, timestamp,
+                _alert_action(owner, rule_id, value, triggered, timestamp,
                               incident_id)
             else:
                 log.error("We still get triggered to destroy!!!")
@@ -997,8 +1005,7 @@ def rule_triggered(user, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
-    cloud = Cloud.objects.get(owner=user, id=rule.cloud)
+    cloud = Cloud.objects.get(id=rule.cloud, owner=user)
     machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
 
     # Remove from monitor server.
@@ -1166,8 +1173,7 @@ def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
         ret = stripe.Coupon.create(**coupon)
         log.error('stripe create coupon %s', ret)
         # TODO: check all went well
-
-    promo.create()    # TODO vasilis
+    promo.save()    # TODO vasilis
     return promo
 
 
@@ -1185,13 +1191,9 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
     except DoesNotExist:
         pass
     try:
-        promo = Promo.objects.get(url_token=promo_code)
+        promo = Promo.objects.get(url_token=promo_token)
     except DoesNotExist:
         pass
-    if promo_code:
-        promo.get_from_code(promo_code)
-    else:
-        promo.get_from_token(promo_token)
     if not promo:
         raise NotFoundError("promo")
     if user.email in promo.users and not force:
@@ -1573,11 +1575,7 @@ def add_script(user, name, script, location_type,
     if not name:
         raise RequiredParameterMissingError('name')
     if Script.objects(owner=user, name=name, deleted=False):
-        raise ConflictError("Script with same name '%s' exists" % name)
-
-    # if name in [script_obj.name for script_obj in user.get_scripts()]:
-    #
-    #     raise ConflictError("Script with same name '%s' exists" % name)
+        raise ScriptNameExistsError("%s" % name)
     if not script:
         raise RequiredParameterMissingError('script')
     if not location_type:
@@ -1631,6 +1629,7 @@ def add_script(user, name, script, location_type,
     script_obj.script = script
     script_obj.entrypoint = entrypoint
     script_obj.extra = kwargs
+    # TODO try except for save?
     script_obj.save()
 
     return script_obj.id

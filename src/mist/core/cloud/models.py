@@ -64,7 +64,7 @@ class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
     id = me.StringField(primary_key=True,
                         default=lambda: uuid4().hex)
-    title = me.StringField(required=True, unique_with="owner")
+    title = me.StringField(required=True)  #, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
     enabled = me.BooleanField(default=True)
@@ -122,7 +122,6 @@ class Machine(me.Document):
     metrics = me.ListField()  # list of metric_id's
     installation_status = me.EmbeddedDocumentField(InstallationStatus)
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
-    metrics = me.ListField()
     cloud = me.ReferenceField(Cloud, required=True)
 
     @property

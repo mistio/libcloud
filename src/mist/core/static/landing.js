@@ -38,6 +38,39 @@ var Mist = {
         this.sideNav();
         this.scrollTo();
         this.controlGif();
+        this.rotateWords();
+        this.blinking();
+    },
+    rotateWords: function(){
+        var list = $('#rotating-list .rotating-item');
+        var l = list.length;
+        var i = 1;
+
+        var dotime = function (){
+            var currenttext = list.eq(i).text();
+            var currentlength = currenttext.length * 0.55 ;
+            var val = currentlength+"em";
+            // console.log(currenttext, val);
+            $('#rotating-list').css("width", val);
+
+            $('#rotating-list .active.rotating-item').removeClass("active");
+            $('#rotating-list .next.rotating-item').removeClass("next");
+            $('#rotating-list .rotating-item').eq(i).addClass("active");
+
+            if ( i < l-1 ) {
+                $('#rotating-list .rotating-item').eq(i+1).addClass("next");
+                i++;
+            }
+            else {
+                $('#rotating-list .rotating-item').eq(0).addClass("next");
+                i = 0;
+            }
+
+        }
+
+        $(document).ready( function(){
+            setInterval(dotime, 1800);
+        });
     },
     // Pass data from backend
     setUserData: function(name, email) {
@@ -333,7 +366,7 @@ var Mist = {
                         selected_plan: selected_plan,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -342,7 +375,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // google analytics, fire tracking event
@@ -454,7 +491,7 @@ var Mist = {
                         email: email,
                         request_demo: request_demo
                     }),
-                    success: function() {
+                    success: function(data) {
                         // Close signup popup
                         $('#modalRegister').find('.modal-close').trigger('click');
 
@@ -463,7 +500,11 @@ var Mist = {
 
                         // Redirect user
                         setTimeout(function() {
-                            $('#modalSuccess').openModal();
+                            var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
                         }, 500);
 
                         // // google analytics, fire tracking event
@@ -1050,6 +1091,16 @@ var Mist = {
             }, 2000);
         });
 
+    },
+    blinking: function() {
+        $(".typed").typed({
+            strings: ["clouds", "servers", "containers", "keys", "scripts"],
+            typeSpeed: 100,
+            backSpeed: 70,
+            backDelay: 700,
+            loop: true,
+            cursorChar: "| "
+        });
     },
     _getURLParameter: function(name) {
         return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.search) || [, ""])[1].replace(/\+/g, '%20')) || '';
