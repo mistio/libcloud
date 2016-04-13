@@ -159,7 +159,6 @@ from mist.core.orchestration.models import Template
 
 @view_config(route_name='api_v1_templates', request_method='POST',
              renderer='json')
-@view_config(route_name='templates', request_method='POST', renderer='json')
 def add_template(request):
     """
     Add template to user/org templates
@@ -208,7 +207,6 @@ def add_template(request):
 ## [delete] /templates
 
 @view_config(route_name='api_v1_template', request_method='DELETE', renderer='json')
-@view_config(route_name='template', request_method='DELETE', renderer='json')
 def delete_template(request):
     """Delete template
     ---
@@ -233,7 +231,6 @@ def delete_template(request):
 ### ~scripts
 
 @view_config(route_name='api_v1_templates', request_method='GET', renderer='json')
-@view_config(route_name='templates', request_method='GET', renderer='json')
 def list_templates(request):
     """List user templates"""
     auth_context = auth_context_from_request(request)
@@ -252,7 +249,6 @@ def list_templates(request):
 ### ~scripts
 
 @view_config(route_name='api_v1_template', request_method='GET', renderer='json')
-@view_config(route_name='template', request_method='GET', renderer='json')
 def show_template(request):
     """Show template details and job history"""
     auth_context = auth_context_from_request(request)
