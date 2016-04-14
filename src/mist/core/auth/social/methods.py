@@ -98,16 +98,13 @@ def get_user_info(backend, details, *args, **kwargs):
         })
     elif backend.name == IntralotOAuth2.name:
         user_teams = []
-        authorities = kwargs['response']['jwt_data']['authorities']
+        authorities = details['authorities']
         for authority in authorities:
-            user_teams.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
-        if 'owners' in authorities:
-            authorities.remove('owners')
-        username = kwargs['response']['jwt_data']['user_name']
+            user_teams.append(('_'.join(reversed(authority['name'].split('@'))) + 's').lower())
         return_dict.update({
-            'verified_emails': [username + '@intralot.com'],
+            'verified_emails': [details['email']],
             'user_teams': user_teams,
-            'username': username,
+            'username': details['username'],
             'expires': kwargs['response']['jwt_data']['exp']
         })
     else:
