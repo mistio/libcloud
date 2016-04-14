@@ -1419,7 +1419,7 @@ def confirm_invitation(request):
     try:
         invitation = MemberInvitation.objects.get(token=invitoken)
     except DoesNotExist:
-        return NotFoundError('Invalid invitation token')
+        raise NotFoundError('Invalid invitation token')
 
     user = invitation.user
     # if user registration is pending redirect to confirm registration
