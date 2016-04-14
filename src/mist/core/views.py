@@ -208,9 +208,13 @@ def get_all_user_plan_info(user):
     curr_plan = curr_plan_as_dict(user)
     if curr_plan:
         if curr_plan.get('promo_code'):
-            code = curr_plan['promo_code']
-            promo = Promo.objects.get(code=code)
-            curr_plan['promo_code'] = promo_reduced_view(promo)
+            try:
+                promo = Promo.objects.get(code=curr_plan['promo_code'])
+                curr_plan['promo_code'] = promo_reduced_view(promo)
+            except DoesNotExist:
+                log.info("No promo with code %s found for user"
+                         " %s" % (curr_plan['promo_code'], user.email))
+                curr_plan['promo_code'] = None
         else:
             curr_plan['promo_code'] = None
 
