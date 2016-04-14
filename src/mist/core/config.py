@@ -152,6 +152,8 @@ if ETCD_EXISTS:
     INTRALOT_AUTOUPDATE_USERS_TEAMS = etcd_get(client, 'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True, type='boolean')
     INTRALOT_OAUTH2_MAX_SESSION_DURATION = etcd_get(client, 'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400,
                                                     type='integer')
+    INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL = etcd_get(client,
+        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', 'api/user')
 else:
     log.warning("Using legacy settings.py import")
     CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
@@ -222,6 +224,8 @@ else:
         'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
     INTRALOT_OAUTH2_MAX_SESSION_DURATION = settings.get(
         'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400)
+    INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL = settings.get(
+        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', 'api/user')
 
 if NO_VERIFY_HOSTS:
     def _new_verify_hostname(self, hostname, cert,

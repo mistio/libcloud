@@ -13,6 +13,7 @@ from mist.core.auth.methods import session_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
+from mist.core.exceptions import NotFoundError
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
@@ -74,6 +75,10 @@ def get_user_info(backend, details, *args, **kwargs):
                     else:
                         verified_emails.append(email_address)
 
+        if len(verified_emails) == 0:
+            raise NotFoundError('User has no verified emails in his Github '
+                                'account')
+
         return_dict.update({'verified_emails': verified_emails})
         names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
             ' ', 1)
@@ -98,16 +103,13 @@ def get_user_info(backend, details, *args, **kwargs):
         })
     elif backend.name == IntralotOAuth2.name:
         user_teams = []
-        authorities = kwargs['response']['jwt_data']['authorities']
+        authorities = details['authorities']
         for authority in authorities:
-            user_teams.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
-        if 'owners' in authorities:
-            authorities.remove('owners')
-        username = kwargs['response']['jwt_data']['user_name']
+            user_teams.append(('_'.join(reversed(authority['name'].split('@'))) + 's').lower())
         return_dict.update({
-            'verified_emails': [username + '@intralot.com'],
+            'verified_emails': [details['email']],
             'user_teams': user_teams,
-            'username': username,
+            'username': details['username'],
             'expires': kwargs['response']['jwt_data']['exp']
         })
     else:

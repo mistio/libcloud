@@ -10,6 +10,8 @@ from mist.core import config
 from social.exceptions import AuthFailed
 from social.backends.oauth import BaseOAuth2
 
+from mist.core.exceptions import ServiceUnavailableError
+
 
 class IntralotOAuth2(BaseOAuth2):
 
@@ -72,7 +74,16 @@ class IntralotOAuth2(BaseOAuth2):
         return alg
 
     def get_user_details(self, response, *args, **kwargs):
-        return {}
+        user_details_response = get(
+            config.INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL,
+            headers={
+                'Accept': 'application/json',
+                'Authorization': 'bearer ' + response['access_token']
+            })
+        if user_details_response.status_code != codes.ok:
+            raise ServiceUnavailableError('Could not get extra user details'
+                                          ' from %s' % config.INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL)
+        return user_details_response.json()
 
     def get_user_id(self, details, response, *args, **kwargs):
         return response['jwt_data']['user_name']
