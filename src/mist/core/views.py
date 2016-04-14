@@ -2537,9 +2537,22 @@ def forgot_password(request):
 
     user = user_from_email(email)
 
-    # FIXME: if user not confirmed we should resend them the activation email
     if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+        # resend confirmation email
+        user.activation_key = get_secure_rand_token()
+        user.save()
+        subject = config.CONFIRMATION_EMAIL_SUBJECT
+        body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                  user.last_name),
+                                                 config.CORE_URI,
+                                                 user.activation_key,
+                                                 ip_from_request(request),
+                                                 config.CORE_URI)
+
+        if not send_email(subject, body, user.email):
+            raise ServiceUnavailableError("Could not send confirmation email.")
+
+        return OK
 
     token = get_secure_rand_token()
     user.password_reset_token = token
@@ -2588,9 +2601,6 @@ def reset_password(request):
     user = user_from_email(email)
 
     ### SEC check status, token, expiration
-    if user.status != 'confirmed':
-        # this shouldn't ever happen, but still...
-        raise MethodNotAllowedError()
     if token != user.password_reset_token:
         raise BadRequestError("Invalid reset password token.")
     delay = time() - user.password_reset_token_created
@@ -2619,6 +2629,8 @@ def reset_password(request):
             raise RequiredParameterMissingError('password')
         # change password
         user.set_password(password)
+        user.status = 'confirmed'
+        # in case the use has been with a pending confirm state
         user.password_reset_token_created = 0
         user.save()
         reissue_cookie_session(request, email)
