@@ -138,7 +138,7 @@ class MistUserMixin(UserMixin):
             request_path=request.path,
             request_ip=ip_from_request(request),
             user_agent=request.user_agent,
-            event_type=request,
+            event_type='request',
             action='register',
             authentication_provider=fix_unicode_or_none(backend.name),
             user_url=user_url

@@ -315,6 +315,8 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             wparams += " -s"
         if script.entrypoint:
             wparams += " -f %s" % script.entrypoint
+        if su:
+            wparams += " -s"
         wparams += " %s" % path
         with open('src/run_script/run.py') as fobj:
             wscript = fobj.read()

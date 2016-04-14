@@ -224,7 +224,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     # if machine has an entry, just update it
     # else create the machine object
     if not machine:
-        machine = Machine(cloud=cloud)
+        machine = Machine(cloud=cloud, machine_id=machine_id)
 
     if not machine.monitor_server:
         machine.monitor_server = config.MONITOR_URI
