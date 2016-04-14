@@ -13,6 +13,7 @@ from mist.core.auth.methods import session_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
+from mist.core.exceptions import NotFoundError
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
@@ -73,6 +74,10 @@ def get_user_info(backend, details, *args, **kwargs):
                         verified_emails.insert(0, email_address)
                     else:
                         verified_emails.append(email_address)
+
+        if len(verified_emails) == 0:
+            raise NotFoundError('User has no verified emails in his Github '
+                                'account')
 
         return_dict.update({'verified_emails': verified_emails})
         names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
