@@ -30,6 +30,7 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 ETCD_BACKEND = os.getenv('ETCD_BACKEND') or settings.get('ETCD_BACKEND')
+ETCD_PORT = os.getenv('ETCD_PORT') or settings.get('ETCD_PORT')
 
 
 def get_default_gateway_ip():
@@ -65,8 +66,14 @@ if ETCD_BACKEND:
         ETCD_URI = get_default_gateway_ip()
     else:
         ETCD_URI = ETCD_BACKEND
+
+    if ETCD_PORT:
+        ETCD_PORT=int(ETCD_PORT)
+    else:
+        ETCD_PORT=2379
+
     try:
-        client = etcd.Client(ETCD_URI, port=2379)
+        client = etcd.Client(ETCD_URI, port=ETCD_PORT)
         machines = client.machines
         ETCD_EXISTS = True
     except:
