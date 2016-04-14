@@ -204,7 +204,8 @@ def push_events(start=0, mp=None):
             try:
                 user_id = event['user_id']
             except:
-                user_id = ''
+                user = User.objects(email=event['email'])[0]
+                user_id = user.id
 
             etype = event['type']
             action = event.pop('action')
@@ -223,27 +224,14 @@ def push_events(start=0, mp=None):
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
-            if not user_id:
-                if email:
-                    mp.track(email, ename, event)
-                    if action == 'connect':
-                        mp.people_set(user_id, {
-                            'Last Connected': nice_date(event['time']),
-                        })
-                else:
-                    log.warning("Will not push event with (email, type, action) -> "
-                                "(%s, %s, %s)", email, etype, action)
-                    skipped += 1
-                    continue
-            else:
-                if user_id not in USERS:
-                    USERS.append(user_id)
+            if user_id not in USERS:
+                USERS.append(user_id)
 
-                mp.track(user_id, ename, event)
-                if action == 'connect':
-                    mp.people_set(user_id, {
-                        'Last Connected': nice_date(event['time']),
-                    })
+            mp.track(user_id, ename, event)
+            if action == 'connect':
+                mp.people_set(user_id, {
+                    'Last Connected': nice_date(event['time']),
+                })
 
             #Google Analytics events
             if etype == "session":

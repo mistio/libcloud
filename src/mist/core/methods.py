@@ -224,7 +224,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     # if machine has an entry, just update it
     # else create the machine object
     if not machine:
-        machine = Machine(cloud=cloud)
+        machine = Machine(cloud=cloud, machine_id=machine_id)
 
     if not machine.monitor_server:
         machine.monitor_server = config.MONITOR_URI
@@ -1664,11 +1664,11 @@ def edit_script(user, script_id, new_name, new_description):
     # trigger_session_update(user, ['scripts'])
 
 
-def run_script(owner, script_id, cloud_id, machine_id, params=None):
+def run_script(owner, script_id, cloud_id, machine_id, params=None, su=False):
     Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(owner.id, script_id,
-                                     cloud_id, machine_id, params=params,
+                                     cloud_id, machine_id, params=params, su=su,
                                      job_id=job_id)
     return job_id
 

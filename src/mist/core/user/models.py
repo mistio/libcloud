@@ -367,6 +367,13 @@ class User(Owner):
 
         super(User, self).clean()
 
+    def get_nice_name(self):
+        if self.first_name and not self.last_name:
+            return self.first_name + '(' + self.email + ')'
+        else:
+            name = (self.first_name or '') + ' ' + (self.last_name or '')
+            return name.strip() or self.email
+
 
 class Promo(me.Document):
     code = me.StringField()

@@ -230,8 +230,8 @@ def group_run_script(owner, script_id, machines_per_cloud):
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
-               key_id='', username='', password='', port=22, job_id='',
+def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
+               host='', key_id='', username='', password='', port=22, job_id='',
                action_prefix=''):
     if not isinstance(owner, Owner):
         if isinstance(owner, basestring):
@@ -309,6 +309,8 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             wparams += " -p %s" % params
         if script.entrypoint:
             wparams += " -f %s" % script.entrypoint
+        if su:
+            wparams += " -s"
         wparams += " %s" % path
         with open('src/run_script/run.py') as fobj:
             wscript = fobj.read()
@@ -318,6 +320,8 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
 
         if exit_code > 0:
             command = "/bin/bash %s %s" % (path, params)
+            if su:
+                command = 'sudo ' + command
         else:
             command = "python - %s << EOF\n%s\nEOF\n" % (wparams, wscript)
         ret['command'] = command

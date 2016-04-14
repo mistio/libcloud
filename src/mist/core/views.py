@@ -208,9 +208,13 @@ def get_all_user_plan_info(user):
     curr_plan = curr_plan_as_dict(user)
     if curr_plan:
         if curr_plan.get('promo_code'):
-            code = curr_plan['promo_code']
-            promo = Promo.objects.get(code=code)
-            curr_plan['promo_code'] = promo_reduced_view(promo)
+            try:
+                promo = Promo.objects.get(code=curr_plan['promo_code'])
+                curr_plan['promo_code'] = promo_reduced_view(promo)
+            except DoesNotExist:
+                log.info("No promo with code %s found for user"
+                         " %s" % (curr_plan['promo_code'], user.email))
+                curr_plan['promo_code'] = None
         else:
             curr_plan['promo_code'] = None
 
@@ -698,6 +702,31 @@ def about(request):
         'last_build': config.LAST_BUILD
     }
 
+@view_config(route_name='product', renderer='templates/product.pt')
+def product(request):
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
+
+@view_config(route_name='role_based_access', renderer='templates/rbac.pt')
+def role_based_access(request):
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 @view_config(route_name='pledge', renderer='templates/pledge.pt')
 def pledge(request):
@@ -1166,6 +1195,7 @@ def delete_team(request):
         raise TeamOperationError()
     return OK
 
+
 ### SEC
 @view_config(route_name='teams', request_method='DELETE', renderer='json')
 def delete_teams(request):
@@ -1301,11 +1331,9 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
-    name = (user.first_name or ' ') + (user.last_name or '')
-    name = (name.strip() or user.email)
     return_val = {
         'id': user.id,
-        'name': name,
+        'name': user.get_nice_name(),
         'email': user.email
     }
 
@@ -1344,7 +1372,7 @@ def invite_member_to_team(request):
 
         # create appropriate email body
         if len(pending_teams) > 1:
-            team_name = 'following teams: '
+            team_name = 'following teams: "'
             pending_team_names = []
             for pending_team_id in pending_teams:
                 try:
@@ -1352,12 +1380,11 @@ def invite_member_to_team(request):
                     pending_team_names.append(pending_team.name)
                 except:
                     pass
-            team_name += ', '.join(pending_team_names)
+            team_name += '", "'.join(pending_team_names) + '"'
         else:
-            team_name = team.name + ' team'
+            team_name = '"' + team.name + '" team'
         if user.status == 'pending':
-            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                                        auth_context.user.email,
+            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (auth_context.user.get_nice_name(),
                                                                         org.name,
                                                                         team_name,
                                                                         config.CORE_URI,
@@ -1366,8 +1393,7 @@ def invite_member_to_team(request):
                                                                         's' if len(pending_teams) > 1 else '',
                                                                         config.CORE_URI)
         else:
-            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                                    auth_context.user.email,
+            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (auth_context.user.get_nice_name(),
                                                                     org.name,
                                                                     team_name,
                                                                     config.CORE_URI,
@@ -1385,8 +1411,7 @@ def invite_member_to_team(request):
             raise MemberConflictError('Member already in team')
         org.add_member_to_team_by_id(team_id, user)
         org.save()
-        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (user.email,
-                                                       team.name,
+        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
                                                        org.name,
                                                        config.CORE_URI)
         return_val['pending'] = False
@@ -1419,7 +1444,7 @@ def confirm_invitation(request):
     try:
         invitation = MemberInvitation.objects.get(token=invitoken)
     except DoesNotExist:
-        return NotFoundError('Invalid invitation token')
+        raise NotFoundError('Invalid invitation token')
 
     user = invitation.user
     # if user registration is pending redirect to confirm registration
@@ -1519,8 +1544,7 @@ def delete_member_from_team(request):
             invitation.teams.remove(team_id)
             if len(invitation.teams) == 0:
                 subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
-                body = config.NOTIFY_INVITATION_REVOKED % (user.email,
-                                                           auth_context.org.name,
+                body = config.NOTIFY_INVITATION_REVOKED % (auth_context.org.name,
                                                            config.CORE_URI)
                 try:
                     invitation.delete()
@@ -1555,15 +1579,13 @@ def delete_member_from_team(request):
 
     subject = config.ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT
     if remove_from_org:
-        body = config.NOTIFY_REMOVED_FROM_ORG % (user.email,
-                                                 auth_context.org.name,
+        body = config.NOTIFY_REMOVED_FROM_ORG % (auth_context.org.name,
                                                  config.CORE_URI)
         auth_context.org.remove_member_from_members(user)
     else:
-        body = config.NOTIFY_REMOVED_FROM_TEAM % (user.email,
-                                                  team.name,
+        body = config.NOTIFY_REMOVED_FROM_TEAM % (team.name,
                                                   auth_context.org.name,
-                                                  auth_context.user.email,
+                                                  auth_context.user.get_nice_name(),
                                                   config.CORE_URI)
 
     try:
@@ -2378,9 +2400,13 @@ def logout(request):
     if session.context.get('social_auth_backend'):
         initiate_social_auth_request(request,
                                      session.context['social_auth_backend'])
-        request.backend.disconnect(user=user,
-                                   association_id=None,
-                                   request=request)
+        try:
+            request.backend.disconnect(user=user,
+                                       association_id=None,
+                                       request=request)
+        except Exception as e:
+            log.info('There was an exception while revoking tokens for user'
+                     ' %s: %s' % (user.email, repr(e)))
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
@@ -2540,9 +2566,22 @@ def forgot_password(request):
 
     user = user_from_email(email)
 
-    # FIXME: if user not confirmed we should resend them the activation email
     if user.status != 'confirmed':
-        raise MethodNotAllowedError()
+        # resend confirmation email
+        user.activation_key = get_secure_rand_token()
+        user.save()
+        subject = config.CONFIRMATION_EMAIL_SUBJECT
+        body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                  user.last_name),
+                                                 config.CORE_URI,
+                                                 user.activation_key,
+                                                 ip_from_request(request),
+                                                 config.CORE_URI)
+
+        if not send_email(subject, body, user.email):
+            raise ServiceUnavailableError("Could not send confirmation email.")
+
+        return OK
 
     token = get_secure_rand_token()
     user.password_reset_token = token
@@ -2591,9 +2630,6 @@ def reset_password(request):
     user = user_from_email(email)
 
     ### SEC check status, token, expiration
-    if user.status != 'confirmed':
-        # this shouldn't ever happen, but still...
-        raise MethodNotAllowedError()
     if token != user.password_reset_token:
         raise BadRequestError("Invalid reset password token.")
     delay = time() - user.password_reset_token_created
@@ -2622,6 +2658,8 @@ def reset_password(request):
             raise RequiredParameterMissingError('password')
         # change password
         user.set_password(password)
+        user.status = 'confirmed'
+        # in case the use has been with a pending confirm state
         user.password_reset_token_created = 0
         user.save()
         reissue_cookie_session(request, email)
@@ -4126,11 +4164,14 @@ def run_script(request):
       type: string
     params:
       type: string
+    su:
+      type: boolean
     """
     script_id = request.matchdict['script_id']
     params = params_from_request(request)
     cloud_id = params['cloud_id']
     machine_id = params['machine_id']
+    su = params.get("su", False)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -4162,7 +4203,7 @@ def run_script(request):
 
     job_id = mist.core.methods.run_script(
         auth_context.owner, script_id,
-        cloud_id, machine_id, params.get('params', '')
+        cloud_id, machine_id, params.get('params', ''), su
     )
     return {'job_id': job_id}
 
@@ -4360,10 +4401,10 @@ def show_job(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     job_id = request.matchdict['job_id']
     job = mist.core.helpers.get_story(job_id)
-    if job['email'] != user.email:
+    if job['owner_id'] != auth_context.owner.id:
         return NotFoundError(job_id)
     return job
 
@@ -4666,7 +4707,7 @@ def create_token(request):
     else:
         try:
             requesting_user = concerned_user = user_from_email(email)
-        except UserNotFoundError:
+        except DoesNotExist:
             raise UserUnauthorizedError(email)
 
     if requesting_user.status != 'confirmed' \
@@ -4689,7 +4730,7 @@ def create_token(request):
     if org_id:
         try:
             org = Organization.objects.get(id=org_id)
-        except me.DoesNotExist:
+        except DoesNotExist:
             raise BadRequestError("Invalid org id '%s'" % org_id)
         if concerned_user not in org.members:
             raise ForbiddenError()

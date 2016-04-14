@@ -71,8 +71,8 @@ def receive_mail(context, seconds):
 
 def login_email(context):
     box = imaplib.IMAP4_SSL("imap.gmail.com")
-    login = box.login(context.mist_config['EMAIL'],
-                      context.mist_config['PASSWORD1'])
+    login = box.login(context.mist_config['GOOGLE_TEST_EMAIL'],
+                      context.mist_config['GOOGLE_TEST_PASSWORD'])
     if 'OK' in login:
         return box
     else:
