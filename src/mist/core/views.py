@@ -2404,8 +2404,9 @@ def logout(request):
             request.backend.disconnect(user=user,
                                        association_id=None,
                                        request=request)
-        except:
-            pass
+        except Exception as e:
+            log.info('There was an exception while revoking tokens for user'
+                     ' %s: %s' % (user.email, repr(e)))
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
