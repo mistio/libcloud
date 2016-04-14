@@ -131,6 +131,12 @@ class Machine(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
+    def clean(self):
+        if not isinstance(self.id, basestring):
+            try:
+                self.id = str(self.id)
+            except:
+                pass
 
 class ShellCapture(me.Document):
     owner = me.ReferenceField(Owner, required=True)
