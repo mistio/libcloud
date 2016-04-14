@@ -82,3 +82,4 @@ python-etcd==0.4.3
 pytest==2.8.7
 celerybeat-mongo==0.0.10
 python-jose==0.6.1
+cloudify-dsl-parser==3.3.1

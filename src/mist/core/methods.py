@@ -1576,10 +1576,6 @@ def add_script(user, name, script, location_type,
         raise RequiredParameterMissingError('name')
     if Script.objects(owner=user, name=name, deleted=False):
         raise ScriptNameExistsError("%s" % name)
-
-    # if name in [script_obj.name for script_obj in user.get_scripts()]:
-    #
-    #     raise ConflictError("Script with same name '%s' exists" % name)
     if not script:
         raise RequiredParameterMissingError('script')
     if not location_type:
@@ -1633,6 +1629,7 @@ def add_script(user, name, script, location_type,
     script_obj.script = script
     script_obj.entrypoint = entrypoint
     script_obj.extra = kwargs
+    # TODO try except for save?
     script_obj.save()
 
     return script_obj.id
@@ -1667,12 +1664,13 @@ def edit_script(user, script_id, new_name, new_description):
     # trigger_session_update(user, ['scripts'])
 
 
-def run_script(owner, script_id, cloud_id, machine_id, params=None):
+def run_script(owner, script_id, cloud_id, machine_id, params=None, env=None,
+               su=False):
     Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(owner.id, script_id,
                                      cloud_id, machine_id, params=params,
-                                     job_id=job_id)
+                                     env=env, su=su, job_id=job_id)
     return job_id
 
 

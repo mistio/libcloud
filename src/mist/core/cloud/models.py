@@ -64,7 +64,7 @@ class Cloud(me.Document):
     """The basic Cloud Model.A cloud vm provider cloud"""
     id = me.StringField(primary_key=True,
                         default=lambda: uuid4().hex)
-    title = me.StringField(required=True, unique_with="owner")
+    title = me.StringField(required=True)  #, unique_with="owner")
     owner = me.ReferenceField(Owner, required=True)
 
     enabled = me.BooleanField(default=True)
