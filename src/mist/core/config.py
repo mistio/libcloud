@@ -61,8 +61,10 @@ def etcd_get(client, key, default_value, type='string'):
 if ETCD_BACKEND:
     if ETCD_BACKEND in ["gce", "gke", "GKE", "GCE"]:
         ETCD_URI = "etcd"
-    else:
+    elif ETCD_BACKEND in ["local", "LOCAL", "localhost", "LOCALHOST", "127.0.0.1"]:
         ETCD_URI = get_default_gateway_ip()
+    else:
+        ETCD_URI = ETCD_BACKEND
     try:
         client = etcd.Client(ETCD_URI, port=2379)
         machines = client.machines
