@@ -1166,6 +1166,7 @@ def delete_team(request):
         raise TeamOperationError()
     return OK
 
+
 ### SEC
 @view_config(route_name='teams', request_method='DELETE', renderer='json')
 def delete_teams(request):
@@ -1301,11 +1302,9 @@ def invite_member_to_team(request):
         user.activation_key = get_secure_rand_token()
         user.save()
 
-    name = (user.first_name or ' ') + (user.last_name or '')
-    name = (name.strip() or user.email)
     return_val = {
         'id': user.id,
-        'name': name,
+        'name': user.get_nice_name(),
         'email': user.email
     }
 
@@ -1344,7 +1343,7 @@ def invite_member_to_team(request):
 
         # create appropriate email body
         if len(pending_teams) > 1:
-            team_name = 'following teams: '
+            team_name = 'following teams: "'
             pending_team_names = []
             for pending_team_id in pending_teams:
                 try:
@@ -1352,12 +1351,11 @@ def invite_member_to_team(request):
                     pending_team_names.append(pending_team.name)
                 except:
                     pass
-            team_name += ', '.join(pending_team_names)
+            team_name += '", "'.join(pending_team_names) + '"'
         else:
-            team_name = team.name + ' team'
+            team_name = '"' + team.name + '" team'
         if user.status == 'pending':
-            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                                        auth_context.user.email,
+            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % (auth_context.user.get_nice_name(),
                                                                         org.name,
                                                                         team_name,
                                                                         config.CORE_URI,
@@ -1366,8 +1364,7 @@ def invite_member_to_team(request):
                                                                         's' if len(pending_teams) > 1 else '',
                                                                         config.CORE_URI)
         else:
-            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (user.email,
-                                                                    auth_context.user.email,
+            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % (auth_context.user.get_nice_name(),
                                                                     org.name,
                                                                     team_name,
                                                                     config.CORE_URI,
@@ -1385,8 +1382,7 @@ def invite_member_to_team(request):
             raise MemberConflictError('Member already in team')
         org.add_member_to_team_by_id(team_id, user)
         org.save()
-        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (user.email,
-                                                       team.name,
+        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
                                                        org.name,
                                                        config.CORE_URI)
         return_val['pending'] = False
@@ -1519,8 +1515,7 @@ def delete_member_from_team(request):
             invitation.teams.remove(team_id)
             if len(invitation.teams) == 0:
                 subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
-                body = config.NOTIFY_INVITATION_REVOKED % (user.email,
-                                                           auth_context.org.name,
+                body = config.NOTIFY_INVITATION_REVOKED % (auth_context.org.name,
                                                            config.CORE_URI)
                 try:
                     invitation.delete()
@@ -1555,15 +1550,13 @@ def delete_member_from_team(request):
 
     subject = config.ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT
     if remove_from_org:
-        body = config.NOTIFY_REMOVED_FROM_ORG % (user.email,
-                                                 auth_context.org.name,
+        body = config.NOTIFY_REMOVED_FROM_ORG % (auth_context.org.name,
                                                  config.CORE_URI)
         auth_context.org.remove_member_from_members(user)
     else:
-        body = config.NOTIFY_REMOVED_FROM_TEAM % (user.email,
-                                                  team.name,
+        body = config.NOTIFY_REMOVED_FROM_TEAM % (team.name,
                                                   auth_context.org.name,
-                                                  auth_context.user.email,
+                                                  auth_context.user.get_nice_name(),
                                                   config.CORE_URI)
 
     try:

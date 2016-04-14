@@ -551,16 +551,15 @@ ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has" \
 # NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
 ###############################################################
 USER_NOTIFY_ORG_TEAM_ADDITION = \
-"""Hi %s,
+"""Hi
 
-You have been added to the team %s of organization %s
+You have been added to the team "%s" of organization %s.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 
 ###############################################################
@@ -568,30 +567,10 @@ Cloud management in your pocket
 ###############################################################
 
 ###############################################################
-# NOTIFY USER THAT HE WAS REMOVED FROM ORG TEAM
-###############################################################
-USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
-"""Hi %s,
-
-You have been removed from team %s of organization %s.
-
-Best regards,
-The mist.io bot
-
---
-%s
-Cloud management in your pocket
-"""
-
-###############################################################
-# NOTIFY USER THAT HE WAS REMOVED FROM ORG TEAM
-###############################################################
-
-###############################################################
 # INVITE AN EXISTING USER TO ORGANIZATION
 ###############################################################
 USER_CONFIRM_ORG_INVITATION_EMAIL_BODY = \
-"""Hi %s,
+"""Hi
 
 You have been invited by %s to join the %s organization
 as a member of the %s.
@@ -605,11 +584,10 @@ you will be able to login to your Mist.io user account
 as a member of the team%s.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 
 ###############################################################
@@ -622,7 +600,7 @@ Cloud management in your pocket
 ORG_INVITATION_EMAIL_SUBJECT = "[mist.io] Confirm your invitation"
 
 REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY = \
-"""Hi %s,
+"""Hi
 
 You have been invited by %s to join the %s organization
 as a member of the %s.
@@ -638,11 +616,10 @@ you will be able to login to your Mist.io user account
 as a member of the team%s.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 ###############################################################
 # END INVITE USER TO JOIN MIST.IO AND ORGANIZATION
@@ -652,17 +629,16 @@ Cloud management in your pocket
 # NOTIFY REMOVED FROM TEAM
 ###############################################################
 NOTIFY_REMOVED_FROM_TEAM = \
-"""Hi %s,
+"""Hi
 
 You have been removed from team %s of organization %s by the
 administrator %s.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 ###############################################################
 # END NOTIFY REMOVED FROM TEAM
@@ -672,16 +648,15 @@ Cloud management in your pocket
 # NOTIFY REMOVED FROM ORGANIZATION
 ###############################################################
 NOTIFY_REMOVED_FROM_ORG = \
-"""Hi %s,
+"""Hi
 
 You are no longer a member of the organization %s.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 ###############################################################
 # END NOTIFY REMOVED FROM ORGANIZATION
@@ -693,16 +668,15 @@ Cloud management in your pocket
 NOTIFY_INVITATION_REVOKED_SUBJECT = "Invitation for organization revoked"
 
 NOTIFY_INVITATION_REVOKED = \
-"""Hi %s,
+"""Hi
 
 Your invitation to the organization %s has been revoked.
 
 Best regards,
-The mist.io bot
+The mist.io team
 
 --
 %s
-Cloud management in your pocket
 """
 ###############################################################
 # END NOTIFY INVITATION REVOKED
