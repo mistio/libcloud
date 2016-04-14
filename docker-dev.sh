@@ -53,6 +53,7 @@ if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
         -it \
         --rm \
         --name $NAME \
+        --hostname `echo $NAME | tr . _` \
         -p 80:80 \
         -p 9000:9000 \
         -p 25826:25826/udp \
