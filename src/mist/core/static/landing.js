@@ -38,8 +38,14 @@ var Mist = {
         this.sideNav();
         this.scrollTo();
         this.controlGif();
+        this.makeImgFocus();
         this.rotateWords();
         this.blinking();
+    },
+    makeImgFocus: function(){
+        $(document).ready(function(){
+            $('.materialboxed').materialbox();
+        });
     },
     rotateWords: function(){
         var list = $('#rotating-list .rotating-item');
