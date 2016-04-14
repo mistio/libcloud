@@ -15,7 +15,9 @@
     "grunt-shell": "^1.1.2",
     "grunt-symbolic-link": "^0.3.1",
     "gulp": "^3.9.1",
+    "gulp-batch": "^1.0.5",
     "gulp-shell": "^0.5.2",
+    "gulp-watch": "^4.3.5",
     "handlebars": "^2.0.0",
     "requirejs": "^2.1.20",
     "yamljs": "^0.2.4"
