@@ -230,9 +230,9 @@ def group_run_script(owner, script_id, machines_per_cloud):
 
 
 @app.task(soft_time_limit=3600, time_limit=3630)
-def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
-               host='', key_id='', username='', password='', port=22, job_id='',
-               action_prefix=''):
+def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
+               key_id='', username='', password='', port=22, job_id='',
+               action_prefix='', su=False, env=""):
     if not isinstance(owner, Owner):
         if isinstance(owner, basestring):
             if '@' in owner:
@@ -246,6 +246,8 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
         'cloud_id': cloud_id,
         'machine_id': machine_id,
         'params': params,
+        'env': env,
+        'su': su,
         'host': host,
         'key_id': key_id,
         'ssh_user': username,
@@ -306,7 +308,11 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
             wparams += " -a"
             params = '"%s"' % params.replace('"', r'\"')
         if params:
-            wparams += " -p %s" % params
+            wparams += " -p '%s'" % params
+        if env:
+            wparams += " -e '%s'" % env
+        if su:
+            wparams += " -s"
         if script.entrypoint:
             wparams += " -f %s" % script.entrypoint
         if su:
@@ -316,6 +322,7 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
             wscript = fobj.read()
 
         # check whether python exists
+
         exit_code, wstdout = shell.command("command -v python")
 
         if exit_code > 0:

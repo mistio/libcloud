@@ -757,13 +757,15 @@ def list_plans(request):
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
+@view_config(route_name='add-cloud', request_method='GET')
 @view_config(route_name='machines', request_method='GET')
 @view_config(route_name='images', request_method='GET')
 @view_config(route_name='keys', request_method='GET')
-@view_config(route_name='networks', request_method='GET')
 @view_config(route_name='scripts', request_method='GET')
 @view_config(route_name='script', request_method='GET')
 @view_config(route_name='add-script', request_method='GET')
+@view_config(route_name='networks', request_method='GET')
+@view_config(route_name='add-network', request_method='GET')
 @view_config(route_name='templates', request_method='GET')
 @view_config(route_name='template', request_method='GET')
 @view_config(route_name='add-template', request_method='GET')
@@ -3920,6 +3922,7 @@ def add_script(request):
     ---
     name:
       type: string
+      required: true
     script:
       type: string
       required: true
@@ -4164,6 +4167,11 @@ def run_script(request):
     cloud_id = params['cloud_id']
     machine_id = params['machine_id']
     su = params.get("su", False)
+    script_params = params.get('params', '')
+    su = params.get("su")
+    env = params.get("env")
+    if isinstance(env, dict):
+        env = json.dumps(env)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -4194,8 +4202,8 @@ def run_script(request):
     ### /SEC
 
     job_id = mist.core.methods.run_script(
-        auth_context.owner, script_id,
-        cloud_id, machine_id, params.get('params', ''), su
+        auth_context.owner, script_id, cloud_id,
+        machine_id, params=script_params, env=env, su=su
     )
     return {'job_id': job_id}
 
