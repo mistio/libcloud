@@ -3908,6 +3908,7 @@ def add_script(request):
     ---
     name:
       type: string
+      required: true
     script:
       type: string
       required: true
