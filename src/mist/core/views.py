@@ -2375,9 +2375,12 @@ def logout(request):
     if session.context.get('social_auth_backend'):
         initiate_social_auth_request(request,
                                      session.context['social_auth_backend'])
-        request.backend.disconnect(user=user,
-                                   association_id=None,
-                                   request=request)
+        try:
+            request.backend.disconnect(user=user,
+                                       association_id=None,
+                                       request=request)
+        except:
+            pass
     if user != real_user:
         log.warn("Su logout")
         reissue_cookie_session(request, real_user)
