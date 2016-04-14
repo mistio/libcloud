@@ -4678,7 +4678,7 @@ def create_token(request):
     else:
         try:
             requesting_user = concerned_user = user_from_email(email)
-        except UserNotFoundError:
+        except DoesNotExist:
             raise UserUnauthorizedError(email)
 
     if requesting_user.status != 'confirmed' \
@@ -4701,7 +4701,7 @@ def create_token(request):
     if org_id:
         try:
             org = Organization.objects.get(id=org_id)
-        except me.DoesNotExist:
+        except DoesNotExist:
             raise BadRequestError("Invalid org id '%s'" % org_id)
         if concerned_user not in org.members:
             raise ForbiddenError()
