@@ -944,7 +944,10 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
                     _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",
                                incident_id=incident_id)
-                    raise InternalServerError("Could not execute command.")
+                    # FIXME: we should be doing this over celery
+                    # with limited retries
+                    return
+                    # raise InternalServerError("Could not execute command.")
                 _log_alert(owner, rule_id, value, triggered, timestamp,
                            incident_id=incident_id, action=action,
                            output=output)
