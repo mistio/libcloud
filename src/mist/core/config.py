@@ -291,7 +291,7 @@ CELERY_SETTINGS = {
     'CELERY_MONGODB_SCHEDULER_DB': "mist2",
     'CELERY_MONGODB_SCHEDULER_COLLECTION': "schedules",
     'CELERY_MONGODB_SCHEDULER_URL': MONGO_URI,
-    'CELERY_RESULT_BACKEND': 'rpc://',
+    #'CELERY_RESULT_BACKEND': 'rpc://',
     'CELERY_ROUTES': {
         'mist.core.tasks.group_run_script': {'queue': 'scripts'},
         'mist.core.tasks.run_script': {'queue': 'scripts'},
