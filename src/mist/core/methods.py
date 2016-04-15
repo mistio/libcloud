@@ -1061,8 +1061,7 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
         rule.metric = metric_id
     if operator:
         rule.operator = operator
-    if value:
-        rule.value = value
+    rule.value = value
     if action:
         rule.action = action
     if command:
