@@ -372,10 +372,10 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
                   "disable_monitoring", exc)
         # raise MonitorServerUnavailableError()
 
-    # since we succesfully disabled in monitor server, update local database
+    # since we successfully disabled in monitor server, update local database
     # delete rules
     for rule_id, rule in user.rules.items():
-        if rule.cloud == cloud_id and rule.machine == machine_id:
+        if rule.machine.cloud == cloud_id and rule.machine == machine_id:
             user.rules[rule_id].delete()
             del user.rules[rule_id]
     # update monitoring information
@@ -521,7 +521,7 @@ def add_card(user, card):
 def _clean_monitor_metrics(user, data):
     """Get a list of metric dicts as return by mist.monitor and return a dict
     of metric_id/metric data key/value pairs. Any extra metric keys such as
-    datapoints are preserverd"""
+    data points are preserved"""
 
     def _clean_monitor_metric(user, item):
         metric_id = item['alias']
@@ -582,7 +582,7 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     data = _clean_monitor_metrics(user, resp.json())
 
     # set activated_at for collectd installation status
-    # if no data previously recieved for machine
+    # if no data previously received for machine
     if not machine.installation_status.activated_at:
         for val in (point[0] for item in data.values()
                     for point in item['datapoints']
@@ -603,9 +603,6 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
 def update_metric(user, metric_id, name="", unit=""):
     try:
         metric = Metric.objects.get(owner=user, metric_id=metric_id)
-        if (not name or name == metric.name):
-            if (not unit or unit == metric.unit):
-                return
         if name:
             metric.name = name
         if unit:
