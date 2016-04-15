@@ -50,7 +50,6 @@ def get_user_info(backend, details, *args, **kwargs):
     provider = fix_unicode_or_none(backend.name)
     log.info('Access token is %s for '
              'provider %s' % (kwargs['response']['access_token'], provider))
-
     return_dict = {}
     if backend.name == GithubOAuth2.name:
         access_token = kwargs['response']['access_token']
@@ -168,18 +167,18 @@ def monadic_login_user(request):
                  "%s" % (request, user.email))
         if user is None or social_user is None:
             raise ValueError
-
         session = request.environ['session']
         session.set_user(user)
         session.context['social_auth_backend'] = backend.name
 
         if backend.name == IntralotOAuth2.name:
-            timeout = social_user.extra_data.get('expires_in', -1)
-            if timeout == -1 or timeout > config.INTRALOT_OAUTH2_MAX_SESSION_DURATION:
-                timeout = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
-            session.timeout = timeout
-
+            session.timeout = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
+            try:
+                session.org = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
+            except DoesNotExist:
+                raise NotFoundError('No organization with name %s in db' % config.INTRALOT_ORG_NAME)
         session.save()
+
         user.last_login = time()
         user.user_agent = request.user_agent
         user.save()
