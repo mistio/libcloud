@@ -3,21 +3,76 @@ MAINTAINER mist.io <support@mist.io>
 
 ENV DEBIAN_FRONTEND noninteractive
 
-# Make data dirs, install node, install apt dependencies & clean them up
-RUN mkdir -p /data/whisper /data/mongodb && \
-    (curl -sL https://deb.nodesource.com/setup_5.x | bash) && \
-    apt-get install -y python-dev build-essential git erlang erlang-nox libvirt-bin libvirt-dev libpcre3 libpcre3-dev && \
-    apt-get install -y libffi-dev libssl-dev telnet libcairo2 libcairo2-dev python-cairo pkg-config && \
-    apt-get install -y memcached rabbitmq-server mongodb-server nginx && \
-    apt-get install -y htop vim less multitail zsh nodejs && \
-    npm install -g bower grunt-cli && \
-    rm -rf /etc/uwsgi/* && \
-    rm -rf /var/lib/apt/lists/* && \
+# Install all apt dependencies
+RUN apt-get update && \
+    apt-get install -y \
+        python-dev \
+        build-essential \
+        erlang \
+        erlang-nox \
+        libvirt-bin \
+        libvirt-dev \
+        libpcre3 \
+        libpcre3-dev \
+        libffi-dev \
+        libssl-dev \
+        libcairo2 \
+        libcairo2-dev \
+        python-cairo \
+        pkg-config && \
+    apt-get install -y \
+        nginx \
+        memcached \
+        rabbitmq-server \
+        mongodb-server && \
+    apt-get install -y \
+        git \
+        vim \
+        ssh \
+        less \
+        htop \
+        telnet \
+        multitail \
+        zsh && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
+# Install nodejs
+RUN curl -sL https://deb.nodesource.com/setup_5.x | bash && \
+    apt-get install -y nodejs && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Install npm modules
+RUN npm install -g bower grunt-cli gulp
 
 # Install Python dev tools
-RUN pip install -U pip ipython ipdb supervisor uwsgi libvirt-python==1.2.20
+RUN pip install --upgrade --no-cache-dir \
+        pip \
+        ipython \
+        ipdb \
+        supervisor \
+        uwsgi
+
+# Install Graphite
+ADD graphite-requirements.txt /graphite-requirements.txt
+RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
+    pip install \
+        --no-cache-dir \
+        --install-option="--prefix=/srv/graphite" \
+        --install-option="--install-lib=/srv/graphite/lib" \
+        carbon && \
+    pip install \
+        --no-cache-dir \
+        --install-option="--prefix=/srv/graphite" \
+        --install-option="--install-lib=/srv/graphite/webapp" \
+        graphite-web && \
+    pip --no-cache-dir install whisper
+ADD carbon.conf /srv/graphite/conf/carbon.conf
+ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
+ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
+RUN mkdir -p /data/whisper
+RUN DJANGO_SETTINGS_MODULE=graphite.settings \
+    PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
+    django-admin.py syncdb --noinput
 
 # Configure Github ssh key
 RUN mkdir /root/.ssh
@@ -26,28 +81,24 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     chown -R root:root /root/.ssh && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts
 
-# Get the source, get js deps, minify js & css
-RUN git clone git@github.com:mistio/mist.core.git --recursive /mist.core
+# Download the source code
+RUN git clone --recursive --depth 1 \
+        git@github.com:mistio/mist.core.git /mist.core && \
+    cd /mist.core && \
+    git submodule update --depth 1
 
-RUN cd /mist.core && git submodule update && npm install && bower install --allow-root && grunt
-
-# Install Graphite in virtualenv
-ADD graphite-requirements.txt /graphite-requirements.txt
-RUN pip install -r /graphite-requirements.txt && \
-    pip install carbon --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/lib" && \
-    pip install graphite-web --install-option="--prefix=/srv/graphite" --install-option="--install-lib=/srv/graphite/webapp" && \
-    pip install whisper
-
-# Initialize Graphite
-ADD carbon.conf /srv/graphite/conf/carbon.conf
-ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
-ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
-RUN DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
+# Build ui
+RUN cd /mist.core && \
+    npm install && \
+    bower install --allow-root && \
+    grunt && \
+    rm -rf node_modules bower_components
 
 # Install monitor & bucky in virtualenv
 RUN virtualenv monitor.env && \
-    /monitor.env/bin/pip install -e /mist.core/src/mist.monitor/src/bucky && \
-    /monitor.env/bin/pip install -e /mist.core/src/mist.monitor
+    /monitor.env/bin/pip install --no-cache-dir \
+        -e /mist.core/src/mist.monitor/src/bucky && \
+    /monitor.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.monitor
 
 # Initialize bucky, monitor & alert
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
@@ -62,10 +113,12 @@ ADD core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv
 RUN virtualenv core.env && \
-    /core.env/bin/pip install -r /mist.core/requirements.txt && \
-    /core.env/bin/pip install -e /mist.core/src/libcloud && \
-    /core.env/bin/pip install -e /mist.core/src/mist.io && \
-    /core.env/bin/pip install -e /mist.core
+    /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 && \
+    /core.env/bin/pip install --no-cache-dir \
+        -r /mist.core/requirements.txt && \
+    /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
+    /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
+    /core.env/bin/pip install --no-cache-dir -e /mist.core
 
 ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
