@@ -148,7 +148,7 @@ def push_user(user,mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
     try:
-        mp.alias(user.id, user.email)
+        mp.alias(user.email, user.id)
     except:
         pass
 
@@ -201,18 +201,22 @@ def push_events(start=0, mp=None):
              nice_date(start), nice_date(stop))
     for event in get_log_events(start=start, stop=stop, newest=False):
         try:
+            user_id = event['user_id']
+        except:
             try:
-                user_id = event['user_id']
-            except:
                 user = User.objects(email=event['email'])[0]
                 user_id = user.id
+            except:
+                continue
 
+        try:
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
+
         try:
             email = event['email']
         except:
