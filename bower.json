@@ -47,12 +47,13 @@
     "swagger-ui": "~2.1.4",
     "typed.js": "^1.1.1",
     "iron-routes": "*",
-    "swagger-ui": "~2.1.4",
     "vaadin-grid": "vaadin/vaadin-grid",
     "swiftSet": "jabney/swiftSet#^0.9.15",
     "vaadin-combo-box": "^1.0.0-beta1",
     "polyana-dashboard": "mistio/polyana-dashboard#^0.1.1",
-    "vaadin-icons": "^1.0.0-beta1"
+    "vaadin-icons": "^1.0.0-beta1",
+    "paper-dialog": "^1.0.4",
+    "toast-er": "^0.4.0"
   },
   "resolutions": {
     "jquery": "~2.1.4",
