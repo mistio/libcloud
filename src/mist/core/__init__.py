@@ -58,7 +58,7 @@ def main(global_config, **settings):
     config.add_route('images', '/images')
     config.add_route('image', '/images/{image}')
     config.add_route('keys', '/keys')
-    config.add_route('keys', '/key/{key_id}')
+    config.add_route('key', '/keys/{key_id}')
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
     config.add_route('add-script', '/add-script')
