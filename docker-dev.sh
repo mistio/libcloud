@@ -6,28 +6,9 @@ PREFIX="mistio"
 BASEDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 DATADIR=$BASEDIR/data
 NAME=$PREFIX-`basename $BASEDIR | tr ._ -`
-DOCKERHOST=$(
-    ip addr show docker0 | \
-        grep inet | \
-        awk '{print $2}' | \
-        cut -d/ -f1 | \
-        grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | \
-        head -n 1
-)
-
 
 debug() {
-    echo $@ >&2
-}
-
-show_settings() {
-    debug "Settings"
-    debug "--------"
-    debug "BASEDIR:        $BASEDIR"
-    debug "DATADIR:        $DATADIR"
-    debug "NAME:           $NAME"
-    debug "DOCKERHOST:     $DOCKERHOST"
-    debug
+    echo "$@" >&2
 }
 
 command_exists() {
@@ -45,6 +26,15 @@ fetch() {
     fi
     debug "Running $cmd $@"
     $cmd $@
+}
+
+find_dockerhost() {
+    ip addr show docker0 | \
+        grep inet | \
+        awk '{print $2}' | \
+        cut -d/ -f1 | \
+        grep -E '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}' | \
+        head -n 1
 }
 
 prepare_docker() {
@@ -79,6 +69,16 @@ prepare_gcloud() {
     done
     gcloud config set project mist-ops
     gcloud auth login
+}
+
+show_settings() {
+    debug "Settings"
+    debug "--------"
+    debug "BASEDIR:        $BASEDIR"
+    debug "DATADIR:        $DATADIR"
+    debug "NAME:           $NAME"
+    debug "DOCKERHOST:     `find_dockerhost`"
+    debug
 }
 
 show_settings
@@ -118,7 +118,7 @@ if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
         -p 25826:25826/udp \
         -v $BASEDIR:/mist.core \
         -v $DATADIR:/data \
-        -e "DOCKERHOST=$DOCKERHOST" \
+        -e "DOCKERHOST=`find_dockerhost`" \
         gcr.io/mist-ops/fullstack
 
 else
