@@ -37,13 +37,11 @@ def press_button_with_id(context):
     """
     This is a very specific method only for the Github sign in form
     """
-    button = context.browser.execute_script("return $('#login > form > "
-                                            "div.auth-form-body > input.btn')")
-    if not button:
+    try:
+        button = context.browser.find_element_by_css_selector('input.btn[type=submit]')
+        button.click()
+    except:
         raise ValueError("Could not find Sign In button in github form")
-    if type(button) == list and len(button) > 1:
-        raise ValueError("Found more than one Sign in buttons in the Github form")
-    button[0].click()
 
 
 @step(u'I do the Google login')
