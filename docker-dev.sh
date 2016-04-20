@@ -15,40 +15,99 @@ DOCKERHOST=$(
         head -n 1
 )
 
-echo "Settings" >&2
-echo "--------" >&2
-echo "BASEDIR:        $BASEDIR" >&2
-echo "DATADIR:        $DATADIR" >&2
-echo "NAME:           $NAME" >&2
-echo "DOCKERHOST:     $DOCKERHOST" >&2
-echo >&2
 
-# mkdir -p $DATADIR/mongodb 2>/dev/null
-# touch $DATADIR/collectd.passwd 2>/dev/null
+debug() {
+    echo $@ >&2
+}
+
+show_settings() {
+    debug "Settings"
+    debug "--------"
+    debug "BASEDIR:        $BASEDIR"
+    debug "DATADIR:        $DATADIR"
+    debug "NAME:           $NAME"
+    debug "DOCKERHOST:     $DOCKERHOST"
+    debug
+}
+
+command_exists() {
+    command -v $@ > /dev/null 2>&1
+}
+
+fetch() {
+    if command_exists curl; then
+        local cmd="curl -sSL"
+    elif command_exists wget; then
+        local cmd="wget -q0-"
+    else
+        debug "Couldn't find neither curl nor wget."
+        return 1
+    fi
+    debug "Running $cmd $@"
+    $cmd $@
+}
+
+prepare_docker() {
+    if ! command_exists docker; then
+        debug "Didn't find docker command, will try to install."
+        fetch https://get.docker.com/ | sudo sh
+    fi
+    if ! docker info > /dev/null 2>&1 ; then
+        debug "Cannot connect to docker daemon"
+        docker info
+        return 1
+    fi
+}
+
+prepare_gcloud() {
+    if command_exists gcloud; then
+        return
+    fi
+    debug "GCloud SDK not found, will try to install."
+    debug "You should press enter selecting the default choice several times."
+    debug "Press enter to continue"
+    read
+    fetch https://sdk.cloud.google.com | bash
+    for prefix in path completion; do
+        for shell in bash zsh; do
+            path="~/google-cloud-sdk/$prefix.$shell.inc"
+            if [ -f "$path" ]; then
+                debug "Sourcing file $path"
+                source $path
+            fi
+        done
+    done
+    gcloud config set project mist-ops
+    gcloud auth login
+}
+
+show_settings
+prepare_docker
 
 if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
 
     if docker ps -a --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
-        echo "Docker container $NAME exists but not running, removing." >&2
+        debug "Docker container $NAME exists but not running, removing."
         docker rm $NAME
-        echo >&2
+        debug
     fi
 
     for other in `docker ps --format '{{.Names}}' | grep ^$PREFIX-`; do
-        echo "Kill docker container $other" >&2
+        debug "Kill docker container $other"
         docker kill $other
-        echo >&2
+        debug
     done
 
-    echo "Authenticating to google docker registry..." >&2
+    prepare_gcloud
+    debug "Authenticating to google docker registry..."
     gcloud docker -a
-    echo >&2
-    echo "Pulling latest docker image..." >&2
+    debug
+    debug "Pulling latest docker image..."
     docker pull gcr.io/mist-ops/fullstack
-    echo >&2
+    debug
 
-    echo "Starting docker container $NAME." >&2
-    echo >&2
+    debug "Starting docker container $NAME."
+    debug
     docker run \
         -it \
         --rm \
@@ -64,8 +123,8 @@ if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
 
 else
 
-    echo "Docker container $NAME already running, starting shell." >&2
-    echo >&2
+    debug "Docker container $NAME already running, starting shell."
+    debug
     docker exec -it $NAME bash
 
 fi
