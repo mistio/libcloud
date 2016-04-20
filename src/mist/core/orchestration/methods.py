@@ -8,7 +8,7 @@ import uuid
 import dsl_parser.parser as parser
 from mist.core.orchestration.models import Template, Stack
 from mist.core.auth.models import ApiToken
-import mist.core.orchestration.tasks as tasks
+import mist.core.tasks as tasks
 
 
 from mist.core import config
@@ -324,6 +324,6 @@ def run_workflow(owner, stack, inputs, workflow):
     stack.inputs["api_token"] = new_api_token.token
     # stack.inputs["mist_uri"] = "http://localhost"
     stack.save()
-    tasks.run_workflow(owner.id, stack.id,
+    tasks.run_workflow.delay(owner.id, stack.id,
                              workflow, job_id=job_id)
     return job_id
