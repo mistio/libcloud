@@ -5,7 +5,7 @@ set -e
 PREFIX="mistio"
 BASEDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 DATADIR=$BASEDIR/data
-NAME=$PREFIX-`basename $BASEDIR`
+NAME=$PREFIX-`basename $BASEDIR | tr ._ -`
 DOCKERHOST=$(
     ip addr show docker0 | \
         grep inet | \
@@ -23,8 +23,8 @@ echo "NAME:           $NAME" >&2
 echo "DOCKERHOST:     $DOCKERHOST" >&2
 echo >&2
 
-mkdir -p $DATADIR/mongodb 2>/dev/null
-touch $DATADIR/collectd.passwd 2>/dev/null
+# mkdir -p $DATADIR/mongodb 2>/dev/null
+# touch $DATADIR/collectd.passwd 2>/dev/null
 
 if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
 
@@ -53,7 +53,7 @@ if ! docker ps --format '{{.Names}}' | grep ^$NAME$ >/dev/null 2>&1; then
         -it \
         --rm \
         --name $NAME \
-        --hostname `echo $NAME | tr . _` \
+        --hostname $NAME \
         -p 80:80 \
         -p 9000:9000 \
         -p 25826:25826/udp \
