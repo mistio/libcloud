@@ -375,7 +375,8 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     # since we successfully disabled in monitor server, update local database
     # delete rules
     for rule_id, rule in user.rules.items():
-        if rule.machine.cloud == cloud_id and rule.machine == machine_id:
+
+        if rule.cloud == cloud_id and rule.machine == machine_id:
             user.rules[rule_id].delete()
             del user.rules[rule_id]
     # update monitoring information
