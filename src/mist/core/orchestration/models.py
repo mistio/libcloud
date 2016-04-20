@@ -5,7 +5,7 @@ from uuid import uuid4
 import json
 from mist.core import config
 from mist.core.user.models import Owner
-from mist.core.cloud.models import Machine
+from mist.core.cloud.models import Machine, Cloud
 from datetime import datetime
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
@@ -14,8 +14,7 @@ except:
 
 class CloudifyContext(me.EmbeddedDocument):
 
-    node_instances = me.DynamicField()
-    data = me.DynamicField()
+    inputs = me.DictField()
 
 class Template(me.Document):
     id = me.StringField(primary_key=True,
@@ -35,30 +34,48 @@ class Template(me.Document):
     created_at = me.DateTimeField(default=datetime.utcnow)
     last_used_at = me.DateTimeField()
     versions = me.ListField(me.StringField) # git sha's
-    inputs = me.DictField()
-    workflows = me.DictField()
+    workflows = me.ListField()
+    inputs = me.ListField()
     def touch(self):
         self.last_used_at = datetime.utcnow()
 
     def as_dict(self):
-        return json.loads(self.to_json())
-
+        s = json.loads(self.to_json())
+        s["id"] = self.id
+        return s
 
 
 class Stack(me.Document):
     """The basic Script Model."""
     id = me.StringField(primary_key=True,
                         default=lambda: uuid4().hex)
-
+    created_at = me.DateTimeField(default=datetime.utcnow)
+    owner = me.ReferenceField(Owner, required=True)
     name = me.StringField(required=True)
     description = me.StringField()
+    inputs = me.DictField()
+    node_instances = me.ListField()
     machines = me.ListField(me.ReferenceField(Machine))
-    kubernetes = me.BooleanField()
+    kubernetes = me.BooleanField(default=False)
     kubernetes_master = me.ReferenceField(Machine)
     workflows = me.ListField(me.StringField)
-    ctx_state = me.DictField()
     template = me.ReferenceField(Template)
 
-    owner = me.ReferenceField(Owner)
 
-
+    def clean(self):
+        if self.node_instances:
+            for instance in self.node_instances:
+                cloud_id = instance["runtime_properties"].get("cloud_id")
+                machine_id = instance["runtime_properties"].get("machine_id")
+                if cloud_id and machine_id:
+                    cloud = Cloud.objects.get(owner=self.owner, id=cloud_id)
+                    machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
+                    if not machine:
+                        machine = Machine(cloud=cloud, machine_id=machine_id)
+                        machine.save()
+                    if not (machine in self.machines):
+                        self.machines.append(machine)
+    def as_dict(self):
+        s = json.loads(self.to_json())
+        s["id"] = self.id
+        return s

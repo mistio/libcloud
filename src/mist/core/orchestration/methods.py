@@ -4,7 +4,11 @@ from mist.core.orchestration.helpers import find_path
 import requests
 import tempfile
 import os
+import uuid
 import dsl_parser.parser as parser
+from mist.core.orchestration.models import Template, Stack
+from mist.core.auth.models import ApiToken
+import mist.core.orchestration.tasks as tasks
 
 
 from mist.core import config
@@ -113,105 +117,141 @@ def create_form(parsed):
         inputs[inp].update(input_template)
         inputs[inp]["name"] = inp
     nodes = parsed["nodes"]
-    machine_types = ['monitoring', 'cloud_id', 'cloud_name', 'size_id', 'image_id', 'location_id', 'networks', 'name']
-    key_types = ['key_name', 'key_id']
-    # types = {
-    #     ("cloud_id", "cloud_name"): ["cloudsArray"],
-    #     ("image_id"): ["clouds","$.cloud", "imagesArray"]
-    # }
-    for node in nodes:
-        name = node["id"]
-        mist_types = {}
-        mist_types['keypairs'] = {}
-        mist_types['servers'] = {}
-        for cfy_type in node["type_hierarchy"]:
-            if cfy_type == "cloudify.mist.nodes.KeyPair":
-                mist_types['keypairs'][name] = {}
-            if cfy_type == "cloudify.mist.nodes.Server":
-                mist_types["servers"][name] = {}
-    for node in nodes:
-        name = node["id"]
+    machine_vars = ['monitoring', 'cloud_name', 'size_id', 'image_id', 'location_id', 'networks', 'name']
+    key_vars = ['key_name', 'key_id']
 
+    server_types = ("cloudify.mist.nodes.KubernetesMaster",
+                    "cloudify.mist.nodes.KubernetesWorker",
+                    "cloudify.mist.nodes.Server")
+    keypair_types = ("cloudify.mist.nodes.KeyPair")
+    mist_types = {}
+    mist_types['keypairs'] = {}
+    mist_types['servers'] = {}
+    for node in nodes:
+        name = node["id"]
+        if set(node["type_hierarchy"]).isdisjoint(server_types):
+            mist_types["servers"][name] = {}
+        elif set(node["type_hierarchy"]).isdisjoint(keypair_types):
+            mist_types['keypairs'][name] = {}
+
+    for node in nodes:
+        name = node["id"]
         properties = node["properties"]
-
-        # "isLead": True,
-        # "query": ["clouds", "$.cloud", "imagesArray"],
-        # "showIf": {
-        #     "fieldName": "cloud",
-        #     "fieldExists": True
-        # }
-
-        for key in properties.keys():
-            prop = properties[key]
-            if isinstance(prop, basestring):
-                if key in inputs:
-                    input_dict = input_template.copy()
-                    input_dict["name"] = key
-                    inputs[key] = input_dict
+        if name in mist_types["servers"]:
+            mist_type = "server"
+        elif name in mist_types["keypairs"]:
+            mist_type = "keypair"
+        else:
+            mist_type = "other"
+        for prop_name in properties:
+            if isinstance(properties[prop_name], dict):
+                prop = properties[prop_name]
+                if prop.get("get_input"):
+                    if mist_type == "server":
+                        if prop_name in machine_vars:
+                            pass
+                    elif mist_type == "keypair":
+                        if prop_name in key_vars:
+                            pass
                 else:
-                    input_dict = input_template.copy()
-                    input_dict["name"] = key
-                    input_dict["value"] = prop
-                    inputs[key] = input_dict
-                    # inputs[key] = {
-                    #     "value": prop,
-                    #     "used_in": [name]
-                    # }
-            elif isinstance(prop, dict):
-                input_name = prop.get("get_input")
-                if input_name:
-                    if input_name in inputs:
-                        input_dict = input_template.copy()
-                        input_dict["name"] = input_name
-                        inputs[input_name] = input_dict
-                        if key == "external_resource_id":
-                            if "cloudify.mist.nodes.KeyPair" in node["type_hierarchy"]:
-                                inputs[input_name]["query"] = "keysArray"
-                            elif "cloudify.mist.nodes.Server" in node["type_hierarchy"]:
-                                inputs[input_name]["query"] = "machinesArray"
-                                inputs[input_name]["showIf"] = {"fieldName": ""}
-                        elif key == "use_external_resource":
-                            print "fix me"
-                else:
-                    for p in prop:
-                        if isinstance(prop[p], dict):
-                            input_name = prop[p].get("get_input")
-                            if input_name:
-                                if input_name in inputs:
-                                    inputs[input_name]["type"] = p
+                    for subprop_name in prop:
+                        subprop = prop[subprop_name]
+                        if subprop.get("get_input"):
+                            if mist_type == "server":
+                                cloud_input = prop["cloud_id"]["get_input"]
+                                if subprop_name in machine_vars:
+                                    pass
+                            elif mist_type == "keypair":
+                                if subprop_name in key_vars:
+                                    pass
 
-                                    if not (name in inputs[input_name]["used_in"]):
-                                        print node["type_hierarchy"], input_name
-                                        for cfy_type in node["type_hierarchy"]:
-                                            if cfy_type == "cloudify.mist.nodes.KeyPair":
-                                                if input_name in key_types:
-                                                    inputs[input_name]["used_in"].append(name)
-                                                    inputs[input_name]["owned_by"] = name
-                                            if cfy_type == "cloudify.mist.nodes.Server":
-                                                if input_name in machine_types:
-                                                    inputs[input_name]["used_in"].append(name)
-                                                    inputs[input_name]["owned_by"] = name
-    return inputs
+
+
+
+    #     # "isLead": True,
+    #     # "query": ["clouds", "$.cloud", "imagesArray"],
+    #     # "showIf": {
+    #     #     "fieldName": "cloud",
+    #     #     "fieldExists": True
+    #     # }
+    #     for key in properties.keys():
+    #         prop = properties[key]
+    #         if isinstance(prop, basestring):
+    #             if key in inputs:
+    #                 input_dict = input_template.copy()
+    #                 input_dict["name"] = key
+    #                 inputs[key] = input_dict
+    #             else:
+    #                 input_dict = input_template.copy()
+    #                 input_dict["name"] = key
+    #                 input_dict["value"] = prop
+    #                 inputs[key] = input_dict
+    #                 # inputs[key] = {
+    #                 #     "value": prop,
+    #                 #     "used_in": [name]
+    #                 # }
+    #         elif isinstance(prop, dict):
+    #             input_name = prop.get("get_input")
+    #             if input_name:
+    #                 if input_name in inputs:
+    #                     input_dict = input_template.copy()
+    #                     input_dict["name"] = input_name
+    #                     inputs[input_name] = input_dict
+    #                     if key == "external_resource_id":
+    #                         if "cloudify.mist.nodes.KeyPair" in node["type_hierarchy"]:
+    #                             inputs[input_name]["query"] = "keysArray"
+    #                         elif "cloudify.mist.nodes.Server" in node["type_hierarchy"]:
+    #                             inputs[input_name]["query"] = "machinesArray"
+    #                             inputs[input_name]["showIf"] = {"fieldName": ""}
+    #                     elif key == "use_external_resource":
+    #                         print "fix me"
+    #             else:
+    #                 for p in prop:
+    #                     if isinstance(prop[p], dict):
+    #                         input_name = prop[p].get("get_input")
+    #                         if input_name:
+    #                             if input_name in inputs:
+    #                                 inputs[input_name]["type"] = p
+
+    #                                 if not (name in inputs[input_name]["used_in"]):
+    #                                     print node["type_hierarchy"], input_name
+    #                                     for cfy_type in node["type_hierarchy"]:
+    #                                         if cfy_type == "cloudify.mist.nodes.KeyPair":
+    #                                             if input_name in key_types:
+    #                                                 inputs[input_name]["used_in"].append(name)
+    #                                                 inputs[input_name]["owned_by"] = name
+    #                                         if cfy_type == "cloudify.mist.nodes.Server":
+    #                                             if input_name in machine_types:
+    #                                                 inputs[input_name]["used_in"].append(name)
+    #                                                 inputs[input_name]["owned_by"] = name
+    # return inputs
+def form_inputs(inputs):
+    input_template = {
+        "name": "",
+        "default": "",
+        "value": "",
+        "description": "Some input",
+        "errorMessage": "Please fill in ",
+        "helptext": "",
+        "show": True,
+        "required": True,
+        "type": "text"
+    }
+    anal_inputs = []
+    for inp in inputs:
+        inpu = input_template.copy()
+        inpu["name"] = inp
+        inpu["description"] = inputs[inp].get("description")
+        inpu["default"] = inputs[inp].get("default")
+        anal_inputs.append(inpu)
+    return anal_inputs
 
 def get_workflows(parsed):
-    nodes = parsed["nodes"]
-    workflows = {}
-    for node in nodes:
-        lifecycle = node["interfaces"]["cloudify.interfaces.lifecycle"]
-        for workflow in lifecycle:
-            if lifecycle[workflow].get("implementation"):
-                if workflow in workflows:
-                    workflows[workflow]["actions"].append({
-                        # lifecycle[workflow]["implementation"]: lifecycle[workflow]["inputs"],
-                        "used_in": node["id"]
-                    })
-                else:
-                    workflows[workflow] = {
-                        "actions": [{
-                            # lifecycle[workflow]["implementation"]: lifecycle[workflow]["inputs"],
-                            "used_in": node["id"]
-                        }]
-                    }
+    workflows = []
+    for workflow_name in parsed["workflows"]:
+        workflows.append({"name": workflow_name,
+            "params": form_inputs(parsed["workflows"][workflow_name]["parameters"])
+        })
     return workflows
 
 
@@ -219,6 +259,12 @@ def analyze_template(template):
     if template.exec_type == 'cloudify':
         if template.location_type == 'github':
             repo = template.template.replace("https://github.com/", "")
+            repo = repo.split("#")
+            if len(repo)> 1:
+                branch = repo[1]
+            else:
+                branch = "master"
+            repo = repo[0]
             if repo.endswith("/"):
                 repo = repo.rstrip("/")
             sha_path = 'https://api.github.com/repos/%s/commits' % repo
@@ -230,7 +276,7 @@ def analyze_template(template):
             resp = requests.get(sha_path, headers=headers)
             resp = resp.json()
             # latest_sha = resp[0]["sha"]
-            tarball_path = 'https://api.github.com/repos/%s/tarball/master' % repo
+            tarball_path = 'https://api.github.com/repos/%s/tarball/%s' % (repo, branch)
             resp = requests.get(tarball_path, headers=headers,
                                 allow_redirects=False)
             if resp.ok and resp.is_redirect and 'location' in resp.headers:
@@ -256,6 +302,28 @@ def analyze_template(template):
         elif template.location_type == 'inline':
             parsed = parser.parse(template.template)
         template.workflows = get_workflows(parsed)
-        template.inputs = get_input_types(parsed)
+        template.inputs = form_inputs(parsed["inputs"])
         template.save()
         return template
+
+
+def create_stack(owner, template, name, description=""):
+    stack = Stack(owner=owner, template=template,
+                  name=name, description=description)
+    stack.save()
+    return stack
+
+
+def run_workflow(owner, stack, inputs, workflow):
+    job_id = uuid.uuid4().hex
+    new_api_token = ApiToken()
+    new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
+    new_api_token.ttl = 7200
+    new_api_token.set_user(owner)
+    new_api_token.save()
+    stack.inputs["api_token"] = new_api_token.token
+    # stack.inputs["mist_uri"] = "http://localhost"
+    stack.save()
+    tasks.run_workflow(owner.id, stack.id,
+                             workflow, job_id=job_id)
+    return job_id

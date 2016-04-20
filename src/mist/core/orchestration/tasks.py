@@ -5,18 +5,21 @@ import time
 import uuid
 import requests
 import tempfile
+import subprocess
 import os
+import json
 import dsl_parser.parser as parser
 
 from mist.core import config
 
-from mist.core.orchestration.models import Template
+from mist.core.orchestration.models import Template, Stack
 
 
 
 from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
+from mist.core.user.models import User, Owner
 import mist.core.helpers
 
 import mist.io.methods
@@ -29,13 +32,26 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 
 
-@app.task(soft_time_limit=3600, time_limit=3630)
-def create_stack(email, template_id, inputs='', workflow= '', username='',
-                 password='', job_id='', action_prefix=''):
+
+@app.task
+def run_workflow(owner, stack_id, workflow='install', workflow_inputs=None, job_id='',
+                 action_prefix=''):
+
+    if not isinstance(owner, Owner):
+        if isinstance(owner, basestring):
+            if '@' in owner:
+                owner = User.objects.get(email=owner)
+            else:
+                owner = Owner.objects.get(id=owner)
+
+    stack = Stack.objects.get(owner=owner, id=stack_id)
+    stack.status = "start_creation"
+    template = stack.template
+    inputs = stack.inputs
     ret = {
         'job_id': job_id or uuid.uuid4().hex,
-        'email': email,
-        'template_id': template_id,
+        'owner_id': owner.id,
+        'template_id': template.id,
         'inputs': inputs,
         'command': '',
         'stdout': '',
@@ -46,13 +62,17 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
     }
     started_at = time.time()
     try:
-        user = mist.core.helpers.user_from_email(email)
-        template = Template.objects.get(user_id=user.get_id(), id=template_id)
         if template.location_type == 'inline':
             path = "/tmp/mist_template_%s" % ret['job_id']
             source = template.template
         elif template.location_type == 'github':
-            repo = template.template.replace("https://github.com/","")
+            repo = template.template.replace("https://github.com/", "")
+            repo = repo.split("#")
+            if len(repo)>1:
+                branch = repo[1]
+            else:
+                branch = "master"
+            repo = repo[0]
             if repo.endswith("/"):
                 repo = repo.rstrip("/")
             path = 'https://api.github.com/repos/%s/tarball' % repo
@@ -65,20 +85,31 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
                                 allow_redirects=False)
             if resp.ok and resp.is_redirect and 'location' in resp.headers:
                 path = resp.headers['location']
+                if branch != "master" and path.endswith("master"):
+                    path = path.replace("master", branch)
+
         else:  # url
             path = template.template
-        wparams = ['src/run_script/run.py']
+        wparams = ['src/run_script/execute_workflow.py']
         wparams.append("-v")
         if inputs:
             wparams.append("-p")
-            wparams.append(inputs)
+            wparams.append(json.dumps(inputs))
         if template.entrypoint:
             wparams.append("-f")
             wparams.append(template.entrypoint)
-        wparams.append("-t")
         if workflow:
             wparams.append("-w")
             wparams.append(workflow)
+        if stack.node_instances:
+            wparams.append("-i")
+            wparams.append(json.dumps(stack.node_instances))
+        if workflow_inputs:
+            wparams.append("-e")
+            wparams.append(json.dumps(workflow_inputs))
+
+            # for instance in stack.node_instances:
+            #     wparams.append(json.dumps(instance))
         wparams.append(path)
         ret['command'] = " ".join(wparams)
     except Exception as exc:
@@ -100,6 +131,7 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
             ret['wrapper_stdout'] = wstdout
             ret['exit_code'] = exit_code
             ret['stdout'] = wstdout
+            stack.node_instances = []
             try:
                 parts = re.findall(r'-----part-([^-]*)-([^-]*)-----\n(.*?)-----part-end-\2-----\n',
                                    wstdout, re.DOTALL)
@@ -113,7 +145,12 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
                             ret['stdout'] = part[2]
                         elif part[0] == 'outfile':
                             ret['extra_output'] = part[2]
+                        elif part[0] == "cloudifyinstance":
+                            inst = json.loads(part[2])
+                            stack.node_instances.append(inst)
             except Exception as exc:
+                print "#"*11
+                print exc
                 pass
             if exit_code > 0:
                 ret['error'] = 'Template exited with return code %s' % exit_code
@@ -121,19 +158,25 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
             ret['error'] = 'Template execution time limit exceeded'
         except Exception as exc:
             ret['error'] = str(exc)
+    stack.save()
     mist.core.helpers.log_event(event_type='job',
                                 action=action_prefix + 'template_finished',
                                 **ret)
     if ret['error']:
+        stack.status = "Error: %s" % ret
         log.info('Stack creation failed: %s', ret)
     else:
+        stack.status = "Success: %s" % ret
         log.info('Stack creation succeeded: %s', ret)
+    stack.save()
     ret['started_at'] = started_at
     ret['finished_at'] = time.time()
     title = "Execution of '%s' template " % template.name
     title += "failed" if ret['error'] else "succeeded"
+    if workflow == "uninstall":
+        stack.delete()
     mist.io.methods.notify_user(
-        user, title,
+        owner, title,
         command=ret['command'],
         output=ret['stdout'],
         duration=ret['finished_at'] - ret['started_at'],
@@ -141,11 +184,8 @@ def create_stack(email, template_id, inputs='', workflow= '', username='',
         error=ret['error'],
     )
     if ret['error']:
-        title += " for user %s" % user.email
+        title += " for owner %s" % owner.id
         mist.io.methods.notify_admin(
             title, "%s\n\n%s" % (ret['stdout'], ret['error'])
         )
     return ret
-
-
-# @app.task(soft_time_limit=3600, time_limit=3630)
