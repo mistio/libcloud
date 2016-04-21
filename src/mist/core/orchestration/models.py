@@ -42,6 +42,7 @@ class Template(me.Document):
     def as_dict(self):
         s = json.loads(self.to_json())
         s["id"] = self.id
+        s["created_at"] = str(self.created_at)
         return s
 
 
@@ -78,4 +79,5 @@ class Stack(me.Document):
     def as_dict(self):
         s = json.loads(self.to_json())
         s["id"] = self.id
+        s["created_at"] = str(self.created_at)
         return s
