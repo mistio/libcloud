@@ -18,6 +18,7 @@ from pyramid.renderers import render_to_response, get_renderer
 import mist.io.views
 import mist.io.methods
 import mist.core.methods
+from mist.core.methods import add_script_validate, edit_script_validate
 
 from mist.core import config
 from mist.core import tasks
@@ -3949,6 +3950,8 @@ def add_script(request):
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
                 'description'):
         kwargs[key] = params.get(key)
+
+    add_script_validate(auth_context.owner, **kwargs)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     if script_tags:
         mist.core.methods.set_script_tags(
@@ -4124,8 +4127,8 @@ def edit_script(request):
     params = params_from_request(request)
     new_name = params.get('new_name')
     new_description = params.get('new_description')
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
+
+    edit_script_validate(new_name, script_id)
 
     auth_context = auth_context_from_request(request)
     script_tags = mist.core.methods.get_script_tags(auth_context.owner,
@@ -4141,6 +4144,7 @@ def edit_script(request):
     if isinstance(new_description, basestring):
         ret['new_description'] = new_description
     return ret
+
 
 
 ### SEC
@@ -4252,7 +4256,7 @@ def add_cronjob_entry(request):
 
     auth_context = auth_context_from_request(request)
 
-    if auth_context.owner:
+    if not auth_context.is_owner():
         raise CronjobForbidden()
     params = params_from_request(request)
     ptask = mist.core.methods.add_cronjob_entry(auth_context.owner, params)
@@ -4270,8 +4274,7 @@ def list_cronjobs_entries(request):
     """
 
     auth_context = auth_context_from_request(request)
-
-    if auth_context.owner:
+    if not auth_context.is_owner():
         raise CronjobForbidden()
 
     users_ptasks_sorted = UserPeriodicTask.objects(owner=auth_context.owner).\
@@ -4292,7 +4295,7 @@ def show_cronjob_entry(request):
 
     auth_context = auth_context_from_request(request)
 
-    if auth_context.owner:
+    if not auth_context.is_owner():
         raise CronjobForbidden()
 
     cronjob_id = request.matchdict['cronjob_id']
@@ -4318,7 +4321,7 @@ def delete_cronjob(request):
 
     auth_context = auth_context_from_request(request)
 
-    if auth_context.owner:
+    if not auth_context.is_owner():
         raise CronjobForbidden()
 
     cronjob_id = request.matchdict['cronjob_id']
@@ -4378,7 +4381,7 @@ def edit_cronjob_entry(request):
 
     auth_context = auth_context_from_request(request)
 
-    if auth_context.owner:
+    if not auth_context.is_owner():
         raise CronjobForbidden()
 
     params = params_from_request(request)
