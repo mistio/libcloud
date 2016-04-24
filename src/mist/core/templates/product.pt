@@ -16,7 +16,7 @@
                             Managing a mix of public and private clouds, hypervisors, containers, and bare metal is difficult, especially when trying to optimize management and usage across technologies and infrastructure.
                         </p>
                         <p class="light">
-                            The Mist.io platform solves this problem by providing visibility and control to make it easier to manage heterogeneous infrastructure. 
+                            The Mist.io platform solves this problem by providing visibility and control to make it easier to manage heterogeneous infrastructure.
                         </p>
                     </div>
                     <div class="row center">
@@ -24,7 +24,7 @@
                     </div>
                 </div>
             </section>
-            
+
             <section id="product1" class="section lightbg">
                 <div class="container">
                     <div class="row">
@@ -56,7 +56,7 @@
                         </div>
                     </div>
                 </div>
-            </section> 
+            </section>
 
             <section id="product3" class="section lightbg">
                 <div class="container">
@@ -128,20 +128,20 @@
                             <a href="#choose" class="scroller">Choose your Mist.io.</a>
                         </h3>
                     </div>
-                    <div class="row items">                        
+                    <div class="row items">
                         <div class="col m12 l4 center choose-item wow fadeInUp">
                             <h5>Hosted Edition</h5>
-                            <i class="mdi-file-cloud-circle medium"></i>
+                            <i class="medium material-icons">cloud_circle</i>
                             <p class="light">A SaaS of the Mist.io platform. Get started fast.</p>
                         </div>
                         <div class="col m12 l4 center wow choose-item fadeInUp">
                             <h5>Enterprise Edition</h5>
-                            <i class="mdi-action-account-balance medium"></i>
+                            <i class="medium material-icons">account_balance</i>
                             <p class="light">Run Mist.io in your data center, under your terms, and behind your firewall.</p>
                         </div>
                         <div class="col m12 l4 center wow choose-item fadeInUp">
                             <h5>Community Edition</h5>
-                            <i class="mdi-social-share medium"></i>
+                            <i class="medium material-icons">share</i>
                             <p class="light">Mist.io is open source and available to be modified.</p>
                         </div>
                     </div>
@@ -211,7 +211,7 @@
                     <p class="no-credit-card">No credit card required</p>
                 </div>
             </section>
-            
+
         </main>
     </body>
 </html>
