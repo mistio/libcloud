@@ -2509,6 +2509,7 @@ def register(request):
     token = params.get('token')
     selected_plan = params.get('selected_plan')
     request_demo = params.get('request_demo')
+    request_beta = params.get('request_beta', False)
 
     if not email or not email.strip():
         raise RequiredParameterMissingError('email')
@@ -2523,42 +2524,43 @@ def register(request):
     if type(name) == unicode:
         name = name.encode('utf-8', 'ignore')
 
-    try:
-        user = mist.core.user.models.User.objects.get(email=email)
-        if user.status == 'confirmed' and not request_demo:
-            raise ConflictError("User already registered and confirmed email.")
-    except me.DoesNotExist:
-        # User does not exist so we have to add him/her to the database
-        # First make sure that email is not banned
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
+    if not request_beta:
+        try:
+            user = mist.core.user.models.User.objects.get(email=email)
+            if user.status == 'confirmed' and not request_demo:
+                raise ConflictError("User already registered and confirmed email.")
+        except me.DoesNotExist:
+            # User does not exist so we have to add him/her to the database
+            # First make sure that email is not banned
+            if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+                raise MethodNotAllowedError("Email provider is banned.")
 
-        user = User()
-        user.email = email
-        user.first_name = name[0]
-        user.last_name = name[1] if len(name) > 1 else ""
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.selected_plan = selected_plan
-        user.save()
+            user = User()
+            user.email = email
+            user.first_name = name[0]
+            user.last_name = name[1] if len(name) > 1 else ""
+            user.registration_date = time()
+            user.status = 'pending'
+            user.activation_key = get_secure_rand_token()
+            user.selected_plan = selected_plan
+            user.save()
 
-        # assign promo if applicable
-        if promo_code or token:
-            mist.core.methods.assign_promo(user, promo_code, token)
+            # assign promo if applicable
+            if promo_code or token:
+                mist.core.methods.assign_promo(user, promo_code, token)
 
-    if user.status == 'pending':
-        # if user is not confirmed yet resend the email
-        subject = config.CONFIRMATION_EMAIL_SUBJECT
-        body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
-                                                  user.last_name),
-                                                 config.CORE_URI,
-                                                 user.activation_key,
-                                                 ip_from_request(request),
-                                                 config.CORE_URI)
+        if user.status == 'pending':
+            # if user is not confirmed yet resend the email
+            subject = config.CONFIRMATION_EMAIL_SUBJECT
+            body = config.CONFIRMATION_EMAIL_BODY % ((user.first_name + " " +
+                                                      user.last_name),
+                                                     config.CORE_URI,
+                                                     user.activation_key,
+                                                     ip_from_request(request),
+                                                     config.CORE_URI)
 
-        if not send_email(subject, body, user.email):
-            raise ServiceUnavailableError("Could not send confirmation email.")
+            if not send_email(subject, body, user.email):
+                raise ServiceUnavailableError("Could not send confirmation email.")
 
     if request_demo:
         # if user requested a demo then notify the mist.io team
@@ -2574,6 +2576,18 @@ def register(request):
               " can create an account to test Mist.io. If the email doesn't" \
               " appear in your inbox, check your spam folder." \
               % (user.first_name, user.last_name)
+    elif request_beta:
+        user = None
+        # if user requested a demo then notify the mist.io team
+        subject = "Private beta request"
+        body = "User %s <%s> has requested access to the private beta\n" % \
+            (params.get('name').encode('utf-8', 'ignore'), email)
+        tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['demo'])
+
+        msg = "Dear %s, we will contact you within 24 hours with more " \
+              "information about the Mist.io private beta program. In the " \
+              "meantime, if you have any questions don't hesitate to contact" \
+              " us at info@mist.io" % params.get('name').encode('utf-8', 'ignore')
     else:
         msg = "Dear %s %s, you will soon receive an activation email. If it " \
               "doesn't appear in your Inbox within a few minutes, please " \
@@ -2581,7 +2595,7 @@ def register(request):
 
     return {
         'msg': msg,
-        'user_ga_id': user.get_external_id('ga')
+        'user_ga_id': user and user.get_external_id('ga')
     }
 
 
