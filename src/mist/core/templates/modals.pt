@@ -75,6 +75,7 @@
                 <p class="hr-or center">OR</p>
 
                 <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                    <i class="material-icons">email</i>
                     <span class="modal-txt wide">Sign up with your Email</span>
                     <span class="modal-txt small">Use your Email</span>
                 </a>
@@ -149,7 +150,11 @@
 
             <p class="hr-or center">OR</p>
 
-            <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
+            <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                <i class="material-icons">email</i>
+                <span class="modal-txt wide">Sign in with your Email</span>
+                <span class="modal-txt small">Use your Email</span>
+            </a>
         </div>
 
         <div class="step2">
