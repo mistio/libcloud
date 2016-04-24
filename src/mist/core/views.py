@@ -1441,6 +1441,7 @@ def invite_member_to_team(request):
             raise MemberConflictError('Member already in team')
         org.add_member_to_team_by_id(team_id, user)
         org.save()
+        subject = config.ORG_NOTIFICATION_EMAIL_SUBJECT
         body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
                                                        org.name,
                                                        config.CORE_URI)
@@ -3556,7 +3557,7 @@ def update_rule(request):
     """
     params = params_from_request(request)
     operator = params.get('operator')
-    value = float(params.get('value', 0))
+    value = float(params.get('value') or 0)
     action = params.get('action')
     command = params.get('command')
     aggregate = params.get('aggregate')
