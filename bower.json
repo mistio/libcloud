@@ -50,7 +50,7 @@
     "vaadin-grid": "vaadin/vaadin-grid",
     "swiftSet": "jabney/swiftSet#^0.9.15",
     "vaadin-combo-box": "^1.0.0-beta1",
-    "polyana-dashboard": "mistio/polyana-dashboard#^0.1.2",
+    "polyana-dashboard": "mistio/polyana-dashboard#^0.1.3",
     "vaadin-icons": "^1.0.0-beta1",
     "paper-dialog": "^1.0.4",
     "toast-er": "^0.4.0",
