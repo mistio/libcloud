@@ -175,10 +175,16 @@ def push_user(user,mp=None):
         for team in org.teams:
             teams.append(team.name)
 
+    if user.requested_demo:
+        demo = True
+    else:
+        demo = False
+
     mp.people_set(user.id, {
         '$email': user.email,
         '$first_name': user.first_name,
         '$last_name': user.last_name,
+        'Requested demo': demo,
         'Status': user.status,
         'Clouds': clouds.count(),
         'Organizations Count': orgs.count(),

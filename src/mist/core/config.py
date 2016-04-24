@@ -562,6 +562,8 @@ ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has" \
 ###############################################################
 # NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
 ###############################################################
+ORG_NOTIFICATION_EMAIL_SUBJECT = "[mist.io] Subscribed to team"
+
 USER_NOTIFY_ORG_TEAM_ADDITION = \
 """Hi
 

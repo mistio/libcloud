@@ -18,7 +18,7 @@ main {
 @media only screen and (max-width: 993px) {
     body {
         font-size: 16px;
-    }    
+    }
 }
 a {
     color: #444;
@@ -322,7 +322,7 @@ nav a.button-collapse i {
 }
 .em-label {
     position: absolute;
-    top: 5em;
+    top: 52px;
     background-color: #0099cc;
     color: #fff;
     font-size: 0.8em;
@@ -497,7 +497,7 @@ a.play-btn {
     background-color: #f2f2f2;
 }
 .darkerbg {
-    background-color: #444;    
+    background-color: #444;
 }
 #shortcuts {
     padding: 0;
@@ -524,7 +524,7 @@ a.play-btn {
     border-radius: 2px;
     padding: 4px 6px;
     width: 100px;
-    font-style: normal; 
+    font-style: normal;
 }
 a.blue-link {
     color: #0099cc !important;
@@ -590,6 +590,12 @@ img.shadow {
 
 .choose-item i {
     color: #0099cc;
+}
+/* Orchestration Page */
+#orchestration {
+    background-color: #f2f2f2;
+    color: #444;
+    padding: 30px 0;
 }
 /* About page */
 
@@ -772,7 +778,7 @@ footer.page-footer .footer-logo {
     color: rgba(0, 0, 0, .54);
     position: relative;
 }
-.modal .social-btn:before, .modal .email-btn:before {
+.modal .social-btn:before {
     content: '';
     display: inline-block;
     width: 40px;
@@ -781,12 +787,11 @@ footer.page-footer .footer-logo {
     left: 10px;
     top: 7px;
 }
-.modal .email-btn:before {
-    content: "\e6e6";
+.modal .email-btn .material-icons {
+    position: absolute;
     color: #444;
-    display: inline-block;
-    font-family: "Material-Design-Icons";
     font-size: 40px;
+    left: 10px;
     top: 0;
 }
 .modal .social-btn.gl:before {
@@ -874,8 +879,11 @@ footer.page-footer .footer-logo {
     .modal .terms {
         font-size: .95rem;
     }
-    .modal .social-btn:before, .modal .email-btn:before {
-        top: 5px;
+    .modal .social-btn:before {
+        top: 4px;
+    }
+    .modal .email-btn .material-icons {
+        top: 14px;
     }
     .modal .social-statement {
         font-size: 1rem;
