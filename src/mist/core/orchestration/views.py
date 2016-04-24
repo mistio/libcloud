@@ -51,11 +51,8 @@ def add_template(request):
     return {"template": template.as_dict()}
 
 
-
-
 # $remove_template
 ## [delete] /templates
-
 @view_config(route_name='api_v1_template', request_method='DELETE', renderer='json')
 def delete_template(request):
     """Delete template
@@ -79,7 +76,6 @@ def delete_template(request):
 # $list_templates
 ## [get] /templates
 ### ~scripts
-
 @view_config(route_name='api_v1_templates', request_method='GET', renderer='json')
 def list_templates(request):
     """List user templates"""
@@ -95,10 +91,10 @@ def list_templates(request):
         templates.append(sdict)
     return templates
 
+
 # $show_template
 ## [get] /template/{template_id}
 ### ~scripts
-
 @view_config(route_name='api_v1_template', request_method='GET', renderer='json')
 def show_template(request):
     """Show template details and job history"""
@@ -117,9 +113,6 @@ def show_template(request):
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
-
-
-
 
 
 @view_config(route_name='api_v1_stacks', request_method='POST', renderer='json')
@@ -156,6 +149,7 @@ def create_stack(request):
                                              workflow="install")
 
     return ret
+
 
 @view_config(route_name='api_v1_stack', request_method='POST', renderer='json')
 def run_workflow(request):
@@ -231,5 +225,3 @@ def list_stacks(request):
 # $list_stacks
 ## [get] /stacks
 # $edit_stack
-
-

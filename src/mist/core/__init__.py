@@ -70,7 +70,7 @@ def main(global_config, **settings):
     config.add_route('template', '/templates/{template_id}')
     config.add_route('add-template', '/add-template')
     config.add_route('stacks', '/stacks')
-    config.add_route('stack', '/stack/{stack_id}')
+    config.add_route('stack', '/stacks/{stack_id}')
     config.add_route('create-stack', '/create-stack/{template_id}')
 
     config.add_route('about', '/about')
@@ -155,9 +155,9 @@ def main(global_config, **settings):
 
     #orchestration endpoints
     config.add_route('api_v1_templates', '/api/v1/templates')
-    config.add_route('api_v1_template', '/api/v1/template/{template_id}')
+    config.add_route('api_v1_template', '/api/v1/templates/{template_id}')
     config.add_route('api_v1_stacks', '/api/v1/stacks')
-    config.add_route('api_v1_stack', '/api/v1/stack/{stack_id}')
+    config.add_route('api_v1_stack', '/api/v1/stacks/{stack_id}')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
