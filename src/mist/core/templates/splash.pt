@@ -25,6 +25,7 @@
     <metal:block define-slot="head" />
 
     <!-- Begin CSS Files -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/animate.css/animate.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/Materialize/dist/css/materialize.min.css">
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
@@ -112,7 +113,7 @@
                         <li><a class="waves-effect waves-light" target="_blank" href="http://mistio.workable.com/">Jobs</a></li>
                         <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a></li>
                     </ul>
-                    <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="mdi-navigation-menu"></i></a>
+                    <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="medium material-icons">menu</i></a>
                 </div>
             </nav>
         </div>

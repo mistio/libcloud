@@ -33,6 +33,7 @@ def update_customer_data():
                 email=user.email,
                 first_name=user.first_name,
                 last_name=user.last_name,
+                requested_demo=user.requested_demo,
                 status=user.status,
                 last_login=user.last_login,
                 registation_date=user.registration_date,
