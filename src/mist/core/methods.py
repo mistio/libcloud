@@ -37,6 +37,9 @@ from mist.core import config
 from mist.core.helpers import log_event
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
+
+from urlparse import urlparse
+
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
 from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
@@ -64,8 +67,6 @@ from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
 from mist.core.exceptions import InvalidCron
 
-from mongoengine import DoesNotExist
-
 from mist.io.methods import list_keys
 from mist.io.methods import list_clouds
 from mist.io.methods import list_machines
@@ -83,15 +84,17 @@ from mist.io.helpers import trigger_session_update
 import mist.core.tasks
 import mist.io.tasks
 
+from mist.io.exceptions import BadRequestError
+from mist.core.cronjobs.models import UserPeriodicTask
+
+from mongoengine import DoesNotExist
+
 import logging
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
-
-from mist.io.exceptions import BadRequestError
-from mist.core.cronjobs.models import UserPeriodicTask
 
 
 def enable_monitoring(user, cloud_id, machine_id,
@@ -1571,56 +1574,17 @@ def tag_resources(user, key, value, resources):
 def add_script(user, name, script, location_type,
                exec_type='executable', entrypoint='', description='',
                **kwargs):
-    # user_id = user.get_id()
-    if not name:
-        raise RequiredParameterMissingError('name')
-    if Script.objects(owner=user, name=name, deleted=False):
-        raise ScriptNameExistsError("%s" % name)
-    if not script:
-        raise RequiredParameterMissingError('script')
-    if not location_type:
-        raise RequiredParameterMissingError('location_type')
-    if location_type == 'url':
-        if not (script.startswith('http://') or script.startswith('https://')):
-            raise BadRequestError("When 'location_type' is 'url', 'script' "
-                                  "must be a valid url starting with "
-                                  "'http://' or 'https://'.")
-    elif location_type == 'github':
-        for prefix in ('http://github.com/', 'https://github.com'):
-            if script.startswith(prefix):
-                script = script[len(prefix):]
-                break
-        parts = filter(bool, script.split('/'))
-        if len(parts) != 2:
-            raise BadRequestError(
-                "When 'location_type' is 'github', then 'script' must be in "
-                "the form of either 'https://github.com/owner/repo' or simply "
-                "'owner/repo'."
-            )
-        script = '/'.join(parts)
-    elif location_type == 'inline':
-        if exec_type == 'executable' and not script.startswith('#!'):
-            raise BadRequestError(
-                "When 'exec_type' is 'executable' and 'location_type' is "
-                "'inline', 'script' must start with a hashbang/shebang ('#!')."
-            )
-    else:
-        raise BadRequestError("Param 'location_type' must be in "
-                              "('url', 'github', 'inline').")
-    if exec_type not in ('executable', 'ansible', 'collectd_python_plugin'):
-        raise BadRequestError(
-            "Param 'exec_type' must be in ('executable', 'ansible', "
-            "'collectd_python_plugin')."
-            )
-    if exec_type == 'collectd_python_plugin' and location_type != 'inline':
-        raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
-                              "only allowed 'location_type' is 'inline'.")
-    if exec_type == 'ansible':
-        try:
-            yaml.load(script)
-        except (YamlParserError, YamlScannerError):
-            raise ScriptFormatError
-
+    """
+    :param user:
+    :param name:
+    :param script:
+    :param location_type:
+    :param exec_type:
+    :param entrypoint:
+    :param description:
+    :param kwargs:
+    :return:
+    """
     script_obj = Script(owner=user)
     script_obj.name = name
     script_obj.description = description
@@ -1635,6 +1599,81 @@ def add_script(user, name, script, location_type,
     return script_obj.id
 
 
+def add_script_validate(user, name, script, location_type,
+               exec_type='executable', entrypoint='', description='', **kwargs):
+    """
+    :param user:
+    :param name:
+    :param script:
+    :param location_type:
+    :param exec_type:
+    :param entrypoint:
+    :param description:
+    :param kwargs:
+    """
+    for arg in [name, script, location_type]:
+        if not arg:
+            raise RequiredParameterMissingError()
+
+    if not script:
+        raise RequiredParameterMissingError('script')
+    if not location_type:
+        raise RequiredParameterMissingError('location_type')
+
+    if Script.objects(owner=user, name=name, deleted=False):
+        raise ScriptNameExistsError("%s" % name)
+
+    if location_type == 'url':
+        if not (script.startswith('http://') or script.startswith('https://')):
+            raise BadRequestError("When 'location_type' is 'url', 'script' "
+                                  "must be a valid url starting with "
+                                  "'http://' or 'https://'.")
+    elif location_type == 'github':
+#        for prefix in ('http://github.com/', 'https://github.com'):
+#            if script.startswith(prefix):
+#                script = script[len(prefix):]
+#                break
+#        parts = filter(bool, script.split('/'))
+#        if len(parts) != 2:
+#            raise BadRequestError(
+#                "When 'location_type' is 'github', then 'script' must be in "
+#                "the form of either 'https://github.com/owner/repo' or simply "
+#                "'owner/repo'."
+#            )
+#        script = '/'.join(parts)
+        script_url = urlparse(script)
+        if len(script_url.path[1:].split('/')) != 2:
+            raise BadRequestError(
+               "When 'location_type' is 'github', then 'script' must be in "
+               "the form of either 'https://github.com/owner/repo' or simply "
+               "'owner/repo'."
+           )
+        script = script_url.path
+
+    elif location_type == 'inline':
+        if exec_type == 'executable' and not script.startswith('#!'):
+            raise BadRequestError(
+                "When 'exec_type' is 'executable' and 'location_type' is "
+                "'inline', 'script' must start with a hashbang/shebang ('#!')."
+            )
+    else:
+        raise BadRequestError("Param 'location_type' must be in "
+                              "('url', 'github', 'inline').")
+    if exec_type not in ('executable', 'ansible', 'collectd_python_plugin'):
+        raise BadRequestError(
+            "Param 'exec_type' must be in ('executable', 'ansible', "
+            "'collectd_python_plugin')."
+        )
+    if exec_type == 'collectd_python_plugin' and location_type != 'inline':
+        raise BadRequestError("When 'exec_type' is 'collectd_python_plugin', "
+                              "only allowed 'location_type' is 'inline'.")
+    if exec_type == 'ansible':
+        try:
+            yaml.load(script)
+        except (YamlParserError, YamlScannerError):
+            raise ScriptFormatError
+
+
 def add_collectd_python_plugin_as_script(user, name, read_function,
                                          value_type='gauge', value_unit=''):
     script_id = add_script(user, name, read_function, 'inline',
@@ -1645,18 +1684,13 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 def delete_script(user, script_id):
     script = Script.objects.get(owner=user, id=script_id)
-    # script = user.get_script(script_id)
     script.deleted = True
     script.save()
 
 
 def edit_script(user, script_id, new_name, new_description):
     log.info("Renaming script '%s' to '%s'.", script_id, new_name)
-    if not script_id:
-        raise RequiredParameterMissingError("script_id")
-    if not new_name:
-        raise RequiredParameterMissingError("new_name")
-    # script = user.get_script(script_id)
+
     script = Script.objects.get(owner=user, id=script_id)
     script.name = new_name
     script.save()
@@ -1668,9 +1702,17 @@ def run_script(owner, script_id, cloud_id, machine_id, params=None, su=False):
     Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(owner.id, script_id,
-                                     cloud_id, machine_id, params=params, su=su,
+                                     cloud_id, machine_id,
+                                     params=params, su=su,
                                      job_id=job_id)
     return job_id
+
+
+def edit_script_validate(script_id, new_name):
+    if not script_id:
+        raise RequiredParameterMissingError("script_id")
+    if not new_name:
+        raise RequiredParameterMissingError("new_name")
 
 
 def deploy_and_assoc_python_plugin_from_script(user, cloud_id, machine_id,

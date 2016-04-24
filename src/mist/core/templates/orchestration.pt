@@ -1,0 +1,96 @@
+<html metal:use-macro="layout">
+    <head metal:fill-slot="head">
+        <title>
+            mist.io :: govern your clouds ::
+        </title>
+    </head>
+    <body>
+        <main metal:fill-slot="content">
+            <section id="orchestration" class="section hero_fullscreen">
+                <div class="container">
+                    <div class="row center">
+                        <h2 class="light">Cloud Orchestration</h2>
+                    </div>
+                    <div class="row">
+                        <p class="light center">
+                            Mist.io’s Cloudify orchestration service simplifies the provisioning of complex infrastructure and applications across heterogeneous environments.
+                        </p>
+                    </div>
+                    <div class="row center">
+                        <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section lightbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="row center">
+                            <h3 class="light decorated">How it works</h3>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <p class="light">
+                            The cloud orchestration service is based on Cloudify, the open-source, TOSCA-based orchestration platform. The service is similar to AWS’ OpsWorks but is designed for heterogeneous infrastructure. This means you can create a single, reusable template to provision the same application across different cloud providers, data centers, or colo environments.
+                            </p>
+                            <p class="light">
+                                Combine Cloud Orchestration with other Mist.io features such as monitoring, scheduling, RBAC, and/or APIs, to create automated and dynamic workflows and policies that respond to system events in real time.
+                            </p>
+                        </div>
+                        <div class="col s12 m6">
+                            <img class="materialboxed" width="500px" src="core/images/orchestration/add-template.png" class="responsive-img animated slideInUp">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section darkbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="row center">
+                            <h3 class="light decorated">Simple Kubernetes Cluster Deployments</h3>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <p class="light">
+                            Mist.io’s Cloudify cloud orchestration service offers single-click Kubernetes cluster deployments across public and private clouds. Users can use the cloud orchestration service to automate the deployment, operations, and scaling of containerized applications resulting in accelerate software deployment, development, and simplified IT operations.
+                            </p>
+                            <p class="light">
+                                Mist.io with Cloudify offers the simplest way to run Kubernetes on AWS, OpenStack and other clouds through a single management experience. Setting up a Kubernetes cluster is simple and quick.
+                            </p>
+                            <p class="light">
+                                With just a few clicks a cluster can be setup in minutes, making it easy to get started.  Rule based auto-scaling tools make it easy to scale up and down the cluster when necessary.
+                            </p>
+                        </div>
+                        <div class="col s12 m6">
+                            <div class="row">
+                                <div class="col s12 center">
+                                    <img class="materialboxed" width="600px" src="core/images/orchestration/stack-page.png" class="responsive-img animated slideInUp">
+                                </div>
+                                <div class="col s4 center">
+                                    <img class="materialboxed" width="200px" src="core/images/orchestration/create-stack-form.png" class="responsive-img animated slideInUp">
+                                </div>
+                                <div class="col s4 center">
+                                    <img class="materialboxed" width="200px" src="core/images/orchestration/create-stack-form-expanded.png" class="responsive-img animated slideInUp">
+                                </div>
+                                <div class="col s4 center">
+                                    <img class="materialboxed" width="200px" src="core/images/orchestration/workflows.png" class="responsive-img animated slideInUp">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section lightbg">
+                <div class="s12 m12 l12 center">
+                    <h5>Get started today.</h5>
+                    <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
+                    <p class="no-credit-card">No credit card required</p>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>
