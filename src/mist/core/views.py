@@ -3081,6 +3081,8 @@ def get_stats(request):
 
 
 # SEC
+@view_config(route_name='api_v1_metrics', request_method='GET',
+             renderer='json')
 @view_config(route_name='metrics', request_method='GET',
              renderer='json')
 def find_metrics(request):
