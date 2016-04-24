@@ -17,7 +17,7 @@
                         </p>
                     </div>
                     <div class="row center">
-                        <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
+                        <a href="#modalRegisterPrivateBeta" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Request access</a>
                     </div>
                 </div>
             </section>
@@ -87,8 +87,7 @@
             <section class="section lightbg">
                 <div class="s12 m12 l12 center">
                     <h5>Get started today.</h5>
-                    <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
-                    <p class="no-credit-card">No credit card required</p>
+                    <a href="#modalRegisterPrivateBeta" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Request beta access</a>
                 </div>
             </section>
         </main>
