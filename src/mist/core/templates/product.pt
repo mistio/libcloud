@@ -82,10 +82,11 @@
                             <img src="core/images/product/product-automate.png" class="responsive-img animated slideInUp shadow">
                         </div>
                         <div class="col s12 m6">
-                            <h3 class="light">Automate your workflows</h3>
+                            <h3 class="light"><a href="/orchestration" class="blue-link">Automate your workflows</a></h3>
                             <p class="light">
                             Orchestrate repeatable deployments and automate common responses across infrastructure. Our “unopionated” approach means there is no need to migrate machines, you can manage legacy bare-metal and modern cloud infrastructure from a unified interface. Easy to get started.
                             </p>
+                            <a href="/orchestration" class="blue-link">Read more in this page.</a>
                         </div>
                     </div>
                 </div>

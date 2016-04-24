@@ -46,6 +46,7 @@ def main(global_config, **settings):
     config.add_route('home', '/')
     config.add_route('about', '/about')
     config.add_route('product', '/product')
+    config.add_route('orchestration', '/orchestration')
     config.add_route('role_based_access', '/role_based_access')
     config.add_route('pledge', '/pledge')
     config.add_route('pricing', '/pricing')
