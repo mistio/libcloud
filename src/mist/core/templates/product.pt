@@ -1,0 +1,218 @@
+<html metal:use-macro="layout">
+    <head metal:fill-slot="head">
+        <title>
+            mist.io :: govern your clouds ::
+        </title>
+    </head>
+    <body>
+        <main metal:fill-slot="content">
+            <section id="product" class="section hero_fullscreen">
+                <div class="container">
+                    <div class="row center">
+                        <h2 class="light">The Mist.io platform</h2>
+                    </div>
+                    <div class="row">
+                        <p class="light">
+                            Managing a mix of public and private clouds, hypervisors, containers, and bare metal is difficult, especially when trying to optimize management and usage across technologies and infrastructure.
+                        </p>
+                        <p class="light">
+                            The Mist.io platform solves this problem by providing visibility and control to make it easier to manage heterogeneous infrastructure.
+                        </p>
+                    </div>
+                    <div class="row center">
+                        <a href="#modalRegister" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="product1" class="section lightbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <h3 class="light">Control hybrid environments</h3>
+                            <p class="light">
+                            Use Mist.io’s unified interface and/or RESTful APIs to manage heterogeneous infrastructure. Create, reboot or destroy virtual machines. View their metadata, tag and search them. Assign keys, run and schedule scripts. Enable monitoring, alerting, and automation. All your infrastructure in one view.
+                            </p>
+                        </div>
+                        <div class="col s12 m6">
+                            <img src="core/images/product/product-dashboard.png" class="responsive-img animated slideInUp">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="product2" class="section darkbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <img src="core/images/product/product-rbac.png" class="responsive-img animated slideInUp">
+                        </div>
+                        <div class="col s12 m6">
+                            <h3 class="light"><a href="/role_based_access" class="blue-link">Enable self service</a></h3>
+                            <p class="light">
+                            Turn your IT organization into an internal broker of cloud services. Create user accounts and control access rights across public and private clouds. Let your users serve themselves by giving them the ability to take actions on machines through pre-defined jobs, scripts, and automated workflows.
+                            </p>
+                            <a href="/role_based_access" class="blue-link">Read more in this page.</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="product3" class="section lightbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <h3 class="light"> Keep track of usage <br/>and cost </h3>
+                            <em class="light prod-label">Coming soon!</em>
+                            <p class="light">
+                            IT and financial managers can get real time visibility of usage to better understand where costs are coming from and find ways to reduce waste and save money. Implement budget alerts , avoid zombie instances, and other waste.
+                            </p>
+                        </div>
+                        <div class="col s12 m6">
+                            <img src="core/images/product/product-report.png" class="responsive-img animated slideInUp shadow">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="product4" class="section darkbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <img src="core/images/product/product-automate.png" class="responsive-img animated slideInUp shadow">
+                        </div>
+                        <div class="col s12 m6">
+                            <h3 class="light"><a href="/orchestration" class="blue-link">Automate your workflows</a></h3>
+                            <p class="light">
+                            Orchestrate repeatable deployments and automate common responses across infrastructure. Our “unopionated” approach means there is no need to migrate machines, you can manage legacy bare-metal and modern cloud infrastructure from a unified interface. Easy to get started.
+                            </p>
+                            <a href="/orchestration" class="blue-link">Read more in this page.</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="product5" class="section lightbg">
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m6">
+                            <h3 class="light">Features</h3>
+                            <ul class="light">
+                                <li>Integration with over 15 service providers and technologies</li>
+                                <li>Docker support</li>
+                                <li>Kubernetes support</li>
+                                <li>Ansible support</li>
+                                <li><em class="light prod-label">new!</em> Role based access control. <a href="/role_based_access" class="blue-link">Read more here.</a></li>
+                                <li><em class="light prod-label">coming soon!</em> Reporting - usage and cost</li>
+                                <li>Monitoring and alerting</li>
+                                <li>Centralized management:
+                                    <ul>
+                                        <li>Scripting</li>
+                                        <li>Automation</li>
+                                        <li>Key management</li>
+                                        <li>Image management</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col s12 m6">
+                            <img src="core/images/product/product-stack.png" class="responsive-img animated slideInUp shadow">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section darkbg" id="choose">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#choose" class="scroller">Choose your Mist.io.</a>
+                        </h3>
+                    </div>
+                    <div class="row items">
+                        <div class="col m12 l4 center choose-item wow fadeInUp">
+                            <h5>Hosted Edition</h5>
+                            <i class="medium material-icons">cloud_circle</i>
+                            <p class="light">A SaaS of the Mist.io platform. Get started fast.</p>
+                        </div>
+                        <div class="col m12 l4 center wow choose-item fadeInUp">
+                            <h5>Enterprise Edition</h5>
+                            <i class="medium material-icons">account_balance</i>
+                            <p class="light">Run Mist.io in your data center, under your terms, and behind your firewall.</p>
+                        </div>
+                        <div class="col m12 l4 center wow choose-item fadeInUp">
+                            <h5>Community Edition</h5>
+                            <i class="medium material-icons">share</i>
+                            <p class="light">Mist.io is open source and available to be modified.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section lightbg" id="faq">
+
+                <div class="container">
+                    <div class="row">
+                        <div class="col s12 m12 l12 center wow fadeInUp">
+                            <h3 class="light intro decorated">
+                                <a href="#faq" class="scroller">Frequently Asked Questions</a>
+                            </h3>
+
+                        </div>
+                    </div>
+
+                    <div class="row left wow fadeInUp">
+
+                        <!-- Q1 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>How do I use it?</h5>
+                                <p class="light">The easiest way to get started with Mist.io is to <a href="#modalRegister" class="modal-trigger">sign up</a> to the freemium SaaS version. </p>
+                            </div>
+                        </div>
+                        <!-- //Q1 -->
+
+                        <!-- Q2 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>Can I install it on-premises?</h5>
+                                <p class="light">Yes! There is an Enterprise edition as well as a <a href="https://github.com/mistio/mist.io">Community Supported Open Source</a> one. </p>
+                            </div>
+                        </div>
+                        <!-- //Q2 -->
+                    </div>
+
+                    <div class="row left wow fadeInUp">
+                        <!-- Q3 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>How much does it cost?</h5>
+                                <p class="light">You can manage unlimited machines and you can enable monitoring and automation for a single machine with 1 week data retention for free.</p>
+                            </div>
+                        </div>
+                        <!-- //Q3 -->
+
+                        <!-- Q4 -->
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5>What about security?</h5>
+                                <p class="light">Security has been a top priority for Mist.io since before the first line of code. We perform continuous auditing of code &amp; infrastructure and follow internal processes designed to maximize security.</p>
+                            </div>
+                        </div>
+                        <!-- //Q4 -->
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="bottom-signup" class="section darkbg">
+                <div class="s12 m12 l12 center">
+                    <h5>Get started today.</h5>
+                    <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Sign up to mist.io</a>
+                    <p class="no-credit-card">No credit card required</p>
+                </div>
+            </section>
+
+        </main>
+    </body>
+</html>

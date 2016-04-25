@@ -25,6 +25,7 @@
     <metal:block define-slot="head" />
 
     <!-- Begin CSS Files -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/animate.css/animate.min.css">
     <link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/Materialize/dist/css/materialize.min.css">
 	<link tal:condition="not:css_build|nothing" rel="stylesheet" type="text/css" href="resources/dist/font-awesome/css/font-awesome.min.css">
@@ -95,6 +96,7 @@
                 <div class="nav-wrapper container">
                     <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg"/></a>
                     <ul class="right hide-on-med-and-down">
+                        <li><a href="/product" class="waves-effect waves-light">Product</a></li>
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
@@ -104,13 +106,14 @@
 
                     <ul id="nav-mobile" class="side-nav">
                         <li><a href="/" class="waves-effect waves-light">Home</a></li>
+                        <li><a href="/product" class="waves-effect waves-light">Product</a></li>
                         <li><a href="/about" class="waves-effect waves-light">About</a></li>
                         <li><a href="http://docs.mist.io/" class="waves-effect waves-light" target="_blank">Docs</a></li>
                         <li><a href="http://blog.mist.io/" class="waves-effect waves-light" target="_blank">Blog</a></li>
                         <li><a class="waves-effect waves-light" target="_blank" href="http://mistio.workable.com/">Jobs</a></li>
                         <li><a href="#modalLogin" class="btn white text-black waves-effect waves-light modal-trigger">Sign In</a></li>
                     </ul>
-                    <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="mdi-navigation-menu"></i></a>
+                    <a href="#" data-activates="nav-mobile" class="button-collapse"><i class="medium material-icons">menu</i></a>
                 </div>
             </nav>
         </div>
@@ -150,6 +153,7 @@
                 <div class="col s12 m12 l6 left">
                     <ul>
                         <li><a class="white-text" href="/">Home</a></li>
+                        <li><a class="white-text" href="/product">Product</a></li>
                         <li><a class="white-text" href="/about">About</a></li>
                         <li><a class="white-text" href="http://docs.mist.io/" target="_blank">Docs</a></li>
                         <li><a class="white-text" href="http://blog.mist.io/" target="_blank">Blog</a></li>

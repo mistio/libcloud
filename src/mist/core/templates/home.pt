@@ -61,41 +61,37 @@
                 <div class="container">
                     <div class="row">
                         <div class="col l4 m6 s12 wow fadeIn" data-wow-duration="1s">
-                            <div>
-                                <i class="mdi-hardware-laptop-mac medium"></i>
-                                <h5 class="light">Single panel</h5>
+                            <i class="medium material-icons">laptop_mac</i>
+                            <h5 class="light">Single panel</h5>
 
-                                <p class="light">Control public &amp; private clouds,<br /> containers, bare metal servers, more.</p>
-                            </div>
+                            <p class="light">Control public &amp; private clouds,<br /> containers, bare metal servers, more.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="200ms" data-wow-offset="100">
-                            <div>
-                                <i class="mdi-action-supervisor-account medium"></i>
-                                <h5 class="light">Role-based access</h5>
+                            <i class="medium material-icons">supervisor_account</i>
+                            <h5 class="light">Role-based access</h5>
 
-                                <p class="light">Fine grain controls for delegating access <br /> to team members.</p>
-                            </div>
+                            <p class="light">Fine grain controls for delegating access <br /> to team members.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp with-label" data-wow-duration="1s" data-wow-delay="600ms" data-wow-offset="0">
-                            <i class="mdi-action-visibility medium"></i>
+                            <i class="medium material-icons">visibility</i>
                             <h5 class="light">Cost Visibility</h5>
                             <em class="light em-label">Coming soon!</em>
                             <p class="light">Cost and usage reporting across<br />  all your infrastructure.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="400ms" data-wow-offset="100">
-                            <i class="mdi-action-cached medium"></i>
+                            <i class="medium material-icons">cached</i>
                             <h5 class="light">Simplify your workflows</h5>
 
                             <p class="light">Orchestrate repeatable deployments,<br /> automate common responses.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="1s" data-wow-offset="0">
-                            <i class="mdi-hardware-security medium"></i>
+                            <i class="medium material-icons">security</i>
                             <h5 class="light">Secure</h5>
 
                             <p class="light">Enforce your policies consistently,<br /> across any computing platform.</p>
                         </div>
                         <div class="col l4 m6 s12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="800ms" data-wow-offset="0">
-                            <i class="mdi-file-cloud-done medium"></i>
+                            <i class="medium material-icons">cloud_done</i>
                             <h5 class="light">No migration</h5>
 
                             <p class="light">Re-architecting infrastructure not required. Get started fast.</p>
@@ -242,17 +238,17 @@
                     <div class="row items">
                         <div class="col m12 l4 center choose-item wow fadeInUp">
                             <h5>Hosted Edition</h5>
-                            <i class="mdi-file-cloud-circle medium"></i>
+                            <i class="medium material-icons">cloud_circle</i>
                             <p class="light">A SaaS of the Mist.io platform. Get started fast.</p>
                         </div>
                         <div class="col m12 l4 center wow choose-item fadeInUp">
                             <h5>Enterprise Edition</h5>
-                            <i class="mdi-action-account-balance medium"></i>
+                            <i class="medium material-icons">account_balance</i>
                             <p class="light">Run Mist.io in your data center, under your terms, and behind your firewall.</p>
                         </div>
                         <div class="col m12 l4 center wow choose-item fadeInUp">
                             <h5>Community Edition</h5>
-                            <i class="mdi-social-share medium"></i>
+                            <i class="medium material-icons">share</i>
                             <p class="light">Mist.io is open source and available to be modified.</p>
                         </div>
                     </div>
@@ -263,7 +259,8 @@
                 </div>
             </section>
 
-            <!-- <section class="section" id="faq">
+            <section class="section lightbg" id="faq">
+
                 <div class="container">
                     <div class="row">
                         <div class="col s12 m12 l12 center wow fadeInUp">
@@ -303,7 +300,7 @@
                         </div>
                     </div>
                 </div>
-            </section> -->
+            </section>
 
             <!-- <section id="bottom-signup" class="section">
                 <div class="s12 m12 l12 center">

@@ -75,6 +75,7 @@
                 <p class="hr-or center">OR</p>
 
                 <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                    <i class="material-icons">email</i>
                     <span class="modal-txt wide">Sign up with your Email</span>
                     <span class="modal-txt small">Use your Email</span>
                 </a>
@@ -109,6 +110,46 @@
 
             <p class="center terms">By signing up, you agree to our <a href="#modalTermsofService" class="trigger-terms">terms of service.</a></p>
         </div>
+    </div>
+</div>
+
+
+<!-- Request orchestration access modal -->
+<div id="modalRegisterPrivateBeta" class="modal modal-mini">
+    <div class="modal-title">
+        <h5 class="light">Sign up for the private beta </h5>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+    </div>
+    <div class="modal-content">
+        <form id="registerPrivateBetaForm">
+            <div class="error-msg">
+                <p class="center"></p>
+                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+            </div>
+            <div class="input-field">
+                <label for="signup-name">Name</label>
+                <input type="text" id="signup-name" name="name">
+            </div>
+            <div class="input-field">
+                <label for="signup-email">Email</label>
+                <input type="email" id="signup-email" name="email">
+            </div>
+            <div class="input-field right-align">
+                <button type="submit" class="btn-large black white-text">Sign Up</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- Request Beta Access Success Popup -->
+<div id="modalSuccess" class="modal modal-mini">
+    <div class="modal-title">
+        <h5 class="light">Thanks for signing up</h5>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+    </div>
+    <div class="modal-content">
+        <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
     </div>
 </div>
 
@@ -149,7 +190,11 @@
 
             <p class="hr-or center">OR</p>
 
-            <a href="javascript:void(0)" class="btn-large btn-block email-btn">Sign in with your Email</a>
+            <a href="javascript:void(0)" class="btn-large btn-block email-btn">
+                <i class="material-icons">email</i>
+                <span class="modal-txt wide">Sign in with your Email</span>
+                <span class="modal-txt small">Use your Email</span>
+            </a>
         </div>
 
         <div class="step2">

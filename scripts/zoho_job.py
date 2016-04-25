@@ -193,11 +193,17 @@ def push_user(user,pushall=False):
     except:
         plan = ''
 
+    if user.requested_demo:
+        demo = True
+    else:
+        demo = False
+
     contact = {
             u"First Name" : first_name,
             u"Last Name" : last_name,
             u"Email" : user.email,
             u"Registration Date" : nice_date(user.registration_date) or nice_date(time.time()),
+            u"Requested Demo": demo,
             u"Source": 'SaaS',
             u"Clouds": Cloud.objects(owner=user).count(),
             u"Last Seen": nice_date(user.last_login) or nice_date(time.time()),

@@ -1,6 +1,6 @@
 #!/bin/bash
 DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
-mkdir -p /data/mongodb
+mkdir -p /data/mongodb /data/whisper
 touch /data/collectd.passwd
 service rabbitmq-server start
 service nginx start

@@ -13,6 +13,7 @@ from mist.core.auth.methods import session_from_request
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
+from mist.core.exceptions import NotFoundError
 
 from social.exceptions import AuthForbidden
 from social.exceptions import AuthException
@@ -49,7 +50,6 @@ def get_user_info(backend, details, *args, **kwargs):
     provider = fix_unicode_or_none(backend.name)
     log.info('Access token is %s for '
              'provider %s' % (kwargs['response']['access_token'], provider))
-
     return_dict = {}
     if backend.name == GithubOAuth2.name:
         access_token = kwargs['response']['access_token']
@@ -73,6 +73,10 @@ def get_user_info(backend, details, *args, **kwargs):
                         verified_emails.insert(0, email_address)
                     else:
                         verified_emails.append(email_address)
+
+        if len(verified_emails) == 0:
+            raise NotFoundError('User has no verified emails in his Github '
+                                'account')
 
         return_dict.update({'verified_emails': verified_emails})
         names = fix_unicode_or_none(kwargs['response'].get('name', '')).split(
@@ -98,16 +102,13 @@ def get_user_info(backend, details, *args, **kwargs):
         })
     elif backend.name == IntralotOAuth2.name:
         user_teams = []
-        authorities = kwargs['response']['jwt_data']['authorities']
+        authorities = details['authorities']
         for authority in authorities:
-            user_teams.append(('_'.join(reversed(authority.split('@'))) + 's').lower())
-        if 'owners' in authorities:
-            authorities.remove('owners')
-        username = kwargs['response']['jwt_data']['user_name']
+            user_teams.append(('_'.join(reversed(authority['name'].split('@'))) + 's').lower())
         return_dict.update({
-            'verified_emails': [username + '@intralot.com'],
+            'verified_emails': [details['email']],
             'user_teams': user_teams,
-            'username': username,
+            'username': details['username'],
             'expires': kwargs['response']['jwt_data']['exp']
         })
     else:
@@ -166,18 +167,18 @@ def monadic_login_user(request):
                  "%s" % (request, user.email))
         if user is None or social_user is None:
             raise ValueError
-
         session = request.environ['session']
         session.set_user(user)
         session.context['social_auth_backend'] = backend.name
 
         if backend.name == IntralotOAuth2.name:
-            timeout = social_user.extra_data.get('expires_in', -1)
-            if timeout == -1 or timeout > config.INTRALOT_OAUTH2_MAX_SESSION_DURATION:
-                timeout = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
-            session.timeout = timeout
-
+            session.timeout = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
+            try:
+                session.org = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
+            except DoesNotExist:
+                raise NotFoundError('No organization with name %s in db' % config.INTRALOT_ORG_NAME)
         session.save()
+
         user.last_login = time()
         user.user_agent = request.user_agent
         user.save()

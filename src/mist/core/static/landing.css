@@ -322,7 +322,7 @@ nav a.button-collapse i {
 }
 .em-label {
     position: absolute;
-    top: 5em;
+    top: 52px;
     background-color: #0099cc;
     color: #fff;
     font-size: 0.8em;
@@ -474,13 +474,129 @@ a.play-btn {
 
 /* FAQ */
 
-#faq {
+/*#faq {
     background-color: #fff;
-}
+}*/
 .testimonial {
     margin: 30px 5px 0;
 }
 
+/* Product page */
+
+#product {
+    background-color: #f2f2f2;
+    color: #444;
+    overflow: hidden;
+    padding: 30px 0;
+}
+
+.lightbg {
+    background-color: #fff;
+}
+.darkbg {
+    background-color: #f2f2f2;
+}
+.darkerbg {
+    background-color: #444;
+}
+#shortcuts {
+    padding: 0;
+}
+#shortcuts .row {
+    padding-bottom: 0;
+}
+#shortcuts a {
+    color: #fff;
+}
+#product5 ul li {
+    line-height: 2em;
+}
+#product5 ul ul {
+    margin-left: 70px;
+}
+#product5 ul ul li {
+    list-style: disc;
+}
+.prod-label {
+    background-color: #444;
+    color: #fff;
+    font-size: 0.8em;
+    border-radius: 2px;
+    padding: 4px 6px;
+    width: 100px;
+    font-style: normal;
+}
+a.blue-link {
+    color: #0099cc !important;
+}
+
+img.shadow {
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.12), 0px 0px 1px rgba(0,0,0,0.5)
+}
+
+#rbac em {
+    color: #0099cc;
+    font-style: normal;
+}
+.icon-bg {
+    background-color: #ccc;
+    border-radius: 50%;
+    width: 95px;
+    margin: 40px auto 0 auto;
+    height: 95px;
+    box-sizing: border-box;
+}
+.marg-top {
+    margin-top: 40px;
+}
+.circle-wrap {
+    width: 200px;
+    height: auto;
+    border-radius: 50%;
+    overflow: hidden;
+}
+#rbac-steps {
+    padding-top: 0;
+}
+#rbac-steps .material-placeholder {
+    width: 200px;
+    margin: 0 auto;
+}
+.circle-wrap.materialboxed.active {
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    overflow: auto !important;
+}
+
+ /* Choose your mist.io */
+
+#choose {
+    background-color: #fff;
+}
+
+#choose.darkbg {
+    background-color: #f2f2f2;
+}
+
+.items {
+    margin-top: 5em;
+    margin-bottom: 5em;
+}
+
+.choose-item p {
+    padding: 0 3em;
+}
+
+.choose-item i {
+    color: #0099cc;
+}
+/* Orchestration Page */
+#orchestration {
+    background-color: #f2f2f2;
+    color: #444;
+    padding: 30px 0;
+}
 /* About page */
 
 
@@ -662,7 +778,7 @@ footer.page-footer .footer-logo {
     color: rgba(0, 0, 0, .54);
     position: relative;
 }
-.modal .social-btn:before, .modal .email-btn:before {
+.modal .social-btn:before {
     content: '';
     display: inline-block;
     width: 40px;
@@ -671,12 +787,11 @@ footer.page-footer .footer-logo {
     left: 10px;
     top: 7px;
 }
-.modal .email-btn:before {
-    content: "\e6e6";
+.modal .email-btn .material-icons {
+    position: absolute;
     color: #444;
-    display: inline-block;
-    font-family: "Material-Design-Icons";
     font-size: 40px;
+    left: 10px;
     top: 0;
 }
 .modal .social-btn.gl:before {
@@ -721,6 +836,9 @@ footer.page-footer .footer-logo {
     .modal .modal-title a {
         top: 21px;
     }
+    nav ul li:last-child {
+        margin-left: 0;
+    }
 }
 .modal .modal-title a i {
     font-size: 1.5rem;
@@ -761,8 +879,11 @@ footer.page-footer .footer-logo {
     .modal .terms {
         font-size: .95rem;
     }
-    .modal .social-btn:before, .modal .email-btn:before {
-        top: 5px;
+    .modal .social-btn:before {
+        top: 4px;
+    }
+    .modal .email-btn .material-icons {
+        top: 14px;
     }
     .modal .social-statement {
         font-size: 1rem;

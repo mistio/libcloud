@@ -27,6 +27,7 @@ var Mist = {
         this.modalFormsToggle();
         this.register();
         this.requestDemo();
+        this.requestPrivateBeta();
         this.signin();
         this.passwordSet();
         this.passwordReset();
@@ -38,8 +39,14 @@ var Mist = {
         this.sideNav();
         this.scrollTo();
         this.controlGif();
+        this.makeImgFocus();
         this.rotateWords();
         this.blinking();
+    },
+    makeImgFocus: function(){
+        $(document).ready(function(){
+            $('.materialboxed').materialbox();
+        });
     },
     rotateWords: function(){
         var list = $('#rotating-list .rotating-item');
@@ -225,6 +232,16 @@ var Mist = {
         // Manipulate Step 2 options
         // Manipulate Sign Up with Email Btn
         $('#modalRegister').on('click', '.email-btn', function(e) {
+            $(this).closest('.modal-content')
+                .find('.step2').hide(0).end()
+                .find('.step3').show(0).end()
+                .find('.step3 input').first().focus();
+        });
+
+        // Manipulate Step 2 options
+        // Manipulate Sign Up with Email Btn
+        $('#modalRegisterPrivateBeta').on('click', '.email-btn', function(e) {
+            console.warn($(this).closest('.modal-content'));
             $(this).closest('.modal-content')
                 .find('.step2').hide(0).end()
                 .find('.step3').show(0).end()
@@ -501,6 +518,132 @@ var Mist = {
                         // Redirect user
                         setTimeout(function() {
                             var title = data.msg.toLowerCase().indexOf('demo') != -1 ? 'Thanks for requesting a demo' : 'Thanks for signing up';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + data.msg + '</p>').end()
+                                .openModal();
+                        }, 500);
+
+                        // // google analytics, fire tracking event
+                        // ga('send', 'event', 'RegisterJS', 'Success');
+                        //
+                        // //mixpanel tracking event
+                        // mixpanel.track('Clicked Register button');
+                        // if (name.split(" ").length == 1) {
+                        //     last_name = "";
+                        // } else {
+                        //     last_name = name.split(" ")[1];
+                        // }
+                        // mixpanel.people.set({
+                        //     '$email': email,
+                        //     '$first_name': name.split(" ")[0],
+                        //     '$last_name': last_name,
+                        //     'Status': 'Pending',
+                        //     'Registration date': new Date()
+                        // });
+                        // mixpanel.alias(email);
+                    },
+                    error: function(jqXHR) {
+                        // Show errors
+                        if (jqXHR.status == 409) {
+                            Mist.showErrors(myform, 'Already registered!');
+                        } else if (jqXHR.status == 400) {
+                            Mist.showErrors(myform, jqXHR.responseText);
+                        } else if (jqXHR.status == 405) {
+                            Mist.showErrors(myform, 'Email provider is banned!');
+                        } else {
+                            Mist.showErrors(myform, 'Error while sending request!');
+                        }
+                    },
+                    beforeSend: function() {
+                        myform.closest('.modal').find('.progress').show();
+                        inputs.prop("disabled", true);
+                    },
+                    complete: function() {
+                        myform.closest('.modal').find('.progress').hide();
+                        inputs.prop("disabled", false);
+                    }
+                });
+            }
+        });
+    },
+    requestPrivateBeta: function() {
+        $.validator.addMethod("customRequired", function(value, element, params) {
+            return value.trim().length > 0;
+        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+
+        $('#registerPrivateBetaForm').validate({
+            errorElement: "p",
+            errorClass: "help-block invalid",
+            rules: {
+                name: {
+                    customRequired: true
+                },
+                email: {
+                    required: true,
+                    email: true
+                }
+            },
+            messages: {
+                email: {
+                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
+                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                }
+            },
+            onkeyup: function(element, event) {
+                $(element).valid();
+            },
+            highlight: function(element, errorClass, validClass) {
+                $(element).removeClass('valid');
+                $(element)
+                    .closest('div').removeClass('has-success').addClass('has-error');
+            },
+            errorPlacement: function(error, element) {
+                element.after(error);
+            },
+            success: function(label, element) {
+                label.addClass('valid');
+                $(element).closest('div')
+                    .removeClass('has-error').addClass('has-success');
+            },
+            invalidHandler: function(event, validator) {
+                var errors = validator.numberOfInvalids();
+                if (errors > 0) {
+                    Mist.showErrors($('#registerPrivateBetaForm'), 'Please enter valid data!');
+                }
+            },
+            submitHandler: function(form) {
+                var myform = $(form),
+                    name = myform.find('input[name="name"]').val().trim(),
+                    email = myform.find('input[name="email"]').val().trim(),
+                    inputs = myform.find('input, button'),
+                    request_demo = Mist.path == 'orchestration';
+
+                Mist.hideErrors(myform);
+
+                $.ajax({
+                    url: '/register',
+                    type: 'POST',
+                    headers: {
+                        'Csrf-Token': CSRF_TOKEN
+                    },
+                    cache: false,
+                    data: JSON.stringify({
+                        name: name,
+                        email: email,
+                        request_beta: true,
+                        request_demo: false
+                    }),
+                    success: function(data) {
+                        // Close signup popup
+                        $('#modalRegisterPrivateBeta').find('.modal-close').trigger('click');
+
+                        // Set Mist user data
+                        Mist.setUserData(name, email);
+
+                        // Redirect user
+                        setTimeout(function() {
+                            var title = 'Thanks for signing up';
                             $('#modalSuccess')
                                 .find('.modal-title h5').text(title).end()
                                 .find('.modal-content').html('<p>' + data.msg + '</p>').end()

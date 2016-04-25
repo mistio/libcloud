@@ -10,7 +10,7 @@ import mixpanel
 import httplib, urllib
 
 from mist.core import config
-from mist.core.user.models import User
+from mist.core.user.models import User, Organization, Team
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
@@ -147,10 +147,6 @@ def push_people(mp=None, pushall=False):
 def push_user(user,mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
-    try:
-        mp.alias(user.id, user.email)
-    except:
-        pass
 
     clouds = Cloud.objects(owner=user)
     keypairs = Keypair.objects(owner=user)
@@ -168,12 +164,33 @@ def push_user(user,mp=None):
         else:
             trial = False
 
+    orgs = Organization.objects(members=user)
+    team_count = 0
+    organizations = []
+    teams = []
+
+    for org in orgs:
+        team_count += org.teams.count()
+        organizations.append(org.name)
+        for team in org.teams:
+            teams.append(team.name)
+
+    if user.requested_demo:
+        demo = True
+    else:
+        demo = False
+
     mp.people_set(user.id, {
         '$email': user.email,
         '$first_name': user.first_name,
         '$last_name': user.last_name,
+        'Requested demo': demo,
         'Status': user.status,
         'Clouds': clouds.count(),
+        'Organizations Count': orgs.count(),
+        'Organizations': organizations,
+        'Team Count': team_count,
+        'Teams': teams,
         'Keypairs': keypairs.count(),
 #        'Machines': user.total_machine_count,
         'Monitored': user.count_mon_machines(),
@@ -201,17 +218,22 @@ def push_events(start=0, mp=None):
              nice_date(start), nice_date(stop))
     for event in get_log_events(start=start, stop=stop, newest=False):
         try:
+            user_id = event['user_id']
+        except:
             try:
-                user_id = event['user_id']
+                user = User.objects(email=event['email'])[0]
+                user_id = user.id
             except:
-                user_id = ''
+                continue
 
+        try:
             etype = event['type']
             action = event.pop('action')
         except KeyError as exc:
             log.error("Required param missing from event dict: %s", exc)
             error += 1
             continue
+
         try:
             email = event['email']
         except:
@@ -223,60 +245,48 @@ def push_events(start=0, mp=None):
             continue
         ename = action.capitalize().replace('_', ' ')
         try:
-            if not user_id:
-                if email:
-                    mp.track(email, ename, event)
-                    if action == 'connect':
-                        mp.people_set(user_id, {
-                            'Last Connected': nice_date(event['time']),
-                        })
-                else:
-                    log.warning("Will not push event with (email, type, action) -> "
-                                "(%s, %s, %s)", email, etype, action)
-                    skipped += 1
+            if user_id not in USERS:
+                USERS.append(user_id)
+
+            mp.track(user_id, ename, event)
+            if action == 'connect':
+                mp.people_set(user_id, {
+                    'Last Connected': nice_date(event['time']),
+                })
+
+            if config.GOOGLE_ANALYTICS_ID:
+                #Google Analytics events
+                if etype == "session":
                     continue
-            else:
-                if user_id not in USERS:
-                    USERS.append(user_id)
 
-                mp.track(user_id, ename, event)
-                if action == 'connect':
-                    mp.people_set(user_id, {
-                        'Last Connected': nice_date(event['time']),
-                    })
+                if event['error']:
+                    result = 'Failed'
+                else:
+                    result = 'Success'
 
-            #Google Analytics events
-            if etype == "session":
-                continue
+                user = user_from_email(email)
+                params = urllib.urlencode({
+                    'v': 1,
+                    'tid': config.GOOGLE_ANALYTICS_ID,
+                    'cid': user.get_external_id('ga'),
+                    't': 'pageview',
+                    'dp': ename + '/' + result,
+                })
+                connection = httplib.HTTPConnection('www.google-analytics.com')
+                connection.request('POST', '/collect', params)
 
-            if event['error']:
-                result = 'Failed'
-            else:
-                result = 'Success'
+                #Google Analytics pageviews
+                params = urllib.urlencode({
+                    'v': 1,
+                    'tid': config.GOOGLE_ANALYTICS_ID,
+                    'cid': user.get_external_id('ga'),
+                    't': 'event',
+                    'ec': ename,
+                    'ea': result,
 
-            user = user_from_email(email)
-            params = urllib.urlencode({
-                'v': 1,
-                'tid': config.GOOGLE_ANALYTICS_ID,
-                'cid': user.get_external_id('ga'),
-                't': 'pageview',
-                'dp': ename + '/' + result,
-            })
-            connection = httplib.HTTPConnection('www.google-analytics.com')
-            connection.request('POST', '/collect', params)
-
-            #Google Analytics pageviews
-            params = urllib.urlencode({
-                'v': 1,
-                'tid': config.GOOGLE_ANALYTICS_ID,
-                'cid': user.get_external_id('ga'),
-                't': 'event',
-                'ec': ename,
-                'ea': result,
-
-            })
-            connection = httplib.HTTPConnection('www.google-analytics.com')
-            connection.request('POST', '/collect', params)
+                })
+                connection = httplib.HTTPConnection('www.google-analytics.com')
+                connection.request('POST', '/collect', params)
 
         except Exception as exc:
             log.error("Error pushing log entry %s, %s, %s: %r",

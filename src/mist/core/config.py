@@ -30,6 +30,7 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 ETCD_BACKEND = os.getenv('ETCD_BACKEND') or settings.get('ETCD_BACKEND')
+ETCD_PORT = os.getenv('ETCD_PORT') or settings.get('ETCD_PORT')
 
 
 def get_default_gateway_ip():
@@ -65,8 +66,14 @@ if ETCD_BACKEND:
         ETCD_URI = get_default_gateway_ip()
     else:
         ETCD_URI = ETCD_BACKEND
+
+    if ETCD_PORT:
+        ETCD_PORT=int(ETCD_PORT)
+    else:
+        ETCD_PORT=2379
+
     try:
-        client = etcd.Client(ETCD_URI, port=2379)
+        client = etcd.Client(ETCD_URI, port=ETCD_PORT)
         machines = client.machines
         ETCD_EXISTS = True
     except:
@@ -145,6 +152,9 @@ if ETCD_EXISTS:
     INTRALOT_AUTOUPDATE_USERS_TEAMS = etcd_get(client, 'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True, type='boolean')
     INTRALOT_OAUTH2_MAX_SESSION_DURATION = etcd_get(client, 'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400,
                                                     type='integer')
+    INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL = etcd_get(client,
+        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', 
+        INTRALOT_OAUTH2_SERVER_URL + 'api/user')
 else:
     log.warning("Using legacy settings.py import")
     CORE_URI = settings.get("CORE_URI", os.environ.get("CORE_URI", 'http://localhost:8000'))
@@ -215,6 +225,8 @@ else:
         'INTRALOT_AUTOREMOVE_USER_FROM_TEAMS', True)
     INTRALOT_OAUTH2_MAX_SESSION_DURATION = settings.get(
         'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400)
+    INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL = settings.get(
+        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', INTRALOT_OAUTH2_SERVER_URL + 'api/user')
 
 if NO_VERIFY_HOSTS:
     def _new_verify_hostname(self, hostname, cert,
@@ -279,7 +291,7 @@ CELERY_SETTINGS = {
     'CELERY_MONGODB_SCHEDULER_DB': "mist2",
     'CELERY_MONGODB_SCHEDULER_COLLECTION': "schedules",
     'CELERY_MONGODB_SCHEDULER_URL': MONGO_URI,
-    'CELERY_RESULT_BACKEND': 'rpc://',
+    #'CELERY_RESULT_BACKEND': 'rpc://',
     'CELERY_ROUTES': {
         'mist.core.tasks.group_run_script': {'queue': 'scripts'},
         'mist.core.tasks.run_script': {'queue': 'scripts'},
@@ -550,6 +562,8 @@ ORG_TEAM_STATUS_CHANGE_EMAIL_SUBJECT = "Your status in an organization has" \
 ###############################################################
 # NOTIFY USER THAT HE WAS ADDED TO ORG TEAM
 ###############################################################
+ORG_NOTIFICATION_EMAIL_SUBJECT = "[mist.io] Subscribed to team"
+
 USER_NOTIFY_ORG_TEAM_ADDITION = \
 """Hi
 

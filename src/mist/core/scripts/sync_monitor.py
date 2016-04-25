@@ -33,6 +33,9 @@ def reset(key):
                     'rules': {},
                 }
         for rule_id, rule in user.rules.items():
+            if not isinstance(rule, Rule):
+                user.rules.pop(rule_id)
+                continue
             try:
                 machine = Machine.objects.get(cloud=rule.cloud,
                                               machine_id=rule.machine,
