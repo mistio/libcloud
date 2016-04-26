@@ -3,7 +3,7 @@ About
 
 mist.core is the heart of the mist.io service.
 
-Docker fullstack Development Installation
+Docker Fullstack Development Installation
 =========================================
 
 Start by installing gcloud, which you'll use to authenticate to the Google
