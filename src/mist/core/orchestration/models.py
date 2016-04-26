@@ -54,6 +54,7 @@ class Stack(me.Document):
     owner = me.ReferenceField(Owner, required=True)
     name = me.StringField(required=True)
     description = me.StringField()
+    status = me.StringField()
     inputs = me.DictField()
     node_instances = me.ListField()
     machines = me.ListField(me.ReferenceField(Machine))
@@ -61,7 +62,8 @@ class Stack(me.Document):
     kubernetes_master = me.ReferenceField(Machine)
     workflows = me.ListField(me.StringField)
     template = me.ReferenceField(Template)
-
+    deploy = me.BooleanField(default=False)
+    job_id = me.StringField()
 
     def clean(self):
         if self.node_instances:

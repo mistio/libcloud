@@ -325,5 +325,5 @@ def run_workflow(owner, stack, inputs, workflow):
     # stack.inputs["mist_uri"] = "http://localhost"
     stack.save()
     tasks.run_workflow.delay(owner.id, stack.id,
-                             workflow, job_id=job_id)
+                             workflow, workflow_inputs=inputs, job_id=job_id)
     return job_id
