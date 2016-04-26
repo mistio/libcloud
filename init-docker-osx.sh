@@ -1,4 +1,6 @@
 #!/bin/bash
+eval $(docker-machine env default) 
+docker exec -it mistio_fullstack bash 2> /dev/null  && exit
 brew install docker docker-machine docker-machine-driver-xhyve
 sudo chown root:wheel $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
 sudo chmod u+s $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
@@ -18,5 +20,4 @@ docker-machine ssh default sudo ntpclient -s -h pool.ntp.org
 eval $(docker-machine env default)
 gcloud docker -a
 docker pull gcr.io/mist-ops/fullstack
-echo docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
-docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
+docker run --name mistio_fullstack --rm -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
