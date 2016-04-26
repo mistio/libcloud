@@ -148,6 +148,10 @@ def create_stack(request):
         ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
                                              workflow="install")
 
+    stack.job_id = ret["job_id"]
+    stack.deploy = deploy
+    stack.save()
+
     return ret
 
 
