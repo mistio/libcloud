@@ -3,9 +3,56 @@ About
 
 mist.core is the heart of the mist.io service.
 
+Docker fullstack Development Installation
+=========================================
 
-Installation
-============
+Start by installing gcloud, which you'll use to authenticate to the Google
+Container Registry using your mist.io email.
+
+    curl https://sdk.cloud.google.com | bash && exec -l $SHELL
+    gcloud config set project mist-ops
+    gcloud auth login
+
+Next step is to install Docker. If you're running OS X that will be taken care
+automatically using brew. Then continue with the init script:
+
+    ./init.sh
+
+On OS X this will create a Docker host VM using xhyve, with 3GB RAM & 40 GB
+disk. It will also mount your current working mist.core source directory to the
+Docker VM using NFS at /mist.core and thenrun a fullstack mist.io container.
+
+On Linux it will just launch a fullstack mist.io container on your existing
+Docker host and will mount the current working mist.core source directory at
+/mist.core inside the container.
+
+The process might take some time as it will have to pull the 2GB fullstack
+image from gcr.io. Subsequent executions will only pull the image updates.
+
+If a fullstack mist container is already running from the same working
+mist.core checkout, then the init.sh script will simply attach you to that
+container starting a new bash session.
+
+Verify that all services are running using supervisor:
+
+    root@bc310722a343:/# supervisorctl status
+    alert                            RUNNING   pid 1057, uptime 0:00:09
+    beat                             RUNNING   pid 1056, uptime 0:00:09
+    bucky                            RUNNING   pid 1054, uptime 0:00:09
+    carbon                           RUNNING   pid 1050, uptime 0:00:09
+    celery                           RUNNING   pid 1047, uptime 0:00:09
+    graphite-web                     RUNNING   pid 1051, uptime 0:00:09
+    hub-shell                        RUNNING   pid 1044, uptime 0:00:09
+    memcache                         RUNNING   pid 1038, uptime 0:00:09
+    mockmailer                       RUNNING   pid 1053, uptime 0:00:09
+    mongodb                          RUNNING   pid 1037, uptime 0:00:09
+    sockjs                           RUNNING   pid 1048, uptime 0:00:09
+    uwsgi-core                       RUNNING   pid 1049, uptime 0:00:09
+    uwsgi-monitor                    RUNNING   pid 1052, uptime 0:00:09
+
+
+Installation with buildout (deprecated)
+=======================================
 
 Mist.core is written in Python. Currently it is tested and developed using
 Python 2.6 and 2.7. The only system wide requirements are Python, Python header
@@ -93,40 +140,6 @@ should see the landing page. Login with the credentials mentiond above.
 To completely shutdown everything do:
 
     ./bin/supervisorctl shutdown
-
-
-Docker Fullstack Development Installation
-=========================================
-
-Start by installing gcloud, which you'll use to authenticate to the Google
-Container Registry using your mist.io email.
-
-    curl https://sdk.cloud.google.com | bash && exec -l $SHELL
-    gcloud config set project mist-ops
-    gcloud auth login
-
-Next step is to install Docker. If you're running OS X, the following command
-should get you rolling.
-
-    ./init-docker-osx.sh
-
-It will install Docker using brew and will then create a Docker host VM using
-xhyve, with 3GB RAM & 40 GB disk. It will also mount your current working
-mist.core source directory to the Docker VM using NFS at /mist.core and then
-run a fullstack mist.io container.
-
-On Linux you should install Docker manually. In order to pull the 2.2GB
-fullstack image you'll need temporary access to the gcr.io service
-
-    gcloud docker -a
-    docker pull gcr.io/mist-ops/fullstack
-
-Start the full stack mist container. The following command will expose port 80
-of the container to port 80 of the Docker host. It will also mount the host's
-/mist.core and /data directories to the container at the same path. You may
-want to customize the command depending on your setup:
-
-docker run -it -p 80:80 -p 9000:9000 -p 25826:25826/udp -v /mist.core:/mist.core -v /mnt/sda1/data:/data -e "DOCKERHOST=$IP" gcr.io/mist-ops/fullstack
 
 
 Kubernetes Development Installation
