@@ -5,7 +5,7 @@
             <span class="modal-txt wide">Get Started for Free!</span>
             <span class="modal-txt small">Get Started!</span>
         </h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
 
         <div class="progress">
             <div class="indeterminate"></div>
@@ -42,7 +42,7 @@
                 <form id="demoForm" novalidate>
                     <div class="error-msg">
                         <p class="center"></p>
-                        <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                        <a href="javascript:void(0)"><i class="material-icons">close</i></a>
                     </div>
                     <div class="input-field">
                         <label for="demo-name">Name</label>
@@ -93,7 +93,7 @@
             <form id="registerForm" novalidate>
                 <div class="error-msg">
                     <p class="center"></p>
-                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                    <a href="javascript:void(0)"><i class="material-icons">close</i></a>
                 </div>
                 <div class="input-field">
                     <label for="signup-name">Name</label>
@@ -118,13 +118,13 @@
 <div id="modalRegisterPrivateBeta" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Sign up for the private beta </h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <form id="registerPrivateBetaForm">
             <div class="error-msg">
                 <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
             </div>
             <div class="input-field">
                 <label for="signup-name">Name</label>
@@ -146,7 +146,7 @@
 <div id="modalSuccess" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Thanks for signing up</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
@@ -157,7 +157,7 @@
 <div id="modalSuccess" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Thanks for signing up</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
@@ -169,7 +169,7 @@
 <div id="modalLogin" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Sign in to your account</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
 
         <div class="progress">
             <div class="indeterminate"></div>
@@ -205,7 +205,7 @@
             <form id="loginForm" novalidate>
                 <div class="error-msg">
                     <p class="center"></p>
-                    <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                    <a href="javascript:void(0)"><i class="material-icons">close</i></a>
                 </div>
                 <div class="input-field">
                     <label for="signin-email">Email</label>
@@ -230,7 +230,7 @@
 <div id="modalPasswordRequest" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Password Reset Request</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
 
         <div class="progress">
             <div class="indeterminate"></div>
@@ -240,7 +240,7 @@
         <form id="passwordRequestForm" novalidate>
             <div class="error-msg">
                 <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
             </div>
             <div class="input-field">
                 <label>Email</label>
@@ -257,7 +257,7 @@
 <div id="modalPasswordRequestSuccess" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Password reset requested</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <p>You will soon receive an email with further instructions.</p>
@@ -268,7 +268,7 @@
 <div id="modalPasswordSet" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Password Set</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
 
         <div class="progress">
             <div class="indeterminate"></div>
@@ -278,7 +278,7 @@
         <form id="passwordSetForm" novalidate>
             <div class="error-msg">
                 <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
             </div>
             <div class="input-field">
                 <label for="password">Enter Password</label>
@@ -299,7 +299,7 @@
 <div id="modalPasswordReset" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Password Reset</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
 
         <div class="progress">
             <div class="indeterminate"></div>
@@ -309,7 +309,7 @@
         <form id="passwordResetForm" novalidate>
             <div class="error-msg">
                 <p class="center"></p>
-                <a href="javascript:void(0)"><i class="mdi-navigation-close"></i></a>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
             </div>
             <div class="input-field">
                 <label for="password">Enter Password</label>
@@ -330,7 +330,7 @@
 <div id="modalTermsofService" class="modal modal-fixed-header modal-large">
     <div class="modal-title">
         <h5 class="light">Terms of Service</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <div tal:define="tos load: tos.pt" metal:use-macro="tos" />
@@ -341,7 +341,7 @@
 <div id="modalPrivacyPolicy" class="modal modal-fixed-header modal-large">
     <div class="modal-title">
         <h5 class="light">Privacy Policy</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="mdi-navigation-close"></i></a>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
         <div tal:define="privacy load: privacy.pt" metal:use-macro="privacy" />
