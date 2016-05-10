@@ -817,10 +817,15 @@ var Mist = {
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
-            var regex1 = /([A-Za-z])/,
-                regex2 = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
+            var regex = /([A-Za-z])/;
 
-            return regex1.test(value) && regex2.test(value);
+            return regex.test(value);
+        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+
+        $.validator.addMethod("regex3", function(value, element, params) {
+            var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
+
+            return regex.test(value);
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
 
         $('#passwordSetForm').validate({
@@ -831,6 +836,7 @@ var Mist = {
                     required: true,
                     regex1: true,
                     regex2: true,
+                    regex3: true,
                     minlength: 7
                 },
                 confirm_password: {
@@ -942,10 +948,15 @@ var Mist = {
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
-            var regex1 = /([A-Za-z])/,
-                regex2 = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
+            var regex = /([A-Za-z])/;
 
-            return regex1.test(value) && regex2.test(value);
+            return regex.test(value);
+        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+
+        $.validator.addMethod("regex3", function(value, element, params) {
+            var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
+
+            return regex.test(value);
         }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
 
         $('#passwordResetForm').validate({
@@ -956,6 +967,7 @@ var Mist = {
                     required: true,
                     regex1: true,
                     regex2: true,
+                    regex3: true,
                     minlength: 7
                 },
                 confirm_password: {
