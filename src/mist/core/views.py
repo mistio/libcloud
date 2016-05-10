@@ -836,6 +836,7 @@ def list_plans(request):
 @view_config(route_name='images', request_method='GET')
 @view_config(route_name='image', request_method='GET')
 @view_config(route_name='keys', request_method='GET')
+@view_config(route_name='key', request_method='GET')
 @view_config(route_name='scripts', request_method='GET')
 @view_config(route_name='script', request_method='GET')
 @view_config(route_name='add-script', request_method='GET')
