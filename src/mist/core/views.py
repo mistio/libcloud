@@ -90,6 +90,8 @@ from social.exceptions import AuthCanceled
 from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
 
+from social.backends.google import GoogleOAuth2
+
 from mist.core.rbac.methods import normalize_and_validate_policy_rules
 
 from mist.core.auth.social.methods import monadic_login_user
@@ -4701,12 +4703,21 @@ def psa_login(request):
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
-def complete(request):
+def psa_complete(request):
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
+    
+    google_redir_path = request.route_path('social.auth.complete',
+                                           backend=GoogleOAuth2.name)
+    if request['REQUEST_URI'].startswith(google_redir_path + '&'):
+        # The request redirect comes from Google and it's wrong. Correct it
+        # and do a redirect to fix it
+        _, _, query = request['REQUEST_URI'].partition('&')
+        raise RedirectError(google_redir_path + '?' + query)
+
     initiate_social_auth_request(request)
     do_login = monadic_login_user(request)
     try:
