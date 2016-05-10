@@ -2597,7 +2597,8 @@ def register(request):
 
     return {
         'msg': msg,
-        'user_ga_id': user and user.get_external_id('ga')
+        'user_ga_id': user and user.get_external_id('ga'),
+        'user_id': user.get_id()
     }
 
 
@@ -4709,7 +4710,7 @@ def psa_complete(request):
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    
+
     google_redir_path = request.route_path('social.auth.complete',
                                            backend=GoogleOAuth2.name)
     if request['REQUEST_URI'].startswith(google_redir_path + '&'):
