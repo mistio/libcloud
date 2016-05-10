@@ -72,6 +72,9 @@ def main(global_config, **settings):
     config.add_route('stacks', '/stacks')
     config.add_route('stack', '/stacks/{stack_id}')
     config.add_route('create-stack', '/create-stack/{template_id}')
+    config.add_route('teams', '/teams')
+    config.add_route('team', '/teams/{team_id}')
+    config.add_route('add-team', '/add-team')
 
     config.add_route('about', '/about')
     config.add_route('product', '/product')
@@ -131,28 +134,28 @@ def main(global_config, **settings):
     config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
 
-    config.add_route('orgs', '/orgs')
-    config.add_route('org', '/org')
-    config.add_route('org_info', '/org/{org_id}')
+    config.add_route('api_v1_orgs', '/api/v1/orgs')
+    config.add_route('api_v1_org', '/api/v1/org')
+    config.add_route('api_v1_org_info', '/api/v1/org/{org_id}')
 
-    config.add_route('teams', '/org/{org_id}/teams')
-    config.add_route('team', '/org/{org_id}/teams/{team_id}')
+    config.add_route('api_v1_teams', 'api/v1/org/{org_id}/teams')
+    config.add_route('api_v1_team', 'api/v1/org/{org_id}/teams/{team_id}')
 
-    config.add_route('members', '/org/{org_name}/members')
-    config.add_route('member', '/org/{org_name}/members/{user_id}')
+    config.add_route('api_v1_members', 'api/v1/org/{org_name}/members')
+    config.add_route('api_v1_member', 'api/v1/org/{org_name}/members/{user_id}')
 
-    config.add_route('team_members', '/org/{org_id}/teams/{team_id}/members')
+    config.add_route('api_v1_team_members', 'api/v1/org/{org_id}/teams/{team_id}/members')
 
-    config.add_route('team_member',
-                     '/org/{org_id}/teams/{team_id}/members/{user_id}')
+    config.add_route('api_v1_team_member',
+                     'api/v1/org/{org_id}/teams/{team_id}/members/{user_id}')
 
-    config.add_route('team_policy', '/org/{org_id}/teams/{team_id}/policy')
+    config.add_route('api_v1_team_policy', 'api/v1/org/{org_id}/teams/{team_id}/policy')
 
-    config.add_route('policy_rules',
-                     '/org/{org_id}/teams/{team_id}/policy/rules')
+    config.add_route('api_v1_policy_rules',
+                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules')
 
-    config.add_route('policy_rule',
-                     '/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
+    config.add_route('api_v1_policy_rule',
+                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
     #orchestration endpoints
     config.add_route('api_v1_templates', '/api/v1/templates')

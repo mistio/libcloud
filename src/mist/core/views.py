@@ -847,6 +847,9 @@ def list_plans(request):
 @view_config(route_name='stacks', request_method='GET')
 @view_config(route_name='stack', request_method='GET')
 @view_config(route_name='create-stack', request_method='GET')
+@view_config(route_name='teams', request_method='GET')
+@view_config(route_name='team', request_method='GET')
+@view_config(route_name='add-team', request_method='GET')
 def home(request):
     """
     User visits home page.
@@ -912,7 +915,7 @@ def home(request):
     )
 
 
-@view_config(route_name='orgs', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_orgs', request_method='GET', renderer='json')
 def list_user_organizations(request):
     """
     List user's organizations
@@ -927,7 +930,7 @@ def list_user_organizations(request):
 
 
 # SEC FIXME check if user can create org
-@view_config(route_name='org', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_org', request_method='POST', renderer='json')
 def create_organization(request):
     """
     Create organization.
@@ -966,7 +969,7 @@ def create_organization(request):
     return org.as_dict()
 
 
-@view_config(route_name='org', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_org', request_method='GET', renderer='json')
 def show_user_organization(request):
     """
     Show user's organization.
@@ -1026,7 +1029,7 @@ def show_user_pending_invitations(request):
     return invitations
 
 
-@view_config(route_name='org_info', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_org_info', request_method='GET', renderer='json')
 def show_organization(request):
     """
     Show organization.
@@ -1050,7 +1053,7 @@ def show_organization(request):
     return auth_context.org.as_dict()    # TODO exclude _cls
 
 # SEC
-@view_config(route_name='teams', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='POST', renderer='json')
 def add_team(request):
     """
     Create new team.
@@ -1100,7 +1103,7 @@ def add_team(request):
 
 
 # SEC
-@view_config(route_name='team', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_team', request_method='GET', renderer='json')
 def show_team(request):
     """
     Show team.
@@ -1135,7 +1138,7 @@ def show_team(request):
 
 
 # SEC
-@view_config(route_name='teams', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='GET', renderer='json')
 def list_teams(request):
     """
     List teams of an org.
@@ -1160,7 +1163,7 @@ def list_teams(request):
 
 
 # SEC
-@view_config(route_name='team', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_team', request_method='PUT', renderer='json')
 def edit_team(request):
     """
     Edit a team entry in the db
@@ -1219,7 +1222,7 @@ def edit_team(request):
 
 
 # SEC
-@view_config(route_name='team', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_team', request_method='DELETE', renderer='json')
 def delete_team(request):
     """
     Delete a team entry in the db.
@@ -1262,7 +1265,7 @@ def delete_team(request):
 
 
 # SEC
-@view_config(route_name='teams', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='DELETE', renderer='json')
 def delete_teams(request):
     """
     Delete multiple teams.
@@ -1328,7 +1331,7 @@ def delete_teams(request):
 
 
 # SEC
-@view_config(route_name='team_members', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_team_members', request_method='POST', renderer='json')
 def invite_member_to_team(request):
     """
     Invite a member to team.
@@ -1563,7 +1566,7 @@ def confirm_invitation(request):
 
 
 # SEC
-@view_config(route_name='team_member', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
     """
     Delete a team's member entry from the db.
@@ -1680,7 +1683,7 @@ def delete_member_from_team(request):
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='GET', renderer='json')
 def list_team_policy(request):
     """
     List team's policy.
@@ -1720,7 +1723,7 @@ def list_team_policy(request):
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='POST', renderer='json')
 def edit_team_policy_operator(request):
     """
     Edit team policy operator (aka default rule).
@@ -1777,7 +1780,7 @@ def edit_team_policy_operator(request):
 
 
 # SEC
-@view_config(route_name='policy_rules', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_policy_rules', request_method='POST', renderer='json')
 def append_rule_to_policy(request):
     """
     Add rule to policy rules list
@@ -1866,7 +1869,7 @@ def append_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='POST', renderer='json')
 def insert_rule_to_policy(request):
     """
     Insert rule to policy rules list by index id
@@ -1956,7 +1959,7 @@ def insert_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='PUT', renderer='json')
 def edit_rule_to_policy(request):
     """
     Edit/replace one rule of policy rules list
@@ -2047,7 +2050,7 @@ def edit_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='PATCH', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='PATCH', renderer='json')
 def patch_rule_to_policy(request):
     """
      Patch rule
@@ -2147,7 +2150,7 @@ def patch_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='DELETE', renderer='json')
 def delete_rule_from_policy(request):
     """
     Delete rule
@@ -2200,7 +2203,7 @@ def delete_rule_from_policy(request):
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='PUT', renderer='json')
 def edit_team_policy(request):
     """
     Edit team policy operator (aka default rule)
