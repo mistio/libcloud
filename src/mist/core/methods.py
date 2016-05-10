@@ -1288,8 +1288,11 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
     return resources
 
 
-def get_cloud_tags(user, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+def get_cloud_tags(user, _cloud):
+    if isinstance(_cloud, Cloud):
+        cloud = _cloud
+    else:
+        cloud = Cloud.objects.get(owner=user, id=_cloud)
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
     cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
     return cloud_tags
