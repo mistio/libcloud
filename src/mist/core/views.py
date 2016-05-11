@@ -3603,7 +3603,7 @@ def update_rule(request):
                 raise ValueError()
             reminder_offset -= reminder_offset % 60
         except (ValueError, TypeError):
-            raise BadRequestError("Invalid value for reminder_offset: %r" %
+            raise BadRequestError("Invalid value for minutes: %r" %
                                   reminder_offset)
     # cloud/machine id's are only sent when creating rule for the first time
     # rule_id is only sent when updating existing rule
@@ -3675,7 +3675,11 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               auth_context.owner.rules.keys())
-    ret_dict = auth_context.owner.rules[rule_id].as_dict()
+    try:
+        ret_dict = auth_context.owner.rules[rule_id].as_dict()
+    except:
+        pass
+
     ret_dict['id'] = rule_id
     return ret_dict
 
