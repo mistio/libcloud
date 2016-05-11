@@ -47,7 +47,7 @@ def main(global_config, **settings):
     # polymer resources
     config.add_static_view('bower_components', path='../../../bower_components')
     config.add_static_view('elements', path='../../mist.io/app/elements')
-    config.add_static_view('images', path='../../mist.io/app/images')
+    config.add_static_view('assets', path='../../mist.io/app/images')
     config.add_static_view('styles', path='../../mist.io/app/styles')
 
     config.add_route('home', '/')
@@ -56,7 +56,7 @@ def main(global_config, **settings):
     config.add_route('machine', '/machines/{machine_id}')
     config.add_route('create-machine', '/create-machine')
     config.add_route('images', '/images')
-    config.add_route('image', '/images/{image}')
+    config.add_route('image', '/images/{image_id}')
     config.add_route('keys', '/keys')
     config.add_route('key', '/keys/{key_id}')
     config.add_route('scripts', '/scripts')
