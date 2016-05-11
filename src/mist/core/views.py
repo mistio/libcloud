@@ -2923,7 +2923,37 @@ def update_monitoring(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+        cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud)
+    except DoesNotExist:
+        # TODO this code should be cleaned
+        # cloud not found, perhaps standalone io is trying to enable monitoring
+        # for a machine using the hosted service. in that case, we should have
+        # cloud's info in params.
+        # if not cloud:
+        #     for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
+        #                 'cloud_apisecret'):
+        #         if key not in params:
+        #             raise RequiredParameterMissingError(key)
+        #     b_id = mist.io.methods.add_cloud(
+        #         user,
+        #         title=params['cloud_title'],
+        #         provider=params['cloud_provider'],
+        #         apikey=params['cloud_apikey'],
+        #         apisecret=params['cloud_apisecret'],
+        #         apiurl=params.get('cloud_apiurl', ''),
+        #         tenant_name=params.get('cloud_tenant_name', ''),
+        #         machine_hostname=params.get('name', ''),
+        #         region=params.get('cloud_region', ''),
+        #         remove_on_error=False,
+        #     )
+        #     log.info("Received cloud's information from standalone io.")
+        #     if b_id != cloud_id:
+        #         mist.io.methods.delete_cloud(user, b_id)
+        #         raise BadRequestError("cloud id %s is invalid." % cloud_id)
+        raise BadRequestError("Unknown cloud")
 
     # SEC require permission READ on cloud
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
@@ -2948,32 +2978,6 @@ def update_monitoring(request):
     dry = bool(params.get('dry'))
     if not action:
         raise RequiredParameterMissingError('action')
-
-    # TODO clean this code
-    # cloud not found, perhaps standalone io is trying to enable monitoring
-    # for a machine using the hosted service. in that case, we should have
-    # cloud's info in params.
-    # if not cloud:
-    #     for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
-    #                 'cloud_apisecret'):
-    #         if key not in params:
-    #             raise RequiredParameterMissingError(key)
-    #     b_id = mist.io.methods.add_cloud(
-    #         user,
-    #         title=params['cloud_title'],
-    #         provider=params['cloud_provider'],
-    #         apikey=params['cloud_apikey'],
-    #         apisecret=params['cloud_apisecret'],
-    #         apiurl=params.get('cloud_apiurl', ''),
-    #         tenant_name=params.get('cloud_tenant_name', ''),
-    #         machine_hostname=params.get('name', ''),
-    #         region=params.get('cloud_region', ''),
-    #         remove_on_error=False,
-    #     )
-    #     log.info("Received cloud's information from standalone io.")
-    #     if b_id != cloud_id:
-    #         mist.io.methods.delete_cloud(user, b_id)
-    #         raise BadRequestError("cloud id %s is invalid." % cloud_id)
 
     if action == 'enable':
         log.info("Enabling monitoring for %s, cloud %s, machine %s",
