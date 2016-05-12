@@ -322,7 +322,6 @@ def check_monitoring(user):
     rules = {}
     for rule_id in user.rules:
         if not isinstance(user.rules[rule_id], Rule):
-            user.rule_counter -= 1
             del user.rules[rule_id]
         else:
             rules[rule_id] = user.rules[rule_id].as_dict()
@@ -388,7 +387,6 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     # delete rules
     for rule_id, rule in user.rules.items():
         if rule.cloud == cloud_id and rule.machine == machine_id:
-            user.rule_counter -= 1
             user.rules[rule_id].delete()
             del user.rules[rule_id]
     user.save()
@@ -1029,7 +1027,6 @@ def delete_rule(user, rule_id):
     # TODO: check response?
 
     # Delete rule from local mongo
-    user.rule_counter -= 1
     user.rules[rule_id].delete()
     del user.rules[rule_id]
     user.save()
@@ -1062,7 +1059,6 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
     if not _push_rule(user, rule_id):
         user.rules[rule_id].delete()
         del user.rules[rule_id]
-        user.rule_counter -= 1
         user.save()
         raise InternalServerError("Rule could not be saved")
     trigger_session_update(user, ['monitoring'])
