@@ -4713,7 +4713,7 @@ def psa_complete(request):
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    
+
     google_redir_path = request.route_path('social.auth.complete',
                                            backend=GoogleOAuth2.name)
     if request['REQUEST_URI'].startswith(google_redir_path + '&'):
@@ -4874,7 +4874,7 @@ def create_token(request):
             tokens_list.append(token_view)
 
     # FIXME: should call an optimized methods.list_tokens(active=True)
-    if len(api_tokens) < config.ACTIVE_APITOKEN_NUM:
+    if len(tokens_list) < config.ACTIVE_APITOKEN_NUM:
         new_api_token = ApiToken()
         new_api_token.name = api_token_name
         new_api_token.org = org
