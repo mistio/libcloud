@@ -2862,7 +2862,7 @@ def set_password(request):
         raise BadRequestError("Invalid HTTP method")
 
 
-# SEC FIXME check permission
+# SEC
 @view_config(route_name='api_v1_monitoring',
              request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
@@ -2870,6 +2870,7 @@ def check_monitoring(request):
     """
     Check monitoring
     Ask the mist.io service if monitoring is enabled for this machine.
+    Permissions checked with is_owner
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
