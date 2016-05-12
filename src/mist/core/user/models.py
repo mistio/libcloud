@@ -204,6 +204,7 @@ class Owner(me.Document):
                         default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
+    # this exists for preventing conflicting rule id's
     rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
 
