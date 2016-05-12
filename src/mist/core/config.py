@@ -254,7 +254,6 @@ SIGN_KEY = settings.get("SIGN_KEY")
 if not SIGN_KEY:
     log.error("SIGN_KEY not configured!!!")
 
-API_CACHE = settings.get("API_CACHE", True)
 LOG_EXCEPTIONS = settings.get("LOG_EXCEPTIONS", True)
 INVITE_ONLY = settings.get("INVITE_ONLY", False)
 COMMAND_TIMEOUT = settings.get("COMMAND_TIMEOUT", 20)
