@@ -3681,12 +3681,10 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               auth_context.owner.rules.keys())
-    try:
-        ret_dict = auth_context.owner.rules[rule_id].as_dict()
-    except:
-        pass
 
+    ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
+
     return ret_dict
 
 
