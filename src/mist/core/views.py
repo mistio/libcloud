@@ -3694,6 +3694,8 @@ def delete_rule(request):
     """
     Delete rule
     Deletes a rule.
+    READ permission required on cloud.
+    EDIT_RULES permission required on machine.
     ---
     rule:
       description: ' Rule id '
@@ -3825,13 +3827,16 @@ def su(request):
     return HTTPFound('/')
 
 
-# SEC TODO check permissions
+# SEC
 @view_config(route_name='api_v1_image', request_method='POST', renderer='json')
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """
     Star or unstar an image
     Toggle image star (star/unstar)
+    Check Permissions take place in io.views.star_image
+    EDIT permission required on cloud.
+
     ---
     cloud:
       in: path
@@ -3850,13 +3855,17 @@ def star_image(request):
     return response
 
 
-# SEC TODO document permissions
+# SEC
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 @view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
+
     """
     List machines on cloud
     Gets machines and their metadata from a cloud
+    Check Permissions take place in filter_list_machines
+    READ permission required on cloud.
+    READ permission required on machine.
     ---
     cloud:
       in: path
@@ -3895,6 +3904,11 @@ def create_machine(request):
     """
     Creates a machine on the specified cloud
     If async is true, a jobId will be returned.
+    Check Permissions take place in io.views.create_machine
+    READ permission required on cloud.
+    CREATE_RESOURCES permission required on cloud.
+    RUN permission required on script.
+    READ permission required on key.
     ---
     cloud:
       in: path
@@ -4008,13 +4022,15 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
+    Check Permissions take place in methods.filter_list_scripts.
+    READ permission required on script.
     ---
     """
     auth_context = auth_context_from_request(request)
@@ -5271,6 +5287,7 @@ def set_machine_tags(request):
     """
     Set tags on a machine
     Set tags for a machine, given the cloud and machine id.
+    READ permission required on cloud.
     EDIT_TAGS permission required on machine.
     ---
     cloud:
