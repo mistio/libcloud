@@ -55,6 +55,13 @@ class AuthToken(me.Document):
     meta = {
         'allow_inheritance': True,
         'ordering': ['-last_accessed_at'],
+        'indexes': [
+            'user_id',
+            {
+                'fields': ['token'],
+                'unique': True,
+            },
+        ],
     }
 
     def expires(self):
