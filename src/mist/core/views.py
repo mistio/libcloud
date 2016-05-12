@@ -1026,7 +1026,7 @@ def show_organization(request):
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    return auth_context.org.as_dict()    # TODO exclude _cls
+    return auth_context.org.as_dict()
 
 # SEC
 @view_config(route_name='teams', request_method='POST', renderer='json')
@@ -1224,12 +1224,12 @@ def delete_team(request):
     # /SEC
 
     if auth_context.org.get_team('Owners').id == team_id:
-        raise ForbiddenError
+        raise ForbiddenError()
 
     try:
         auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise NotFoundError
+        raise NotFoundError()
 
     try:
         auth_context.org.update(pull__teams__id=team_id)
@@ -1529,7 +1529,7 @@ def confirm_invitation(request):
     try:
         org.save()
     except:
-        raise TeamOperationError
+        raise TeamOperationError()
 
     try:
         invitation.delete()
