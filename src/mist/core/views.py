@@ -900,7 +900,7 @@ def list_user_organizations(request):
     try:
         user = user_from_request(request)
     except me.DoesNotExist:
-        raise UnauthorizedError
+        raise UnauthorizedError()
     return [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
 
