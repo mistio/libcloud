@@ -16,3 +16,6 @@
 [submodule "src/mist.monitor"]
 	path = src/mist.monitor
 	url = git@github.com:mistio/mist.monitor.git
+[submodule "tests"]
+	path = tests
+	url = git@github.com:mistio/mist.tests.git
