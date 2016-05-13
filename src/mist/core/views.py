@@ -900,7 +900,7 @@ def list_user_organizations(request):
     try:
         user = user_from_request(request)
     except me.DoesNotExist:
-        raise UnauthorizedError
+        raise UnauthorizedError()
     return [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
 
@@ -1026,7 +1026,7 @@ def show_organization(request):
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    return auth_context.org.as_dict()    # TODO exclude _cls
+    return auth_context.org.as_dict()
 
 # SEC
 @view_config(route_name='teams', request_method='POST', renderer='json')
@@ -1224,12 +1224,12 @@ def delete_team(request):
     # /SEC
 
     if auth_context.org.get_team('Owners').id == team_id:
-        raise ForbiddenError
+        raise ForbiddenError()
 
     try:
         auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise NotFoundError
+        raise NotFoundError()
 
     try:
         auth_context.org.update(pull__teams__id=team_id)
@@ -1529,7 +1529,7 @@ def confirm_invitation(request):
     try:
         org.save()
     except:
-        raise TeamOperationError
+        raise TeamOperationError()
 
     try:
         invitation.delete()
@@ -2862,7 +2862,7 @@ def set_password(request):
         raise BadRequestError("Invalid HTTP method")
 
 
-# SEC FIXME check permission
+# SEC
 @view_config(route_name='api_v1_monitoring',
              request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
@@ -2870,6 +2870,7 @@ def check_monitoring(request):
     """
     Check monitoring
     Ask the mist.io service if monitoring is enabled for this machine.
+    Permissions checked with is_owner
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -3693,6 +3694,8 @@ def delete_rule(request):
     """
     Delete rule
     Deletes a rule.
+    READ permission required on cloud.
+    EDIT_RULES permission required on machine.
     ---
     rule:
       description: ' Rule id '
@@ -3824,13 +3827,15 @@ def su(request):
     return HTTPFound('/')
 
 
-# SEC TODO check permissions
+# SEC
 @view_config(route_name='api_v1_image', request_method='POST', renderer='json')
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """
     Star or unstar an image
     Toggle image star (star/unstar)
+    Check Permissions take place in io.views.star_image
+    EDIT permission required on cloud.
     ---
     cloud:
       in: path
@@ -3849,13 +3854,17 @@ def star_image(request):
     return response
 
 
-# SEC TODO document permissions
+# SEC
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 @view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
+
     """
     List machines on cloud
     Gets machines and their metadata from a cloud
+    Check Permissions take place in filter_list_machines
+    READ permission required on cloud.
+    READ permission required on machine.
     ---
     cloud:
       in: path
@@ -3894,6 +3903,11 @@ def create_machine(request):
     """
     Creates a machine on the specified cloud
     If async is true, a jobId will be returned.
+    Check Permissions take place in io.views.create_machine
+    READ permission required on cloud.
+    CREATE_RESOURCES permission required on cloud.
+    RUN permission required on script.
+    READ permission required on key.
     ---
     cloud:
       in: path
@@ -4007,13 +4021,15 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 @view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
+    Check Permissions take place in methods.filter_list_scripts.
+    READ permission required on script.
     ---
     """
     auth_context = auth_context_from_request(request)
@@ -4029,6 +4045,7 @@ def list_scripts(request):
 def add_script(request):
     """
     Add script to user scripts
+
     ---
     name:
       type: string
@@ -4048,6 +4065,9 @@ def add_script(request):
     """
     auth_context = auth_context_from_request(request)
     script_tags = auth_context.get_tags("script", "add")
+
+    # TODO permission check
+
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
@@ -5270,6 +5290,7 @@ def set_machine_tags(request):
     """
     Set tags on a machine
     Set tags for a machine, given the cloud and machine id.
+    READ permission required on cloud.
     EDIT_TAGS permission required on machine.
     ---
     cloud:
