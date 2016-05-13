@@ -3836,7 +3836,6 @@ def star_image(request):
     Toggle image star (star/unstar)
     Check Permissions take place in io.views.star_image
     EDIT permission required on cloud.
-
     ---
     cloud:
       in: path
@@ -4046,6 +4045,7 @@ def list_scripts(request):
 def add_script(request):
     """
     Add script to user scripts
+
     ---
     name:
       type: string
@@ -4065,6 +4065,9 @@ def add_script(request):
     """
     auth_context = auth_context_from_request(request)
     script_tags = auth_context.get_tags("script", "add")
+
+    # TODO permission check
+
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
