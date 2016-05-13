@@ -186,7 +186,6 @@ class Rule(me.Document):
     value = me.FloatField()
     cloud = me.StringField()
     machine = me.StringField()
-    ## machine_password = StrField()
     operator = me.StringField()
     command = me.StringField()
     action = me.StringField()
