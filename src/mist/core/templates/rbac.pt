@@ -16,7 +16,10 @@
                             <strong>Use Case:</strong>
                             How to turn your IT organization into an internal broker of cloud services.
                         </p>
-                        <div class="icon-bg"><i class="mdi-social-people medium"></i></div>
+                        <div class="icon-bg"><i class="material-icons medium">group</i></div>
+                    </div>
+                    <div class="row center">
+                        <a href="#modalRegisterPrivateBeta" id="top-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Request access</a>
                     </div>
                 </div>
             </section>
@@ -34,8 +37,8 @@
                             <p>
                             The Mist.io platform makes it easy to enable self service using heterogeneous infrastructure. Users can serve themselves by giving them the ability to take actions on machines through pre-defined jobs, scripts, and automated workflows - accelerating innovation, streamlining development, and reducing “shadow IT”.</p>
                         </div>
-                    </div> 
-                </div> 
+                    </div>
+                </div>
             </section>
 
             <section class="section darkbg">
@@ -48,14 +51,14 @@
                             </p>
                         </div>
                     </div>
-                </div> 
+                </div>
             </section>
             <section id="rbac-steps" class="section darkbg">
                 <div class="container">
                     <div class="row">
                         <div class="col m8">
                             <h3 class="light">Step 1:</h3>
-                            <p class="light"><strong>Add “Clouds”</strong></p>                            
+                            <p class="light"><strong>Add “Clouds”</strong></p>
                             <p class="light">
                                   Clouds are public or private cloud providers, containers, hypervisors, and/or bare metal devices. Mist.io supports more than 15+ service providers and technologies.
                             </p>
@@ -79,7 +82,7 @@
 
                     <div class="row">
                         <div class="col m8">
-                            <h3 class="light">Step 3:</h3> 
+                            <h3 class="light">Step 3:</h3>
                             <p class="light"><strong>Create a “Team”</strong></p>
                             <p class="light">
                                 A Team consists of Members and a Policy. An Organization can have many Teams.
@@ -92,7 +95,7 @@
 
                     <div class="row">
                         <div class="col m8">
-                            <h3 class="light">Step 4:</h3>  
+                            <h3 class="light">Step 4:</h3>
                             <p class="light"><strong>Invite “Members” to join a Team</strong></p>
                             <p class="light">
                                 The Member will receive an email asking them to join a specific team. Members can belong to more than one team.
@@ -126,7 +129,7 @@
                             <p class="light">
                                 Permissions can be applied to Scripts. A user can select a script to run when provisioning a virtual server. After a server is provisioned a script can automatically install and configure software to streamline the setup process.
 
-                            </p>                            
+                            </p>
                         </div>
                         <div class="col center m4">
                             <img src="core/images/product/rbac-scripts.png" class="responsive-img slideInUp shadow circle-wrap materialboxed">
@@ -139,7 +142,7 @@
                             <p class="light"><strong>(In development)</strong></p>
                             <p class="light">
                                 Soon the ability to execute a template for provisioning complex topologies and applications will be supported. The example on the right shows single-click Kubernetes cluster deployments.
-                            </p>                            
+                            </p>
                         </div>
                         <div class="col center m4">
                             <img src="core/images/product/rbac-deploy.png" class="responsive-img slideInUp shadow circle-wrap materialboxed">
@@ -151,8 +154,8 @@
                             <h3 class="light">Step 8: </h3>
                             <p class="light"><strong>(In development)</strong></p>
                             <p class="light">
-                                Soon usage and cost reporting will be possible. Virtual servers, bare-metal devices, and containers can be tagged enabling fine-grain cost and usage analysis across heterogeneous infrastructure. 
-                            </p>                            
+                                Soon usage and cost reporting will be possible. Virtual servers, bare-metal devices, and containers can be tagged enabling fine-grain cost and usage analysis across heterogeneous infrastructure.
+                            </p>
                         </div>
                         <div class="col center m4">
                             <img src="core/images/product/rbac-report.png" class="responsive-img slideInUp shadow circle-wrap materialboxed">
@@ -171,7 +174,7 @@
                                 The Mist.io platform can help turn your IT organization into an internal broker of cloud services. By using RBAC to create user accounts and set access rights across public and private clouds, users can serve themselves through pre-defined jobs, scripts, and automated workflows.
                             </p>
                             <p>
-                                To test the Mist.io platform, simply 
+                                To test the Mist.io platform, simply
                                 <a href="#modalRegister" class="blue-link">sign up</a> for a free trial. If you would like to run Mist.io on premises or to learn about call us: <strong>+1-650-605-3299</strong>, or send us an email: <a href="mailto:sales@mist.io" class="blue-link">sales@mist.io</a>.
                             </p>
                         </div>

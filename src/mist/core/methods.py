@@ -73,7 +73,7 @@ from mist.io.methods import list_machines
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine
 from mist.io.methods import destroy_machine
-from mist.io.methods import set_machine_tags
+from mist.io.methods import set_machine_tags as io_set_machine_tags
 from mist.io.methods import deploy_python_plugin
 from mist.io.methods import get_deploy_collectd_command_unix
 from mist.io.methods import get_deploy_collectd_command_windows
@@ -1288,8 +1288,11 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
     return resources
 
 
-def get_cloud_tags(user, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+def get_cloud_tags(user, _cloud):
+    if isinstance(_cloud, Cloud):
+        cloud = _cloud
+    else:
+        cloud = Cloud.objects.get(owner=user, id=_cloud)
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
     cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
     return cloud_tags
@@ -1376,8 +1379,12 @@ def get_machine_tags(user, cloud_id, machine_id):
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects(cloud=cloud, machine_id=machine_id)
-    machine = machine.modify(upsert=True, new=True, machine_id=machine_id)
+
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except Machine.DoesNotExist:
+        machine = Machine(cloud=cloud, machine_id=machine_id)
+        machine.save()
 
     # FIXME: ui always uses set_machine_tags, never delete
     # This means that if a tag is deleted or its key is modified, the list of
@@ -1387,17 +1394,14 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     # all machine tags and then save the new set of tags.
     Tag.objects(owner=user, resource=machine).delete()
 
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=machine)
-        tag.modify(upsert=True, new=True, value=value)
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=machine, value=value).save()
 
     if config.SAVE_TAGS_ON_PROVIDER:
         tags = get_machine_tags(user, cloud.id, machine.machine_id)
         try:
             # try to set tag in the providers
-            set_machine_tags(user, cloud.id,
-                             machine.machine_id, tags)
+            io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
         except:
             pass
     return {"ok": True}
@@ -1449,42 +1453,42 @@ def set_keypair_tags(user, tags, keypair_id):
 
 
 def delete_cloud_tag(user, key, value, cloud_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_script_tag(user, key, value, script_id):
-    script = Script.objects(owner=user, id=script_id)
+    script = Script.objects.get(owner=user, id=script_id)
     Tag.objects(owner=user, resource=script, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_template_tag(user, key, value, template_id):
-    template = Template.objects(owner=user, id=template_id)
+    template = Template.objects.get(owner=user, id=template_id)
     Tag.objects(owner=user, resource=template, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_stack_tag(user, key, value, stack_id):
-    stack = Stack.objects(owner=user, id=stack_id)
+    stack = Stack.objects.get(owner=user, id=stack_id)
     Tag.objects(owner=user, resource=stack, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_keypair_tag(user, key, value, keypair_id):
-    keypair = Keypair.objects(owner=user, id=keypair_id)
+    keypair = Keypair.objects.get(owner=user, id=keypair_id)
     Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_network_tag(user, key, value, cloud_id, network_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     Tag.objects(owner=user, key=key, value=value, resource=network).delete()
 
@@ -1492,7 +1496,7 @@ def delete_network_tag(user, key, value, cloud_id, network_id):
 
 
 def delete_image_tag(user, key, value, cloud_id, image_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     Tag.objects(owner=user, key=key, value=value, resource=image).delete()
 
@@ -1500,7 +1504,7 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
 
 
 def delete_machine_tag(user, key, value, cloud_id, machine_id):
-    cloud = Cloud.objects(owner=user, id=cloud_id)
+    cloud = Cloud.objects.get(owner=user, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
 
