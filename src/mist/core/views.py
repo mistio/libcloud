@@ -2663,7 +2663,10 @@ def forgot_password(request):
     except UserUnauthorizedError:
         email = params_from_request(request).get('email', '')
 
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
 
     if user.status != 'confirmed':
         # resend confirmation email
@@ -2726,7 +2729,10 @@ def reset_password(request):
         raise BadRequestError("invalid password token.")
     # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
 
     # SEC check status, token, expiration
     if token != user.password_reset_token:
@@ -2788,7 +2794,11 @@ def set_password(request):
         raise BadRequestError("invalid password token.")
     # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
+
     if user.status != 'pending':
         raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
@@ -3820,7 +3830,10 @@ def su(request):
     email = params.get('email')
     if not email:
         raise RequiredParameterMissingError('email')
-    user = user_from_email(email)
+    try:
+        user = user_from_email(email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
     reissue_cookie_session(request, real_email, su=user.id)
 
     # alert admins
