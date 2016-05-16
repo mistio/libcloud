@@ -145,7 +145,11 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
     machine = user.clouds_dict.get
     """
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
+
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     # reset installation status field
     machine.installation_status = InstallationStatus()
@@ -568,8 +572,12 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
+
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -627,8 +635,11 @@ def update_metric(user, metric_id, name="", unit=""):
 
 
 def find_metrics(user, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -666,8 +677,11 @@ def find_metrics(user, cloud_id, machine_id):
 
 
 def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     metric = update_metric(user, metric_id, name, unit)
@@ -679,8 +693,11 @@ def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     try:
@@ -921,8 +938,12 @@ def _nodata_action(owner, cloud_id, machine_id, triggered,
 def rule_triggered(owner, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except:
+        raise NotFoundError("Machine doesn't have monitoring enabled.")
+
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
@@ -1017,8 +1038,11 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    cloud = Cloud.objects.get(id=rule.cloud, owner=user)
-    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    try:
+        cloud = Cloud.objects.get(id=rule.cloud, owner=user)
+        machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    except DoesNotExist:
+        raise NotFoundError()
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
@@ -1036,8 +1060,11 @@ def delete_rule(user, rule_id):
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError()
     # update rule locally
     rule = Rule()
     rule.cloud = cloud_id
@@ -1341,7 +1368,10 @@ def get_keypair_tags(user, keypair_id):
 
 
 def get_network_tags(user, cloud_id, network_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     network_tags = Tag.objects(owner=user, resource=network).only("key", "value")
     network_tags = [{tag.key:tag.value} for tag in network_tags]
@@ -1349,7 +1379,10 @@ def get_network_tags(user, cloud_id, network_id):
 
 
 def get_image_tags(user, cloud_id, image_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     image_tags = Tag.objects(owner=user, resource=image).only("key", "value")
     image_tags = [{tag.key:tag.value} for tag in image_tags]
@@ -1357,7 +1390,10 @@ def get_image_tags(user, cloud_id, image_id):
 
 
 def get_machine_tags(user, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
         machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
@@ -1388,7 +1424,10 @@ def get_machine_tags(user, cloud_id, machine_id):
 
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
 
     try:
         machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
@@ -1418,7 +1457,10 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
 
 
 def set_cloud_tags(user, tags, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=cloud)
@@ -1427,7 +1469,10 @@ def set_cloud_tags(user, tags, cloud_id):
 
 
 def set_script_tags(user, tags, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=script)
@@ -1463,7 +1508,10 @@ def set_keypair_tags(user, tags, keypair_id):
 
 
 def delete_cloud_tag(user, key, value, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
 
     return {"ok": True}
@@ -1498,7 +1546,10 @@ def delete_keypair_tag(user, key, value, keypair_id):
 
 
 def delete_network_tag(user, key, value, cloud_id, network_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     Tag.objects(owner=user, key=key, value=value, resource=network).delete()
 
@@ -1506,7 +1557,10 @@ def delete_network_tag(user, key, value, cloud_id, network_id):
 
 
 def delete_image_tag(user, key, value, cloud_id, image_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     Tag.objects(owner=user, key=key, value=value, resource=image).delete()
 
@@ -1514,7 +1568,10 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
 
 
 def delete_machine_tag(user, key, value, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
 

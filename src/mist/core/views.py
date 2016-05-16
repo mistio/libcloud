@@ -3882,7 +3882,10 @@ def list_machines(request):
     machines = mist.core.methods.filter_list_machines(auth_context, cloud_id)
     # /SEC
 
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
 
     if cloud.machine_count != len(machines):
         try:
