@@ -177,6 +177,15 @@ class SocialAuthUser(me.Document):
         backends = get_helper('AUTHENTICATION_BACKENDS')
         return get_backend(backends, self.provider)
 
+    def __str__(self):
+        user = None
+        if self.user_id:
+            try:
+                user = User.objects.get(id=self.user_id).email
+            except User.DoesNotExist:
+                user = '%s (not found)' % self.user_id
+        return 'SocialAuthUser for %s on %s' % (user, self.provider)
+
 
 class Rule(me.Document):
     """The basic Rule Model."""
