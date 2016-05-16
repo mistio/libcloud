@@ -1299,7 +1299,10 @@ def get_cloud_tags(user, _cloud):
     if isinstance(_cloud, Cloud):
         cloud = _cloud
     else:
-        cloud = Cloud.objects.get(owner=user, id=_cloud)
+        try:
+            cloud = Cloud.objects.get(owner=user, id=_cloud)
+        except Cloud.DoesNotExist:
+            raise NotFoundError('Cloud does not exist')
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
     cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
     return cloud_tags
