@@ -296,7 +296,7 @@ class User(Owner):
     can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
-        return self.email
+        return 'User %s' % self.email
 
     def set_password(self, password):
         """Update user's password."""
@@ -461,8 +461,8 @@ class Organization(Owner):
     #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
-        return '%s (%d teams - %d members)' % (self.name, len(self.teams),
-                                               len(self.members))
+        return 'Org %s (%d teams - %d members)' % (self.name, len(self.teams),
+                                                   len(self.members))
 
     def get_email(self):
         return self.teams.get(name='Owners').members[0].email
