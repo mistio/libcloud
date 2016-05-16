@@ -2666,7 +2666,8 @@ def forgot_password(request):
     try:
         user = user_from_email(email)
     except (UserNotFoundError, DoesNotExist):
-        raise UserUnauthorizedError()
+        # still return OK so that there's no leak on valid email
+        return OK
 
     if user.status != 'confirmed':
         # resend confirmation email
