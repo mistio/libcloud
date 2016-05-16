@@ -413,6 +413,9 @@ class Promo(me.Document):
                     duration += 's'
         return "%d%% off for %s" % (discount, duration)
 
+    def __str__(self):
+        return self.describe()
+
     def as_dict(self):
         return json.loads(self.to_json())
 
