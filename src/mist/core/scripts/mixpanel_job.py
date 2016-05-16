@@ -14,7 +14,6 @@ from mist.core.user.models import User, Organization, Team
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
-from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
@@ -264,7 +263,7 @@ def push_events(start=0, mp=None):
                 else:
                     result = 'Success'
 
-                user = user_from_email(email)
+                user = User.objects.get(email=email)
                 params = urllib.urlencode({
                     'v': 1,
                     'tid': config.GOOGLE_ANALYTICS_ID,

@@ -154,7 +154,7 @@ def run_machine_action(owner_id, action, name, cloud_id, machine_id):
     :param machine_id:
     :return:
     """
-    # user = mist.core.helpers.user_from_email(email)
+    # user = User.objects.get(email=email)
     cronjob_id = mist.core.cronjobs.models.\
         UserPeriodicTask.objects.get(owner=owner_id, name=name).id
 
