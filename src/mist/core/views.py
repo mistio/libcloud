@@ -832,6 +832,7 @@ def list_plans(request):
 @view_config(route_name='add-cloud', request_method='GET')
 @view_config(route_name='machines', request_method='GET')
 @view_config(route_name='machine', request_method='GET')
+@view_config(route_name='machine-tags', request_method='GET')
 @view_config(route_name='create-machine', request_method='GET')
 @view_config(route_name='images', request_method='GET')
 @view_config(route_name='image', request_method='GET')

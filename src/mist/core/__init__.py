@@ -54,6 +54,7 @@ def main(global_config, **settings):
     config.add_route('add-cloud', '/add-cloud')
     config.add_route('machines', '/machines')
     config.add_route('machine', '/machines/{machine_id}')
+    config.add_route('machine-tags', '/machines/{machine_id}/tags')
     config.add_route('create-machine', '/create-machine')
     config.add_route('images', '/images')
     config.add_route('image', '/images/{image_id}')
