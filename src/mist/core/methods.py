@@ -317,7 +317,15 @@ def check_monitoring(user):
                 if metric_id in custom_metrics:
                     machines = custom_metrics[metric_id]['machines']
                     machines.append((machine.cloud.id, machine.machine_id))
-    rules = {rule_id: user.rules[rule_id].as_dict() for rule_id in user.rules}
+
+    # i don't like this hack but we need this for db refs
+    rules = {}
+    for rule_id in user.rules:
+        if not isinstance(user.rules[rule_id], Rule):
+            del user.rules[rule_id]
+        else:
+            rules[rule_id] = user.rules[rule_id].as_dict()
+    user.save()
     ret = {
         'current_plan': curr_plan_as_dict(user),
         'machines': monitored_machines,
@@ -378,10 +386,10 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     # since we successfully disabled in monitor server, update local database
     # delete rules
     for rule_id, rule in user.rules.items():
-
         if rule.cloud == cloud_id and rule.machine == machine_id:
             user.rules[rule_id].delete()
             del user.rules[rule_id]
+    user.save()
     # update monitoring information
     machine.hasMonitoring = False
     machine.save()
@@ -1088,7 +1096,6 @@ def _push_rule(user, rule_id):
     This is called whenever updating or adding a new rule.
     """
     rule = user.rules[rule_id]
-    # machine = user.clouds_dict[rule.cloud].machines_dict[rule.machine]
     cloud = Cloud.objects.get(owner=user, id=rule.cloud)
     machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     payload = {

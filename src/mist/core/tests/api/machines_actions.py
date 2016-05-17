@@ -128,7 +128,6 @@ def test_002_machine_reboot(pretty_print, mist_core,
         assert_response_ok(response)
         rjson = json.loads(response.content)
         _log = rjson['logs'][-1]
-        print _log
         assert not _log['error'], "There was an error during machine " \
                                   "creation:\n%s" % response.content
         machine_id = _log.get('machine_id', '')

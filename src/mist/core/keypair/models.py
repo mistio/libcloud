@@ -67,3 +67,6 @@ class Keypair(me.Document):
 
     def as_dict(self):
         return json.loads(self.to_json())
+
+    def __str__(self):
+        return 'Keypair %s (%s) of %s' % (self.name, self.id, self.owner)
