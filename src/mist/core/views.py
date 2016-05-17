@@ -2597,9 +2597,11 @@ def register(request):
               "doesn't appear in your Inbox within a few minutes, please " \
               "check your spam folder." % (user.first_name, user.last_name)
 
+    # FIXME user is an object, user.get_external_id('ga') is a string. WTF?
     return {
         'msg': msg,
-        'user_ga_id': user and user.get_external_id('ga')
+        'user_ga_id': user and user.get_external_id('ga'),
+        'user_id': user.id
     }
 
 
