@@ -90,6 +90,10 @@ class Cloud(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
+    def __str__(self):
+        return '%s cloud %s (%s) of %s' % (self.provider, self.title,
+                                           self.id, self.owner)
+
 
 class KeyAssociation(me.EmbeddedDocument):
     keypair = me.ReferenceField(Keypair)
@@ -131,12 +135,9 @@ class Machine(me.Document):
     def as_dict(self):
         return json.loads(self.to_json())
 
-    def clean(self):
-        if not isinstance(self.id, basestring):
-            try:
-                self.id = str(self.id)
-            except:
-                pass
+    def __str__(self):
+        return 'Machine %s (%s) in %s' % (self.name, self.id, self.cloud)
+
 
 class ShellCapture(me.Document):
     owner = me.ReferenceField(Owner, required=True)

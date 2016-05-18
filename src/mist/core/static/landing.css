@@ -542,9 +542,12 @@ img.shadow {
     background-color: #ccc;
     border-radius: 50%;
     width: 95px;
-    margin: 40px auto 0 auto;
+    margin: 40px auto 20px;
     height: 95px;
     box-sizing: border-box;
+}
+.icon-bg .material-icons {
+    line-height: 95px;
 }
 .marg-top {
     margin-top: 40px;
@@ -823,7 +826,7 @@ footer.page-footer .footer-logo {
 .modal .modal-title a {
     position: absolute;
     right: 24px;
-    top: 24px;
+    top: 30px;
 }
 .modal .modal-title h5 {
     font-weight: 300;

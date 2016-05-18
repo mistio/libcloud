@@ -55,7 +55,6 @@ class ShellHubWorker(mist.io.hub.shell.ShellHubWorker):
                 capture.save()
             mist.core.helpers.log_event(action='close', event_type='shell',
                                         shell_id=self.uuid, **self.params)
-            self.stopped = True
         super(ShellHubWorker, self).stop()
 
 

@@ -90,6 +90,8 @@ from social.exceptions import AuthCanceled
 from social.exceptions import AuthFailed
 from social.exceptions import AuthAlreadyAssociated
 
+from social.backends.google import GoogleOAuth2
+
 from mist.core.rbac.methods import normalize_and_validate_policy_rules
 
 from mist.core.auth.social.methods import monadic_login_user
@@ -927,7 +929,7 @@ def list_user_organizations(request):
     try:
         user = user_from_request(request)
     except me.DoesNotExist:
-        raise UnauthorizedError
+        raise UnauthorizedError()
     return [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
 
@@ -949,6 +951,8 @@ def create_organization(request):
     auth_context = auth_context_from_request(request)
 
     user = auth_context.user
+    if not user.can_create_org:
+        raise OrganizationAuthorizationFailure('Unauthorized to create organization')
     params = params_from_request(request)
 
     name = params.get('name')
@@ -1053,7 +1057,7 @@ def show_organization(request):
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
-    return auth_context.org.as_dict()    # TODO exclude _cls
+    return auth_context.org.as_dict()
 
 # SEC
 @view_config(route_name='api_v1_teams', request_method='POST', renderer='json')
@@ -1251,12 +1255,12 @@ def delete_team(request):
     # /SEC
 
     if auth_context.org.get_team('Owners').id == team_id:
-        raise ForbiddenError
+        raise ForbiddenError()
 
     try:
         auth_context.org.get_team_by_id(team_id)
     except DoesNotExist:
-        raise NotFoundError
+        raise NotFoundError()
 
     try:
         auth_context.org.update(pull__teams__id=team_id)
@@ -1556,7 +1560,7 @@ def confirm_invitation(request):
     try:
         org.save()
     except:
-        raise TeamOperationError
+        raise TeamOperationError()
 
     try:
         invitation.delete()
@@ -2622,9 +2626,11 @@ def register(request):
               "doesn't appear in your Inbox within a few minutes, please " \
               "check your spam folder." % (user.first_name, user.last_name)
 
+    # FIXME user is an object, user.get_external_id('ga') is a string. WTF?
     return {
         'msg': msg,
-        'user_ga_id': user and user.get_external_id('ga')
+        'user_ga_id': user and user.get_external_id('ga'),
+        'user_id': user.id
     }
 
 
@@ -2889,7 +2895,7 @@ def set_password(request):
         raise BadRequestError("Invalid HTTP method")
 
 
-# SEC FIXME check permission
+# SEC
 @view_config(route_name='api_v1_monitoring',
              request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
@@ -2897,6 +2903,7 @@ def check_monitoring(request):
     """
     Check monitoring
     Ask the mist.io service if monitoring is enabled for this machine.
+    Permissions checked with is_owner
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -2950,7 +2957,37 @@ def update_monitoring(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+        cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud)
+    except DoesNotExist:
+        # TODO this code should be cleaned
+        # cloud not found, perhaps standalone io is trying to enable monitoring
+        # for a machine using the hosted service. in that case, we should have
+        # cloud's info in params.
+        # if not cloud:
+        #     for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
+        #                 'cloud_apisecret'):
+        #         if key not in params:
+        #             raise RequiredParameterMissingError(key)
+        #     b_id = mist.io.methods.add_cloud(
+        #         user,
+        #         title=params['cloud_title'],
+        #         provider=params['cloud_provider'],
+        #         apikey=params['cloud_apikey'],
+        #         apisecret=params['cloud_apisecret'],
+        #         apiurl=params.get('cloud_apiurl', ''),
+        #         tenant_name=params.get('cloud_tenant_name', ''),
+        #         machine_hostname=params.get('name', ''),
+        #         region=params.get('cloud_region', ''),
+        #         remove_on_error=False,
+        #     )
+        #     log.info("Received cloud's information from standalone io.")
+        #     if b_id != cloud_id:
+        #         mist.io.methods.delete_cloud(user, b_id)
+        #         raise BadRequestError("cloud id %s is invalid." % cloud_id)
+        raise BadRequestError("Unknown cloud")
 
     # SEC require permission READ on cloud
     if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
@@ -2975,32 +3012,6 @@ def update_monitoring(request):
     dry = bool(params.get('dry'))
     if not action:
         raise RequiredParameterMissingError('action')
-
-    # TODO clean this code
-    # cloud not found, perhaps standalone io is trying to enable monitoring
-    # for a machine using the hosted service. in that case, we should have
-    # cloud's info in params.
-    # if not cloud:
-    #     for key in ('cloud_title', 'cloud_provider', 'cloud_apikey',
-    #                 'cloud_apisecret'):
-    #         if key not in params:
-    #             raise RequiredParameterMissingError(key)
-    #     b_id = mist.io.methods.add_cloud(
-    #         user,
-    #         title=params['cloud_title'],
-    #         provider=params['cloud_provider'],
-    #         apikey=params['cloud_apikey'],
-    #         apisecret=params['cloud_apisecret'],
-    #         apiurl=params.get('cloud_apiurl', ''),
-    #         tenant_name=params.get('cloud_tenant_name', ''),
-    #         machine_hostname=params.get('name', ''),
-    #         region=params.get('cloud_region', ''),
-    #         remove_on_error=False,
-    #     )
-    #     log.info("Received cloud's information from standalone io.")
-    #     if b_id != cloud_id:
-    #         mist.io.methods.delete_cloud(user, b_id)
-    #         raise BadRequestError("cloud id %s is invalid." % cloud_id)
 
     if action == 'enable':
         log.info("Enabling monitoring for %s, cloud %s, machine %s",
@@ -3632,7 +3643,7 @@ def update_rule(request):
                 raise ValueError()
             reminder_offset -= reminder_offset % 60
         except (ValueError, TypeError):
-            raise BadRequestError("Invalid value for reminder_offset: %r" %
+            raise BadRequestError("Invalid value for minutes: %r" %
                                   reminder_offset)
     # cloud/machine id's are only sent when creating rule for the first time
     # rule_id is only sent when updating existing rule
@@ -3704,8 +3715,10 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               auth_context.owner.rules.keys())
+
     ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
+
     return ret_dict
 
 
@@ -3716,6 +3729,8 @@ def delete_rule(request):
     """
     Delete rule
     Deletes a rule.
+    READ permission required on cloud.
+    EDIT_RULES permission required on machine.
     ---
     rule:
       description: ' Rule id '
@@ -3847,13 +3862,15 @@ def su(request):
     return HTTPFound('/')
 
 
-# SEC TODO check permissions
+# SEC
 @view_config(route_name='api_v1_image', request_method='POST', renderer='json')
 @view_config(route_name='image', request_method='POST', renderer='json')
 def star_image(request):
     """
     Star or unstar an image
     Toggle image star (star/unstar)
+    Check Permissions take place in io.views.star_image
+    EDIT permission required on cloud.
     ---
     cloud:
       in: path
@@ -3872,13 +3889,17 @@ def star_image(request):
     return response
 
 
-# SEC TODO document permissions
+# SEC
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 #@view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
+
     """
     List machines on cloud
     Gets machines and their metadata from a cloud
+    Check Permissions take place in filter_list_machines
+    READ permission required on cloud.
+    READ permission required on machine.
     ---
     cloud:
       in: path
@@ -3917,6 +3938,11 @@ def create_machine(request):
     """
     Creates a machine on the specified cloud
     If async is true, a jobId will be returned.
+    Check Permissions take place in io.views.create_machine
+    READ permission required on cloud.
+    CREATE_RESOURCES permission required on cloud.
+    RUN permission required on script.
+    READ permission required on key.
     ---
     cloud:
       in: path
@@ -4030,13 +4056,15 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 #@view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
+    Check Permissions take place in methods.filter_list_scripts.
+    READ permission required on script.
     ---
     """
     auth_context = auth_context_from_request(request)
@@ -4052,6 +4080,7 @@ def list_scripts(request):
 def add_script(request):
     """
     Add script to user scripts
+
     ---
     name:
       type: string
@@ -4072,6 +4101,9 @@ def add_script(request):
     """
     auth_context = auth_context_from_request(request)
     script_tags = auth_context.get_tags("script", "add")
+
+    # TODO permission check
+
     params = params_from_request(request)
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
@@ -4736,12 +4768,21 @@ def psa_login(request):
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
-def complete(request):
+def psa_complete(request):
     try:
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
+
+    google_redir_path = request.route_path('social.auth.complete',
+                                           backend=GoogleOAuth2.name)
+    if request['REQUEST_URI'].startswith(google_redir_path + '&'):
+        # The request redirect comes from Google and it's wrong. Correct it
+        # and do a redirect to fix it
+        _, _, query = request['REQUEST_URI'].partition('&')
+        raise RedirectError(google_redir_path + '?' + query)
+
     initiate_social_auth_request(request)
     do_login = monadic_login_user(request)
     try:
@@ -4894,7 +4935,7 @@ def create_token(request):
             tokens_list.append(token_view)
 
     # FIXME: should call an optimized methods.list_tokens(active=True)
-    if len(api_tokens) < config.ACTIVE_APITOKEN_NUM:
+    if len(tokens_list) < config.ACTIVE_APITOKEN_NUM:
         new_api_token = ApiToken()
         new_api_token.name = api_token_name
         new_api_token.org = org
@@ -5290,6 +5331,7 @@ def set_machine_tags(request):
     """
     Set tags on a machine
     Set tags for a machine, given the cloud and machine id.
+    READ permission required on cloud.
     EDIT_TAGS permission required on machine.
     ---
     cloud:

@@ -57,3 +57,6 @@ class Script(me.Document):
             "extra": self.extra,
             "script": self.script
         }
+
+    def __str__(self):
+        return 'Script %s (%s) of %s' % (self.name, self.id, self.owner)

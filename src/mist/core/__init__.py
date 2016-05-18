@@ -5,10 +5,6 @@ from pyramid.request import Request
 from pyramid.renderers import JSON
 
 from mist.io import main as iomain
-from mist.core.cache import CacheMiddleware
-# from mist.io import add_routes as add_routes_io
-from mist.core.config import SOCIAL_AUTH_SETTINGS
-from mist.core.config import SOCIAL_AUTH_KEYS
 
 
 log = logging.getLogger(__name__)
@@ -225,8 +221,12 @@ def main(global_config, **settings):
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
+    # FIXME this should not be necessary
+    from mist.core.config import SOCIAL_AUTH_SETTINGS
+    from mist.core.config import SOCIAL_AUTH_KEYS
     config.registry.settings.update(SOCIAL_AUTH_KEYS)
     config.registry.settings.update(SOCIAL_AUTH_SETTINGS)
+    # /FIXME
 
     config.add_route('ibm_subscr', '/ibm_subscr')
 
@@ -245,9 +245,6 @@ def main(global_config, **settings):
     # make the core app
     app_core = config.make_wsgi_app()
     app_io = iomain(global_config)
-
-    # mist.io app should be wrapped by CacheMiddleware
-    app_io = CacheMiddleware(app_io)
 
     # mist middleware bridges the core and io apps
     app = MistMiddleware(app_core, app_io)
