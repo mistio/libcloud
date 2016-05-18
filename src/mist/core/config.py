@@ -278,6 +278,7 @@ NOTIFICATION_EMAIL = {
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
 
+settings_py = {}
 try:
     execfile("settings.py", settings_py)
 except IOError:
