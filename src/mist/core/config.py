@@ -25,7 +25,7 @@ log = logging.getLogger(__name__)
 # If SETTINGS_FILE ebv variable exists, it will point to a mounted
 # file that hosts the configuration option of our Kubernetes
 # configMap.
-settings_file = os.getenv(SETTINGS_FILE) or 'settings.py'
+settings_file = os.getenv('SETTINGS_FILE') or 'settings.py'
 
 settings = {}
 try:
