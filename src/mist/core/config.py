@@ -277,7 +277,15 @@ NOTIFICATION_EMAIL = {
     }
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
-LAST_BUILD = settings.get("LAST_BUILD", '')
+
+try:
+    execfile("settings.py", settings_py)
+except IOError:
+    log.warning("No settings.py file found.")
+except Exception as exc:
+    log.error("Error parsing settings py: %r", exc)
+
+LAST_BUILD = settings_py.get("LAST_BUILD", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
