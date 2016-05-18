@@ -1042,7 +1042,7 @@ def delete_rule(user, rule_id):
         cloud = Cloud.objects.get(id=rule.cloud, owner=user)
         machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     except DoesNotExist:
-        raise NotFoundError()
+        raise NotFoundError('Rule does not exist')
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
