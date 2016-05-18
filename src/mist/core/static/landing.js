@@ -416,7 +416,7 @@ var Mist = {
                             'Status': 'Pending',
                             'Registration date': new Date()
                         });
-                        mixpanel.alias(email);
+                        mixpanel.alias(data.user_id);
                     },
                     error: function(jqXHR) {
                         // Show errors
