@@ -1,0 +1,19 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: nginx
+  labels:
+    name: nginx
+    component: core
+spec:
+  type: LoadBalancer
+  ports:
+    - port: 443
+      targetPort: 443
+      name: https
+    - port: 80
+      targetPort: 80
+      name: http
+  selector:
+    app: nginx
+    component: core
