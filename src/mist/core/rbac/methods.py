@@ -298,10 +298,9 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                               'but not both')
 
 # SEC TODO check actual permissions
-def filter_list_teams(auth_context, org_id):
+def filter_list_teams(auth_context):
     # SEC check if owner
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
+    if not (auth_context.org and auth_context.is_owner()):
         raise OrganizationAuthorizationFailure()
     # /SEC
 
