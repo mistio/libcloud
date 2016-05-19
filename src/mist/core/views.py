@@ -884,11 +884,12 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
+    # TODO: When BETA UI goes live the legacy UI should become the fallback option
     ui = request.cookies.get('ui', '')
-    if ui == 'beta':
-        template = 'poly.pt'
-    else:
+    if ui == 'legacy':
         template = 'home.pt'
+    else:
+        template = 'poly.pt'
 
     current_org = show_user_organization(request)
     orgs = [{'id': org.id, 'name': org.name}
