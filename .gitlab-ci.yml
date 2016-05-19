@@ -4,3 +4,6 @@ before_script:
 test:
   script:
     - echo "Yeah1"
+  only:
+    - gitlab_test
+
