@@ -3356,7 +3356,10 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(id=uuid)
+    try:
+        machine = Machine.objects.get(id=uuid)
+    except DoesNotExist:
+        raise BadRequestError("Machine not found")
     cloud = machine.cloud
     user = cloud.owner
     # cloud = machine.get_cloud()
