@@ -4071,8 +4071,8 @@ def list_scripts(request):
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
     # /SEC
 
-    return [script.as_dict() for script in scripts_list
-            if not script['deleted']]
+    return [script for script in scripts_list
+            if not script.get('deleted')]
 
 
 # SEC FIXME add permission checks
@@ -4195,7 +4195,7 @@ def delete_script(request):
         raise UnauthorizedError()
     # /SEC
 
-    script.update(set__deleted=True)
+    mist.core.methods.delete_script(auth_context.owner, script_id)
     return OK
 
 
