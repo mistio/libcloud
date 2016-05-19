@@ -45,6 +45,7 @@ from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
+from mist.core.orchestration.models import Template, Stack
 from mist.core.tag.models import Tag
 
 from mist.core.auth.models import get_secure_rand_token
