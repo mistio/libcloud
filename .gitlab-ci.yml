@@ -7,3 +7,12 @@ test:
   only:
     - gitlab_test
 
+test2:
+  script:
+    - echo "Yeah2"
+    - sleep 10
+
+test3:
+  script:
+    - echo "Yeah3"
+    - sleep 15
