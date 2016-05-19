@@ -15,7 +15,7 @@ from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import AdminUnauthorizedError
 from mist.core.exceptions import InternalServerError
 
-from mist.core.user.models import Organization
+from mist.core.user.models import Organization, User
 from mist.core.rbac.methods import AuthContext
 
 from mist.core.auth.models import ApiToken
@@ -62,7 +62,7 @@ def migrate_old_api_token(request):
         token = ApiToken.objects.get(token=padded_mist_api_token)
     except DoesNotExist:
         try:
-            user = mist.core.helpers.user_from_email(email)
+            user = User.objects.get(email=email)
         except UserNotFoundError:
             return
         if not user.mist_api_token or user.mist_api_token != mist_api_token:

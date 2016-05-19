@@ -294,15 +294,6 @@ def params_from_request(request):
     return params
 
 
-def user_from_email(email):
-    """Given request and email, initiate User model from request settings
-    and find user by email.
-
-    """
-
-    return mist.core.user.models.User.objects.get(email=email)
-
-
 def user_from_field(key, value):
     return mist.core.user.models.User.objects.get(**{key:value})
 
