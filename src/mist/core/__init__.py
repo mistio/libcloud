@@ -47,6 +47,7 @@ def main(global_config, **settings):
     config.add_static_view('styles', path='../../mist.io/app/styles')
 
     config.add_route('home', '/')
+    config.add_route('toggle_ui', '/toggle-ui/{ui}')
     config.add_route('add-cloud', '/add-cloud')
     config.add_route('machines', '/machines')
     config.add_route('machine', '/machines/{machine_id}')
