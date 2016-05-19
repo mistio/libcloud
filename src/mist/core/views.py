@@ -884,7 +884,9 @@ def home(request):
             'last_build': config.LAST_BUILD
         }
 
-    if params.get('ember'):
+    # TODO: When BETA UI goes live the legacy UI should become the fallback option
+    ui = request.cookies.get('ui', '')
+    if ui == 'legacy':
         template = 'home.pt'
     else:
         template = 'poly.pt'
@@ -918,6 +920,25 @@ def home(request):
         },
         request=request
     )
+
+
+@view_config(route_name='toggle_ui', request_method='GET')
+def toggle_ui(request):
+    """
+    Toggle UI selection.
+    Set a cookie with the selection.
+    Redirect to home route.
+    """
+    ui = request.matchdict.get('ui')
+
+    response = Response()
+
+    if ui == 'beta':
+        response.set_cookie('ui', value='beta', max_age=60*60*24*7*30)
+    else:
+        response.set_cookie('ui', value='legacy', max_age=60*60*24*7*30)
+
+    return HTTPFound('/', headers = response.headers)
 
 
 @view_config(route_name='api_v1_orgs', request_method='GET', renderer='json')
