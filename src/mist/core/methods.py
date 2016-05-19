@@ -1563,7 +1563,7 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def tag_resources(user, key, value, resources):
+def set_tags(user, tags, resource):
     resource_func = {
         "cloud": set_cloud_tags,
         "keypair": set_keypair_tags,
@@ -1574,10 +1574,14 @@ def tag_resources(user, key, value, resources):
         # "network": set_network_tags,
         # "image": set_image_tags
     }
+    resource_type = resource[0]
+    del resource[0]
+    resource_func[resource_type](user, tags, *resource)
+
+
+def tag_resources(user, key, value, resources):
     for resource in resources:
-        resource_type = resource[0]
-        del resource[0]
-        resource_func[resource_type](user, [{key, value}], *resource)
+        set_tags(user, [{key: value}], resource)
 
     return {"ok": True}
 
@@ -1607,6 +1611,7 @@ def add_script(user, name, script, location_type,
     # TODO try except for save?
     script_obj.save()
 
+    trigger_session_update(user, ['scripts'])
     return script_obj.id
 
 
@@ -1697,6 +1702,7 @@ def delete_script(user, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     script.deleted = True
     script.save()
+    trigger_session_update(user, ['scripts'])
 
 
 def edit_script(user, script_id, new_name, new_description):
@@ -1706,7 +1712,7 @@ def edit_script(user, script_id, new_name, new_description):
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user, ['scripts'])
+    trigger_session_update(user, ['scripts'])
 
 
 def run_script(owner, script_id, cloud_id, machine_id, params=None, env=None,
@@ -1790,6 +1796,7 @@ def fetch_xml_field(route, xml_fragment):
         return texts
 
 
+# SEC
 def filter_list_clouds(auth_context, clouds=None):
 
     if clouds is None:
@@ -1803,6 +1810,7 @@ def filter_list_clouds(auth_context, clouds=None):
     return clouds
 
 
+# SEC
 def filter_list_keys(auth_context, keypairs=None):
     """
     This function will make sure to check every keypair in the list provided
@@ -1836,6 +1844,7 @@ def filter_list_keys(auth_context, keypairs=None):
     return keypairs
 
 
+# SEC
 def filter_list_machines(auth_context, cloud_id='', machines=None):
     if machines is None:
         assert cloud_id
@@ -1861,16 +1870,19 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
     return machines
 
 
+# SEC
 def filter_list_scripts(auth_context, scripts=None):
     if scripts is None:
         scripts = Script.objects(owner=auth_context.owner)
     scripts_to_see = []
     for script in scripts:
+        if script.deleted:
+            continue
         script_id = script.id
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
         if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see.append(script)
+            scripts_to_see.append(script.as_dict())
     return scripts_to_see
 
 
