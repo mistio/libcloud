@@ -1,20 +1,25 @@
 """Script entity model."""
+from datetime import datetime
+from uuid import uuid4
+
+import json
+
 import mongoengine as me
 
-from uuid import uuid4
-import json
 from mist.core import config
 from mist.core.user.models import Owner
 from mist.core.cloud.models import Machine, Cloud
-from datetime import datetime
+
+
 try:
     me.connect(db='mist2', host=config.MONGO_URI)
 except:
     pass
 
-class CloudifyContext(me.EmbeddedDocument):
 
+class CloudifyContext(me.EmbeddedDocument):
     inputs = me.DictField()
+
 
 class Template(me.Document):
     id = me.StringField(primary_key=True,
@@ -36,6 +41,8 @@ class Template(me.Document):
     versions = me.ListField(me.StringField) # git sha's
     workflows = me.ListField()
     inputs = me.ListField()
+    deleted = me.BooleanField(default=False)
+
     def touch(self):
         self.last_used_at = datetime.utcnow()
 
@@ -64,6 +71,7 @@ class Stack(me.Document):
     template = me.ReferenceField(Template)
     deploy = me.BooleanField(default=False)
     job_id = me.StringField()
+    deleted = me.BooleanField(default=False)
 
     def clean(self):
         if self.node_instances:
@@ -78,6 +86,7 @@ class Stack(me.Document):
                         machine.save()
                     if not (machine in self.machines):
                         self.machines.append(machine)
+
     def as_dict(self):
         s = json.loads(self.to_json())
         s["id"] = self.id

@@ -1,12 +1,17 @@
+from mist.io.helpers import trigger_session_update
+
 from mist.core.helpers import view_config
-import mist.core.orchestration.methods as methods
+from mist.core import methods as core_methods
+from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
+from mist.core.methods import set_tags
 from mist.core.helpers import params_from_request
 from mist.core.exceptions import NotFoundError, UnauthorizedError, RequiredParameterMissingError
 
 from mist.core.orchestration.models import Template, Stack
 
 
+# SEC TODO add required permissions in docstring
 @view_config(route_name='api_v1_templates', request_method='POST',
              renderer='json')
 def add_template(request):
@@ -30,10 +35,11 @@ def add_template(request):
     description:
       type: string
     """
+    # SEC
     auth_context = auth_context_from_request(request)
-    template_tags = auth_context.get_tags("template", "add")
-    if template_tags is None:
-        raise UnauthorizedError()
+    required_tags = auth_context.get_tags("template", "add")
+    # /SEC
+
     params = request.json_body
     required_params = ('name', 'template', 'location_type', 'exec_type')
     optional_params = ('entrypoint', 'description')
@@ -45,15 +51,20 @@ def add_template(request):
     for key in optional_params:
         if params.get(key):
             kwargs[key] = params.get(key)
+
     template = Template(owner=auth_context.owner, **kwargs)
-    template.save()
     template = methods.analyze_template(template)
+    template.save()
+
+    set_tags(auth_context.owner, required_tags, ['template', template.id]);
+    trigger_session_update(auth_context.owner, ['templates'])
+
     return {"template": template.as_dict()}
 
 
-# $remove_template
-## [delete] /templates
-@view_config(route_name='api_v1_template', request_method='DELETE', renderer='json')
+# SEC TODO add required permissions on docstring
+@view_config(route_name='api_v1_template', request_method='DELETE',
+             renderer='json')
 def delete_template(request):
     """Delete template
     ---
@@ -61,35 +72,42 @@ def delete_template(request):
       type: string
     """
     auth_context = auth_context_from_request(request)
-    template_tags = auth_context.get_tags("template", "remove")
-    if template_tags is None:
-        raise UnauthorizedError()
     template_id = request.matchdict['template_id']
+
+    # SEC require REMOVE permission on script
+    template_tags = core_methods.get_template_tags(auth_context.owner, template_id)
+    if not auth_context.has_perm('script', 'remove', template_id, template_tags):
+        raise UnauthorizedError()
+    # /SEC
+
     try:
         template = Template.objects.get(owner=auth_context.owner, id=template_id)
-        template.delete()
+        template.update(set__deleted=True)
+        trigger_session_update(auth_context.owner, ['templates'])
     except:
         raise NotFoundError("Template not found")
     return {"ok": True}
 
 
-# $list_templates
-## [get] /templates
-### ~scripts
+# SEC TODO add required permissions to docstring
 @view_config(route_name='api_v1_templates', request_method='GET', renderer='json')
 def list_templates(request):
     """List user templates"""
+
+    # SEC
     auth_context = auth_context_from_request(request)
-    template_tags = auth_context.get_tags("template", "read")
-    if template_tags is None:
-        raise UnauthorizedError()
-    templates = []
-    # FIX: A filtered template list must be called
-    for template in Template.objects(owner=auth_context.owner):
-        sdict = template.as_dict()
-        sdict["stacks"] = Stack.objects(template=template).as_pymongo()
-        templates.append(sdict)
-    return templates
+    # /SEC
+
+    return methods.filter_list_templates(auth_context)
+
+
+# SEC
+@view_config(route_name='api_v1_stacks', request_method='GET', renderer='json')
+def list_stacks(request):
+    """List user stacks"""
+
+    auth_context = auth_context_from_request(request)
+    return methods.filter_list_stacks(auth_context)
 
 
 # $show_template
@@ -115,6 +133,7 @@ def show_template(request):
     return ret_dict
 
 
+# SEC FIXME document permissions in dockstring
 @view_config(route_name='api_v1_stacks', request_method='POST', renderer='json')
 def create_stack(request):
     """Start a template job to run the template"""
@@ -134,9 +153,14 @@ def create_stack(request):
     except:
         raise NotFoundError("Template not found")
     ret = {}
+
+    # SEC
+    stack_tags = auth_context.get_tags("stack", "create")
     stack = methods.create_stack(auth_context.owner, template,
                                  stack_name,
-                                 description=stack_description)
+                                 description=stack_description,
+                                 stack_tags=stack_tags)
+    # /SEC
     inputs = params.get("inputs")
     if inputs:
         stack.inputs = inputs
@@ -151,10 +175,12 @@ def create_stack(request):
     stack.job_id = ret["job_id"]
     stack.deploy = deploy
     stack.save()
+    trigger_session_update(auth_context.owner, ['stacks'])
 
     return ret
 
 
+# SEC FIXME implement & document permission checks
 @view_config(route_name='api_v1_stack', request_method='POST', renderer='json')
 def run_workflow(request):
     """Start a template job to run the template"""
@@ -176,22 +202,19 @@ def run_workflow(request):
     return ret
 
 
-@view_config(route_name='api_v1_stacks', request_method='GET', renderer='json')
-def list_stacks(request):
-    """Start a template job to run the template"""
-    auth_context = auth_context_from_request(request)
-    ret = []
-    for stack in Stack.objects(owner=auth_context.owner):
-        ret.append(stack.as_dict())
-    return ret
-
-
+# SEC FIXME document permission checks
 @view_config(route_name='api_v1_stack', request_method='DELETE', renderer='json')
 def delete_stack(request):
     """Start a template job to run the template"""
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     stack_id = request.matchdict["stack_id"]
+    stack_tags = core_methods.get_stack_tags(auth_context.owner, stack_id)
+    # SEC require REMOVE permission on script
+    if not auth_context.has_perm('stack', 'remove', stack_id, stack_tags):
+        raise UnauthorizedError()
+    # /SEC
+
     try:
         stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
     except:
@@ -200,6 +223,9 @@ def delete_stack(request):
     ret = {}
     ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
                                          workflow="uninstall")
+    stack.update(set__deleted=True)
+    trigger_session_update(auth_context.owner, ['stacks'])
+
     return ret
 
 
