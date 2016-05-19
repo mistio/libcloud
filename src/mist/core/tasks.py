@@ -381,7 +381,7 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
         error=ret['error'],
     )
     if ret['error']:
-        title += " for user %s" % owner.id
+        title += " for user %s" % str(owner)
         mist.io.methods.notify_admin(
             title, "%s\n\n%s" % (ret['stdout'], ret['error']), team = 'dev'
         )

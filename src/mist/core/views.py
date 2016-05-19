@@ -2597,9 +2597,11 @@ def register(request):
               "doesn't appear in your Inbox within a few minutes, please " \
               "check your spam folder." % (user.first_name, user.last_name)
 
+    # FIXME user is an object, user.get_external_id('ga') is a string. WTF?
     return {
         'msg': msg,
-        'user_ga_id': user and user.get_external_id('ga')
+        'user_ga_id': user and user.get_external_id('ga'),
+        'user_id': user.id
     }
 
 
@@ -3882,7 +3884,10 @@ def list_machines(request):
     machines = mist.core.methods.filter_list_machines(auth_context, cloud_id)
     # /SEC
 
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
 
     if cloud.machine_count != len(machines):
         try:
