@@ -28,7 +28,6 @@ from mist.core.exceptions import *
 from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import view_config
-from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
@@ -305,7 +304,7 @@ def delete_account(request):
     # /SEC
 
     try:
-        user = user_from_email(email)
+        User.objects.get(email=email)
     except UserNotFoundError:
         return OK
     if not user.check_password(password=plaintext_password):
@@ -375,7 +374,7 @@ def receive_stripe_webhooks(request):
         hook_email = params['data']['object'].get('email', '')
         if hook_email:
             email = hook_email
-            user = user_from_email(email)
+            user = User.objects.get(email=email)
             if not user:
                 msg = "Couldn't find user with email='%s'" % email
                 log.error(msg)
@@ -544,7 +543,7 @@ def delete_user(request, renderer='json'):
     # /SEC
 
     email = request.matchdict['user']
-    user = user_from_email(email)
+    user = User.objects.get(email=email)
     user.delete()
     return OK
 
@@ -570,7 +569,7 @@ def update_user(request):
     promo_code = params.get('promo_code')
     days = params.get('days')
 
-    user = user_from_email(email)
+    user = User.objects.get(email=email)
 
     # assign promo code
     if action == 'assign_promo_code':
@@ -612,14 +611,14 @@ def update_user(request):
         for key in ('price', 'machines_limit'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
-        mist.core.methods.assign_enterprise_plan(user_from_email(email),
+        mist.core.methods.assign_enterprise_plan(User.objects.get(email=email),
                                                  int(params['price']),
                                                  int(params['machines_limit']))
         return OK
 
     # remove custom enterprise plan
     if action == "remove_enterprise_plan":
-        mist.core.methods.remove_enterprise_plan(user_from_email(email))
+        mist.core.methods.remove_enterprise_plan(User.objects.get(email=email))
         return OK
 
     raise BadRequestError()
@@ -2312,7 +2311,7 @@ def login(request):
         raise RequiredParameterMissingError('email')
     email = email.lower()
     try:
-        user = user_from_email(email)
+        user = User.objects.get(email=email)
     except (UserNotFoundError, DoesNotExist):
         raise UserUnauthorizedError()
     if not user.status == 'confirmed':
@@ -2665,7 +2664,11 @@ def forgot_password(request):
     except UserUnauthorizedError:
         email = params_from_request(request).get('email', '')
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        # still return OK so that there's no leak on valid email
+        return OK
 
     if user.status != 'confirmed':
         # resend confirmation email
@@ -2728,7 +2731,10 @@ def reset_password(request):
         raise BadRequestError("invalid password token.")
     # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
 
     # SEC check status, token, expiration
     if token != user.password_reset_token:
@@ -2790,7 +2796,11 @@ def set_password(request):
         raise BadRequestError("invalid password token.")
     # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
+
     if user.status != 'pending':
         raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
@@ -3356,7 +3366,10 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(id=uuid)
+    try:
+        machine = Machine.objects.get(id=uuid)
+    except DoesNotExist:
+        raise BadRequestError("Machine not found")
     cloud = machine.cloud
     user = cloud.owner
     # cloud = machine.get_cloud()
@@ -3822,7 +3835,10 @@ def su(request):
     email = params.get('email')
     if not email:
         raise RequiredParameterMissingError('email')
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
     reissue_cookie_session(request, real_email, su=user.id)
 
     # alert admins
@@ -4857,7 +4873,7 @@ def create_token(request):
         concerned_user = session.get_user(effective=False)
     else:
         try:
-            requesting_user = concerned_user = user_from_email(email)
+            requesting_user = concerned_user = User.objects.get(email=email)
         except DoesNotExist:
             raise UserUnauthorizedError(email)
 

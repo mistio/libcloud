@@ -8,7 +8,6 @@ import mongoengine as me
 from mist.core.helpers import log_event
 from mist.core.helpers import send_email
 from mist.core.helpers import ip_from_request
-from mist.core.helpers import user_from_email
 
 from mist.core.auth.social.methods import fix_unicode_or_none
 
@@ -160,7 +159,7 @@ class MistUserMixin(UserMixin):
         if email is None:
             raise ValueError('Email is None')
         try:
-            return user_from_email(email)
+            return mist.core.user.models.User.objects.get(email=email)
         except me.DoesNotExist:
             pass
         return None

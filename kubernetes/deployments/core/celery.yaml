@@ -1,0 +1,225 @@
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-command
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-command
+        component: core
+    spec:
+      containers:
+        - name: celery-command
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_command@localhost", "-Q", "command", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-machines
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-machines
+        component: core
+    spec:
+      containers:
+        - name: celery-machines
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_machines@localhost", "-Q", "machines", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-ping
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-ping
+        component: core
+    spec:
+      containers:
+        - name: celery-ping
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_ping@localhost", "-Q", "ping", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-probe
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-probe
+        component: core
+    spec:
+      containers:
+        - name: celery-probe
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_probe@localhost", "-Q", "probe", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery
+        component: core
+    spec:
+      containers:
+        - name: celery
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery@localhost", "-l", "WARNING", "-Ofair"]
+          volumeMounts:
+            - name: ansible
+              mountPath: /.ansible
+            - name: config-volume
+              mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+      - name: ansible
+        emptyDir: {}
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-scripts
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-scripts
+        component: core
+    spec:
+      containers:
+        - name: celery-scripts
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery@localhost", "-Q", "scripts", "-c", "100", "-P", "gevent", "-l", "INFO"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
+
+---
+
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: celery-beat
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: celery-beat
+        component: core
+    spec:
+      containers:
+        - name: celery-beat
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+            - name: C_FORCE_ROOT
+              value: "True"
+          args: ["celery", "beat", "-A", "mist.core.tasks", "-S", "celerybeatmongo.schedulers.MongoScheduler"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
