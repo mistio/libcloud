@@ -142,17 +142,6 @@
 </div>
 
 
-<!-- Request Beta Access Success Popup -->
-<div id="modalSuccess" class="modal modal-mini">
-    <div class="modal-title">
-        <h5 class="light">Thanks for signing up</h5>
-        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
-    </div>
-    <div class="modal-content">
-        <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
-    </div>
-</div>
-
 <!-- Signup Success Popup -->
 <div id="modalSuccess" class="modal modal-mini">
     <div class="modal-title">
@@ -260,7 +249,8 @@
         <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
-        <p>You will soon receive an email with further instructions.</p>
+        <p>You will soon receive further instructions over email.</p>
+        <p>If you are not sure about which email you used for your Mist.io account, please contact support@mist.io</p>
     </div>
 </div>
 
