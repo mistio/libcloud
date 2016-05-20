@@ -1,0 +1,29 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: sockjs
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: sockjs
+        component: core
+    spec:
+      containers:
+        - name: sockjs
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+          args: ["python", "/mist.core/serve.py", "80"]
+          ports:
+            - containerPort: 80
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config
