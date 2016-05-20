@@ -18,6 +18,9 @@ EC2_APISECRET = ''
 RACKSPACE_USER = ''
 RACKSPACE_SECRET = ''
 
+LINODE_API = ''
+PACKET_API = ''
+
 def main():
     # get ec2 images
     for ec2_provider in EC2_PROVIDERS:
@@ -31,10 +34,22 @@ def main():
         conn = driver(RACKSPACE_USER, RACKSPACE_SECRET)
         images = conn.list_images()
         save_images(images, conn.type)
+        sizes = conn.list_sizes()
+        save_sizes(sizes, conn.type)
+
     # TODO: make sure that images have the same ids per different Rackspace datacenter
 
-    # TODO: list_sizes for Linode, Packet, RackSpace, GCE
+    # TODO: list_sizes for GCE
 
+    driver = get_driver(Provider.LINODE)
+    conn = driver(LINODE_API)
+    sizes = conn.list_sizes()
+    save_sizes(sizes, conn.type)
+
+    driver = get_driver(Provider.PACKET)
+    conn = driver(PACKET_API)
+    sizes = conn.list_sizes()
+    save_sizes(sizes, conn.type)
 
 def save_images(images, provider):
     "Save cloud images on the db"
@@ -47,8 +62,20 @@ def save_images(images, provider):
             new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type)
             new.save()
         except NotUniqueError:
-            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=c.type)
+            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider)
             existing.name = image.name
+            existing.save()
+
+
+def save_sizes(images, provider):
+    "Save cloud sizes on the db"
+    for size in sizes:
+        try:
+            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=size.price)
+            new.save()
+        except NotUniqueError:
+            existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider)
+            existing.name = size.name
             existing.save()
 
 
