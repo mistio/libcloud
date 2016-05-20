@@ -151,3 +151,57 @@ class ShellCapture(me.Document):
     finished_at = me.FloatField()
     columns = me.IntField()
     rows = me.IntField()
+
+
+class CloudImage(me.Document):
+    """A base Cloud Image Model."""
+    image_id = me.StringField(required=True, unique_with="cloud_provider")
+    cloud_provider = me.StringField(required=True)
+    cloud_region = me.StringField() # eg for RackSpace
+    name = me.StringField()
+    os_type = me.StringField(default='linux')
+
+    meta = {
+        'indexes': [
+            'cloud_provider', 'image_id'
+        ],
+    }
+
+    def __str__(self):
+        name = "%s, %s (%s)" % (self.name, self.cloud_provider, self.image_id )
+        return name
+
+    def clean(self):
+        # os_type is needed for the pricing per VM
+        if self.name and self.cloud_provider.startswith('ec2'):
+            if 'suse linux enterprise' in self.name.lower():
+                self.os_type = 'sles'
+            if 'red hat' in self.name.lower():
+                self.os_type = 'rhel'
+            if 'windows' in self.name.lower():
+                self.os_type = 'mswin'
+                if 'sql' in self.name.lower():
+                    self.os_type = 'mswinSQL'
+                    if 'web' in self.name.lower():
+                        self.os_type = 'mswinSQLWeb'
+            if 'vyatta' in self.name.lower():
+                self.os_type = 'vyatta'
+        super(CloudImage, self).clean()
+
+
+class CloudSize(me.Document):
+    """A base Cloud Size Model."""
+    size_id = me.StringField(required=True, unique_with="cloud_provider")
+    cloud_provider = me.StringField(required=True)
+    name = me.StringField()
+    price = me.StringField()
+
+    meta = {
+        'indexes': [
+            'cloud_provider'
+        ],
+    }
+
+    def __str__(self):
+        name = "%s, %s (%s)" % (self.name, self.size_id, self.cloud_provider)
+        return name
