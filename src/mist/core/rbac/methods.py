@@ -304,4 +304,4 @@ def filter_list_teams(auth_context):
         raise OrganizationAuthorizationFailure()
     # /SEC
 
-    return [team.as_dict() for team in auth_context.org.teams]
+    return [team.as_dict() for team in auth_context.org.teams if team.visible or auth_context.user in team.members]

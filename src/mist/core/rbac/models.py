@@ -49,6 +49,29 @@ PERMISSIONS = {
         'edit',
         'remove',
     ],
+    'template': [
+        'add',
+        'read',
+        'edit',
+        'remove',
+        'apply'
+    ],
+    'stack': [
+        'create',
+        'read',
+        'edit',
+        'remove',
+        'run_workflow'
+    ],
+    'team': [
+        'add',
+        'read',
+        'add_member',
+        'list_members',
+        'invite_new_member',
+        'edit',
+        'remove',
+    ],
 }
 
 ALL_ACTIONS = set()
