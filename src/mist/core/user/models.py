@@ -440,6 +440,7 @@ class Team(me.EmbeddedDocument):
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
+    visible = me.BooleanField(default=True)
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)

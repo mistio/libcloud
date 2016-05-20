@@ -972,8 +972,11 @@ def create_organization(request):
     auth_context = auth_context_from_request(request)
 
     user = auth_context.user
+    # SEC
     if not user.can_create_org:
         raise OrganizationAuthorizationFailure('Unauthorized to create organization')
+    # /SEC
+
     params = params_from_request(request)
 
     name = params.get('name')
@@ -1646,7 +1649,7 @@ def delete_member_from_team(request):
             # remove team from user's invitation. if there are no more teams
             # then revoke the invitation.
             if team_id not in invitation.teams:
-                raise NotFoundError
+                raise NotFoundError()
             invitation.teams.remove(team_id)
             if len(invitation.teams) == 0:
                 subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
@@ -2916,7 +2919,7 @@ def set_password(request):
         raise BadRequestError("Invalid HTTP method")
 
 
-# SEC
+# SEC FIXME check actual permission instead of owner
 @view_config(route_name='api_v1_monitoring',
              request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
@@ -2924,7 +2927,6 @@ def check_monitoring(request):
     """
     Check monitoring
     Ask the mist.io service if monitoring is enabled for this machine.
-    Permissions checked with is_owner
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -3736,10 +3738,8 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               auth_context.owner.rules.keys())
-
     ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
-
     return ret_dict
 
 
@@ -3914,7 +3914,6 @@ def star_image(request):
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
 #@view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
-
     """
     List machines on cloud
     Gets machines and their metadata from a cloud
@@ -4077,21 +4076,24 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC
+# SEC FIXME add permission checks
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 #@view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
-    Check Permissions take place in methods.filter_list_scripts.
-    READ permission required on script.
+    READ permission required on each script.
     ---
     """
+
+    # SEC
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    return [script.as_dict() for script in scripts_list
-            if not script['deleted']]
+    # /SEC
+
+    return [script for script in scripts_list
+            if not script.get('deleted')]
 
 
 # SEC FIXME add permission checks
@@ -4101,7 +4103,6 @@ def list_scripts(request):
 def add_script(request):
     """
     Add script to user scripts
-
     ---
     name:
       type: string
@@ -4215,7 +4216,7 @@ def delete_script(request):
         raise UnauthorizedError()
     # /SEC
 
-    script.update(set__deleted=True)
+    mist.core.methods.delete_script(auth_context.owner, script_id)
     return OK
 
 

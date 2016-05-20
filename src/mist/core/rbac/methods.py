@@ -8,6 +8,7 @@ from mist.core.exceptions import PolicyError
 from mist.core.exceptions import NotFoundError
 from mist.core.exceptions import UnauthorizedError
 from mist.core.exceptions import PolicyUnauthorizedError
+from mist.core.exceptions import OrganizationAuthorizationFailure
 
 
 class AuthContext(object):
@@ -295,3 +296,12 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
         if rid is not '' and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
+
+# SEC TODO check actual permissions
+def filter_list_teams(auth_context):
+    # SEC check if owner
+    if not (auth_context.org and auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+    # /SEC
+
+    return [team.as_dict() for team in auth_context.org.teams if team.visible or auth_context.user in team.members]
