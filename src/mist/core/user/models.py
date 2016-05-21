@@ -219,14 +219,7 @@ class Owner(me.Document):
     rules = me.MapField(field=me.ReferenceField(Rule))
 
     plans = me.EmbeddedDocumentListField(
-        Plan,
-        default=lambda: [Plan(
-            title='Startup',
-            machine_limit=20,
-            started=time(),
-            expiration=time() + 60 * 60 * 24 * 15,
-            isTrial=True,
-        )]
+        Plan
     )
 
     meta = {

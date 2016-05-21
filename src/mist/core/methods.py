@@ -1148,7 +1148,7 @@ def _push_rule(user, rule_id):
     return True
 
 
-def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
+def add_promo(code, discount, plans=['Small', 'Medium', 'Large'], max_users=0,
               duration=30, expiration=0,
               use_stripe=None, send_to_purchase=False):
     """Add a new promo

@@ -58,7 +58,10 @@ define('app/controllers/promo_create', [],
                         year: null,
                     },
                     hasBasic: null,
-                    hasStartup: null
+                    hasStartup: null,
+                    hasSmall: null,
+                    hasMedium: null,
+                    hasLarge: null
                 });
                 this.view.clear();
             },
@@ -73,7 +76,7 @@ define('app/controllers/promo_create', [],
                     this.newPromo.expiration.day &&
                     this.newPromo.expiration.month &&
                     this.newPromo.expiration.year &&
-                    (this.newPromo.hasBasic || this.newPromo.hasStartup) ) {
+                    (this.newPromo.hasBasic || this.newPromo.hasStartup || this.newPromo.hasSmall || this.newPromo.hasMedium || this.newPromo.hasLarge) ) {
                     formReady = true;
 
                     if (formReady && Mist.promosController.creatingPromo) {
@@ -113,9 +116,18 @@ define('app/controllers/promo_create', [],
                 if (this.newPromo.hasStartup)
                     plans.push('Startup');
 
+                if (this.newPromo.hasSmall)
+                    plans.push('Small');
+
+                if (this.newPromo.hasMedium)
+                    plans.push('Medium');
+
+                if (this.newPromo.hasLarge)
+                    plans.push('Large');
+
                 this.set('newPromo.plans', plans.length ? plans : null);
 
-            }.observes('newPromo.hasBasic', 'newPromo.hasStartup'),
+            }.observes('newPromo.hasBasic', 'newPromo.hasStartup', 'newPromo.hasSmall', 'newPromo.hasMedium', 'newPromo.hasLarge'),
 
 
             formObserver: function () {
@@ -129,7 +141,10 @@ define('app/controllers/promo_create', [],
                     'newPromo.expiration.month',
                     'newPromo.expiration.year',
                     'newPromo.hasBasic',
-                    'newPromo.hasStartup')
+                    'newPromo.hasStartup',
+                    'newPromo.hasSmall',
+                    'newPromo.hasMedium',
+                    'newPromo.hasLarge')
         });
     }
 );

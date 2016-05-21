@@ -787,24 +787,23 @@ def pledge(request):
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
-    """
-    User visits pricing page.
-    Depracated permanently
-    :param request:
-    :return:
-    """
-
-    return HTTPFound('/')
-    # return {
-    #     'layout': splash_layout(),
-    #     'privacy_policy': config.PRIVACY_POLICY,
-    #     'tos': config.TOS,
-    #     'csrf_token': json.dumps(get_csrf_token(request)),
-    #     'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-    #     'css_build': config.CSS_BUILD,
-    #     'js_build': config.JS_BUILD,
-    #     'last_build': config.LAST_BUILD
-    # }
+    # """
+    # User visits pricing page.
+    # Depracated permanently
+    # :param request:
+    # :return:
+    # """
+    # return HTTPFound('/')
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 
 @view_config(route_name='plans', renderer='json')
@@ -2604,6 +2603,29 @@ def register(request):
     }
 
 
+@view_config(route_name='request_info', request_method='POST', renderer='json')
+def request_info(request):
+    """
+    User requests info about enterprise plan.
+    User's data are sent to sales@mist.io.
+    """
+    params = params_from_request(request)
+    name = params.get('name').encode('utf-8', 'ignore')
+    details = params.get('details').encode('utf-8', 'ignore')
+    comments = params.get('comments').encode('utf-8', 'ignore')
+
+    if not name or not name.strip():
+        raise RequiredParameterMissingError('name')
+    if not details or not details.strip():
+        raise RequiredParameterMissingError('details')
+
+    subject = "Enterprise Plan request"
+    body = "User %s has requested info about enterprise plan\n" \
+            "Contact Details: %s \n" \
+            "Comments: %s \n" % (name, details, comments)
+
+    tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['sales'])
+
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     """
@@ -2839,14 +2861,14 @@ def set_password(request):
         user.last_login = time()
 
         # activate trial
-        plan = Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-        plan.isTrial = True
-        user.plans = []
-        user.plans.append(plan)
+        # plan = Plan()
+        # plan.title = 'Startup'
+        # plan.machine_limit = 20
+        # plan.started = time()
+        # plan.expiration = time() + 60 * 60 * 24 * 15
+        # plan.isTrial = True
+        # user.plans = []
+        # user.plans.append(plan)
 
         user.save()
 
