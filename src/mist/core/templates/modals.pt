@@ -154,6 +154,38 @@
 </div>
 
 
+<!-- Request enterprise plan modal -->
+<div id="modalRequestInfo" class="modal modal-mini">
+    <div class="modal-title">
+        <h5 class="light">Request Info</h5>
+        <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
+    </div>
+    <div class="modal-content">
+        <form id="requestInfoForm">
+            <div class="error-msg">
+                <p class="center"></p>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
+            </div>
+            <div class="input-field">
+                <label for="enterprise-name">Name</label>
+                <input type="text" id="enterprise-name" name="name">
+            </div>
+            <div class="input-field">
+                <label for="enterprise-details">Contact Details</label>
+                <textarea id="enterprise-details" class="materialize-textarea" name="details"></textarea>
+            </div>
+            <div class="input-field">
+                <label for="enterprise-comments">Comments</label>
+                <textarea id="enterprise-comments" class="materialize-textarea" name="comments"></textarea>
+            </div>
+            <div class="input-field right-align">
+                <button type="submit" class="btn-large black white-text">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
 <!-- Login Modal -->
 <div id="modalLogin" class="modal modal-mini">
     <div class="modal-title">

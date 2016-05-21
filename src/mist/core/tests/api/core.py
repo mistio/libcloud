@@ -273,6 +273,15 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
+    def confirm_invitation(self, api_token, invitoken):
+        req = MistRequests(uri=self.uri + '/confirm_invitation?invitoken=%s' % invitoken,
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
     def add_team(self, api_token, org_id, name, description=None):
         data = {'name': name,
                 }

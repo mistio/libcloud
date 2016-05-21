@@ -1,4 +1,4 @@
-<div class="plan {{if view.plan.isCurrentPlan 'current'}}">
+<div class="plan {{if view.plan.isCurrentPlan 'current'}} {{if view.plan.visible 'visible' 'hidden'}}">
     <div class="plan-title">
 
         {{view.plan.title}}
