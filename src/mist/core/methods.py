@@ -1360,11 +1360,11 @@ def get_stack_tags(user, stack_id):
     return stack_tags
 
 
-def get_keypair_tags(user, keypair_id):
-    keypair = Keypair.objects.get(owner=user, name=keypair_id)
-    keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
-    keypair_tags = [{tag.key: tag.value} for tag in keypair_tags]
-    return keypair_tags
+def get_key_tags(user, key_id):
+    key = Keypair.objects.get(owner=user, name=key_id)
+    key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
+    key_tags = [{tag.key: tag.value} for tag in key_tags]
+    return key_tags
 
 
 def get_network_tags(user, cloud_id, network_id):

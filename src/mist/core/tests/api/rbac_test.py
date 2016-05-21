@@ -24,7 +24,7 @@ def test_000_initialize_org_team_for_owner(cache, pretty_print, mist_core,
             org_id = org['id']
             break
     assert_is_not_none(org_id)
-    cache.set('rbac/org_id', org_id)
+    cache.set('org/org_id', org_id)
 
     response = mist_core.show_user_org(api_token=owner_api_token).get()
     assert_response_ok(response)
