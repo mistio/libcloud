@@ -1,0 +1,36 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: flower
+  labels:
+    name: flower
+spec:
+  ports:
+    - port: 5555
+  selector:
+    app: flower
+
+---
+
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: flower
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: flower
+    spec:
+      containers:
+      - name: flower
+        image: endocode/flower
+        ports:
+        - containerPort: 5555
+        env:
+          - name: RABBITMQ_SERVICE_SERVICE_HOST
+            value: "rabbitmq.default.svc.cluster.local"
+        resources:
+          limits:
+            cpu: 100m

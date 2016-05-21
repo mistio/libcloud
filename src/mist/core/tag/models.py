@@ -51,6 +51,9 @@ class Tag(me.Document):
     def clean(self):
         self.resource_type = self.resource._meta["collection"]
 
+    def __str__(self):
+        return 'Tag %s:%s for %s' % (self.key, self.value, self.resource)
+
 # class ScriptTag(Tag):
 #     key = me.StringField(unique_with="resource", required=True)
 #     value = me.StringField()

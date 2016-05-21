@@ -132,7 +132,7 @@ def logging_view_decorator(func):
             log_dict['user_id'] = user.id
             sudoer = session.get_user()
             if sudoer != user:
-                log_dict['sudoer'] = sudoer.id
+                log_dict['sudoer_id'] = sudoer.id
             auth_context = mist.core.auth.methods.auth_context_from_request(request)
             log_dict['owner_id'] = auth_context.owner.id
         else:
@@ -242,6 +242,16 @@ def logging_view_decorator(func):
             ["%s: %s" % (key, value) for key, value in log_dict.items()
              if value and key != '_traceback']
         )
+        for key in ('owner', 'user', 'sudoer'):
+            _id = log_dict.get('%s_id' % key)
+            if _id:
+                try:
+                    value = mist.core.user.models.Owner.objects.get(id=_id)
+                    lines.append("%s: %s" % (key, value))
+                except Owner.DoesNotExist:
+                    pass
+                except Exception as exc:
+                    log.error("Error finding user in logged exc: %r", exc)
         lines.append("-" * 10)
         lines.append(log_dict['_traceback'])
         lines.append("=" * 10)
@@ -282,15 +292,6 @@ def params_from_request(request):
     if "backend" in params:
         params['cloud'] = params.pop('backend')
     return params
-
-
-def user_from_email(email):
-    """Given request and email, initiate User model from request settings
-    and find user by email.
-
-    """
-
-    return mist.core.user.models.User.objects.get(email=email)
 
 
 def user_from_field(key, value):

@@ -177,6 +177,15 @@ class SocialAuthUser(me.Document):
         backends = get_helper('AUTHENTICATION_BACKENDS')
         return get_backend(backends, self.provider)
 
+    def __str__(self):
+        user = None
+        if self.user_id:
+            try:
+                user = User.objects.get(id=self.user_id).email
+            except User.DoesNotExist:
+                user = '%s (not found)' % self.user_id
+        return 'SocialAuthUser for %s on %s' % (user, self.provider)
+
 
 class Rule(me.Document):
     """The basic Rule Model."""
@@ -186,7 +195,6 @@ class Rule(me.Document):
     value = me.FloatField()
     cloud = me.StringField()
     machine = me.StringField()
-    ## machine_password = StrField()
     operator = me.StringField()
     command = me.StringField()
     action = me.StringField()
@@ -204,20 +212,14 @@ class Owner(me.Document):
                         default=lambda: uuid4().hex)
 
     activation_date = me.FloatField()  # TODO: Use datetime object
+    # this exists for preventing conflicting rule id's
     rule_counter = me.IntField(default=0)
     total_machine_count = me.IntField()
 
     rules = me.MapField(field=me.ReferenceField(Rule))
 
     plans = me.EmbeddedDocumentListField(
-        Plan,
-        default=lambda: [Plan(
-            title='Startup',
-            machine_limit=20,
-            started=time(),
-            expiration=time() + 60 * 60 * 24 * 15,
-            isTrial=True,
-        )]
+        Plan
     )
 
     meta = {
@@ -287,7 +289,7 @@ class User(Owner):
     can_create_org = me.BooleanField(default=False)
 
     def __str__(self):
-        return self.email
+        return 'User %s' % self.email
 
     def set_password(self, password):
         """Update user's password."""
@@ -404,6 +406,9 @@ class Promo(me.Document):
                     duration += 's'
         return "%d%% off for %s" % (discount, duration)
 
+    def __str__(self):
+        return self.describe()
+
     def as_dict(self):
         return json.loads(self.to_json())
 
@@ -449,8 +454,8 @@ class Organization(Owner):
     #email = me.StringField(default="beta@mist.io")
 
     def __str__(self):
-        return '%s (%d teams - %d members)' % (self.name, len(self.teams),
-                                               len(self.members))
+        return 'Org %s (%d teams - %d members)' % (self.name, len(self.teams),
+                                                   len(self.members))
 
     def get_email(self):
         return self.teams.get(name='Owners').members[0].email

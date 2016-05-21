@@ -1,0 +1,13 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: sockjs
+  labels:
+    name: sockjs
+    component: core
+spec:
+  ports:
+    - port: 80
+  selector:
+    app: sockjs
+    component: core

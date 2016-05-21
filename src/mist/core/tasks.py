@@ -154,7 +154,7 @@ def run_machine_action(owner_id, action, name, cloud_id, machine_id):
     :param machine_id:
     :return:
     """
-    # user = mist.core.helpers.user_from_email(email)
+    # user = User.objects.get(email=email)
     cronjob_id = mist.core.cronjobs.models.\
         UserPeriodicTask.objects.get(owner=owner_id, name=name).id
 
@@ -381,7 +381,7 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', su=False,
         error=ret['error'],
     )
     if ret['error']:
-        title += " for user %s" % owner.id
+        title += " for user %s" % str(owner)
         mist.io.methods.notify_admin(
             title, "%s\n\n%s" % (ret['stdout'], ret['error']), team = 'dev'
         )
