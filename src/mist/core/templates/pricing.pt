@@ -1,130 +1,79 @@
 <html metal:use-macro="layout">
 
     <head metal:fill-slot="head">
-        <title>mist.io :: govern your clouds ::</title>
+        <title>mist.io :: pricing ::</title>
     </head>
 
     <body>
         <main metal:fill-slot="content">
             <section id="pricing-banner" class="section">
                 <div class="container">
-                    <div class="row valign-wrapper">
-                        <div class="col s12 m6">
-                            <h3 class="light">Choose a plan that suits your very needs!</h3>
-                        </div>
-                        <div class="col s12 m6 center hide-on-small-only">
-                            <img src="core/images/servers.png" class="responsive-img" alt=""/>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col s12 center">
-                            <a href="#plans" class="btn-large mist-blue waves-effect waves-light white-text scroller">Learn More</a>
-                        </div>
+                    <div class="row center">
+                        <h2 class="light no-margin-bottom">Mist.io Pricing</h2>
+                        <p class="light col s12 m8 l6 push-m2 push-l3 center">
+                            The Mist.io platform is for companies with hybrid infrastructure. You get a dashboard to see and manage all your public and private cloud infrastructure and users from one place.
+                        </p>
                     </div>
                 </div>
             </section>
 
             <section id="plans" class="section">
                 <div class="container">
-                    <div class="row center">
-                        <h3 class="light decorated">
-                            <a href="#plans" class="scroller">Plans</a>
-                        </h3>
-                    </div>
                     <div class="row">
                         <div class="col s12 m6 l3">
                             <div class="card plan">
                                 <div class="plan-title light center bg-1">
-                                    Lite
+                                    Small
                                 </div>
                                 <div class="plan-body center light">
                                     <div class="plan-body-item valign-wrapper">
                                         <div class="valign">
-                                            <h2 class="price">free</h2>
-                                            <h6 class="price-desc light">forever</h6>
+                                            <h2 class="price"><sup>$</sup>150<sub>/mo.</sub></h2>
                                         </div>
                                     </div>
                                     <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Unlimited managed servers</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Create, reboot, destroy servers</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Filter &amp; tag into groups</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Send commands from anywhere</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">SaaS</p>
+                                        <p class="valign">Up to 50 machines</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Lite" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
+                                <a href="#modalRegister" data-plan="Small" class="plan-get modal-trigger btn-large plan-get btn-block waves-effect waves-light white-text">Get started</a>
                             </div>
 
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
                                 <div class="plan-title light center bg-2">
-                                    Basic
+                                    Medium
                                 </div>
                                 <div class="plan-body center light">
                                     <div class="plan-body-item valign-wrapper">
                                         <div class="valign">
-                                            <h2 class="price">$39</h2>
-                                            <h6 class="price-desc light">per month</h6>
+                                            <h2 class="price"><sup>$</sup>400<sub>/mo.</sub></h2>
                                         </div>
                                     </div>
-                                    <div class="plan-body-item valign-wrapper highlight">
-                                        <p class="valign">Lite +</p>
-                                    </div>
                                     <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Monitoring &amp; automation for 5 servers</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">5 monitoring rules per server</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">1 week data retention</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">SaaS</p>
+                                        <p class="valign">Up to 150 machines</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Basic" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
+                                <a href="#modalRegister" data-plan="Medium" class="plan-get modal-trigger btn-large plan-get btn-block waves-effect waves-light white-text">Get started</a>
                             </div>
 
                         </div>
                         <div class="col s12 m6 l3">
                             <div class="card plan">
                                 <div class="plan-title light center bg-3">
-                                    Startup
+                                    Large
                                 </div>
                                 <div class="plan-body center light">
                                     <div class="plan-body-item valign-wrapper">
                                         <div class="valign">
-                                            <h2 class="price">$149</h2>
-                                            <h6 class="price-desc light">per month</h6>
+                                            <h2 class="price"><sup>$</sup>750<sub>/mo.</sub></h2>
                                         </div>
                                     </div>
-                                    <div class="plan-body-item valign-wrapper highlight">
-                                        <p class="valign">Lite +</p>
-                                    </div>
                                     <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Monitoring & automation for 20 servers</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">10 monitoring rules per server</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">1 month data retention</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">SaaS</p>
+                                        <p class="valign">Up to 300 machines</p>
                                     </div>
                                 </div>
-                                <a href="javascript:void(0)" data-plan="Startup" class="btn-large plan-get btn-block waves-effect waves-light white-text">Get it</a>
+                                <a href="#modalRegister" data-plan="Large" class="plan-get modal-trigger btn-large plan-get btn-block waves-effect waves-light white-text">Get started</a>
                             </div>
 
                         </div>
@@ -136,28 +85,113 @@
                                 <div class="plan-body center light">
                                     <div class="plan-body-item valign-wrapper">
                                         <div class="valign">
-                                            <h2 class="price">call</h2>
-                                            <h6 class="price-desc light">for a quote +1-650-605-3299</h6>
+                                            <h2 class="price">Custom</h2>
                                         </div>
                                     </div>
-                                    <div class="plan-body-item valign-wrapper highlight">
-                                        <p class="valign">Lite +</p>
-                                    </div>
                                     <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Monitoring &amp; automation for all of your servers</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Unlimited monitoring rules per server</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">Unrestricted data retention</p>
-                                    </div>
-                                    <div class="plan-body-item valign-wrapper">
-                                        <p class="valign">SaaS / On-premises</p>
+                                        <p class="valign">More than 300 machines</p>
                                     </div>
                                 </div>
+                                <a href="#modalRequestInfo" class="plan-get modal-trigger btn-large plan-get btn-block waves-effect waves-light white-text">Request Info</a>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div id="pricing-info" class="container">
+                    <div class="row center">
+                        <h3 class="light col s12 decorated center">
+                            <a href="#pricing-faq" class="scroller">Plans Include</a>
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col s6 l3">
+                            <ul class="light">
+                                <li><i class="material-icons small left">done</i>Cost Projection</li>
+                                <li><i class="material-icons small left">done</i>Inventory Dashboard</li>
+                                <li><i class="material-icons small left">done</i>RBAC</li>
+                            </ul>
+                        </div>
+                        <div class="col s6 l3">
+                            <ul class="light">
+                                <li><i class="material-icons small left">done</i>Monitoring - limited</li>
+                                <li><i class="material-icons small left">done</i>Alerting</li>
+                                <li><i class="material-icons small left">done</i>Scheduling</li>
+                            </ul>
+                        </div>
+                        <div class="col s6 l3">
+                            <ul class="light">
+                                <li><i class="material-icons small left">done</i>Keys</li>
+                                <li><i class="material-icons small left">done</i>Orchestartion</li>
+                                <li><i class="material-icons small left">done</i>Scripting</li>
+                            </ul>
+                        </div>
+                        <div class="col s6 l3">
+                            <ul class="light">
+                                <li><i class="material-icons small left">done</i>Audit Logs</li>
+                                <li><i class="material-icons small left">done</i>Machine Actions</li>
+                                <li><i class="material-icons small left">done</i>API access</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="pricing-faq" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <h3 class="light decorated">
+                            <a href="#pricing-faq" class="scroller">Pricing FAQ</a>
+                        </h3>
+                    </div>
+                   <div class="row left wow fadeInUp">
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">Can I test Mist.io for free? </h5>
+                                <p class="light">Yes. Just sign up and get started; we don’t require a credit card. There is a 5 machine limit. If you exceed this limit you will be required to upgrade to a paid plan. </p>
+                            </div>
+                        </div>
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">Do the plans work with my public cloud and on premises infrastructure?</h5>
+                                <p class="light">Yes. You can manage your IaaS accounts, plus bare metal and container infrastructure all from a single interface.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row left wow fadeInUp">
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">How many teams and users can I have?</h5>
+                                <p class="light">Our RBAC is based on GitHub’s organization model. This means you can have 1 organization per paid plan with unlimited teams and users. Additional organizations can be added by users.</p>
+                            </div>
+                        </div>
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">What type of support do I get?</h5>
+                                <p class="light">All paid plans include email support with 2 working days response time. Upgrade options are available upon request. Please contact <a href="mailto:sales@mist.io">sales@mist.io</a> to learn more.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row left wow fadeInUp">
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">Do the plans include monitoring? </h5>
+                                <p class="light">Yes. The plans include a limited amount of monitoring data points. Ιf you need a full-scale monitoring solution, contact <a href="mailto:sales@mist.io">sales@mist.io</a> to help you with pricing.</p>
+                            </div>
+                        </div>
+                        <div class="col s12 m6 l6">
+                            <div class="iconbox content_anim1 animated fadeInUp">
+                                <h5 class="light">Do you offer discounts?</h5>
+                                <p class="light">Yes. You can receive a discount by making an annual prepayment or annual commitment.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="cat-button" class="section">
+                <div class="container">
+                    <div class="row center">
+                        <a href="#modalRegister" id="bottom-signup-button" class="btn-large waves-effect waves-light white-text blue modal-trigger">Get Started for free</a>
+                        <p class="no-credit-card">No credit card required</p>
                     </div>
                 </div>
             </section>
