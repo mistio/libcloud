@@ -88,6 +88,7 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('request_info', '/request-info')
     config.add_route('confirm', '/confirm')
     config.add_route('confirm_invitation', '/confirm_invitation')
 

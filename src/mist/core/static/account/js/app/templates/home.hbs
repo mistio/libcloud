@@ -155,7 +155,9 @@
             <h3>Billing</h3>
             <div class="plans">
                 {{#each Mist.plansController.model as |plan|}}
+                    {{#if plan.price}}
                     {{view Mist.PlanView plan=plan}}
+                    {{/if}}
                 {{/each}}
             </div>
         </div>

@@ -279,7 +279,8 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key':
                 try:
-                    obj = ResourceModel.objects.get(Q(id=rid) | Q(name=rid))
+                    ResourceModel.objects.get(Q(owner=owner) &
+                                              (Q(id=rid) | Q(name=rid)))
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
                                         'exist' % (rtype, rid))
@@ -288,9 +289,12 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                     obj = ResourceModel.objects.get(id=rid)
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
-                                        'exist' % (rtype, rid))
-            if obj.owner != owner:
-                raise UnauthorizedError
+                                        'exist or you are not permitted'
+                                        ' to use it' % (rtype, rid))
+                # this check is used because machine model doesn't have an
+                # owner field
+                if obj.owner != owner:
+                    raise UnauthorizedError
 
     if validate['tag_and_rid']:
         if rid is not '' and len(rtags) > 0:

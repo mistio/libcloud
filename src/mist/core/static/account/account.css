@@ -299,7 +299,8 @@
 }
 
 #billing .plan.current {
-    background-color: #F2F2F2
+    background-color: #F2F2F2;
+    display: block !important;
 }
 
 #billing .plan-title {

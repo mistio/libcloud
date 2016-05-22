@@ -46,7 +46,6 @@ define('app/views/home', ['app/views/templated'],
             load: function() {
                 // Get data from registration
                 var data = JSON.parse(sessionStorage.getItem('data'));
-                sessionStorage.clear();
                 Mist.set('data', data);
 
                 if (data) {
@@ -97,7 +96,7 @@ define('app/views/home', ['app/views/templated'],
                     if (selectedPlan || sendToPurchase) {
                         Ember.run.later(function() {
                             Mist.subscriptionController.purchase();
-                        }, 1500);
+                        }, 3000);
                     }
                 } else {
                     // Here falls the regular user that visits his account page

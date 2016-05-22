@@ -1,0 +1,27 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: hub-shell
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: hub-shell
+        component: core
+    spec:
+      containers:
+        - name: hub-shell
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+          args: ["python", "/mist.core/src/mist/core/shell_hub_worker.py", "server"]
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config

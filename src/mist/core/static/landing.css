@@ -29,6 +29,9 @@ p a {
 h5 {
     line-height: 140%;
 }
+.no-margin-bottom {
+    margin-bottom: 0;
+}
 .blue {
     background-color: #0099cc !important;
 }
@@ -80,7 +83,7 @@ h5 {
 nav {
     height: 74px;
     line-height: 74px;
-    /*padding: 5px 0;*/
+    font-size: 0;
 }
 nav ul li.active {
     position: relative;
@@ -109,9 +112,9 @@ nav ul a.waves-effect {
 nav ul a.btn.waves-effect {
     display: inline-block;
 }
-nav ul li:last-child {
+/*nav ul li:last-child {
     margin-left: 10px;
-}
+}*/
 nav ul li:last-child span.sign-in {
     display: inline-block;
     padding-top: 19px;
@@ -153,6 +156,27 @@ nav a.button-collapse i {
 .side-nav li {
     height: 64px;
     line-height: 64px;
+}
+
+@media only screen and (min-width: 601px){
+    nav .nav-wrapper i {
+        line-height: 74px;
+        height: 74px;
+    }
+}
+#dropdown1 {
+    top: 74px !important;
+    width: 64px;
+}
+.dropdown-content {
+    overflow-y: visible;
+}
+/*nav ul#dropdown1 li:last-child {
+    margin-left: 0;
+}*/
+.dropdown-content li>a, .dropdown-content li>span {
+    color: #444;
+    padding: 14px 25px;
 }
 
 /* Banner */
@@ -514,8 +538,9 @@ a.play-btn {
 #product5 ul ul {
     margin-left: 70px;
 }
-#product5 ul ul li {
-    list-style: disc;
+#product5 ul li {
+    list-style-type: disc;
+    list-style-position: inside;
 }
 .prod-label {
     background-color: #444;
@@ -837,7 +862,7 @@ footer.page-footer .footer-logo {
         font-size: 1.3rem;
     }
     .modal .modal-title a {
-        top: 21px;
+        top: 26px;
     }
     nav ul li:last-child {
         margin-left: 0;
@@ -865,6 +890,9 @@ footer.page-footer .footer-logo {
 }
 #modalSuccess p {
     margin: 0;
+}
+#modalPasswordRequestSuccess p {
+    margin-top: 0;
 }
 @media only screen and (max-width: 400px) {
     .modal-txt.small {
@@ -965,11 +993,11 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
     border-bottom: 1px solid #444;
     box-shadow: 0 1px 0 0 #444;
 }
-.has-success input, .has-success input[type=text]:focus:not([readonly]), .has-success input[type=password]:focus:not([readonly]), .has-success input[type=email]:focus:not([readonly]), .has-success input[type=url]:focus:not([readonly]), .has-success input[type=time]:focus:not([readonly]), .has-success input[type=date]:focus:not([readonly]), .has-success input[type=datetime-local]:focus:not([readonly]), .has-success input[type=tel]:focus:not([readonly]), .has-success input[type=number]:focus:not([readonly]), .has-success input[type=search]:focus:not([readonly]), textarea.materialize-textarea:focus:not([readonly]) {
+.has-success input, .has-success input[type=text]:focus:not([readonly]), .has-success input[type=password]:focus:not([readonly]), .has-success input[type=email]:focus:not([readonly]), .has-success input[type=url]:focus:not([readonly]), .has-success input[type=time]:focus:not([readonly]), .has-success input[type=date]:focus:not([readonly]), .has-success input[type=datetime-local]:focus:not([readonly]), .has-success input[type=tel]:focus:not([readonly]), .has-success input[type=number]:focus:not([readonly]), .has-success input[type=search]:focus:not([readonly]), .has-success textarea.materialize-textarea:focus:not([readonly]) {
     border-bottom: 1px solid #4CAF50;
     box-shadow: 0 1px 0 0 #4CAF50;
 }
-.has-error input, .has-error input[type=text]:focus:not([readonly]), .has-error input[type=password]:focus:not([readonly]), .has-error input[type=email]:focus:not([readonly]), .has-error input[type=url]:focus:not([readonly]), .has-error input[type=time]:focus:not([readonly]), .has-error input[type=date]:focus:not([readonly]), .has-error input[type=datetime-local]:focus:not([readonly]), .has-error input[type=tel]:focus:not([readonly]), .has-error input[type=number]:focus:not([readonly]), .has-error input[type=search]:focus:not([readonly]), textarea.materialize-textarea:focus:not([readonly]) {
+.has-error input, .has-error input[type=text]:focus:not([readonly]), .has-error input[type=password]:focus:not([readonly]), .has-error input[type=email]:focus:not([readonly]), .has-error input[type=url]:focus:not([readonly]), .has-error input[type=time]:focus:not([readonly]), .has-error input[type=date]:focus:not([readonly]), .has-error input[type=datetime-local]:focus:not([readonly]), .has-error input[type=tel]:focus:not([readonly]), .has-error input[type=number]:focus:not([readonly]), .has-error input[type=search]:focus:not([readonly]), .has-error textarea.materialize-textarea:focus:not([readonly]) {
     border-bottom: 1px solid #dd0000;
     box-shadow: 0 1px 0 0 #dd0000;
 }
@@ -1028,7 +1056,10 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 }
 
 /* Pricing Plans */
-
+#pricing-faq {
+    background-color: #f2f2f2;
+    color: #444;
+}
 .plan {
     margin-bottom: 50px;
     overflow: auto;
@@ -1079,7 +1110,17 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
 }
 .plan .plan-body-item .price {
     font-weight: 700;
-    margin-bottom: 30px;
+    /*margin-bottom: 30px;*/
+}
+.plan .price sub,
+.plan .price sup {
+    font-size: 18px;
+    font-weight: 300;
+    vertical-align: middle;
+}
+.plan .price sup {
+    font-size: 24px;
+    padding: 0 5px;
 }
 .btn-large.plan-get {
     background-color: #4caf50;
@@ -1087,6 +1128,10 @@ input[type=text]:focus:not([readonly]), input[type=password]:focus:not([readonly
     display: block;
     margin: 10px;
     border-radius: 0;
+}
+#pricing-info ul li {
+    margin-left: 15px;
+    clear: both;
 }
 
 /* About */
