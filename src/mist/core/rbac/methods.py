@@ -1,5 +1,6 @@
 import mist.core.user.models
 import mist.core.auth.models
+import mist.core.tag.models
 
 from mongoengine import Q
 from mongoengine import DoesNotExist
@@ -47,8 +48,8 @@ class AuthContext(object):
 
         # since tags are used for policy rules, currently only owners can edit
         # them
-        if action == 'edit_tags' and not self.is_owner():
-            allowed = False
+        # if action == 'edit_tags' and not self.is_owner():
+        #     allowed = False
 
         # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
@@ -57,6 +58,54 @@ class AuthContext(object):
                     allowed = False
 
         return allowed
+
+    def modify_security_tags(self, tags, resource=None):
+        """
+        This method splits the resources' tags in security and non-security
+        groups. Security tags are part of team policies. Such tags should only
+        be modified by organization owners in order to enforce team policies.
+        If a team member attempts to edit a security tag, an UnauthorizedError
+        will be thrown
+        :param tags: the new tags dict
+        :param resource: the resource on which the tags are going to be applied
+        :return: False, if a security tag has been modified in the new tags
+        dict by someone other than the organization owner, otherwise True
+        """
+        # TODO should be invoked by self.has_perm()
+        # private context
+        if self.org is None:
+            return True
+
+        if self.is_owner():
+            return True
+        else:
+            rtags = mist.core.tag.models.Tag.objects(owner=self.owner.id,
+                                                     resource=resource).\
+                                                     only('key', 'value')
+            rtags = [{rtag.key: rtag.value} for rtag in rtags]
+            security_tags = self.get_security_tags()
+            # for regular_tag in regular_tags:
+            #     if regular_tag in security_tags:
+            #         regular_tags.remove(regular_tag)
+            # check whether the new tags tend to modify any of the security_tags
+            for security_tag in security_tags:
+                if security_tag not in rtags:
+                    for key, value in security_tag.items():
+                        if key in tags.keys():
+                            return False
+                else:
+                    for key, value in security_tag.items():
+                        if key not in tags.keys():
+                            return False
+            return True
+
+    def get_security_tags(self):
+        security_tags = []
+        for team in self.org.teams:
+            for rule in team.policy.rules:
+                for key, value in rule.rtags.items():
+                    security_tags.append({key: value})
+        return security_tags
 
     def get_tags(self, rtype, action):
         """

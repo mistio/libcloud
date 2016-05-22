@@ -5418,6 +5418,7 @@ def set_machine_tags(request):
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
     except me.DoesNotExist:
+        machine = None
         machine_uuid = ""
 
     # SEC require EDIT_TAGS permission on machine
@@ -5429,6 +5430,10 @@ def set_machine_tags(request):
     tags = params.get("tags")
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
+
+    if not auth_context.modify_security_tags(tags, machine):
+        raise UnauthorizedError()
+
     return mist.core.methods.set_machine_tags(auth_context.owner, tags,
                                               cloud_id, machine_id)
 
