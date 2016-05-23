@@ -6,3 +6,4 @@ test:
     - ls
   only:
     - gitlab_test
+    - git branch
