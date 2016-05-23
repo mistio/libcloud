@@ -4,6 +4,6 @@ before_script:
 test:
   script:
     - ls
+    - git branch
   only:
     - gitlab_test
-    - git branch
