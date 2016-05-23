@@ -3,6 +3,6 @@ before_script:
 
 test:
   script:
-    - which ruby
+    - which python
   only:
     - gitlab_test
