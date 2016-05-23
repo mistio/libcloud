@@ -1,8 +1,10 @@
+image: ruby:2.2
+
 before_script:
   - echo "Yeah"
 
 test:
   script:
-    - which python
+    - which ruby
   only:
     - gitlab_test
