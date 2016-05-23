@@ -97,6 +97,8 @@ class AuthContext(object):
                     for key, value in security_tag.items():
                         if key not in tags.keys():
                             return False
+                        elif value != tags[key]:
+                            return False
             return True
 
     def get_security_tags(self):
