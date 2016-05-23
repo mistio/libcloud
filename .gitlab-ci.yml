@@ -3,7 +3,6 @@ before_script:
 
 test:
   script:
-    - ls
-    - git branch
+    - which ruby
   only:
     - gitlab_test
