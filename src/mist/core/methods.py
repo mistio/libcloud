@@ -1470,9 +1470,10 @@ def set_cloud_tags(user, tags, cloud_id):
 
 def set_script_tags(user, tags, script_id):
     try:
-        cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    except Cloud.DoesNotExist:
-        raise NotFoundError('Cloud does not exist')
+        script = Script.objects.get(owner=user, id=script_id)
+    except Script.DoesNotExist:
+        raise NotFoundError('Script does not exist')
+    
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=script)
