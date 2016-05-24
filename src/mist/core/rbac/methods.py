@@ -101,6 +101,27 @@ class AuthContext(object):
                             return False
             return True
 
+    def delete_security_tag(self, tag_key):
+        """
+        This method checks whether the tag to be deleted belongs to the
+        secure tags group
+        :param tag_key: the key of the tag to be removed
+        :return: False in case a security tag is about to be deleted
+        """
+        # private context
+        if self.org is None:
+            return True
+
+        if self.is_owner():
+            return True
+        else:
+            security_tags = self.get_security_tags()
+            for security_tag in security_tags:
+                for key, value in security_tag.items():
+                    if key == tag_key:
+                        return False
+            return True
+
     def get_security_tags(self):
         security_tags = []
         for team in self.org.teams:
