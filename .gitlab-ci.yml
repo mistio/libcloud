@@ -1,4 +1,4 @@
-image: ruby:2.2
+image: python:2.7
 
 before_script:
   - echo "Yeah"
