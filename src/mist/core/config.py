@@ -21,17 +21,11 @@ from mist.io.config import GCE_IMAGES
 
 # Parse user defined settings from settings.py in the top level project dir
 log = logging.getLogger(__name__)
-
-# If SETTINGS_FILE ebv variable exists, it will point to a mounted
-# file that hosts the configuration option of our Kubernetes
-# configMap.
-settings_file = os.getenv('SETTINGS_FILE') or 'settings.py'
-
 settings = {}
 try:
-    execfile(settings_file, settings)
+    execfile("settings.py", settings)
 except IOError:
-    log.warning("No %s file found." % settings_file)
+    log.warning("No settings.py file found.")
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
@@ -180,8 +174,14 @@ else:
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
     NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [])
-    if os.environ.get("DOCKERHOST"):
-        NO_VERIFY_HOSTS.append(os.environ.get("DOCKERHOST"))
+    if os.environ.get("DOCKER_IP"):
+        NO_VERIFY_HOSTS.append(os.environ.get("DOCKER_IP"))
+    DOCKER_IP = settings.get("DOCKER_IP", os.environ.get("DOCKER_IP"))
+    DOCKER_PORT = settings.get("DOCKER_PORT", os.environ.get("DOCKER_PORT"))
+    DOCKER_TLS_KEY = settings.get("DOCKER_TLS_KEY", os.environ.get("DOCKER_TLS_KEY"))
+    DOCKER_TLS_CERT = settings.get("DOCKER_TLS_CERT", os.environ.get("DOCKER_TLS_CERT"))
+    DOCKER_TLS_CA = settings.get("DOCKER_TLS_CA", os.environ.get("DOCKER_TLS_CA"))
+    SSH_KEY = settings.get("SSH_KEY", os.environ.get("SSH_KEY"))
     SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
     SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
     MAILER_SETTINGS = settings.get(
@@ -277,16 +277,7 @@ NOTIFICATION_EMAIL = {
     }
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
-
-settings_py = {}
-try:
-    execfile("settings.py", settings_py)
-except IOError:
-    log.warning("No settings.py file found.")
-except Exception as exc:
-    log.error("Error parsing settings py: %r", exc)
-
-LAST_BUILD = settings_py.get("LAST_BUILD", '')
+LAST_BUILD = settings.get("LAST_BUILD", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
@@ -402,59 +393,28 @@ PLANS = [
         'description': 'No monitoring',
         'price': 0,
         'machine_limit': 0,
-        'is_ibm_compatible': False,
-        'visible': False,
+        'is_ibm_compatible': False
     },
     {
         'title': 'Basic',
         'description': '',
         'price': 39,
         'machine_limit': 5,
-        'is_ibm_compatible': True,
-        'visible': False,
+        'is_ibm_compatible': True
     },
     {
         'title': 'Startup',
         'description': '',
         'price': 149,
         'machine_limit': 20,
-        'is_ibm_compatible': True,
-        'visible': False,
-    },
-    {
-        'title': 'Small',
-        'description': '',
-        'price': 150,
-        'manage_limit': 50,
-        'machine_limit': 20,
-        'is_ibm_compatible': False,
-        'visible': True,
-    },
-    {
-        'title': 'Medium',
-        'description': '',
-        'price': 400,
-        'manage_limit': 150,
-        'machine_limit': 40,
-        'is_ibm_compatible': False,
-        'visible': True,
-    },
-    {
-        'title': 'Large',
-        'description': '',
-        'price': 750,
-        'manage_limit': 300,
-        'machine_limit': 100,
-        'is_ibm_compatible': False,
-        'visible': True,
+        'is_ibm_compatible': True
     },
     {
         'title': 'Enterprise',
         'description': 'Contact us',
         'price': None,
         'machine_limit': None,
-        'is_ibm_compatible': False,
-        'visible': True
+        'is_ibm_compatible': False
     }
 ]
 
