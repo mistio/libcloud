@@ -3789,7 +3789,7 @@ def delete_rule(request):
     EDIT_RULES permission required on machine.
     ---
     rule:
-      description: ' Rule id '
+      description: Rule id
       in: path
       required: true
       type: string
@@ -3797,9 +3797,9 @@ def delete_rule(request):
     rule_id = request.matchdict['rule']
     auth_context = auth_context_from_request(request)
 
-    if rule_id not in auth_context.user.rules:
+    if rule_id not in auth_context.owner.rules:
         raise NotFoundError('No such rule id')
-    rule = auth_context.user.rules[rule_id]
+    rule = auth_context.owner.rules[rule_id]
 
     try:
         cloud = Cloud.objects.get(id=rule.cloud, owner=auth_context.owner)

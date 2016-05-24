@@ -264,7 +264,7 @@ def generate_swagger():
 
     app = main({})
     registries = {}
-    registries["io"] = app.app.app.app_io.app.registry
+    registries["io"] = app.app.app.app_io.registry
     registries["core"] = app.app.app.app_core.registry
 
     try:
