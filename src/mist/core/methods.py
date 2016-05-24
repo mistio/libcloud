@@ -1361,7 +1361,7 @@ def get_stack_tags(user, stack_id):
 
 
 def get_key_tags(user, key_id):
-    key = Keypair.objects.get(owner=user, name=key_id)
+    key = Keypair.objects.get(owner=user, id=key_id)
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
     key_tags = [{tag.key: tag.value} for tag in key_tags]
     return key_tags
@@ -1499,11 +1499,11 @@ def set_stack_tags(user, tags, stack_id):
     return {"ok": True}
 
 
-def set_keypair_tags(user, tags, keypair_id):
-    keypair = Keypair.objects.get(owner=user, name=keypair_id)
+def set_keypair_tags(user, tags, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
     for key in tags:
         value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=keypair)
+        tag = Tag.objects(owner=user, key=key, resource=key)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1539,9 +1539,9 @@ def delete_stack_tag(user, key, value, stack_id):
     return {"ok": True}
 
 
-def delete_keypair_tag(user, key, value, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
-    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+def delete_keypair_tag(user, key, value, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
+    Tag.objects(owner=user, resource=key, key=key, value=value).delete()
 
     return {"ok": True}
 
@@ -1863,37 +1863,36 @@ def filter_list_clouds(auth_context, clouds=None):
     return clouds
 
 
-def filter_list_keys(auth_context, keypairs=None):
+def filter_list_keys(auth_context, keys=None):
     """
-    This function will make sure to check every keypair in the list provided
+    This function will make sure to check every key in the list provided
     from the arguments or the one returned from list_keys and filter out any
-    keypair that the user is not authorized to view. To ensure maximum
-    compatibility with the way that keys are saved in the database for now
-    the query for credentials will be based both on the name of the key (the
-    old id) and the _real_id (the id of every object in the database).
+    key that the user is not authorized to view.
+    # To ensure maximum
+    # compatibility with the way that keys are saved in the database for now
+    # the query for credentials will be based both on the name of the key (the
+    # old id) and the _real_id (the id of every object in the database).
+    :param auth_context:
+    :param keys:
+    :return:
     """
-    if keypairs is None:
-       keypairs = list_keys(auth_context.owner)
+    if keys is None:
+        keys = list_keys(auth_context.owner)
 
     i = 0
-    while i < len(keypairs):
-        keypair = keypairs[i]
-        keypair_id = keypair['_real_id']
-        keypair_name = keypair['id']
+    while i < len(keys):
+        key = keys[i]
+        key_id = key['id']
         tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Keypair(id=key_id))}
 
-                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-
-        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+        perm_check = auth_context.has_perm('key', 'read', key_id, tags)
 
         if not perm_check:
-            keypairs.pop(i)
+            keys.pop(i)
         else:
             i += 1
-    return keypairs
+    return keys
 
 
 def filter_list_machines(auth_context, cloud_id='', machines=None):
