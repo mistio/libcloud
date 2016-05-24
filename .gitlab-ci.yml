@@ -8,3 +8,9 @@ test:
     - echo $CI_BUILD_REF_NAME
   only:
     - gitlab_test
+
+test2:
+  script:
+    - echo "Yeah"
+  only:
+    - gitlab_test
