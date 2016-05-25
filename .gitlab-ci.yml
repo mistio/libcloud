@@ -52,6 +52,7 @@ stages:
   - build
   - test
   - deploy
+  - cleanup
 
 build_image1:
   stage: build
@@ -88,6 +89,11 @@ test_image5:
   script:
     - echo "Test image 5"
 
+test_image6:
+  stage: test
+  script:
+    - echo "Test image 6"
+
 test_private_image:
   stage: test
   image: gcr.io/mist-ops/busybox
@@ -103,3 +109,8 @@ deploy_staging2:
   stage: deploy
   script:
     - echo "Deploy staging2"
+
+cleanup_job:
+  stage: cleanup
+  script:
+    - echo "Doing cleanup"
