@@ -191,7 +191,7 @@ def push_user(user,mp=None):
         'Team Count': team_count,
         'Teams': teams,
         'Keypairs': keypairs.count(),
-#        'Machines': user.total_machine_count,
+        'Machines': user.total_machine_count,
         'Monitored': user.count_mon_machines(),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),

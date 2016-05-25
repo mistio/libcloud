@@ -33,7 +33,9 @@ RUN apt-get update && \
         htop \
         telnet \
         multitail \
-        zsh && \
+        zsh \
+        openssh-server \
+        collectd && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Install nodejs
