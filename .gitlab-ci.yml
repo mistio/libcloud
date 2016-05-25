@@ -1,16 +1,18 @@
 # SIMPLE TESTS IN PARALLEL
 #
-# image: python:2.7
-#
-# before_script:
-#   - echo "Yeah"
-#
-#
-# test:
-#   script:
-#     - echo $CI_BUILD_REF_NAME
-#   only:
-#     - gitlab_test
+image: python:2.7
+
+before_script:
+  - echo "Yeah"
+
+
+test:
+  script:
+    - echo $CI_BUILD_REF_NAME
+    - ls
+    -ls src/mist.io
+  only:
+    - gitlab_test
 #
 # test2:
 #   script:
@@ -44,74 +46,74 @@
 
 # PIPELINING
 
-image: docker:latest
-
-services:
-- docker:dind
-
-stages:
-  - build
-  - test
-  - deploy
-  - cleanup
-
-build_image1:
-  stage: build
-  script:
-    - echo "Build_image 1"
-
-build_image2:
-  stage: build
-  script:
-    - echo "Build_image 2; sleep 10"
-
-test_image1:
-  stage: test
-  script:
-    - echo "Test image 1"
-
-test_image2:
-  stage: test
-  script:
-    - echo "Test image 2"
-
-test_image3:
-  stage: test
-  script:
-    - echo "Test image 3"
-
-test_image4:
-  stage: test
-  script:
-    - echo "Test image 4"
-
-test_image5:
-  stage: test
-  script:
-    - echo "Test image 5"
-
-test_image6:
-  stage: test
-  script:
-    - echo "Test image 6"
-
-test_private_image:
-  stage: test
-  image: gcr.io/mist-ops/busybox
-  script:
-    - echo "Priavte"
-
-deploy_staging:
-  stage: deploy
-  script:
-    - echo "Deploy staging"
-
-deploy_staging2:
-  stage: deploy
-  script:
-    - echo "Deploy staging2"
-
-cleanup_job:
-  stage: cleanup
-  script:
-    - echo "Doing cleanup"
+# image: docker:latest
+#
+# services:
+# - docker:dind
+#
+# stages:
+#   - build
+#   - test
+#   - deploy
+#   - cleanup
+#
+# build_image1:
+#   stage: build
+#   script:
+#     - echo "Build_image 1"
+#
+# build_image2:
+#   stage: build
+#   script:
+#     - echo "Build_image 2; sleep 10"
+#
+# test_image1:
+#   stage: test
+#   script:
+#     - echo "Test image 1"
+#
+# test_image2:
+#   stage: test
+#   script:
+#     - echo "Test image 2"
+#
+# test_image3:
+#   stage: test
+#   script:
+#     - echo "Test image 3"
+#
+# test_image4:
+#   stage: test
+#   script:
+#     - echo "Test image 4"
+#
+# test_image5:
+#   stage: test
+#   script:
+#     - echo "Test image 5"
+#
+# test_image6:
+#   stage: test
+#   script:
+#     - echo "Test image 6"
+#
+# test_private_image:
+#   stage: test
+#   image: gcr.io/mist-ops/busybox
+#   script:
+#     - echo "Priavte"
+#
+# deploy_staging:
+#   stage: deploy
+#   script:
+#     - echo "Deploy staging"
+#
+# deploy_staging2:
+#   stage: deploy
+#   script:
+#     - echo "Deploy staging2"
+#
+# cleanup_job:
+#   stage: cleanup
+#   script:
+#     - echo "Doing cleanup"
