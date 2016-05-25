@@ -1,74 +1,4 @@
-test1:
-  image: gcr.io/mist-ops/busybox
-  script:
-    - echo "yeah"
-    - echo "yeah 2"
-
-# image: docker:latest
-#
-# services:
-# - docker:dind
-#
-# before_script:
-# - docker info
-#
-# stages:
-#   - build
-#   - test
-#   - deploy
-#
-# build_image1:
-#   stage: build
-#   script:
-#     - echo "Build_image 1"
-#
-# build_image2:
-#   stage: build
-#   script:
-#     - echo "Build_image 2; sleep 10"
-#
-# test_image1:
-#   stage: test
-#   script:
-#     - echo "Test image 1"
-#
-# test_image2:
-#   stage: test
-#   script:
-#     - echo "Test image 2"
-#
-# test_image3:
-#   stage: test
-#   script:
-#     - echo "Test image 3"
-#
-# test_image4:
-#   stage: test
-#   script:
-#     - echo "Test image 4"
-#
-# test_image5:
-#   stage: test
-#   script:
-#     - echo "Test image 5"
-#
-# deploy_staging:
-#   stage: deploy
-#   script:
-#     - echo "Deploy staging"
-#
-# deploy_staging2:
-#   stage: deploy
-#   script:
-#     - echo "Deploy staging2"
-
-#
-# build:
-#   stage: build
-#   script:
-#   - docker pull busybox
-#   - docker run busybox sleep 10; echo "Done"
-#
+# SIMPLE TESTS IN PARALLEL
 # image: python:2.7
 #
 # before_script:
@@ -98,7 +28,7 @@ test1:
 # test4:
 #   script:
 #     - echo "Yeah3"
-#     - sleep 34
+#     - sleep 11
 #   only:
 #     - gitlab_test
 #
@@ -106,6 +36,73 @@ test1:
 #   image: busybox
 #   script:
 #     - echo "Yeah3"
-#     - sleep 98
-#   only:
-#     - gitlab_test
+  #   - sleep 8
+  # only:
+  #   - gitlab_test
+
+
+# PIPELINING
+
+image: docker:latest
+
+services:
+- docker:dind
+
+before_script:
+- docker info
+
+stages:
+  - build
+  - test
+  - deploy
+
+build_image1:
+  stage: build
+  script:
+    - echo "Build_image 1"
+
+build_image2:
+  stage: build
+  script:
+    - echo "Build_image 2; sleep 10"
+
+test_image1:
+  stage: test
+  script:
+    - echo "Test image 1"
+
+test_image2:
+  stage: test
+  script:
+    - echo "Test image 2"
+
+test_image3:
+  stage: test
+  script:
+    - echo "Test image 3"
+
+test_image4:
+  stage: test
+  script:
+    - echo "Test image 4"
+
+test_image5:
+  stage: test
+  script:
+    - echo "Test image 5"
+
+test_private_image:
+  stage: test
+  image: gcr.io/mist-ops/busybox
+  script:
+    - echo "Priavte"
+
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploy staging"
+
+deploy_staging2:
+  stage: deploy
+  script:
+    - echo "Deploy staging2"
