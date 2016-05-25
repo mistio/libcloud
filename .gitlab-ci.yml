@@ -11,19 +11,36 @@ stages:
   - test
   - deploy
 
-build:
-  test1:
-    script: echo "Test 1/build"
-  test2:
-    script: echo "Test 2/build"
+build_image1:
+  stage: build
+  script:
+    - echo "Build_image 1"
 
-test:
-  test1:
-    - script: echo "Test1/test"
+build_image2:
+  stage: build
+  script:
+    - echo "Build_image 2; sleep 10"
 
-deploy:
-  test1:
-    - script: echo "Test1/deploy"
+test_image1:
+  stage: test
+  script:
+    - echo "Test image 1"
+
+test_image2:
+  stage: test
+  script:
+    - echo "Test image 2"
+
+test_image3:
+  stage: test
+  script:
+    - echo "Test image 3"
+
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploy staging"
+
 #
 # build:
 #   stage: build
