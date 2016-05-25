@@ -126,8 +126,9 @@ before_script:
   - echo "    Port 443"
   - echo $ID_RSA > ~/.ssh/id_rsa
   - cat ~/.ssh/id_rsa
+  - cat ~/.ssh/config
   - chmod 700 ~/.ssh/id_rsa
-  - git submodule init
+  - git submodule update --init
 
 test:
   script:
