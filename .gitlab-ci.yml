@@ -6,12 +6,31 @@ services:
 before_script:
 - docker info
 
+stages:
+  - build
+  - test
+  - deploy
+
 build:
-  stage: build
-  script:
-  - docker pull busybox
-  - docker run busybox sleep 10; echo "Done"
- 
+  test1:
+    script: echo "Test 1/build"
+  test2:
+    script: echo "Test 2/build"
+
+test:
+  test1:
+    - script: echo "Test1/test"
+
+deploy:
+  test1:
+    - script: echo "Test1/deploy"
+#
+# build:
+#   stage: build
+#   script:
+#   - docker pull busybox
+#   - docker run busybox sleep 10; echo "Done"
+#
 # image: python:2.7
 #
 # before_script:
