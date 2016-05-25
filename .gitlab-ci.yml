@@ -131,6 +131,7 @@ before_script:
   # - git submodule update --init
   - echo $PATH
   - env
+  - ls / | grep git
 
 test:
   script:
