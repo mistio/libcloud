@@ -1,40 +1,54 @@
-image: python:2.7
+image: docker:latest
+
+services:
+- docker:dind
 
 before_script:
-  - echo "Yeah"
+- docker info
 
-
-test:
+build:
+  stage: build
   script:
-    - echo $CI_BUILD_REF_NAME
-  only:
-    - gitlab_test
-
-test2:
-  script:
-    - echo "Yeah1"
-    - sleep 13
-  only:
-    - gitlab_test
-
-test3:
-  script:
-    - echo "Yeah2"
-    - sleep 12
-  only:
-    - gitlab_test
-
-test4:
-  script:
-    - echo "Yeah3"
-    - sleep 34
-  only:
-    - gitlab_test
-
-test5:
-  image: busybox
-  script:
-    - echo "Yeah3"
-    - sleep 98
-  only:
-    - gitlab_test
+  - docker pull busybox
+  - docker run busybox sleep 10; echo "Done"
+ 
+# image: python:2.7
+#
+# before_script:
+#   - echo "Yeah"
+#
+#
+# test:
+#   script:
+#     - echo $CI_BUILD_REF_NAME
+#   only:
+#     - gitlab_test
+#
+# test2:
+#   script:
+#     - echo "Yeah1"
+#     - sleep 13
+#   only:
+#     - gitlab_test
+#
+# test3:
+#   script:
+#     - echo "Yeah2"
+#     - sleep 12
+#   only:
+#     - gitlab_test
+#
+# test4:
+#   script:
+#     - echo "Yeah3"
+#     - sleep 34
+#   only:
+#     - gitlab_test
+#
+# test5:
+#   image: busybox
+#   script:
+#     - echo "Yeah3"
+#     - sleep 98
+#   only:
+#     - gitlab_test
