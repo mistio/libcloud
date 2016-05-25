@@ -9,11 +9,46 @@ import dsl_parser.parser as parser
 from mist.core.orchestration.models import Template, Stack
 from mist.core.auth.models import ApiToken
 import mist.core.tasks as tasks
+from mist.core import config
 
 
 from mist.core import config
 
 # from mist.core.orchestration.models import Template
+
+def docker_run(name, image, ):
+    import libcloud.security
+    libcloud.security.VERIFY_SSL_CERT = False;
+    if config.DOCKER_CONFIG.get("key.pem") and config.DOCKER_CONFIG.get("cert.pem"):
+        # tls auth, needs to pass the key and cert as files
+        key_temp_file = NamedTemporaryFile(delete=False)
+        key_temp_file.write(config.DOCKER_CONFIG["key.pem"])
+        key_temp_file.close()
+        cert_temp_file = NamedTemporaryFile(delete=False)
+        cert_temp_file.write(config.DOCKER_CONFIG["cert.pem"])
+        cert_temp_file.close()
+        if config.DOCKER_CONFIG.get("ca.pem"):
+            # docker started with tlsverify
+            ca_cert_temp_file = NamedTemporaryFile(delete=False)
+            ca_cert_temp_file.write(config.DOCKER_CONFIG["ca.pem"])
+            ca_cert_temp_file.close()
+            libcloud.security.VERIFY_SSL_CERT = True
+            libcloud.security.CA_CERTS_PATH.insert(0,ca_cert_temp_file.name)
+        conn = driver(host=config.DOCKER_CONFIG["host"],
+                      port=config.DOCKER_CONFIG["port"],
+                      key_file=key_temp_file.name,
+                      cert_file=cert_temp_file.name)
+
+        conn.create_node(name, image, command=None, hostname=None, user='',
+                        detach=False, stdin_open=True, tty=True,
+                        mem_limit=0, ports=None, environment=None, dns=None,
+                        volumes=None, volumes_from=None,
+                        network_disabled=False, entrypoint=None,
+                        cpu_shares=None, working_dir='', domainname=None,
+                        memswap_limit=0, port_bindings={})
+    else:
+        # FIX ME case of no TLS
+        conn = driver(cloud.apikey, cloud.apisecret, cloud.apiurl, cloud.docker_port)
 
 
 def get_input_types(parsed):
