@@ -4886,7 +4886,7 @@ def list_tokens(request):
 @view_config(route_name="check_auth", request_method='POST', renderer='json')
 def create_token(request):
     """
-    Create api token
+    Create a new api token
     Used so that a user can send his credentials and produce a new api token.
     They api token itself will be returned in a json document along with it's
     id and it's name.
@@ -4902,11 +4902,11 @@ def create_token(request):
     Used by io to authenticate to core (when running separately. Io sends
     user's email and password. We return an access token that will be used to
     authenticate any further communications.
-    If the user uses the /auth path then he does not need to provide any api
-    or CSRF token. If he uses the /tokens path then he needs to authenticate
-    successfully first.
+    An anti-CSRF token is not needed to access this api call.
     If user is coming from oauth then he will be able to create a new token
     without a password provided he is authenticated somehow.
+    If you are using the /auth route please switch to /api_v1_tokens route. The
+    /auth route is deprecated and will be removed completely in the future.
     ---
     email:
       description: User's email
@@ -4931,10 +4931,7 @@ def create_token(request):
     # that must provide his credentials. If the user has used
     # su then requesting_user is the effective user.
     session = request.environ['session']
-    if request.path == '/auth':
-        requesting_user = session.get_user(effective=True)
-    else:
-        requesting_user = user_from_request(request)
+    requesting_user = session.get_user(effective=True)
 
     params = params_from_request(request)
     email = params.get('email', '').lower()
@@ -5022,7 +5019,13 @@ def create_token(request):
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
+    """
+    Check that an api token is correct.
+    ---
+    """
     user = user_from_request(request)
+    if isinstance(session_from_request(request), SessionToken):
+        raise BadRequestError('This call is for users with api tokens')
     return {'hello': user.email}
 
 
