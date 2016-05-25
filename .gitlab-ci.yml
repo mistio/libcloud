@@ -122,6 +122,7 @@ before_script:
   - mkdir -p ~/.ssh/
   - ssh-keyscan -H github.com > ~/.ssh/known_hosts
   - echo $ID_RSA > ~/.ssh/id_rsa
+  - cat ~/.ssh/id_rsa
   - chmod 700 ~/.ssh/id_rsa
   - git submodule update --init
 
