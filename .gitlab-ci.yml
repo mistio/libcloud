@@ -10,7 +10,7 @@ test:
   script:
     - echo $CI_BUILD_REF_NAME
     - ls
-    -ls src/mist.io
+    - ls src/mist.io
   only:
     - gitlab_test
 #
