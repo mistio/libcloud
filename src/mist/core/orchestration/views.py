@@ -203,6 +203,20 @@ def delete_stack(request):
     return ret
 
 
+@view_config(route_name='api_v1_stack', request_method='GET', renderer='json')
+def get_stack(request):
+    """Start a template job to run the template"""
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    try:
+        stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
+    except:
+        raise NotFoundError("Stack not found")
+    inputs = params.get("inputs", {})
+
+    return stack.as_dict()
+
 
 # $update_template
 ## [put] /templates
