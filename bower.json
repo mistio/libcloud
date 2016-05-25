@@ -54,7 +54,8 @@
     "vaadin-icons": "^1.0.0-beta1",
     "paper-dialog": "^1.0.4",
     "toast-er": "^0.4.0",
-    "sc-timeago": "*"
+    "sc-timeago": "*",
+    "paper-chip": "^1.0.0"
   },
   "resolutions": {
     "jquery": "~2.1.4",
