@@ -12,18 +12,25 @@ test:
 
 test2:
   script:
-    - echo "Yeah"
+    - echo "Yeah1"
   only:
     - gitlab_test
 
 test3:
   script:
-    - echo "Yeah"
+    - echo "Yeah2"
   only:
     - gitlab_test
 
 test4:
   script:
-    - echo "Yeah"
+    - echo "Yeah3"
+  only:
+    - gitlab_test
+
+test5:
+  image: busybox
+  script:
+    - echo "Yeah3"
   only:
     - gitlab_test
