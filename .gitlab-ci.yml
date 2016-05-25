@@ -1,60 +1,65 @@
-image: docker:latest
-
-services:
-- docker:dind
-
-before_script:
-- docker info
-
-stages:
-  - build
-  - test
-  - deploy
-
-build_image1:
-  stage: build
+test1:
+  image: busybox
   script:
-    - echo "Build_image 1"
+    - echo "yeah"
 
-build_image2:
-  stage: build
-  script:
-    - echo "Build_image 2; sleep 10"
-
-test_image1:
-  stage: test
-  script:
-    - echo "Test image 1"
-
-test_image2:
-  stage: test
-  script:
-    - echo "Test image 2"
-
-test_image3:
-  stage: test
-  script:
-    - echo "Test image 3"
-
-test_image4:
-  stage: test
-  script:
-    - echo "Test image 4"
-
-test_image5:
-  stage: test
-  script:
-    - echo "Test image 5"
-
-deploy_staging:
-  stage: deploy
-  script:
-    - echo "Deploy staging"
-
-deploy_staging2:
-  stage: deploy
-  script:
-    - echo "Deploy staging2"
+# image: docker:latest
+#
+# services:
+# - docker:dind
+#
+# before_script:
+# - docker info
+#
+# stages:
+#   - build
+#   - test
+#   - deploy
+#
+# build_image1:
+#   stage: build
+#   script:
+#     - echo "Build_image 1"
+#
+# build_image2:
+#   stage: build
+#   script:
+#     - echo "Build_image 2; sleep 10"
+#
+# test_image1:
+#   stage: test
+#   script:
+#     - echo "Test image 1"
+#
+# test_image2:
+#   stage: test
+#   script:
+#     - echo "Test image 2"
+#
+# test_image3:
+#   stage: test
+#   script:
+#     - echo "Test image 3"
+#
+# test_image4:
+#   stage: test
+#   script:
+#     - echo "Test image 4"
+#
+# test_image5:
+#   stage: test
+#   script:
+#     - echo "Test image 5"
+#
+# deploy_staging:
+#   stage: deploy
+#   script:
+#     - echo "Deploy staging"
+#
+# deploy_staging2:
+#   stage: deploy
+#   script:
+#     - echo "Deploy staging2"
 
 #
 # build:
