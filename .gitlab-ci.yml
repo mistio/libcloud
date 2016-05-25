@@ -36,10 +36,25 @@ test_image3:
   script:
     - echo "Test image 3"
 
+test_image4:
+  stage: test
+  script:
+    - echo "Test image 4"
+
+test_image5:
+  stage: test
+  script:
+    - echo "Test image 5"
+
 deploy_staging:
   stage: deploy
   script:
     - echo "Deploy staging"
+
+deploy_staging2:
+  stage: deploy
+  script:
+    - echo "Deploy staging2"
 
 #
 # build:
