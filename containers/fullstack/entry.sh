@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
 mkdir -p /data/mongodb /data/whisper
 touch /data/collectd.passwd
@@ -21,16 +21,26 @@ if ! git diff --quiet --exit-code master containers/fullstack/core-requirements.
     echo "Running pip install"
     /core.env/bin/pip install -r ./requirements.txt
 fi
-npm install
-bower install --allow-root
+if ! git diff --quiet --exit-code master package.json; then
+    echo "package.json changed"
+    echo "Running npm install"
+    npm install
+fi
+if ! git diff --quiet --exit-code master bower.json; then
+    echo "bower.json changed"
+    echo "Running bower install"
+    bower install --allow-root
+fi
 cd -
 /monitor.env/bin/pip install -e /mist.core/src/mist.monitor
 supervisord -c /etc/supervisord.conf
-echo "$SSH_KEY" > fullstack_ssh_key
-chmod 600 fullstack_ssh_key
-SSH_PUB_KEY=`ssh-keygen -f fullstack_ssh_key -y`
-echo $SSH_PUB_KEY > /root/.ssh/authorized_keys
-/etc/init.d/ssh start
-/core.env/bin/dbinit
 echo "Mist.io launched at http://$DOCKER_IP"
-/bin/bash
+if [ "$INTERACTIVE" -eq 1 ]; then
+    echo "$SSH_KEY" > fullstack_ssh_key
+    chmod 600 fullstack_ssh_key
+    SSH_PUB_KEY=`ssh-keygen -f fullstack_ssh_key -y`
+    echo $SSH_PUB_KEY > /root/.ssh/authorized_keys
+    /etc/init.d/ssh start
+    /core.env/bin/dbinit
+    /bin/bash
+fi

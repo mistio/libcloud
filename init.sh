@@ -1,8 +1,30 @@
 #!/bin/bash
+set -e
+ENTRYPOINT="/bin/bash /entry.sh"
+MASTER=0
+HELP=0
+PULL=1
+INTERACTIVE=1
+while [[ $# > 0 ]]; do
+    key="$1"
+    case $key in
+        -n|--non-interactive)
+        INTERACTIVE=0
+        ;;
+        -m|--master)
+        MASTER=1
+        ;;
+        -l|--local)
+        PULL=0
+        ;;
+        -h|--help)
+        HELP=1
+        ;;        *)
+    esac
+    shift # past argument or value
+done
 
 function main() {
-    set -e
-
     if [ `uname` == 'Darwin' ]; then
         prepare_docker_osx
         uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
@@ -16,6 +38,12 @@ function main() {
         DOCKER_PORT=2375
         BASEDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
         DATADIR=$BASEDIR/data
+    fi
+
+    if [ $MASTER -eq 1 ]; then
+        MOUNTOPS=""
+    else
+        MOUNTOPTS="-v $BASEDIR:/mist.core -v $DATADIR:/data"
     fi
 
     if [ -n "$DOCKER_CERT_PATH" ]; then
@@ -45,11 +73,14 @@ function main() {
         done
 
         prepare_gcloud
-        debug "Authenticating to google docker registry..."
-        gcloud docker -a
-        debug
-        debug "Pulling latest docker image..."
-        docker pull gcr.io/mist-ops/fullstack
+
+        if [ $PULL -eq 1 ]; then
+            debug "Authenticating to google docker registry..."
+            gcloud docker -a
+            debug
+            debug "Pulling latest docker image..."
+            docker pull gcr.io/mist-ops/fullstack
+        fi
         debug
 
         debug "Starting docker container $NAME."
@@ -63,15 +94,14 @@ function main() {
             -p 9000:9000 \
             -p 25826:25826/udp \
             -p 2222:22 \
-            -v $BASEDIR:/mist.core \
-            -v $DATADIR:/data \
             -e "DOCKER_IP=$DOCKER_IP" \
             -e "DOCKER_PORT=$DOCKER_PORT" \
             -e "DOCKER_TLS_KEY=$DOCKER_TLS_KEY" \
             -e "DOCKER_TLS_CERT=$DOCKER_TLS_CERT" \
             -e "DOCKER_TLS_CA=$DOCKER_TLS_CA" \
             -e "SSH_KEY=$SSH_KEY" \
-            gcr.io/mist-ops/fullstack
+            -e "INTERACTIVE=$INTERACTIVE" \
+            $MOUNTOPTS gcr.io/mist-ops/fullstack $ENTRYPOINT
 
     else
 
@@ -131,8 +161,9 @@ prepare_docker_linux() {
 
 
 prepare_docker_osx() {
+    set +e
     eval $(docker-machine env default)
-    docker exec -it mistio_fullstack bash 2> /dev/null  && exit
+    docker exec -it mistio_fullstack bash 2> /dev/null && exit
     brew install docker docker-machine docker-machine-driver-xhyve
     sudo chown root:wheel $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
     sudo chmod u+s $(brew --prefix)/opt/docker-machine-driver-xhyve/bin/docker-machine-driver-xhyve
@@ -149,6 +180,7 @@ prepare_docker_osx() {
     docker-machine ssh default sudo mount $GATEWAY:$SRC /mist.core
     docker-machine ssh default sudo ntpclient -s -h pool.ntp.org
     eval $(docker-machine env default)
+    set -e
 }
 
 prepare_gcloud() {
@@ -184,6 +216,15 @@ show_settings() {
     debug
 }
 
+show_help() {
+    debug "Usage: ./init.sh [optional flags]"
+    debug "available flags:"
+    debug "     -h Print a summary help and exit"
+    debug "     -l Do not download latest image from gcr.io, use local image if available"
+    debug "     -m Do not mount mist.core code & data dirs. Use latest master code and an ephemeral data dir"
+    debug "     -n Non interactive mode (for use with tests)"
+    return 0
+}
 
 function get_ssh_key() {
     if [ ! -f fullstack_ssh_key ]; then
@@ -250,4 +291,8 @@ function uri_parser() {
     return 0
 }
 
-main
+if [ $HELP -eq 1 ]; then
+    show_help
+else
+    main
+fi
