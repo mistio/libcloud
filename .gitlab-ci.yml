@@ -2,6 +2,7 @@ test1:
   image: gcr.io/mist-ops/busybox
   script:
     - echo "yeah"
+    - echo "yeah 2"
 
 # image: docker:latest
 #
