@@ -47,6 +47,7 @@ def main(global_config, **settings):
     config.add_static_view('styles', path='../../mist.io/app/styles')
 
     config.add_route('home', '/')
+    config.add_route('toggle_ui', '/toggle-ui/{ui}')
     config.add_route('add-cloud', '/add-cloud')
     config.add_route('machines', '/machines')
     config.add_route('machine', '/machines/{machine_id}')
@@ -87,11 +88,12 @@ def main(global_config, **settings):
     config.add_route('login_service', 'login/{service}')
     config.add_route('logout', '/logout')
     config.add_route('register', '/register')
+    config.add_route('request_info', '/request-info')
     config.add_route('confirm', '/confirm')
     config.add_route('confirm_invitation', '/confirm_invitation')
 
-    config.add_route('ping', '/ping')
-
+    config.add_route('ping', '/check_token')
+    config.add_route('check_auth', '/auth')
     config.add_route('api_v1_tokens', '/api/v1/tokens')
     config.add_route('tokens', '/tokens')
     config.add_route('api_v1_sessions', '/api/v1/sessions')
@@ -176,7 +178,6 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('delete_account', '/delete_account/{email}')
-    config.add_route('check_auth', '/auth')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 

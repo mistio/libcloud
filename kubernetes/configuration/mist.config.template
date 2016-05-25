@@ -1,0 +1,17 @@
+CORE_URI="https://mist.io"
+AMQP_URI="rabbitmq:5672"
+BROKER_URL="amqp://guest:guest@rabbitmq/"
+MONGO_URI="mongodb:27017"
+MEMCACHED_HOST="memcached:11211"
+JS_BUILD=True
+CSS_BUILD=True
+SSL_VERIFY=False
+MAIL_HOST="smtp.gmail.com"
+MAILER_SETTINGS = {
+    'mail.host': "smtp.gmail.com",
+    'mail.port': "465",
+    'mail.tls': True,
+    'mail.starttls': False,
+    'mail.username': "alert@mist.io",
+    'mail.password': "a527cbd16fd1600"
+}

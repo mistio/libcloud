@@ -8,6 +8,7 @@ from mist.core.exceptions import PolicyError
 from mist.core.exceptions import NotFoundError
 from mist.core.exceptions import UnauthorizedError
 from mist.core.exceptions import PolicyUnauthorizedError
+from mist.core.exceptions import OrganizationAuthorizationFailure
 
 
 class AuthContext(object):
@@ -278,7 +279,8 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key':
                 try:
-                    obj = ResourceModel.objects.get(Q(id=rid) | Q(name=rid))
+                    ResourceModel.objects.get(Q(owner=owner) &
+                                              (Q(id=rid) | Q(name=rid)))
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
                                         'exist' % (rtype, rid))
@@ -287,11 +289,23 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                     obj = ResourceModel.objects.get(id=rid)
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
-                                        'exist' % (rtype, rid))
-            if obj.owner != owner:
-                raise UnauthorizedError
+                                        'exist or you are not permitted'
+                                        ' to use it' % (rtype, rid))
+                # this check is used because machine model doesn't have an
+                # owner field
+                if obj.owner != owner:
+                    raise UnauthorizedError
 
     if validate['tag_and_rid']:
         if rid is not '' and len(rtags) > 0:
             raise PolicyError('You must provide either a resource id or a tag '
                               'but not both')
+
+# SEC TODO check actual permissions
+def filter_list_teams(auth_context):
+    # SEC check if owner
+    if not (auth_context.org and auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+    # /SEC
+
+    return [team.as_dict() for team in auth_context.org.teams if team.visible or auth_context.user in team.members]

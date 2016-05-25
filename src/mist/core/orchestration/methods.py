@@ -1,20 +1,57 @@
-from mist.core.orchestration.helpers import download
-from mist.core.orchestration.helpers import unpack
-from mist.core.orchestration.helpers import find_path
 import requests
 import tempfile
 import os
 import uuid
 import dsl_parser.parser as parser
-from mist.core.orchestration.models import Template, Stack
-from mist.core.auth.models import ApiToken
+
+from mist.core import config
+
 import mist.core.tasks as tasks
 from mist.core import config
 
+from mist.core.methods import set_tags
 
-from mist.core import config
+from mist.core.auth.models import ApiToken
+from mist.core.tag.models import Tag
 
-# from mist.core.orchestration.models import Template
+from mist.core.orchestration.helpers import download, unpack, find_path
+from mist.core.orchestration.models import Template, Stack
+
+
+# SEC
+def filter_list_templates(auth_context):
+    ret = []
+    # FIXME: A filtered template list must be called
+    for item in Template.objects(owner=auth_context.owner):
+        if item.deleted:
+            continue
+        tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Stack(id=item.id))}
+        if auth_context.has_perm('stack', 'read', item.id, tags):
+            ret.append(item.as_dict())
+    return ret
+
+
+# SEC
+def filter_list_stacks(auth_context):
+    ret = []
+    for item in Stack.objects(owner=auth_context.owner):
+        if item.deleted:
+            continue
+        tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Stack(id=item.id))}
+        if auth_context.has_perm('stack', 'read', item.id, tags):
+            ret.append(item.as_dict())
+    return ret
+
+
+def create_stack(owner, template, name, description="", stack_tags=None):
+    stack = Stack(owner=owner, template=template,
+                  name=name, description=description)
+    stack.save()
+    if stack_tags:
+        set_tags(owner, stack_tags, ['stack', stack.id])
+    return stack
 
 def docker_run(name, image, ):
     import libcloud.security
@@ -51,6 +88,105 @@ def docker_run(name, image, ):
         conn = driver(cloud.apikey, cloud.apisecret, cloud.apiurl, cloud.docker_port)
 
 
+
+def run_workflow(owner, stack, inputs, workflow):
+    job_id = uuid.uuid4().hex
+    new_api_token = ApiToken()
+    new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
+    new_api_token.ttl = 7200
+    new_api_token.set_user(owner)
+    new_api_token.save()
+    stack.inputs["api_token"] = new_api_token.token
+    stack.save()
+    tasks.run_workflow.delay(owner.id, stack.id,
+                             workflow, workflow_inputs=inputs, job_id=job_id)
+    return job_id
+
+
+def get_workflows(parsed):
+    workflows = []
+    for workflow_name in parsed["workflows"]:
+        workflows.append({"name": workflow_name,
+            "params": form_inputs(parsed["workflows"][workflow_name]["parameters"])
+        })
+    return workflows
+
+
+def analyze_template(template):
+    if template.exec_type == 'cloudify':
+        if template.location_type == 'github':
+            repo = template.template.replace("https://github.com/", "")
+            repo = repo.split("#")
+            if len(repo)> 1:
+                branch = repo[1]
+            else:
+                branch = "master"
+            repo = repo[0]
+            if repo.endswith("/"):
+                repo = repo.rstrip("/")
+            sha_path = 'https://api.github.com/repos/%s/commits' % repo
+            token = config.GITHUB_BOT_TOKEN
+            if token:
+                headers = {'Authorization': 'token %s' % token}
+            else:
+                headers = {}
+            resp = requests.get(sha_path, headers=headers)
+            resp = resp.json()
+            # latest_sha = resp[0]["sha"]
+            tarball_path = 'https://api.github.com/repos/%s/tarball/%s' % (repo, branch)
+            resp = requests.get(tarball_path, headers=headers,
+                                allow_redirects=False)
+            if resp.ok and resp.is_redirect and 'location' in resp.headers:
+                path = resp.headers['location']
+            else:
+                raise Exception("Couldn't download git project")
+
+            tmpdir = tempfile.mkdtemp()
+            os.chdir(tmpdir)
+            # from run_script import download, unpack, find_path
+            path = download(path)
+            unpack(path, tmpdir)
+            path = find_path(tmpdir, template.entrypoint)
+            parsed = parser.parse_from_path(path)
+        elif template.location_type == 'url':
+            path = download(template.template)
+            try:
+                unpack(path, tmpdir)
+                path = find_path(tmpdir, template.entrypoint)
+            except:
+                pass
+            parsed = parser.parse_from_path(path)
+        elif template.location_type == 'inline':
+            parsed = parser.parse(template.template)
+        template.workflows = get_workflows(parsed)
+        template.inputs = form_inputs(parsed["inputs"])
+        template.save()
+        return template
+
+
+def form_inputs(inputs):
+    input_template = {
+        "name": "",
+        "default": "",
+        "value": "",
+        "description": "Some input",
+        "errorMessage": "Please fill in ",
+        "helptext": "",
+        "show": True,
+        "required": True,
+        "type": "text"
+    }
+    anal_inputs = []
+    for inp in inputs:
+        inpu = input_template.copy()
+        inpu["name"] = inp
+        inpu["description"] = inputs[inp].get("description")
+        inpu["default"] = inputs[inp].get("default")
+        anal_inputs.append(inpu)
+    return anal_inputs
+
+
+# FIXME this is not used anywhere
 def get_input_types(parsed):
     inputs = parsed["inputs"]
     for inp in inputs:
@@ -135,6 +271,8 @@ def get_input_types(parsed):
                                                     inputs[input_name]["owned_by"] = name
     return inputs
 
+
+# FIXME this is not used anywhere
 def create_form(parsed):
     inputs = parsed["inputs"]
     input_template = {
@@ -260,105 +398,3 @@ def create_form(parsed):
     #                                                 inputs[input_name]["used_in"].append(name)
     #                                                 inputs[input_name]["owned_by"] = name
     # return inputs
-def form_inputs(inputs):
-    input_template = {
-        "name": "",
-        "default": "",
-        "value": "",
-        "description": "Some input",
-        "errorMessage": "Please fill in ",
-        "helptext": "",
-        "show": True,
-        "required": True,
-        "type": "text"
-    }
-    anal_inputs = []
-    for inp in inputs:
-        inpu = input_template.copy()
-        inpu["name"] = inp
-        inpu["description"] = inputs[inp].get("description")
-        inpu["default"] = inputs[inp].get("default")
-        anal_inputs.append(inpu)
-    return anal_inputs
-
-def get_workflows(parsed):
-    workflows = []
-    for workflow_name in parsed["workflows"]:
-        workflows.append({"name": workflow_name,
-            "params": form_inputs(parsed["workflows"][workflow_name]["parameters"])
-        })
-    return workflows
-
-
-def analyze_template(template):
-    if template.exec_type == 'cloudify':
-        if template.location_type == 'github':
-            repo = template.template.replace("https://github.com/", "")
-            repo = repo.split("#")
-            if len(repo)> 1:
-                branch = repo[1]
-            else:
-                branch = "master"
-            repo = repo[0]
-            if repo.endswith("/"):
-                repo = repo.rstrip("/")
-            sha_path = 'https://api.github.com/repos/%s/commits' % repo
-            token = config.GITHUB_BOT_TOKEN
-            if token:
-                headers = {'Authorization': 'token %s' % token}
-            else:
-                headers = {}
-            resp = requests.get(sha_path, headers=headers)
-            resp = resp.json()
-            # latest_sha = resp[0]["sha"]
-            tarball_path = 'https://api.github.com/repos/%s/tarball/%s' % (repo, branch)
-            resp = requests.get(tarball_path, headers=headers,
-                                allow_redirects=False)
-            if resp.ok and resp.is_redirect and 'location' in resp.headers:
-                path = resp.headers['location']
-            else:
-                raise Exception("Couldn't download git project")
-
-            tmpdir = tempfile.mkdtemp()
-            os.chdir(tmpdir)
-            # from run_script import download, unpack, find_path
-            path = download(path)
-            unpack(path, tmpdir)
-            path = find_path(tmpdir, template.entrypoint)
-            parsed = parser.parse_from_path(path)
-        elif template.location_type == 'url':
-            path = download(template.template)
-            try:
-                unpack(path, tmpdir)
-                path = find_path(tmpdir, template.entrypoint)
-            except:
-                pass
-            parsed = parser.parse_from_path(path)
-        elif template.location_type == 'inline':
-            parsed = parser.parse(template.template)
-        template.workflows = get_workflows(parsed)
-        template.inputs = form_inputs(parsed["inputs"])
-        template.save()
-        return template
-
-
-def create_stack(owner, template, name, description=""):
-    stack = Stack(owner=owner, template=template,
-                  name=name, description=description)
-    stack.save()
-    return stack
-
-
-def run_workflow(owner, stack, inputs, workflow):
-    job_id = uuid.uuid4().hex
-    new_api_token = ApiToken()
-    new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
-    new_api_token.ttl = 7200
-    new_api_token.set_user(owner)
-    new_api_token.save()
-    stack.inputs["api_token"] = new_api_token.token
-    # stack.inputs["mist_uri"] = "http://localhost"
-    stack.save()
-    tasks.run_workflow.delay(owner.id, stack.id,
-                             workflow, workflow_inputs=inputs, job_id=job_id)
-    return job_id

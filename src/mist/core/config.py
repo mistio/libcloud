@@ -153,7 +153,7 @@ if ETCD_EXISTS:
     INTRALOT_OAUTH2_MAX_SESSION_DURATION = etcd_get(client, 'INTRALOT_OAUTH2_MAX_SESSION_DURATION', 14400,
                                                     type='integer')
     INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL = etcd_get(client,
-        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', 
+        'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL',
         INTRALOT_OAUTH2_SERVER_URL + 'api/user')
 else:
     log.warning("Using legacy settings.py import")
@@ -174,8 +174,14 @@ else:
     CSS_BUILD = settings.get("CSS_BUILD", False)
     JS_BUILD = settings.get("JS_BUILD", False)
     NO_VERIFY_HOSTS = settings.get("NO_VERIFY_HOSTS", [])
-    if os.environ.get("DOCKERHOST"):
-        NO_VERIFY_HOSTS.append(os.environ.get("DOCKERHOST"))
+    if os.environ.get("DOCKER_IP"):
+        NO_VERIFY_HOSTS.append(os.environ.get("DOCKER_IP"))
+    DOCKER_IP = settings.get("DOCKER_IP", os.environ.get("DOCKER_IP"))
+    DOCKER_PORT = settings.get("DOCKER_PORT", os.environ.get("DOCKER_PORT"))
+    DOCKER_TLS_KEY = settings.get("DOCKER_TLS_KEY", os.environ.get("DOCKER_TLS_KEY"))
+    DOCKER_TLS_CERT = settings.get("DOCKER_TLS_CERT", os.environ.get("DOCKER_TLS_CERT"))
+    DOCKER_TLS_CA = settings.get("DOCKER_TLS_CA", os.environ.get("DOCKER_TLS_CA"))
+    SSH_KEY = settings.get("SSH_KEY", os.environ.get("SSH_KEY"))
     SSO_TEST_EMAIL = settings.get("SSO_TEST_EMAIL", "")
     SSO_TEST_PASSWORD = settings.get("SSO_TEST_PASSWORD", "")
     MAILER_SETTINGS = settings.get(

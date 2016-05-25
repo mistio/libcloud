@@ -46,7 +46,8 @@ class AuthMiddleware(object):
 class CsrfMiddleware(object):
     """Middleware that performs CSRF token validation."""
 
-    exempt = ('/auth', '/new_metrics', '/rule_triggered', '/stripe')
+    exempt = ('/new_metrics', '/rule_triggered', '/stripe', '/tokens',
+              '/api/v1/tokens', '/auth')
 
     def __init__(self, app):
         self.app = app

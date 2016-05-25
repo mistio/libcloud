@@ -219,14 +219,7 @@ class Owner(me.Document):
     rules = me.MapField(field=me.ReferenceField(Rule))
 
     plans = me.EmbeddedDocumentListField(
-        Plan,
-        default=lambda: [Plan(
-            title='Startup',
-            machine_limit=20,
-            started=time(),
-            expiration=time() + 60 * 60 * 24 * 15,
-            isTrial=True,
-        )]
+        Plan
     )
 
     meta = {
@@ -440,6 +433,7 @@ class Team(me.EmbeddedDocument):
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
+    visible = me.BooleanField(default=True)
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)

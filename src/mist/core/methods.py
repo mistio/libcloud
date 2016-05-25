@@ -45,6 +45,7 @@ from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
+from mist.core.orchestration.models import Template, Stack
 from mist.core.tag.models import Tag
 
 from mist.core.auth.models import get_secure_rand_token
@@ -145,7 +146,11 @@ def enable_monitoring(user, cloud_id, machine_id,
     """
     machine = user.clouds_dict.get
     """
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
+
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     # reset installation status field
     machine.installation_status = InstallationStatus()
@@ -568,8 +573,12 @@ def get_stats(user, cloud_id, machine_id, start='', stop='', step='',
     machine. We send tha data to the client to draw them (js).
 
     """
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
+
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -627,8 +636,11 @@ def update_metric(user, metric_id, name="", unit=""):
 
 
 def find_metrics(user, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled.")
     if not machine.monitor_server:
@@ -666,8 +678,11 @@ def find_metrics(user, cloud_id, machine_id):
 
 
 def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     metric = update_metric(user, metric_id, name, unit)
@@ -679,8 +694,11 @@ def assoc_metric(user, cloud_id, machine_id, metric_id, name='', unit=''):
 
 
 def disassoc_metric(user, cloud_id, machine_id, metric_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise ForbiddenError("Machine doesn't have monitoring enabled")
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't have monitoring enabled")
     try:
@@ -921,8 +939,12 @@ def _nodata_action(owner, cloud_id, machine_id, triggered,
 def rule_triggered(owner, cloud_id, machine_id, rule_id,
                    value, triggered, timestamp, notification_level,
                    incident_id):
-    cloud = Cloud.objects.get(owner=owner, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=owner, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except:
+        raise NotFoundError("Machine doesn't have monitoring enabled.")
+
     if not machine.hasMonitoring:
         raise NotFoundError("Machine doesn't have monitoring enabled.")
     # Check for nodata alerts
@@ -1017,8 +1039,11 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
 def delete_rule(user, rule_id):
     """Delete a rule."""
     rule = user.rules[rule_id]
-    cloud = Cloud.objects.get(id=rule.cloud, owner=user)
-    machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    try:
+        cloud = Cloud.objects.get(id=rule.cloud, owner=user)
+        machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
+    except DoesNotExist:
+        raise NotFoundError('Rule does not exist')
 
     # Remove from monitor server.
     uri = "%s/machines/%s/rules/%s" % \
@@ -1036,8 +1061,11 @@ def delete_rule(user, rule_id):
 def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError()
     # update rule locally
     rule = Rule()
     rule.cloud = cloud_id
@@ -1121,7 +1149,7 @@ def _push_rule(user, rule_id):
     return True
 
 
-def add_promo(code, discount, plans=['Startup', 'Basic'], max_users=0,
+def add_promo(code, discount, plans=['Small', 'Medium', 'Large'], max_users=0,
               duration=30, expiration=0,
               use_stripe=None, send_to_purchase=False):
     """Add a new promo
@@ -1299,7 +1327,10 @@ def get_cloud_tags(user, _cloud):
     if isinstance(_cloud, Cloud):
         cloud = _cloud
     else:
-        cloud = Cloud.objects.get(owner=user, id=_cloud)
+        try:
+            cloud = Cloud.objects.get(owner=user, id=_cloud)
+        except Cloud.DoesNotExist:
+            raise NotFoundError('Cloud does not exist')
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
     cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
     return cloud_tags
@@ -1330,15 +1361,18 @@ def get_stack_tags(user, stack_id):
     return stack_tags
 
 
-def get_keypair_tags(user, keypair_id):
-    keypair = Keypair.objects.get(owner=user, name=keypair_id)
-    keypair_tags = Tag.objects(owner=user, resource=keypair).only("key", "value")
-    keypair_tags = [{tag.key: tag.value} for tag in keypair_tags]
-    return keypair_tags
+def get_key_tags(user, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
+    key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
+    key_tags = [{tag.key: tag.value} for tag in key_tags]
+    return key_tags
 
 
 def get_network_tags(user, cloud_id, network_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     network_tags = Tag.objects(owner=user, resource=network).only("key", "value")
     network_tags = [{tag.key:tag.value} for tag in network_tags]
@@ -1346,7 +1380,10 @@ def get_network_tags(user, cloud_id, network_id):
 
 
 def get_image_tags(user, cloud_id, image_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     image_tags = Tag.objects(owner=user, resource=image).only("key", "value")
     image_tags = [{tag.key:tag.value} for tag in image_tags]
@@ -1354,7 +1391,10 @@ def get_image_tags(user, cloud_id, image_id):
 
 
 def get_machine_tags(user, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
         machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
@@ -1385,7 +1425,10 @@ def get_machine_tags(user, cloud_id, machine_id):
 
 
 def set_machine_tags(user, tags, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
 
     try:
         machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
@@ -1415,7 +1458,10 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
 
 
 def set_cloud_tags(user, tags, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=cloud)
@@ -1424,7 +1470,11 @@ def set_cloud_tags(user, tags, cloud_id):
 
 
 def set_script_tags(user, tags, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except Script.DoesNotExist:
+        raise NotFoundError('Script does not exist')
+    
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=script)
@@ -1450,17 +1500,20 @@ def set_stack_tags(user, tags, stack_id):
     return {"ok": True}
 
 
-def set_keypair_tags(user, tags, keypair_id):
-    keypair = Keypair.objects.get(owner=user, name=keypair_id)
+def set_keypair_tags(user, tags, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
     for key in tags:
         value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=keypair)
+        tag = Tag.objects(owner=user, key=key, resource=key)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
 
 def delete_cloud_tag(user, key, value, cloud_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
 
     return {"ok": True}
@@ -1487,15 +1540,18 @@ def delete_stack_tag(user, key, value, stack_id):
     return {"ok": True}
 
 
-def delete_keypair_tag(user, key, value, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
-    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+def delete_keypair_tag(user, key, value, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
+    Tag.objects(owner=user, resource=key, key=key, value=value).delete()
 
     return {"ok": True}
 
 
 def delete_network_tag(user, key, value, cloud_id, network_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     network = Network.objects.get(cloud=cloud, network_id=network_id)
     Tag.objects(owner=user, key=key, value=value, resource=network).delete()
 
@@ -1503,7 +1559,10 @@ def delete_network_tag(user, key, value, cloud_id, network_id):
 
 
 def delete_image_tag(user, key, value, cloud_id, image_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     image = Image.objects.get(cloud=cloud, image_id=image_id)
     Tag.objects(owner=user, key=key, value=value, resource=image).delete()
 
@@ -1511,7 +1570,10 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
 
 
 def delete_machine_tag(user, key, value, cloud_id, machine_id):
-    cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=user, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Cloud does not exist')
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
 
@@ -1563,7 +1625,7 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def tag_resources(user, key, value, resources):
+def set_tags(user, tags, resource):
     resource_func = {
         "cloud": set_cloud_tags,
         "keypair": set_keypair_tags,
@@ -1574,10 +1636,14 @@ def tag_resources(user, key, value, resources):
         # "network": set_network_tags,
         # "image": set_image_tags
     }
+    resource_type = resource[0]
+    del resource[0]
+    resource_func[resource_type](user, tags, *resource)
+
+
+def tag_resources(user, key, value, resources):
     for resource in resources:
-        resource_type = resource[0]
-        del resource[0]
-        resource_func[resource_type](user, [{key, value}], *resource)
+        set_tags(user, [{key: value}], resource)
 
     return {"ok": True}
 
@@ -1607,6 +1673,7 @@ def add_script(user, name, script, location_type,
     # TODO try except for save?
     script_obj.save()
 
+    trigger_session_update(user, ['scripts'])
     return script_obj.id
 
 
@@ -1697,6 +1764,7 @@ def delete_script(user, script_id):
     script = Script.objects.get(owner=user, id=script_id)
     script.deleted = True
     script.save()
+    trigger_session_update(user, ['scripts'])
 
 
 def edit_script(user, script_id, new_name, new_description):
@@ -1706,7 +1774,7 @@ def edit_script(user, script_id, new_name, new_description):
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user, ['scripts'])
+    trigger_session_update(user, ['scripts'])
 
 
 def run_script(owner, script_id, cloud_id, machine_id, params=None, env=None,
@@ -1790,6 +1858,7 @@ def fetch_xml_field(route, xml_fragment):
         return texts
 
 
+# SEC
 def filter_list_clouds(auth_context, clouds=None):
 
     if clouds is None:
@@ -1803,39 +1872,40 @@ def filter_list_clouds(auth_context, clouds=None):
     return clouds
 
 
-def filter_list_keys(auth_context, keypairs=None):
+# SEC
+def filter_list_keys(auth_context, keys=None):
     """
-    This function will make sure to check every keypair in the list provided
+    This function will make sure to check every key in the list provided
     from the arguments or the one returned from list_keys and filter out any
-    keypair that the user is not authorized to view. To ensure maximum
-    compatibility with the way that keys are saved in the database for now
-    the query for credentials will be based both on the name of the key (the
-    old id) and the _real_id (the id of every object in the database).
+    key that the user is not authorized to view.
+    # To ensure maximum
+    # compatibility with the way that keys are saved in the database for now
+    # the query for credentials will be based both on the name of the key (the
+    # old id) and the _real_id (the id of every object in the database).
+    :param auth_context:
+    :param keys:
+    :return:
     """
-    if keypairs is None:
-       keypairs = list_keys(auth_context.owner)
+    if keys is None:
+        keys = list_keys(auth_context.owner)
 
     i = 0
-    while i < len(keypairs):
-        keypair = keypairs[i]
-        keypair_id = keypair['_real_id']
-        keypair_name = keypair['id']
+    while i < len(keys):
+        key = keys[i]
+        key_id = key['id']
         tags = {tag.key: tag.value
+                for tag in Tag.objects(resource=Keypair(id=key_id))}
 
-                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-
-        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
+        perm_check = auth_context.has_perm('key', 'read', key_id, tags)
 
         if not perm_check:
-            keypairs.pop(i)
+            keys.pop(i)
         else:
             i += 1
-    return keypairs
+    return keys
 
 
+# SEC
 def filter_list_machines(auth_context, cloud_id='', machines=None):
     if machines is None:
         assert cloud_id
@@ -1861,16 +1931,19 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
     return machines
 
 
+# SEC
 def filter_list_scripts(auth_context, scripts=None):
     if scripts is None:
         scripts = Script.objects(owner=auth_context.owner)
     scripts_to_see = []
     for script in scripts:
+        if script.deleted:
+            continue
         script_id = script.id
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script_id))}
         if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see.append(script)
+            scripts_to_see.append(script.as_dict())
     return scripts_to_see
 
 
