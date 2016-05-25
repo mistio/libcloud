@@ -1,5 +1,5 @@
 test1:
-  image: busybox
+  image: gcr.io/mist-ops/busybox
   script:
     - echo "yeah"
 
