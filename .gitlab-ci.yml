@@ -15,3 +15,15 @@ test2:
     - echo "Yeah"
   only:
     - gitlab_test
+
+test3:
+  script:
+    - echo "Yeah"
+  only:
+    - gitlab_test
+
+test4:
+  script:
+    - echo "Yeah"
+  only:
+    - gitlab_test
