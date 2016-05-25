@@ -48,9 +48,6 @@ image: docker:latest
 services:
 - docker:dind
 
-before_script:
-- docker info
-
 stages:
   - build
   - test
