@@ -116,7 +116,7 @@
 #     - echo "Doing cleanup"
 
 # SUBMODULE
-image: python:2.7
+image: gcr.io/mist-ops/python
 
 before_script:
   # - mkdir -p ~/.ssh/
@@ -132,9 +132,7 @@ before_script:
   # - cat $CI_PROJECT_DIR/.gitmodules
   # - git submodule init
   # - git submodule update
-  - git remote show
-  - git branch
-  - git branch -a
+  - git submodule update --init
 
 test:
   script:
