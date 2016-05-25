@@ -93,8 +93,7 @@ RUN git clone --recursive --depth 1 \
 RUN cd /mist.core && \
     npm install && \
     bower install --allow-root && \
-    grunt && \
-    rm -rf node_modules bower_components
+    grunt
 
 # Install monitor & bucky in virtualenv
 RUN virtualenv monitor.env && \
@@ -128,7 +127,8 @@ ADD uwsgi-debug.sh /uwsgi-debug.sh
 ADD entry.sh /entry.sh
 
 EXPOSE 80
+EXPOSE 22
 EXPOSE 9000
 EXPOSE 25826
 
-CMD /bin/bash entry.sh
+CMD /entry.sh
