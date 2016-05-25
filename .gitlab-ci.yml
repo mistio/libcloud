@@ -119,19 +119,22 @@
 image: python:2.7
 
 before_script:
-  - mkdir -p ~/.ssh/
-  - ssh-keyscan -H github.com > ~/.ssh/known_hosts
+  # - mkdir -p ~/.ssh/
+  # - ssh-keyscan -H github.com > ~/.ssh/known_hosts
   # - echo "Host github.com" > ~/.ssh/config
   # - echo "    HostName ssh.github.com" >> ~/.ssh/config
   # - echo "    Port 443"
-  - echo $ID_RSA > ~/.ssh/id_rsa
-  - cat ~/.ssh/id_rsa
+  # - echo $ID_RSA > ~/.ssh/id_rsa
+  # - cat ~/.ssh/id_rsa
   # - cat ~/.ssh/config
-  - chmod 700 ~/.ssh/id_rsa
+  # - chmod 700 ~/.ssh/id_rsa
   # - git submodule update --init
-  - cat $CI_PROJECT_DIR/.gitmodules
-  - git submodule init
-  - git submodule update
+  # - cat $CI_PROJECT_DIR/.gitmodules
+  # - git submodule init
+  # - git submodule update
+  - git remote show
+  - git branch
+  - git branch -a
 
 test:
   script:
