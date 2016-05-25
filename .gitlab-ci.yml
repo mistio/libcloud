@@ -13,18 +13,21 @@ test:
 test2:
   script:
     - echo "Yeah1"
+    - sleep 13
   only:
     - gitlab_test
 
 test3:
   script:
     - echo "Yeah2"
+    - sleep 12
   only:
     - gitlab_test
 
 test4:
   script:
     - echo "Yeah3"
+    - sleep 34
   only:
     - gitlab_test
 
@@ -32,5 +35,6 @@ test5:
   image: busybox
   script:
     - echo "Yeah3"
+    - sleep 98
   only:
     - gitlab_test
