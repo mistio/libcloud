@@ -1,36 +1,36 @@
 # SIMPLE TESTS IN PARALLEL
 #
-# image: python:2.7
-#
-# before_script:
-#   - echo "Yeah"
-#
-# test:
-#   script:
-#     - echo $CI_BUILD_REF_NAME
-#   only:
-#     - gitlab_test
-#
-# test2:
-#   script:
-#     - echo "Yeah1"
-#     - sleep 13
-#   only:
-#     - gitlab_test
-#
-# test3:
-#   script:
-#     - echo "Yeah2"
-#     - sleep 12
-#   only:
-#     - gitlab_test
-#
-# test4:
-#   script:
-#     - echo "Yeah3"
-#     - sleep 11
-#   only:
-#     - gitlab_test
+image: python:2.7
+
+before_script:
+  - echo "Yeah"
+
+test:
+  script:
+    - echo $CI_BUILD_REF_NAME
+  only:
+    - gitlab_test
+
+test2:
+  script:
+    - echo "Yeah1"
+    - sleep 13
+  only:
+    - gitlab_test
+
+test3:
+  script:
+    - echo "Yeah2"
+    - sleep 12
+  only:
+    - gitlab_test
+
+test4:
+  script:
+    - echo "Yeah3"
+    - sleep 11
+  only:
+    - gitlab_test
 #
 # test5:
 #   image: busybox
@@ -116,27 +116,14 @@
 #     - echo "Doing cleanup"
 
 # SUBMODULE
-image: gcr.io/mist-ops/python
-
-before_script:
-  # - mkdir -p ~/.ssh/
-  # - ssh-keyscan -H github.com > ~/.ssh/known_hosts
-  # - echo "Host github.com" > ~/.ssh/config
-  # - echo "    HostName ssh.github.com" >> ~/.ssh/config
-  # - echo "    Port 443"
-  # - echo $ID_RSA > ~/.ssh/id_rsa
-  # - cat ~/.ssh/id_rsa
-  # - cat ~/.ssh/config
-  # - chmod 700 ~/.ssh/id_rsa
-  # - git submodule update --init
-  # - cat $CI_PROJECT_DIR/.gitmodules
-  # - git submodule init
-  # - git submodule update
-  - git submodule update --init
-
-test:
-  script:
-    - echo $CI_BUILD_REF_NAME
-    - ls src/mist.io
-  only:
-    - gitlab_test
+# image: gcr.io/mist-ops/python
+#
+# before_script:
+#   - git submodule update --init
+#
+# test:
+#   script:
+#     - echo $CI_BUILD_REF_NAME
+#     - ls src/mist.io
+#   only:
+#     - gitlab_test
