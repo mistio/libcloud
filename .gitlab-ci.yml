@@ -123,10 +123,11 @@ before_script:
   - ssh-keyscan -H github.com > ~/.ssh/known_hosts
   - echo $ID_RSA > ~/.ssh/id_rsa
   - chmod 700 ~/.ssh/id_rsa
+  - git submodule update --init
 
 test:
   script:
     - echo $CI_BUILD_REF_NAME
-    - cat ~/.ssh/id_rsa
+    - ls src/mist.io
   only:
     - gitlab_test
