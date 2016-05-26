@@ -59,69 +59,6 @@ class AuthContext(object):
 
         return allowed
 
-    def modify_security_tags(self, tags, resource=None):
-        """
-        This method splits the resources' tags in security and non-security
-        groups. Security tags are part of team policies. Such tags should only
-        be modified by organization owners in order to enforce team policies.
-        If a team member attempts to edit a security tag, an UnauthorizedError
-        will be thrown
-        :param tags: the new tags dict
-        :param resource: the resource on which the tags are going to be applied
-        :return: False, if a security tag has been modified in the new tags
-        dict by someone other than the organization owner, otherwise True
-        """
-        # TODO should be invoked by self.has_perm()
-        # private context
-        if self.org is None:
-            return True
-
-        if self.is_owner():
-            return True
-        else:
-            rtags = mist.core.tag.models.Tag.objects(owner=self.owner.id,
-                                                     resource=resource).\
-                                                     only('key', 'value')
-            rtags = [{rtag.key: rtag.value} for rtag in rtags]
-            security_tags = self.get_security_tags()
-            # for regular_tag in regular_tags:
-            #     if regular_tag in security_tags:
-            #         regular_tags.remove(regular_tag)
-            # check whether the new tags tend to modify any of the security_tags
-            for security_tag in security_tags:
-                if security_tag not in rtags:
-                    for key, value in security_tag.items():
-                        if key in tags.keys():
-                            return False
-                else:
-                    for key, value in security_tag.items():
-                        if key not in tags.keys():
-                            return False
-                        elif value != tags[key]:
-                            return False
-            return True
-
-    def delete_security_tag(self, tag_key):
-        """
-        This method checks whether the tag to be deleted belongs to the
-        secure tags group
-        :param tag_key: the key of the tag to be removed
-        :return: False in case a security tag is about to be deleted
-        """
-        # private context
-        if self.org is None:
-            return True
-
-        if self.is_owner():
-            return True
-        else:
-            security_tags = self.get_security_tags()
-            for security_tag in security_tags:
-                for key, value in security_tag.items():
-                    if key == tag_key:
-                        return False
-            return True
-
     def get_security_tags(self):
         security_tags = []
         for team in self.org.teams:

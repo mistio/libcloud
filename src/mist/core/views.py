@@ -5296,7 +5296,7 @@ def set_script_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
 
-    if not auth_context.modify_security_tags(tags, script):
+    if not mist.core.methods.modify_security_tags(auth_context, tags, script):
         raise UnauthorizedError()
 
     return mist.core.methods.set_script_tags(auth_context.owner, tags, script_id)
@@ -5320,7 +5320,7 @@ def set_cloud_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
 
-    if not auth_context.modify_security_tags(tags, cloud):
+    if not mist.core.methods.modify_security_tags(auth_context, tags, cloud):
         raise UnauthorizedError()
 
     return mist.core.methods.set_cloud_tags(auth_context.owner, tags, cloud_id)
@@ -5345,7 +5345,7 @@ def set_cloud_tags(request):
 #     if type(tags) != dict:
 #         raise BadRequestError('tags should be dictionary of tags')
 #
-#     if not auth_context.modify_security_tags(tags, template):
+#     if not mists.core.methods.modify_security_tags(auth_context, tags, template):
 #         raise UnauthorizedError()
 #
 #     return mist.core.methods.set_template_tags(auth_context.owner, tags,
@@ -5373,7 +5373,7 @@ def set_cloud_tags(request):
 #     if type(tags) != dict:
 #         raise BadRequestError('tags should be dictionary of tags')
 #
-#     if not auth_context.modify_security_tags(tags, image):
+#     if not mist.core.methods.modify_security_tags(auth_context, tags, image):
 #         raise UnauthorizedError()
 #
 #     return mist.core.methods.set_image_tags(auth_context.owner, tags, cloud_id,
@@ -5416,7 +5416,7 @@ def set_cloud_tags(request):
 #     if type(tags) != dict:
 #         raise BadRequestError('tags should be dictionary of tags')
 #
-#     if not auth_context.modify_security_tags(tags, network):
+#     if not mist.core.methods.modify_security_tags(auth_context, tags, network):
 #         raise UnauthorizedError()
 #
 #     return mist.core.methods.set_network_tags(auth_context.owner, tags,
@@ -5441,7 +5441,7 @@ def set_keypair_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
 
-    if not auth_context.modify_security_tags(tags, key):
+    if not mist.core.methods.modify_security_tags(auth_context, tags, key):
         raise UnauthorizedError()
 
     return mist.core.methods.set_keypair_tags(auth_context.owner, tags, key_id)
@@ -5465,7 +5465,7 @@ def set_keypair_tags(request):
 #     if type(tags) != dict:
 #         raise BadRequestError('tags should be dictionary of tags')
 #
-#     if not auth_context.modify_security_tags(tags, stack):
+#     if not mist.core.methods.modify_security_tags(auth_context, tags, stack):
 #         raise UnauthorizedError()
 #
 #     return mist.core.methods.set_stack_tags(auth_context.owner, tags, stack_id)
@@ -5521,7 +5521,7 @@ def set_machine_tags(request):
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
 
-    if not auth_context.modify_security_tags(tags, machine):
+    if not mist.core.methods.modify_security_tags(auth_context, tags, machine):
         raise UnauthorizedError()
 
     return mist.core.methods.set_machine_tags(auth_context.owner, tags,
