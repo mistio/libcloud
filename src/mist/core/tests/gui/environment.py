@@ -1,6 +1,5 @@
 import sys
 import json
-import random
 import logging
 
 from mist.io.tests import config

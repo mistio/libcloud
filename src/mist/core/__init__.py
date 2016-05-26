@@ -57,8 +57,8 @@ def main(global_config, **settings):
     config.add_route('confirm', '/confirm')
     config.add_route('confirm_invitation', '/confirm_invitation')
 
-    config.add_route('ping', '/ping')
-
+    config.add_route('ping', '/check_token')
+    config.add_route('check_auth', '/auth')
     config.add_route('api_v1_tokens', '/api/v1/tokens')
     config.add_route('tokens', '/tokens')
     config.add_route('api_v1_sessions', '/api/v1/sessions')
@@ -156,7 +156,6 @@ def main(global_config, **settings):
     config.add_route('forgot_password', '/forgot')
     config.add_route('reset_password', '/reset_password')
     config.add_route('delete_account', '/delete_account/{email}')
-    config.add_route('check_auth', '/auth')
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 

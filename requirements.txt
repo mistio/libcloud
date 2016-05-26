@@ -1,1 +1,1 @@
-conf/core-requirements.txt
+containers/fullstack/core-requirements.txt
