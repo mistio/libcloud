@@ -12,6 +12,8 @@ define('app/views/plan', ['app/views/templated'],
              */
 
             templateName: 'plan',
+            classNames: ['plan'],
+            classNameBindings: ['isVisible:visible:hidden', 'isCurrent:current'],
             plan: null,
 
             /**
@@ -19,6 +21,14 @@ define('app/views/plan', ['app/views/templated'],
              *  Calculated Properties
              *
              */
+
+            isCurrent: Ember.computed('plan.isCurrentPlan', function() {
+                return this.get('plan.isCurrentPlan');
+            }),
+
+            isVisible: Ember.computed('plan.visible', function() {
+                return this.get('plan.visible');
+            }),
 
             priceText: function() {
                 return this.plan.price != null ? '$' + this.plan.price + '/month' : 'Contact us';
