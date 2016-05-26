@@ -193,7 +193,8 @@ var Mist = {
     },
     modalFormsToggle: function() {
         // Manipulate Step 1 options
-        $('.step1').on('click', 'a', function(e) {
+        // Manipulate Sign Up options
+        $('#modalRegister').on('click', '.path-btn', function(e) {
             var path = $(this).data('path');
             Mist.path = path;
             $('.step1').hide(0);

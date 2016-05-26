@@ -16,7 +16,7 @@
         <div class="step1">
             <div class="row">
                 <div class="col s12 m5 center">
-                    <a href="javascript:void(0)" data-path="account" class="btn-large waves-effect waves-light white-text blue">Sign Up</a>
+                    <a href="javascript:void(0)" data-path="account" class="path-btn btn-large waves-effect waves-light white-text blue">Sign Up</a>
 
                     <p>Easy sign up with Gmail, Github or your email.</p>
                 </div>
@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="col s12 m5 center">
-                    <a href="javascript:void(0)" data-path="demo" class="btn-large waves-effect waves-light white-text black">Request Demo</a>
+                    <a href="javascript:void(0)" data-path="demo" class="path-btn btn-large waves-effect waves-light white-text black">Request Demo</a>
 
                     <p>Schedule a demo with a Mist.io engineer</p>
                 </div>
