@@ -393,28 +393,59 @@ PLANS = [
         'description': 'No monitoring',
         'price': 0,
         'machine_limit': 0,
-        'is_ibm_compatible': False
+        'is_ibm_compatible': False,
+        'visible': False,
     },
     {
         'title': 'Basic',
         'description': '',
         'price': 39,
         'machine_limit': 5,
-        'is_ibm_compatible': True
+        'is_ibm_compatible': True,
+        'visible': False,
     },
     {
         'title': 'Startup',
         'description': '',
         'price': 149,
         'machine_limit': 20,
-        'is_ibm_compatible': True
+        'is_ibm_compatible': True,
+        'visible': False,
+    },
+    {
+        'title': 'Small',
+        'description': '',
+        'price': 150,
+        'manage_limit': 50,
+        'machine_limit': 20,
+        'is_ibm_compatible': False,
+        'visible': True,
+    },
+    {
+        'title': 'Medium',
+        'description': '',
+        'price': 400,
+        'manage_limit': 150,
+        'machine_limit': 40,
+        'is_ibm_compatible': False,
+        'visible': True,
+    },
+    {
+        'title': 'Large',
+        'description': '',
+        'price': 750,
+        'manage_limit': 300,
+        'machine_limit': 100,
+        'is_ibm_compatible': False,
+        'visible': True,
     },
     {
         'title': 'Enterprise',
         'description': 'Contact us',
         'price': None,
         'machine_limit': None,
-        'is_ibm_compatible': False
+        'is_ibm_compatible': False,
+        'visible': True
     }
 ]
 
