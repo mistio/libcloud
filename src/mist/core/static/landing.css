@@ -970,8 +970,16 @@ footer.page-footer .footer-logo {
 .error-msg a {
     position: absolute;
     right: 10px;
-    top: 10px;
+    top: 14px;
     color: #fff;
+}
+@media only screen and (max-width: 993px) {
+    .error-msg a {
+        top: 12px;
+    }
+}
+.error-msg a i {
+    font-size: 1.5rem;
 }
 .input-field label {
     left: 0;
