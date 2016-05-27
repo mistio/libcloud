@@ -4,7 +4,7 @@ MAINTAINER mist.io <support@mist.io>
 ENV DEBIAN_FRONTEND noninteractive
 
 RUN pip install cloudify \
-        https://github.com/mistio/mist.client/archive/cloudify_cli.zip
+        https://github.com/mistio/mist.client/archive/cloudify_integration.zip
 RUN git clone https://github.com/mistio/cloudify-mist-plugin && \
     cd cloudify-mist-plugin && \
     python setup.py develop && \
