@@ -1,6 +1,6 @@
 from mist.io.helpers import trigger_session_update
 
-from mist.core.helpers import view_config
+from mist.core.helpers import view_config, get_stories
 from mist.core import methods as core_methods
 from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
@@ -125,9 +125,9 @@ def show_template(request):
         template = Template.objects.get(owner=auth_context.owner, id=template_id)
     except:
         raise NotFoundError("Template not found")
-    ret_dict = {"template": template.as_dict()}
-    jobs = mist.core.helpers.get_stories(
-        'job', owner.id, template_id=template_id
+    ret_dict = template.as_dict()
+    jobs = get_stories(
+        'job', auth_context.owner.id, template_id=template_id
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
