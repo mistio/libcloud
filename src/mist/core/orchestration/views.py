@@ -169,8 +169,8 @@ def create_stack(request):
     if deploy:
         if not inputs:
             raise RequiredParameterMissingError("inputs")
-        ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                             workflow="install")
+        ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+                                             "install", None)
 
     stack.job_id = ret["job_id"]
     stack.deploy = deploy
@@ -191,13 +191,15 @@ def run_workflow(request):
         stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
     except:
         raise NotFoundError("Stack not found")
-    inputs = params.get("inputs", {})
+    inputs = params.get("inputs", None)
     workflow = params.get("workflow")
     if not workflow:
         raise RequiredParameterMissingError("workflow")
+    if workflow == "install":
+        stack.inputs = inputs
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                         workflow=workflow)
+    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+                                         workflow, inputs)
 
     return ret
 
@@ -230,7 +232,7 @@ def delete_stack(request):
 
 
 @view_config(route_name='api_v1_stack', request_method='GET', renderer='json')
-def get_stack(request):
+def show_stack(request):
     """Start a template job to run the template"""
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
