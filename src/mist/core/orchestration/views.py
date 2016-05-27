@@ -171,8 +171,8 @@ def create_stack(request):
             raise RequiredParameterMissingError("inputs")
         ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
                                              workflow="install")
+        stack.job_id = ret["job_id"]
 
-    stack.job_id = ret["job_id"]
     stack.deploy = deploy
     stack.save()
     trigger_session_update(auth_context.owner, ['stacks'])
