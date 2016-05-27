@@ -19,6 +19,7 @@ from mist.core.orchestration.models import Template, Stack
 from celery.exceptions import SoftTimeLimitExceeded
 from mist.io.tasks import app
 
+from mist.core.orchestration.methods import docker_run
 from mist.core.user.models import User, Owner
 import mist.core.helpers
 
@@ -48,8 +49,10 @@ def run_workflow(owner, stack_id, workflow='install', workflow_inputs=None, job_
     stack.status = "start_creation"
     template = stack.template
     inputs = stack.inputs
+    if not job_id:
+        job_id = uuid.uuid4().hex
     ret = {
-        'job_id': job_id or uuid.uuid4().hex,
+        'job_id': job_id,
         'owner_id': owner.id,
         'template_id': template.id,
         'inputs': inputs,
@@ -62,52 +65,19 @@ def run_workflow(owner, stack_id, workflow='install', workflow_inputs=None, job_
     }
     started_at = time.time()
     try:
-        if template.location_type == 'inline':
-            path = "/tmp/mist_template_%s" % ret['job_id']
-            source = template.template
-        elif template.location_type == 'github':
-            repo = template.template.replace("https://github.com/", "")
-            repo = repo.split("#")
-            if len(repo)>1:
-                branch = repo[1]
-            else:
-                branch = "master"
-            repo = repo[0]
-            if repo.endswith("/"):
-                repo = repo.rstrip("/")
-            path = 'https://api.github.com/repos/%s/tarball' % repo
-            token = config.GITHUB_BOT_TOKEN
-            if token:
-                headers = {'Authorization': 'token %s' % token}
-            else:
-                headers = {}
-            resp = requests.get(path, headers=headers,
-                                allow_redirects=False)
-            if resp.ok and resp.is_redirect and 'location' in resp.headers:
-                path = resp.headers['location']
-                if branch != "master" and path.endswith("master"):
-                    path = path.replace("master", branch)
 
-        else:  # url
-            path = template.template
-        wparams = ['src/run_script/execute_workflow.py']
+        wparams = [stack_id]
         wparams.append("-v")
-        if inputs:
-            wparams.append("-p")
-            wparams.append(json.dumps(inputs))
-        if template.entrypoint:
-            wparams.append("-f")
-            wparams.append(template.entrypoint)
         if workflow:
             wparams.append("-w")
             wparams.append(workflow)
-        if stack.node_instances:
-            wparams.append("-i")
-            wparams.append(json.dumps(stack.node_instances))
         if workflow_inputs:
-            wparams.append("-e")
+            wparams.append("-d")
             wparams.append(json.dumps(workflow_inputs))
-
+        wparams.append("-t")
+        wparams.append(inputs["api_token"])
+        wparams.append("-u")
+        wparams.append(stack.inputs["mist_uri"])
             # for instance in stack.node_instances:
             #     wparams.append(json.dumps(instance))
         wparams.append(path)
@@ -118,6 +88,7 @@ def run_workflow(owner, stack_id, workflow='install', workflow_inputs=None, job_
         event_type='job', action=action_prefix + 'template_started', **ret
     )
     log.info('Stack creation started: %s', ret)
+    docker_run(job_id, "vkefallinos/cloudify_mist", ["PARAMS="+" ".join(wparams)])
     if not ret['error']:
         try:
             try:
@@ -149,8 +120,6 @@ def run_workflow(owner, stack_id, workflow='install', workflow_inputs=None, job_
                             inst = json.loads(part[2])
                             stack.node_instances.append(inst)
             except Exception as exc:
-                print "#"*11
-                print exc
                 pass
             if exit_code > 0:
                 ret['error'] = 'Template exited with return code %s' % exit_code
