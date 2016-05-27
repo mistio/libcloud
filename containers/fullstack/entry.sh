@@ -32,6 +32,7 @@ if ! git diff --quiet --exit-code master bower.json; then
     bower install --allow-root
 fi
 cd -
+/core.env/bin/pip install -e /mist.core
 /monitor.env/bin/pip install -e /mist.core/src/mist.monitor
 supervisord -c /etc/supervisord.conf
 echo "Mist.io launched at http://$DOCKER_IP"
