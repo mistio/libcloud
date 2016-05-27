@@ -3,6 +3,7 @@ import tempfile
 import os
 import uuid
 import dsl_parser.parser as parser
+from tempfile import NamedTemporaryFile
 
 from mist.core import config
 
@@ -17,6 +18,7 @@ from mist.core.tag.models import Tag
 from mist.core.orchestration.helpers import download, unpack, find_path
 from mist.core.orchestration.models import Template, Stack
 
+from libcloud.compute.providers import get_driver
 
 # SEC
 def filter_list_templates(auth_context):
@@ -53,43 +55,40 @@ def create_stack(owner, template, name, description="", stack_tags=None):
         set_tags(owner, stack_tags, ['stack', stack.id])
     return stack
 
-def docker_run(name, image, ):
+def docker_run(name, image, env):
     import libcloud.security
-    libcloud.security.VERIFY_SSL_CERT = False;
-    if config.DOCKER_CONFIG.get("key.pem") and config.DOCKER_CONFIG.get("cert.pem"):
+    driver = get_driver("docker")
+    libcloud.security.VERIFY_SSL_CERT = False
+
+    if config.DOCKER_TLS_KEY and config.DOCKER_TLS_CERT:
         # tls auth, needs to pass the key and cert as files
         key_temp_file = NamedTemporaryFile(delete=False)
-        key_temp_file.write(config.DOCKER_CONFIG["key.pem"])
+        key_temp_file.write(config.DOCKER_TLS_KEY)
         key_temp_file.close()
         cert_temp_file = NamedTemporaryFile(delete=False)
-        cert_temp_file.write(config.DOCKER_CONFIG["cert.pem"])
+        cert_temp_file.write(config.DOCKER_TLS_CERT)
         cert_temp_file.close()
-        if config.DOCKER_CONFIG.get("ca.pem"):
+        if config.DOCKER_TLS_CA:
             # docker started with tlsverify
             ca_cert_temp_file = NamedTemporaryFile(delete=False)
-            ca_cert_temp_file.write(config.DOCKER_CONFIG["ca.pem"])
+            ca_cert_temp_file.write(config.DOCKER_TLS_CA)
             ca_cert_temp_file.close()
             libcloud.security.VERIFY_SSL_CERT = True
             libcloud.security.CA_CERTS_PATH.insert(0,ca_cert_temp_file.name)
-        conn = driver(host=config.DOCKER_CONFIG["host"],
-                      port=config.DOCKER_CONFIG["port"],
+        conn = driver(host=config.DOCKER_IP,
+                      port=config.DOCKER_PORT,
                       key_file=key_temp_file.name,
                       cert_file=cert_temp_file.name)
 
-        conn.create_node(name, image, command=None, hostname=None, user='',
-                        detach=False, stdin_open=True, tty=True,
-                        mem_limit=0, ports=None, environment=None, dns=None,
-                        volumes=None, volumes_from=None,
-                        network_disabled=False, entrypoint=None,
-                        cpu_shares=None, working_dir='', domainname=None,
-                        memswap_limit=0, port_bindings={})
     else:
         # FIX ME case of no TLS
-        conn = driver(cloud.apikey, cloud.apisecret, cloud.apiurl, cloud.docker_port)
+        conn = driver("", "", config.DOCKER_IP, config.DOCKER_PORT)
+
+    return conn.create_node(name, image, environment=env, command=None,
+                            tty=True)
 
 
-
-def run_workflow(owner, stack, inputs, workflow):
+def run_workflow(owner, stack, workflow ,inputs=None):
     job_id = uuid.uuid4().hex
     new_api_token = ApiToken()
     new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
