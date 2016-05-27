@@ -66,6 +66,7 @@ from mist.core.exceptions import PeriodicTaskAuthorizationFailure
 from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
 from mist.core.exceptions import InvalidCron
+from mist.core.exceptions import PolicyUnauthorizedError
 
 from mist.io.methods import list_keys
 from mist.io.methods import list_clouds
@@ -1473,7 +1474,7 @@ def set_script_tags(user, tags, script_id):
         script = Script.objects.get(owner=user, id=script_id)
     except Script.DoesNotExist:
         raise NotFoundError('Script does not exist')
-    
+
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=script)
@@ -1856,9 +1857,9 @@ def filter_list_clouds(auth_context, clouds=None):
         clouds = list_clouds(auth_context.owner)
     for i in reversed(range(len(clouds))):
         cloud_id = clouds[i]['id']
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Cloud(id=cloud_id))}
-        if not auth_context.has_perm('cloud', 'read', cloud_id, tags):
+        try:
+            auth_context.check_perm('cloud', 'read', cloud_id)
+        except PolicyUnauthorizedError:
             clouds.pop(i)
     return clouds
 
@@ -1883,12 +1884,10 @@ def filter_list_keys(auth_context, keys=None):
     while i < len(keys):
         key = keys[i]
         key_id = key['id']
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Keypair(id=key_id))}
 
-        perm_check = auth_context.has_perm('key', 'read', key_id, tags)
-
-        if not perm_check:
+        try:
+            auth_context.check_perm('key', 'read', key_id)
+        except PolicyUnauthorizedError:
             keys.pop(i)
         else:
             i += 1
@@ -1899,23 +1898,20 @@ def filter_list_machines(auth_context, cloud_id='', machines=None):
     if machines is None:
         assert cloud_id
         machines = list_machines(auth_context.owner, cloud_id)
-    cloud_tags = {tag.key: tag.value
-                  for tag in Tag.objects(resource=Cloud(id=cloud_id))}
-    if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
+    try:
+        auth_context.check_perm('cloud', 'read', cloud_id)
+    except PolicyUnauthorizedError:
         return
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
-            machine_model = Machine.objects.get(cloud=cloud_id,
-                                                machine_id=machine_id)
+            uuid = Machine.objects.get(cloud=cloud_id,
+                                       machine_id=machine_id).id
         except me.DoesNotExist:
             uuid = ''
-            tags = {}
-        else:
-            uuid = machine_model.id
-            tags = {tag.key: tag.value
-                    for tag in Tag.objects(resource=machine_model)}
-        if not auth_context.has_perm('machine', 'read', uuid, tags):
+        try:
+            auth_context.check_perm('machine', 'read', uuid)
+        except PolicyUnauthorizedError:
             machines.pop(i)
     return machines
 
@@ -1925,11 +1921,11 @@ def filter_list_scripts(auth_context, scripts=None):
         scripts = Script.objects(owner=auth_context.owner)
     scripts_to_see = []
     for script in scripts:
-        script_id = script.id
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Script(id=script_id))}
-        if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see.append(script)
+        try:
+            auth_context.check_perm('script', 'read', script.id)
+        except PolicyUnauthorizedError:
+            continue
+        scripts_to_see.append(script)
     return scripts_to_see
 
 
