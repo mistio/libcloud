@@ -81,8 +81,7 @@ def docker_run(name, image, env):
                       cert_file=cert_temp_file.name)
 
     else:
-        # FIX ME case of no TLS
-        conn = driver("", "", config.DOCKER_IP, config.DOCKER_PORT)
+        conn = driver(host=config.DOCKER_IP, port=config.DOCKER_PORT)
 
     return conn.create_node(name, image, environment=env, command=None,
                             tty=True)
