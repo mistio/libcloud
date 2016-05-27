@@ -330,7 +330,6 @@ class TestRBACWithMultipleUsers:
                                                    member2_api_token):
 
         print "\n>>>Test Script actions with multiple users"
-
         # owner adds a bash script
         response = mist_core.list_scripts(api_token=owner_api_token).get()
         assert_response_ok(response)
@@ -478,11 +477,11 @@ class TestRBACWithMultipleUsers:
         # owner creates a random key name
         response = mist_core.list_keys(api_token=owner_api_token).get()
         assert_response_ok(response)
-        owner_key_id = get_random_key_id(json.loads(response.content))
+        owner_key_id = get_random_key_name(json.loads(response.content))
 
         # owner adds the key
         response = mist_core.add_key(
-            id=owner_key_id,
+            name=owner_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=owner_api_token).put()
         assert_response_ok(response)
@@ -490,19 +489,19 @@ class TestRBACWithMultipleUsers:
         # owner asserts the key is added and listed
         response = mist_core.list_keys(api_token=owner_api_token).get()
         assert_response_ok(response)
-        keys = get_keys_with_id(owner_key_id,
+        keys = get_keys_with_name(owner_key_id,
                                 json.loads(response.content))
         assert_list_not_empty(keys,
                               "Key was added through the api but is not "
                               "visible in the list of keys")
-        owner_key_id = keys[0]['id']
+        owner_key_id = keys[0]['name']
 
         cache.set('rbac/owner_key_id', owner_key_id)
 
         # member1 should not be able to see the new key
         response1 = mist_core.list_keys(api_token=member1_api_token).get()
         assert_response_ok(response1)
-        assert_list_empty(get_keys_with_id(owner_key_id,
+        assert_list_empty(get_keys_with_name(owner_key_id,
                                            json.loads(response1.content)))
 
         org_id = cache.get('rbac/org_id', '')
@@ -527,18 +526,18 @@ class TestRBACWithMultipleUsers:
         # member1 should be able to see the script, member2 should be unable
         response = mist_core.list_keys(api_token=member1_api_token).get()
         assert_response_ok(response)
-        assert_list_not_empty(get_keys_with_id(owner_key_id,
+        assert_list_not_empty(get_keys_with_name(owner_key_id,
                                                json.loads(response.content)))
 
         response = mist_core.list_keys(api_token=member2_api_token).get()
         assert_response_ok(response)
-        assert_list_empty(get_keys_with_id(owner_key_id,
+        assert_list_empty(get_keys_with_name(owner_key_id,
                                            json.loads(response.content)))
 
         # member1 tries to add a key. it should fail with forbidden
-        member1_key_id = get_random_key_id(json.loads(response.content))
+        member1_key_id = get_random_key_name(json.loads(response.content))
         response = mist_core.add_key(
-            id=member1_key_id,
+            name=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member1_api_token).put()
         assert_response_forbidden(response)
@@ -558,20 +557,20 @@ class TestRBACWithMultipleUsers:
 
         # member1 should succeed in adding key, member2 should fail
         response = mist_core.add_key(
-            id=member1_key_id,
+            name=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member1_api_token).put()
         assert_response_ok(response)
 
         response = mist_core.list_keys(api_token=member1_api_token).get()
         assert_response_ok(response)
-        keys = get_keys_with_id(member1_key_id,
+        keys = get_keys_with_name(member1_key_id,
                                 json.loads(response.content))
         assert_list_not_empty(keys, "Key was added but is not visible in"
                                     " the list of keys")
 
         response = mist_core.add_key(
-            id=member1_key_id,
+            name=member1_key_id,
             private=config.API_TESTING_MACHINE_PRIVATE_KEY,
             api_token=member2_api_token).put()
         assert_response_forbidden(response)
