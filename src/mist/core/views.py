@@ -5021,14 +5021,13 @@ def tag_resources(request):
 # SEC
 @view_config(route_name='cloud_tags', request_method='GET', renderer='json')
 def get_cloud_tags(request):
-
     auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
 
-    # SEC require read permission on cloud
+    # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
 
-    return cloud_tags
+    return mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
 
 # SEC
@@ -5037,28 +5036,34 @@ def get_script_tags(request):
     auth_context = auth_context_from_request(request)
     script_id = request.matchdict["script_id"]
 
-    # SEC require read permission on script
+    # SEC require READ permission on script
     auth_context.check_perm("script", "read", script_id)
 
-    return script_tags
+    return mist.core.methods.get_script_tags(auth_context.owner, script_id)
 
 
-# this code is not used, retain for future use bad comment it out
-# # SEC FIXME add permission checks
-# # first comment out
+# # SEC
 # @view_config(route_name='template_tags', request_method='GET', renderer='json')
 # def get_template_tags(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     template_id = request.matchdict["template_id"]
-#     return mist.core.methods.get_template_tags(user, template_id)
+#
+#     # SEC require READ permission on template
+#     auth_context.check_perm('template', 'read', template_id)
+#
+#     return mist.core.methods.get_template_tags(auth_context.owner, template_id)
 #
 #
-# # SEC FIXME add permission checks
+# # SEC
 # @view_config(route_name='stack_tags', request_method='GET', renderer='json')
 # def get_stack_tags(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     stack_id = request.matchdict["stack_id"]
-#     return mist.core.methods.get_stack_tags(user, stack_id)
+#
+#     # SEC require READ permission on stack
+#     auth_context.check_perm('stack', 'read', stack_id)
+#
+#     return mist.core.methods.get_stack_tags(auth_context.owner, stack_id)
 
 
 # SEC
@@ -5067,29 +5072,40 @@ def get_key_tags(request):
     auth_context = auth_context_from_request(request)
     key_id = request.matchdict["keypair_id"]
 
-    # SEC require read permission on script
+    # SEC require READ permission on script
     auth_context.check_perm("key", "read", key_id)
 
-    return key_tags
+    return mist.core.methods.get_key_tags(auth_context.owner, key_id)
 
 
-# this code is not used, retain for future use bad comment it out
-# # SEC FIXME add permission checks
+# # SEC
 # @view_config(route_name='network_tags', request_method='GET', renderer='json')
 # def get_network_tags(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     network_id = request.matchdict["network_id"]
 #     cloud_id = request.params.get("cloud_id")
-#     return mist.core.methods.get_network_tags(user, cloud_id, network_id)
+#
+#     auth_context.check_perm('cloud', 'read', cloud_id)
+#     # SEC require READ permission on network
+#     auth_context.check_perm('network', 'read', network_id)
+#
+#     return mist.core.methods.get_network_tags(auth_context.owner,
+#                                               cloud_id, network_id)
 #
 #
-# # SEC FIXME add permission checks
+# # SEC
 # @view_config(route_name='image_tags', request_method='GET', renderer='json')
 # def get_image_tags(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     image_id = request.matchdict["image_id"]
 #     cloud_id = request.params.get("cloud_id")
-#     return mist.core.methods.get_image_tags(user, cloud_id, image_id)
+#
+#     auth_context.check_perm('cloud', 'read', cloud_id)
+#     # SEC require READ permission on image
+#     auth_context.check_perm('image', 'read', image_id)
+#
+#     return mist.core.methods.get_image_tags(auth_context.owner,
+#                                             cloud_id, image_id)
 
 
 # SEC
