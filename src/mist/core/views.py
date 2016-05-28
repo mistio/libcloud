@@ -5373,91 +5373,138 @@ def set_machine_tags(request):
                                               cloud_id, machine_id)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='script_tag', request_method='DELETE', renderer='json')
 def delete_script_tag(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     script_id = request.matchdict["script_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_script_tag(user, tag_key, tag_value,
-                                               script_id)
+
+    # SEC require EDIT_TAGS permission on script
+    auth_context.check_perm('script', 'edit_tags', script_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise UnauthorizedError()
+
+    return mist.core.methods.delete_script_tag(auth_context.owner, tag_key,
+                                               tag_value, script_id)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
 def delete_cloud_tag(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_cloud_tag(user, tag_key, tag_value,
-                                              cloud_id)
 
-# this code is not used, retain for future use bad comment it out
-# # SEC FIXME add permission checks
+    # SEC require EDIT_TAGS permission on cloud
+    auth_context.check_perm('cloud', 'edit_tags', cloud_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise UnauthorizedError()
+
+    return mist.core.methods.delete_cloud_tag(auth_context.owner, tag_key,
+                                              tag_value, cloud_id)
+
+
+# # SEC
 # @view_config(route_name='template_tag', request_method='DELETE',
 #              renderer='json')
 # def delete_template_tag(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     params = params_from_request(request)
 #     template_id = request.matchdict["template_id"]
 #     tag_key = request.matchdict["tag_key"]
 #     tag_value = params.get("value")
-#     return mist.core.methods.delete_template_tag(user, tag_key, tag_value,
-#                                                  template_id)
+#
+#     # SEC require EDIT_TAGS permission on template
+#     auth_context.check_perm('template', 'edit_tags', template_id)
+#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+#         raise UnauthorizedError()
+#
+#     return mist.core.methods.delete_template_tag(auth_context.owner, tag_key,
+#                                                  tag_value, template_id)
 #
 #
-# # SEC FIXME add permission checks
+# # SEC
 # @view_config(route_name='image_tag', request_method='DELETE', renderer='json')
 # def delete_image_tag(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     params = params_from_request(request)
 #     cloud_id = request.matchdict["cloud_id"]
 #     image_id = request.matchdict["image_id"]
 #     tag_key = request.matchdict["tag_key"]
 #     tag_value = params.get("value")
-#     return mist.core.methods.delete_image_tag(user, tag_key, tag_value,
-#                                               cloud_id, image_id)
+#
+#     auth_context.check_perm('cloud', 'read', cloud_id)
+#     # SEC require EDIT_TAGS permission on image
+#     auth_context.check_perm('image', 'edit_tags', image_id)
+#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+#         raise UnauthorizedError()
+#
+#     return mist.core.methods.delete_image_tag(auth_context.owner, tag_key,
+#                                               tag_value, cloud_id, image_id)
 #
 #
-# # SEC FIXME add permission checks
+# # SEC
 # @view_config(route_name='network_tag', request_method='DELETE', renderer='json')
 # def delete_network_tag(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     params = params_from_request(request)
 #     cloud_id = request.matchdict["cloud_id"]
 #     network_id = request.matchdict["network_id"]
 #     tag_key = request.matchdict["tag_key"]
 #     tag_value = params.get("value")
-#     return mist.core.methods.delete_network_tag(user, tag_key, tag_value,
-#                                                 cloud_id, network_id)
+#
+#     auth_context.check_perm('cloud', 'read', cloud_id)
+#     # SEC require EDIT_TAGS permission on network
+#     auth_context.check_perm('network', 'edit_tags', network_id)
+#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+#         raise UnauthorizedError()
+#
+#     return mist.core.methods.delete_network_tag(auth_context.owner, tag_key,
+#                                                 tag_value, cloud_id, network_id)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
 def delete_keypair_tag(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     key_id = request.matchdict["key_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    return mist.core.methods.delete_keypair_tag(user, tag_key, tag_value,
-                                                key_id)
 
-# this code is not used, retain for future use bad comment it out
-# # SEC FIXME add permission checks
+    # SEC require EDIT_TAGS permission on key
+    auth_context.check_perm('key', 'edit_tags', key_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise UnauthorizedError()
+
+    return mist.core.methods.delete_keypair_tag(auth_context.owner, tag_key,
+                                                tag_value, key_id)
+
+
+# # SEC
 # @view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
 # def delete_stack_tag(request):
-#     user = user_from_request(request)
+#     auth_context = auth_context_from_request(request)
 #     params = params_from_request(request)
 #     stack_id = request.matchdict["stack_id"]
 #     tag_key = request.matchdict["tag_key"]
 #     tag_value = params.get("value")
-#     return mist.core.methods.delete_stack_tag(user, tag_key, tag_value,
-#                                               stack_id)
+#
+#     # SEC require EDIT_TAGS permission on stack
+#     auth_context.check_perm('stack', 'edit_tags', stack_id)
+#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+#         raise UnauthorizedError()
+#
+#     return mist.core.methods.delete_stack_tag(auth_context.owner, tag_key,
+#                                               tag_value, stack_id)
+
+
+# SEC TODO: delete_location_tag()
 
 
 # SEC
@@ -5492,7 +5539,7 @@ def delete_machine_tag(request):
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
 
-    # SEC require read permission on cloud
+    # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
 
     try:
@@ -5501,12 +5548,13 @@ def delete_machine_tag(request):
     except me.DoesNotExist:
         machine_uuid = ""
 
-    # SEC require edit_tags permission on machine
+    # SEC require EDIT_TAGS permission on machine
     auth_context.check_perm("machine", "edit_tags", machine_uuid)
+    if not mist.core.methods.delete_security_tag(auth_context.owner, tag_key):
+        raise UnauthorizedError()
 
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
-                                                tag_value, cloud_id,
-                                                machine_id)
+                                                tag_value, cloud_id, machine_id)
 
 
 @view_config(route_name="swagger")
