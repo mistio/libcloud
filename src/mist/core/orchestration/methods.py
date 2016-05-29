@@ -3,6 +3,7 @@ import uuid
 import time
 import tempfile
 import logging
+import json
 
 import requests
 
@@ -276,6 +277,7 @@ def analyze_template(template):
             parsed = parser.parse_from_path(path)
         elif template.location_type == 'inline':
             parsed = parser.parse(template.template)
+        import ipdb;ipdb.set_trace()
         template.workflows = get_workflows(parsed)
         template.inputs = form_inputs(parsed["inputs"])
         template.save()
