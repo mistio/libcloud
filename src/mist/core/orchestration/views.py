@@ -200,11 +200,13 @@ def run_workflow(request):
         raise RequiredParameterMissingError("workflow")
     if workflow == "install":
         stack.inputs = inputs
-        stack.save()
+        stack.deploy = True
         inputs = None
+
     ret = {}
     ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
                                          workflow, inputs)
+    stack.save()
 
     return ret
 
