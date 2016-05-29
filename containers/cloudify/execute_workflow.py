@@ -97,7 +97,7 @@ def main():
 
         folder = find_folder('/tmp/templates')
         os.chdir(folder)
-        template_inputs = [i['name'] for i in template['inputs']]
+        template_inputs = [ i['name'] for i in template['inputs'] ]
         for i in ['mist_uri', 'api_token']:
             if i not in template_inputs and i in inputs.keys():
                 del inputs[i]
