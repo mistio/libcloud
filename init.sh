@@ -25,17 +25,16 @@ while [[ $# > 0 ]]; do
 done
 
 function main() {
+    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
+    DOCKER_IP=$uri_host
+    DOCKER_PORT=$uri_port
+
     if [ `uname` == 'Darwin' ]; then
         prepare_docker_osx
-        uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
-        DOCKER_IP=`docker-machine ip default`
-        DOCKER_PORT=$uri_port
         BASEDIR="/mist.core"
         DATADIR="/mnt/sda1/data"
     else
         prepare_docker_linux
-        DOCKER_IP=`find_dockerhost`
-        DOCKER_PORT=2375
         BASEDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
         DATADIR=$BASEDIR/data
     fi
