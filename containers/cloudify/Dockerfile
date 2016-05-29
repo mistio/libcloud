@@ -9,7 +9,6 @@ RUN /venv/bin/pip install cloudify \
         https://github.com/mistio/mist.client/archive/post_logs.zip
 RUN git clone https://github.com/mistio/cloudify-mist-plugin && \
     cd cloudify-mist-plugin && \
-    git checkout simplify && \
     /venv/bin/python setup.py develop && \
     /venv/bin/pip install -r dev-requirements.txt
 
