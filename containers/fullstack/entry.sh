@@ -4,16 +4,16 @@ mkdir -p /data/mongodb /data/whisper
 touch /data/collectd.passwd
 service rabbitmq-server start
 service nginx start
-export CORE_URI="http://$DOCKER_IP"
-export MONITOR_URI="http://$DOCKER_IP/monitor"
-export GRAPHITE_URI="http://localhost:9000"
-export AUTH_FILE_PATH="/data/collectd.passwd"
-export MONGO_URI="localhost:27017"
 export DOCKER_IP=$DOCKER_IP
 export DOCKER_PORT=$DOCKER_PORT
 export DOCKER_TLS_KEY=$DOCKER_TLS_KEY
 export DOCKER_TLS_CERT=$DOCKER_TLS_CERT
 export DOCKER_TLS_CA=$DOCKER_TLS_CA
+export CORE_URI="http://$DOCKER_IP"
+export MONITOR_URI="http://$DOCKER_IP/monitor"
+export GRAPHITE_URI="http://localhost:9000"
+export AUTH_FILE_PATH="/data/collectd.passwd"
+export MONGO_URI="localhost:27017"
 cp /mist.core/containers/fullstack/supervisord.conf /etc/supervisord.conf
 cd /mist.core
 if ! git diff --quiet --exit-code master containers/fullstack/core-requirements.txt; then

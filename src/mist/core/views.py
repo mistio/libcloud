@@ -4702,6 +4702,33 @@ def get_logs(request):
     return list(get_log_events(**kwargs))
 
 
+# SEC FIXME implement proper perms
+@view_config(route_name='api_v1_logs', request_method='POST', renderer='json')
+def post_logs(request):
+    """
+    Post logs
+    ---
+    entries:
+      type: array
+      description: log entries to be added
+    ---
+
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    if not auth_context.is_owner():
+        raise ForbiddenError()
+
+    entries = params.get('entries', [])
+
+    for entry in entries:
+        if entry.get('owner_id') != auth_context.owner.id:
+            raise ForbiddenError()
+        log_event(**entry)
+
+    return OK
+
+
 @view_config(route_name='ibm_subscr', request_method='GET')
 def get_ibm_subscr(request):
     """

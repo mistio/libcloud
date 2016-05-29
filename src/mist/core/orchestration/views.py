@@ -169,10 +169,11 @@ def create_stack(request):
     if deploy:
         if not inputs:
             raise RequiredParameterMissingError("inputs")
-        ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+        job_id = methods.run_workflow(auth_context.owner, stack,
                                              "install", None)
+    if job_id:
+        stack.job_id = ret['job_id'] = job_id
 
-    stack.job_id = ret["job_id"]
     stack.deploy = deploy
     stack.save()
     trigger_session_update(auth_context.owner, ['stacks'])
@@ -223,8 +224,8 @@ def delete_stack(request):
         raise NotFoundError("Stack not found")
     inputs = params.get("inputs", {})
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                         workflow="uninstall")
+    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+                                         "uninstall", inputs)
     stack.update(set__deleted=True)
     trigger_session_update(auth_context.owner, ['stacks'])
 

@@ -1,24 +1,27 @@
-import requests
-import tempfile
 import os
 import uuid
+import time
+import tempfile
+import logging
+
+import requests
+
 import dsl_parser.parser as parser
-from tempfile import NamedTemporaryFile
+
+from libcloud.compute.types import Provider
+from libcloud.compute.providers import get_driver
 
 from mist.core import config
-
-import mist.core.tasks as tasks
-from mist.core import config
-
 from mist.core.methods import set_tags
-
 from mist.core.auth.models import ApiToken
 from mist.core.tag.models import Tag
 
 from mist.core.orchestration.helpers import download, unpack, find_path
 from mist.core.orchestration.models import Template, Stack
 
-from libcloud.compute.providers import get_driver
+
+log = logging.getLogger(__name__)
+
 
 # SEC
 def filter_list_templates(auth_context):
@@ -28,8 +31,8 @@ def filter_list_templates(auth_context):
         if item.deleted:
             continue
         tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Stack(id=item.id))}
-        if auth_context.has_perm('stack', 'read', item.id, tags):
+                for tag in Tag.objects(resource=Template(id=item.id))}
+        if auth_context.has_perm('template', 'read', item.id, tags):
             ret.append(item.as_dict())
     return ret
 
@@ -55,49 +58,166 @@ def create_stack(owner, template, name, description="", stack_tags=None):
         set_tags(owner, stack_tags, ['stack', stack.id])
     return stack
 
-def docker_run(name, image, env):
-    import libcloud.security
-    driver = get_driver("docker")
-    libcloud.security.VERIFY_SSL_CERT = False
 
+def docker_run(name, image, env, command):
     if config.DOCKER_TLS_KEY and config.DOCKER_TLS_CERT:
         # tls auth, needs to pass the key and cert as files
-        key_temp_file = NamedTemporaryFile(delete=False)
+        key_temp_file = tempfile.NamedTemporaryFile(delete=False)
         key_temp_file.write(config.DOCKER_TLS_KEY)
         key_temp_file.close()
-        cert_temp_file = NamedTemporaryFile(delete=False)
+        cert_temp_file = tempfile.NamedTemporaryFile(delete=False)
         cert_temp_file.write(config.DOCKER_TLS_CERT)
         cert_temp_file.close()
         if config.DOCKER_TLS_CA:
             # docker started with tlsverify
-            ca_cert_temp_file = NamedTemporaryFile(delete=False)
+            ca_cert_temp_file = tempfile.NamedTemporaryFile(delete=False)
             ca_cert_temp_file.write(config.DOCKER_TLS_CA)
             ca_cert_temp_file.close()
+            import libcloud.security # FIXME
             libcloud.security.VERIFY_SSL_CERT = True
             libcloud.security.CA_CERTS_PATH.insert(0,ca_cert_temp_file.name)
+        driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP,
                       port=config.DOCKER_PORT,
                       key_file=key_temp_file.name,
                       cert_file=cert_temp_file.name)
-
     else:
         conn = driver(host=config.DOCKER_IP, port=config.DOCKER_PORT)
 
-    return conn.create_node(name, image, environment=env, command=None,
-                            tty=True)
+    return conn.create_node(name, image, environment=env, command=command, tty=True)
 
 
-def run_workflow(owner, stack, workflow ,inputs=None):
+def run_workflow(owner, stack, workflow, inputs=None):
     job_id = uuid.uuid4().hex
+
     new_api_token = ApiToken()
     new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
     new_api_token.ttl = 7200
     new_api_token.set_user(owner)
     new_api_token.save()
-    stack.inputs["api_token"] = new_api_token.token
+
+    stack.status = "start_creation"
+    stack.job_id = job_id
     stack.save()
-    tasks.run_workflow.delay(owner.id, stack.id,
-                             workflow, workflow_inputs=inputs, job_id=job_id)
+
+    workflow_inputs = inputs
+
+    try:
+        wparams = [stack.id]
+        wparams.append("-v")
+        if workflow:
+            wparams.append("-w")
+            wparams.append(workflow)
+        if workflow_inputs:
+            wparams.append("-d")
+            wparams.append(json.dumps(workflow_inputs))
+        wparams.append("-t")
+        wparams.append(new_api_token.token)
+        wparams.append("-u")
+        wparams.append(config.CORE_URI)
+        for instance in stack.node_instances:
+            wparams.append(json.dumps(instance))
+        #wparams.append(path)
+    except Exception as exc:
+        log.error(str(exc))
+        return False
+
+    log.info("docker run %s %s" % (job_id, " ".join(wparams)))
+    docker_run(name=job_id,
+               image="mistio/cfy_mistplugin",
+               env=["PARAMS=" + " ".join(wparams)],
+               command="/entry.sh")
+
+    return job_id
+    started_at = time.time()
+
+    ret = {
+        'job_id': job_id,
+        'owner_id': owner.id,
+        'template_id': template.id,
+        'inputs': stack.inputs,
+        'command': '',
+        'stdout': '',
+        'exit_code': '',
+        'wrapper_stdout': '',
+        'extra_output': '',
+        'error': False,
+    }
+    mist.core.helpers.log_event(
+        event_type='job', action=action_prefix + 'template_started', **ret
+    )
+
+    if not ret['error']:
+        try:
+            try:
+                exit_code = 0
+                wstdout = subprocess.check_output(wparams)
+            except subprocess.CalledProcessError as exc:
+                wstdout = exc.output
+                exit_code = exc.returncode
+            wstdout = wstdout.encode('utf-8', 'ignore')
+            wstdout = wstdout.replace('\r\n', '\n').replace('\r', '\n')
+            ret['wrapper_stdout'] = wstdout
+            ret['exit_code'] = exit_code
+            ret['stdout'] = wstdout
+            stack.node_instances = []
+            try:
+                parts = re.findall(r'-----part-([^-]*)-([^-]*)-----\n(.*?)-----part-end-\2-----\n',
+                                   wstdout, re.DOTALL)
+                if parts:
+                    randid = parts[0][1]
+                    for part in parts:
+                        if part[1] != randid:
+                            raise Exception('Different rand ids')
+                    for part in parts:
+                        if part[0] == 'template':
+                            ret['stdout'] = part[2]
+                        elif part[0] == 'outfile':
+                            ret['extra_output'] = part[2]
+                        elif part[0] == "cloudifyinstance":
+                            inst = json.loads(part[2])
+                            stack.node_instances.append(inst)
+            except Exception as exc:
+                pass
+            if exit_code > 0:
+                ret['error'] = 'Template exited with return code %s' % exit_code
+        except SoftTimeLimitExceeded:
+            ret['error'] = 'Template execution time limit exceeded'
+        except Exception as exc:
+            ret['error'] = str(exc)
+    stack.save()
+    mist.core.helpers.log_event(event_type='job',
+                                action=action_prefix + 'template_finished',
+                                **ret)
+    if ret['error']:
+        stack.status = "Error: %s" % ret
+        log.info('Stack creation failed: %s', ret)
+    else:
+        stack.status = "Success: %s" % ret
+        log.info('Stack creation succeeded: %s', ret)
+    stack.save()
+    ret['started_at'] = started_at
+    ret['finished_at'] = time.time()
+    title = "Execution of '%s' template " % stack.template.name
+    title += "failed" if ret['error'] else "succeeded"
+    if workflow == "uninstall":
+        stack.delete()
+    mist.io.methods.notify_user(
+        owner, title,
+        command=ret['command'],
+        output=ret['stdout'],
+        duration=ret['finished_at'] - ret['started_at'],
+        retval=ret['exit_code'],
+        error=ret['error'],
+    )
+    if ret['error']:
+        title += " for owner %s" % owner.id
+        mist.io.methods.notify_admin(
+            title, "%s\n\n%s" % (ret['stdout'], ret['error'])
+        )
+    return ret
+
+
     return job_id
 
 

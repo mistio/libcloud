@@ -598,6 +598,9 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
+                elif started['action'] in ['create_stack', 'execute_workflow']:
+                    if eaction == 'workflow_finished':
+                        update['$set']['finished_at'] = event['time']
                 elif started['action'] == 'deploy_collectd_started':
                     if eaction == 'deploy_collectd_finished':
                         update['$set']['finished_at'] = event['time']
@@ -1123,5 +1126,3 @@ def get_resource_model(rtype):
     mod, member = model_path.rsplit('.', 1)
     __import__(mod)
     return getattr(sys.modules[mod], member)
-
-
