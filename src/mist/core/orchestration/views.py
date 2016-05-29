@@ -166,6 +166,8 @@ def create_stack(request):
         stack.inputs = inputs
         stack.save()
     ret["stack"] = stack.as_dict()
+
+    job_id = False
     if deploy:
         if not inputs:
             raise RequiredParameterMissingError("inputs")
