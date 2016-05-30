@@ -206,6 +206,7 @@ def run_workflow(request):
     ret = {}
     ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
                                          workflow, inputs)
+    stack.job_id = ret["job_id"]
     stack.save()
 
     return ret
