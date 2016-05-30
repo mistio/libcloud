@@ -83,6 +83,7 @@ def docker_run(name, image, env, command):
                       key_file=key_temp_file.name,
                       cert_file=cert_temp_file.name)
     else:
+        driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP, port=config.DOCKER_PORT)
 
     return conn.create_node(name, image, environment=env, command=command, tty=True)
@@ -281,7 +282,6 @@ def analyze_template(template):
             parsed = parser.parse_from_path(path)
         elif template.location_type == 'inline':
             parsed = parser.parse(template.template)
-        import ipdb;ipdb.set_trace()
         template.workflows = get_workflows(parsed)
         template.inputs = form_inputs(parsed["inputs"])
         template.save()
