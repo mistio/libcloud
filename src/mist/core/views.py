@@ -4724,7 +4724,10 @@ def post_logs(request):
     for entry in entries:
         if entry.get('owner_id') != auth_context.owner.id:
             raise ForbiddenError()
-        log_event(**entry)
+        event_type = entry.pop('event_type')
+        owner_id = entry.pop('owner_id')
+        action = entry.pop('action')
+        log_event(event_type=entry.get('event_type'), action=action, owner_id=auth_context.owner.id, **entry)
 
     return OK
 
