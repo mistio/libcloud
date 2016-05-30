@@ -26,8 +26,12 @@ def main():
     for ec2_provider in EC2_PROVIDERS:
         driver = get_driver(ec2_provider)
         conn = driver(EC2_APIKEY, EC2_APISECRET)
+        conn.type = ec2_provider
+        print 'getting images for %s' % conn.type
         images = conn.list_images()
+        print 'got %s images' % len(images)
         save_images(images, conn.type)
+        print 'saved %s images on %s' % (len(images), conn.type)
 
     for rackspace_provider in (Provider.RACKSPACE_FIRST_GEN, Provider.RACKSPACE):
         driver = get_driver(rackspace_provider)
