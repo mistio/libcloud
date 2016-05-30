@@ -71,7 +71,7 @@ def save_images(images, provider):
             existing.save()
 
 
-def save_sizes(images, provider):
+def save_sizes(sizes, provider):
     "Save cloud sizes on the db"
     for size in sizes:
         try:
