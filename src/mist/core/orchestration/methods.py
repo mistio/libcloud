@@ -97,7 +97,11 @@ def run_workflow(owner, stack, workflow, inputs=None):
     new_api_token.set_user(owner)
     new_api_token.save()
 
-    stack.status = "start_creation"
+    if workflow == 'install':
+        stack.status = "start_creation"
+    else:
+        stack.status = 'workflow_started'
+
     stack.job_id = job_id
     stack.save()
 
