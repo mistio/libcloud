@@ -5005,21 +5005,16 @@ def tag_resources(request):
     # value = params.get("value")
     # resources = params.get("resources")
 
-    normalized_resources = []
+    # normalized_resources = []
     for resource in params:
         resource_tags = resource.get('tags')  # list of dicts of key-value pairs
+        resource_data = resource.get('resource')  # dict of resource info
         if not resource_tags:
             raise RequiredParameterMissingError("tags")
-        tags = {}
-        for tag in resource_tags:
-            for key, value in tag.iteritems():
-                tags[key] = value
-        # same key-value pairs for every resource
-        break
-    for resource in params:
-        resource_data = resource.get('resource')  # dict of resource info
         if not resource_data:
             raise RequiredParameterMissingError("resources")
+
+        tags = {tag.values[0]: tag.values[1] for tag in resource_tags}  # why not simple key-value pairs?
 
         cloud_id = resource_data['cloud_id']
         if cloud_id:
@@ -5044,7 +5039,7 @@ def tag_resources(request):
         else:
             query['id'] = rid
         if cloud_id:
-            query['cloud_id'] = cloud_id
+            query['cloud'] = cloud_id
 
         try:
             resource_obj = get_resource_model(rtype)(**query)
@@ -5057,12 +5052,13 @@ def tag_resources(request):
         auth_context.check_perm(rtype, 'edit_tags', rid)
         if not mist.core.methods.modify_security_tags(auth_context, tags,
                                                       resource_obj):
-            raise UnauthorizedError()
+            auth_context._raise(rtype, 'edit_tags', rid)
 
-        normalized_resources.append(resource_data)
+        # normalized_resources.append(resource_data)
+        query['rtype'] = rtype
+        mist.core.methods.tag_resources(auth_context.owner, tags, **query)
 
-    return mist.core.methods.tag_resources(auth_context.owner, tags,
-                                           normalized_resources)
+    return {'ok': True}
 
 
 # SEC
