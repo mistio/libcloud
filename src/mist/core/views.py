@@ -35,6 +35,7 @@ from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
+from mist.core.helpers import get_resource_model
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -895,7 +896,7 @@ def list_user_organizations(request):
             for org in Organization.objects(members=user)]
 
 
-# SEC FIXME check if user can create org
+# SEC
 @view_config(route_name='org', request_method='POST', renderer='json')
 def create_organization(request):
     """
@@ -2603,6 +2604,7 @@ def request_info(request):
 
     tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['sales'])
 
+
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     """
@@ -3982,6 +3984,7 @@ def list_scripts(request):
     return [script.as_dict() for script in scripts_list
             if not script['deleted']]
 
+
 # SEC
 @view_config(route_name='api_v1_scripts', request_method='POST',
              renderer='json')
@@ -4980,9 +4983,8 @@ def untag_resources(request):
                                              normalized_resources)
 
 
-# SEC FIXME add permission checks
-# edit at this resource
-@view_config(route_name='tag', request_method='POST', renderer='json')
+# SEC
+@view_config(route_name='tags', request_method='POST', renderer='json')
 def tag_resources(request):
     """
     Add a tag to the specified resource
@@ -4997,24 +4999,69 @@ def tag_resources(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    key = request.matchdict["tag_key"]
-    value = params.get("value")
-    resources = params.get("resources")
-    if not resources:
-        raise RequiredParameterMissingError("resources")
-    normalized_resources = []
-    for resource in resources:
-        resource_type, kwargs = transform_resource_properties(resource)
-        if resource_type:
-            kwargs["resource_type"] = resource_type
-            normalized_resources.append(kwargs)
-        else:
-            raise RequiredParameterMissingError("Parameters don't match any \
-                                             resource type")
+    # key = request.matchdict["tag_key"]
+    # value = params.get("value")
+    # resources = params.get("resources")
 
-    return mist.core.methods.tag_resources(user, key, value,
+    normalized_resources = []
+    for resource in params:
+        resource_tags = resource.get('tags')  # list of dicts of key-value pairs
+        if not resource_tags:
+            raise RequiredParameterMissingError("tags")
+        tags = {}
+        for tag in resource_tags:
+            for key, value in tag.iteritems():
+                tags[key] = value
+        # same key-value pairs for every resource
+        break
+    for resource in params:
+        resource_data = resource.get('resource')  # dict of resource info
+        if not resource_data:
+            raise RequiredParameterMissingError("resources")
+
+        cloud_id = resource_data['cloud_id']
+        if cloud_id:
+            auth_context.check_perm('cloud', 'read', cloud_id)
+        elif resource_data['type'] in ['machine', 'image', 'network', 'location']:
+            raise RequiredParameterMissingError("cloud_id")
+        else:
+            del resource_data['cloud_id']
+
+        # resource_type, kwargs = transform_resource_properties(resource_data)
+        # if resource_type:
+        #     kwargs["resource_type"] = resource_type
+        #     normalized_resources.append(kwargs)
+        # else:
+        #     raise RequiredParameterMissingError("Parameters don't match any "
+        #                                         "resource type")
+        query = {}
+        rtype = resource_data['type']
+        rid = resource_data['item_id']
+        if rtype == 'machine':
+            query['machine_id'] = rid  # TODO: networks, locations, images
+        else:
+            query['id'] = rid
+        if cloud_id:
+            query['cloud_id'] = cloud_id
+
+        try:
+            resource_obj = get_resource_model(rtype)(**query)
+            rid = resource_obj.id
+        except DoesNotExist:
+            resource_obj = None
+            rid = ''
+
+        # SEC require EDIT_TAGS permission on resource
+        auth_context.check_perm(rtype, 'edit_tags', rid)
+        if not mist.core.methods.modify_security_tags(auth_context, tags,
+                                                      resource_obj):
+            raise UnauthorizedError()
+
+        normalized_resources.append(resource_data)
+
+    return mist.core.methods.tag_resources(auth_context.owner, tags,
                                            normalized_resources)
 
 

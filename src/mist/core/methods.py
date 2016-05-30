@@ -1293,7 +1293,7 @@ def remove_enterprise_plan(user):
 
 
 def list_tags(user, key=None, resource_type=None):
-    "List tags"
+    """List tags"""
     query = {}
     if key:
         query["key"] = key
@@ -1306,7 +1306,7 @@ def list_tags(user, key=None, resource_type=None):
 
 
 def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
-    "List tag resources"
+    """List tag resources"""
     # check deprecated tagging system
     query = {}
     query["key"] = key
@@ -1625,7 +1625,7 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def tag_resources(user, key, value, resources):
+def tag_resources(user, tags, resources):
     resource_func = {
         "cloud": set_cloud_tags,
         "keypair": set_keypair_tags,
@@ -1637,9 +1637,10 @@ def tag_resources(user, key, value, resources):
         # "image": set_image_tags
     }
     for resource in resources:
-        resource_type = resource[0]
-        del resource[0]
-        resource_func[resource_type](user, [{key, value}], *resource)
+        resource_type = resource['type']
+        del resource['type']
+
+        resource_func[resource_type](user, tags, **resource)
 
     return {"ok": True}
 
