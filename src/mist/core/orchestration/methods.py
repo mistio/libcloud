@@ -150,13 +150,16 @@ def run_workflow(owner, stack, workflow, inputs=None):
     return job_id
 
 
-def finish_workflow(stack, job_id, workflow, exit_code, output, error):
+def finish_workflow(stack, job_id, workflow, exit_code, output, error,
+                    node_instances=[]):
     prev_stack_status = stack.status
 
     if error:
         stack.status = 'error'
     else:
         stack.status = 'ok'
+
+    stack.node_instances = node_instances
     stack.save()
 
     io_helpers.trigger_session_update(stack.owner.id, ['stacks'])
@@ -176,76 +179,6 @@ def finish_workflow(stack, job_id, workflow, exit_code, output, error):
     )
 
     return
-
-    if not finish_event['error']:
-        try:
-            try:
-                exit_code = 0
-                wstdout = subprocess.check_output(wparams)
-            except subprocess.CalledProcessError as exc:
-                wstdout = exc.output
-                exit_code = exc.returncode
-            wstdout = wstdout.encode('utf-8', 'ignore')
-            wstdout = wstdout.replace('\r\n', '\n').replace('\r', '\n')
-            ret['wrapper_stdout'] = wstdout
-            ret['exit_code'] = exit_code
-            ret['stdout'] = wstdout
-            stack.node_instances = []
-            try:
-                parts = re.findall(r'-----part-([^-]*)-([^-]*)-----\n(.*?)-----part-end-\2-----\n',
-                                   wstdout, re.DOTALL)
-                if parts:
-                    randid = parts[0][1]
-                    for part in parts:
-                        if part[1] != randid:
-                            raise Exception('Different rand ids')
-                    for part in parts:
-                        if part[0] == 'template':
-                            ret['stdout'] = part[2]
-                        elif part[0] == 'outfile':
-                            ret['extra_output'] = part[2]
-                        elif part[0] == "cloudifyinstance":
-                            inst = json.loads(part[2])
-                            stack.node_instances.append(inst)
-            except Exception as exc:
-                pass
-            if exit_code > 0:
-                ret['error'] = 'Template exited with return code %s' % exit_code
-        except SoftTimeLimitExceeded:
-            ret['error'] = 'Template execution time limit exceeded'
-        except Exception as exc:
-            ret['error'] = str(exc)
-    stack.save()
-    mist.core.helpers.log_event(event_type='job',
-                                action=action_prefix + 'template_finished',
-                                **ret)
-    if ret['error']:
-        stack.status = "Error: %s" % ret
-        log.info('Stack creation failed: %s', ret)
-    else:
-        stack.status = "Success: %s" % ret
-        log.info('Stack creation succeeded: %s', ret)
-    stack.save()
-    ret['started_at'] = started_at
-    ret['finished_at'] = time.time()
-    title = "Execution of '%s' template " % stack.template.name
-    title += "failed" if ret['error'] else "succeeded"
-    if workflow == "uninstall":
-        stack.delete()
-    mist.io.methods.notify_user(
-        owner, title,
-        command=ret['command'],
-        output=ret['stdout'],
-        duration=ret['finished_at'] - ret['started_at'],
-        retval=ret['exit_code'],
-        error=ret['error'],
-    )
-    if ret['error']:
-        title += " for owner %s" % owner.id
-        mist.io.methods.notify_admin(
-            title, "%s\n\n%s" % (ret['stdout'], ret['error'])
-        )
-    return ret
 
 
 def get_workflows(parsed):

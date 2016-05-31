@@ -119,10 +119,13 @@ def main():
             cmd = cmd + " -p workflow_inputs.json"
         cmdret.append(shellcmd(cmd, break_on_error=False))
         exit_code = cmdret[-1][0]
+        node_instances = []
         for instance in os.listdir(local_instances):
             print mksep('end')
             print mksep('cloudifyinstance')
-            print open(os.path.join(local_instances, instance)).read()
+            i = open(os.path.join(local_instances, instance)).read()
+            print i
+            node_instances.append(json.loads(i))
 
         print mksep('end')
         print mksep('end')
@@ -142,7 +145,8 @@ def main():
     client.end_job(stack['job_id'],
                    exit_code=exit_code,
                    output=cmdret,
-                   error=error)
+                   error=error,
+                   node_instances=node_instances)
     return exit_code
 
 
