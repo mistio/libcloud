@@ -1,11 +1,14 @@
 from time import time
 from hashlib import sha256
+import getpass
 
 from pymongo import MongoClient
-from mist.core.carbonclient import bulkupdate
-
-from mist.core.user.models import User
 from mist.core import config
+
+from mist.core.carbonclient import bulkupdate
+from mist.core.cloud.models import Cloud
+from mist.io.methods import add_key
+from mist.core.user.models import User
 from mist.core.user.methods import get_all_users
 
 from mist.core.swagger.models import Swagger, Operation, Parameter
@@ -16,17 +19,34 @@ import yaml
 
 def dbinit():
     """Set up an admin account in mongo."""
-    # TODO update so that it uses User objects
-    clouds = config.CLOUDS
-    keypairs = config.KEYPAIRS
-    uri = config.MONITOR_URI
     email = raw_input("email: ")
-    password = raw_input("password: ")
-    user = User(email=email)
+    if not email:
+        return
+    password = getpass.getpass("password:")
+    try:
+        user = User.objects.get(email=email)
+    except:
+        user = User(email=email)
     user.set_password(password)
     user.role = 'Admin'
     user.status = 'confirmed'
     user.save()
+    clouds = Cloud.objects(owner=user)
+    c = Cloud(owner=user)
+    for cloud in clouds:
+        if cloud.provider == 'docker':
+            c = cloud
+            break
+    c.title = 'Mist Docker'
+    c.provider = 'docker'
+    c.apiurl = config.DOCKER_IP
+    c.docker_port = config.DOCKER_PORT
+    c.key_file = config.DOCKER_TLS_KEY
+    c.cert_file = config.DOCKER_TLS_CERT
+    c.ca_cert_file = config.DOCKER_TLS_CA
+    c.enabled = True
+    c.save()
+    add_key(user, 'mistio_fullstack_key', config.SSH_KEY)
 
 
 def dbchange():
@@ -264,7 +284,7 @@ def generate_swagger():
 
     app = main({})
     registries = {}
-    registries["io"] = app.app.app.app_io.app.registry
+    registries["io"] = app.app.app.app_io.registry
     registries["core"] = app.app.app.app_core.registry
 
     try:

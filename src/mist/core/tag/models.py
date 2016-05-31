@@ -44,7 +44,9 @@ class Tag(me.Document):
 
     owner = me.ReferenceField(Owner, required=True)
     key = me.StringField(unique_with="resource", required=True)
-    resource_type = me.StringField()
+    resource_type = me.StringField(choices=['cloud', 'keypair', 'script',
+                                            'machine', 'template', 'stack',
+                                            'image', 'network'])
     value = me.StringField()
     resource = me.GenericReferenceField()
 

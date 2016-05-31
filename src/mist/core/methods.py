@@ -34,7 +34,7 @@ from yaml.parser import ParserError as YamlParserError
 from yaml.scanner import ScannerError as YamlScannerError
 
 from mist.core import config
-from mist.core.helpers import log_event
+from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
 
@@ -66,6 +66,7 @@ from mist.core.exceptions import PeriodicTaskAuthorizationFailure
 from mist.core.exceptions import PeriodicTaskNotFound
 from mist.core.exceptions import ScriptFormatError
 from mist.core.exceptions import InvalidCron
+from mist.core.exceptions import PolicyUnauthorizedError
 
 from mist.io.methods import list_keys
 from mist.io.methods import list_clouds
@@ -1361,7 +1362,7 @@ def get_stack_tags(user, stack_id):
 
 
 def get_key_tags(user, key_id):
-    key = Keypair.objects.get(owner=user, name=key_id)
+    key = Keypair.objects.get(owner=user, id=key_id)
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
     key_tags = [{tag.key: tag.value} for tag in key_tags]
     return key_tags
@@ -1470,9 +1471,9 @@ def set_cloud_tags(user, tags, cloud_id):
 
 def set_script_tags(user, tags, script_id):
     try:
-        cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    except Cloud.DoesNotExist:
-        raise NotFoundError('Cloud does not exist')
+        script = Script.objects.get(owner=user, id=script_id)
+    except Script.DoesNotExist:
+        raise NotFoundError('Script does not exist')
     for key in tags:
         value = tags[key]
         tag = Tag.objects(owner=user, key=key, resource=script)
@@ -1498,11 +1499,11 @@ def set_stack_tags(user, tags, stack_id):
     return {"ok": True}
 
 
-def set_keypair_tags(user, tags, keypair_id):
-    keypair = Keypair.objects.get(owner=user, name=keypair_id)
+def set_keypair_tags(user, tags, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
     for key in tags:
         value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=keypair)
+        tag = Tag.objects(owner=user, key=key, resource=key)
         tag.modify(upsert=True, new=True, value=value)
     return {"ok": True}
 
@@ -1538,9 +1539,9 @@ def delete_stack_tag(user, key, value, stack_id):
     return {"ok": True}
 
 
-def delete_keypair_tag(user, key, value, keypair_id):
-    keypair = Keypair.objects.get(owner=user, id=keypair_id)
-    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+def delete_keypair_tag(user, key, value, key_id):
+    key = Keypair.objects.get(owner=user, id=key_id)
+    Tag.objects(owner=user, resource=key, key=key, value=value).delete()
 
     return {"ok": True}
 
@@ -1849,87 +1850,202 @@ def fetch_xml_field(route, xml_fragment):
         return texts
 
 
-def filter_list_clouds(auth_context, clouds=None):
+def filter_list_logs(owner_id='', user_id='', event_type='', action='',
+                     error=None, start=0, stop=0, limit=0, newest=True,
+                     auth_context=None, **kwargs):
+    """
+    Filter list logs.
+    It checks for every resource if the owner has permissions for these logs.
+    :param owner_id:
+    :param user_id:
+    :param event_type:
+    :param action:
+    :param error:
+    :param start:
+    :param stop:
+    :param limit:
+    :param newest:
+    :param auth_context:
+    :param kwargs:
+    :return:
+    """
+
+    if auth_context.is_owner():
+        return get_log_events(owner_id=owner_id, user_id=user_id,
+                              event_type=event_type, action=action,
+                              error=error, start=start, stop=stop,
+                              limit=limit, newest=True, **kwargs)
+    else:
+        events = get_log_events(owner_id=owner_id, user_id=user_id,
+                                event_type=event_type, action=action,
+                                error=error, start=start, stop=stop,
+                                limit=limit, newest=True, **kwargs)
+
+        ret_list = list()
+        # check permission per resource
+        for event in events:
+            event = filter_log_event(auth_context, event)
+            if event:
+                ret_list.append(event)
+
+    return ret_list
+
+
+def filter_log_event(auth_context, event):
+    """
+    Filter log event for rbac feature.
+    For an owner return event.
+    For members filter event per resource permission.
+    :param auth_context:
+    :param event:
+    :return:
+    """
+    if auth_context.is_owner():
+        return event
+    else:
+        # i don't like this filtering way but we are in a hurry!
+        # shell, incident, deploy collectd, post deploy, enabling monitoring
+        # update metric, update rule
+        machines_list = []
+        mids = []
+        if 'machine_id' in event:
+            for cloud in filter_list_clouds(auth_context, perm='read_logs'):
+                mids = [machine.get('id') for machine in
+                        filter_list_machines(auth_context,
+                                             cloud_id=cloud.get('id'),
+                                             perm='read_logs')]
+            if mids:
+                machines_list.extend(mids)
+
+            if event['machine_id'] in machines_list:
+                return event
+        # tags
+        elif 'action' in event and event['action'] == 'set_machine_tags':
+            machine_id = urlparse(event['request_path']).path[1:].split('/')[-2]
+            for cloud in filter_list_clouds(auth_context, perm='read_logs'):
+                mids = [machine.get('id') for machine in
+                        filter_list_machines(auth_context,
+                                             cloud_id=cloud.get('id'),
+                                             perm='read_logs')]
+            machines_list.extend(mids)
+            if machine_id in machines_list:
+                return event
+        # probe, create_machine
+        elif 'cloud_id' in event:
+            for cloud in filter_list_clouds(auth_context, perm='read_logs'):
+                if event['cloud_id'] == cloud['id']:
+                    return event
+        # delete script
+        elif 'script_id' in event:
+            for script in filter_list_scripts(auth_context, perm='read_logs'):
+                if event['script_id'] == script.id:
+                    return event
+        # add_script
+        elif 'response_body' in event and 'script_id' in event['response_body']:
+            for script in filter_list_scripts(auth_context, perm='read_logs'):
+                if json.loads(event['response_body'])['script_id'] == script.id:
+                    return event
+        # key add
+        elif 'action' in event and event['action'] == 'add_key':
+            if 'response_body' in event and 'id' in event['response_body']:
+                for key in filter_list_keys(auth_context, perm='read_logs'):
+                    if json.loads(event['response_body'])['id'] == key['id']:
+                        return event
+        # delete key
+        elif 'action' in event and (event['action'] == 'delete_key'
+                                    or event['action'] == 'edit_key'):
+            key_id = urlparse(event['request_path']).path[1:].split('/')[-1]
+            for key in filter_list_keys(auth_context, perm='read_logs'):
+                if key_id == key['id']:
+                    return event
+        # generate keypair
+        elif 'action' in event and event['action'] == 'generate_keypair':
+            if event['user_id'] == auth_context.user.id:
+                return event
+        elif 'session_id' in event and event['user_id'] == auth_context.user.id:
+            return event
+        else:
+            return
+
+
+def filter_list_clouds(auth_context, clouds=None, perm='read'):
 
     if clouds is None:
         clouds = list_clouds(auth_context.owner)
     for i in reversed(range(len(clouds))):
         cloud_id = clouds[i]['id']
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Cloud(id=cloud_id))}
-        if not auth_context.has_perm('cloud', 'read', cloud_id, tags):
+        try:
+            auth_context.check_perm('cloud', perm, cloud_id)
+        except PolicyUnauthorizedError:
             clouds.pop(i)
     return clouds
 
 
-def filter_list_keys(auth_context, keypairs=None):
+def filter_list_keys(auth_context, keys=None, perm='read'):
     """
-    This function will make sure to check every keypair in the list provided
+    This function will make sure to check every key in the list provided
     from the arguments or the one returned from list_keys and filter out any
-    keypair that the user is not authorized to view. To ensure maximum
-    compatibility with the way that keys are saved in the database for now
-    the query for credentials will be based both on the name of the key (the
-    old id) and the _real_id (the id of every object in the database).
+    key that the user is not authorized to view.
+    # To ensure maximum
+    # compatibility with the way that keys are saved in the database for now
+    # the query for credentials will be based both on the name of the key (the
+    # old id) and the _real_id (the id of every object in the database).
+    :param auth_context:
+    :param keys:
+    :param perm:
+    :return:
     """
-    if keypairs is None:
-       keypairs = list_keys(auth_context.owner)
+    if keys is None:
+        keys = list_keys(auth_context.owner)
 
     i = 0
-    while i < len(keypairs):
-        keypair = keypairs[i]
-        keypair_id = keypair['_real_id']
-        keypair_name = keypair['id']
-        tags = {tag.key: tag.value
+    while i < len(keys):
+        key = keys[i]
+        key_id = key['id']
 
-                for tag in Tag.objects(resource=Keypair(id=keypair_id))}
-
-        perm_check = auth_context.has_perm('keypair', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_id, tags)
-        perm_check |= auth_context.has_perm('keypair', 'read', keypair_name, tags)
-        perm_check |= auth_context.has_perm('key', 'read', keypair_name, tags)
-
-        if not perm_check:
-            keypairs.pop(i)
+        try:
+            auth_context.check_perm('key', perm, key_id)
+        except PolicyUnauthorizedError:
+            keys.pop(i)
         else:
             i += 1
-    return keypairs
+    return keys
 
 
-def filter_list_machines(auth_context, cloud_id='', machines=None):
+def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
     if machines is None:
         assert cloud_id
         machines = list_machines(auth_context.owner, cloud_id)
-    cloud_tags = {tag.key: tag.value
-                  for tag in Tag.objects(resource=Cloud(id=cloud_id))}
-    if not auth_context.has_perm('cloud', 'read', cloud_id, cloud_tags):
+
+    try:
+        auth_context.check_perm('cloud', 'read', cloud_id)
+    except PolicyUnauthorizedError:
         return
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
-            machine_model = Machine.objects.get(cloud=cloud_id,
-                                                machine_id=machine_id)
+            uuid = Machine.objects.get(cloud=cloud_id,
+                                       machine_id=machine_id).id
         except me.DoesNotExist:
             uuid = ''
-            tags = {}
-        else:
-            uuid = machine_model.id
-            tags = {tag.key: tag.value
-                    for tag in Tag.objects(resource=machine_model)}
-        if not auth_context.has_perm('machine', 'read', uuid, tags):
+
+        try:
+            auth_context.check_perm('machine', perm, uuid)
+        except PolicyUnauthorizedError:
             machines.pop(i)
     return machines
 
 
-def filter_list_scripts(auth_context, scripts=None):
+def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
         scripts = Script.objects(owner=auth_context.owner)
     scripts_to_see = []
     for script in scripts:
-        script_id = script.id
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Script(id=script_id))}
-        if auth_context.has_perm('script', 'read', script_id, tags):
-            scripts_to_see.append(script)
+        try:
+            auth_context.check_perm('script', perm, script.id)
+        except PolicyUnauthorizedError:
+            continue
+        scripts_to_see.append(script)
     return scripts_to_see
 
 

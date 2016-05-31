@@ -193,7 +193,8 @@ var Mist = {
     },
     modalFormsToggle: function() {
         // Manipulate Step 1 options
-        $('.step1').on('click', 'a', function(e) {
+        // Manipulate Sign Up options
+        $('#modalRegister').on('click', '.path-btn', function(e) {
             var path = $(this).data('path');
             Mist.path = path;
             $('.step1').hide(0);
@@ -291,7 +292,7 @@ var Mist = {
 
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#registerForm').validate({
             errorElement: "p",
@@ -307,8 +308,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -420,7 +421,7 @@ var Mist = {
     requestDemo: function() {
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#demoForm').validate({
             errorElement: "p",
@@ -436,8 +437,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -545,7 +546,7 @@ var Mist = {
     requestPrivateBeta: function() {
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#registerPrivateBetaForm').validate({
             errorElement: "p",
@@ -561,8 +562,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -671,7 +672,7 @@ var Mist = {
     requestInfo: function() {
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#requestInfoForm').validate({
             errorElement: "p",
@@ -686,7 +687,7 @@ var Mist = {
             },
             messages: {
                 details: {
-                    customRequired: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your contact details'
+                    customRequired: 'Please enter your contact details'
                 }
             },
             onkeyup: function(element, event) {
@@ -790,11 +791,11 @@ var Mist = {
             },
             messages: {
                 email: {
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email',
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email'
+                    email: 'Please enter a valid email',
+                    required: 'Please enter your email'
                 },
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password'
+                    required: 'Please enter your password'
                 }
             },
             onkeyup: function(element, event) {
@@ -883,19 +884,19 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
+        }, $.validator.format('Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
             var regex = /([A-Za-z])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+        }, $.validator.format('Your password should contain at least one alphabetic character'));
 
         $.validator.addMethod("regex3", function(value, element, params) {
             var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
+        }, $.validator.format('Your password should contain at least one special character'));
 
         $('#passwordSetForm').validate({
             errorElement: "p",
@@ -915,12 +916,12 @@ var Mist = {
             },
             messages: {
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password',
-                    minlength: '<i class="mdi-navigation-close"></i>&nbsp;Password should contain at least 7 characters'
+                    required: 'Please enter your password',
+                    minlength: 'Password should contain at least 7 characters'
                 },
                 confirm_password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password again',
-                    equalTo: '<i class="mdi-navigation-close"></i>&nbsp;Passwords do not match'
+                    required: 'Please enter your password again',
+                    equalTo: 'Passwords do not match'
                 }
             },
             onkeyup: function(element, event) {
@@ -1011,19 +1012,19 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
+        }, $.validator.format('Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
             var regex = /([A-Za-z])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+        }, $.validator.format('Your password should contain at least one alphabetic character'));
 
         $.validator.addMethod("regex3", function(value, element, params) {
             var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
+        }, $.validator.format('Your password should contain at least one special character'));
 
         $('#passwordResetForm').validate({
             errorElement: "p",
@@ -1043,12 +1044,12 @@ var Mist = {
             },
             messages: {
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password',
-                    minlength: '<i class="mdi-navigation-close"></i>&nbsp;Password should contain at least 7 characters'
+                    required: 'Please enter your password',
+                    minlength: 'Password should contain at least 7 characters'
                 },
                 confirm_password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password again',
-                    equalTo: '<i class="mdi-navigation-close"></i>&nbsp;Passwords do not match'
+                    required: 'Please enter your password again',
+                    equalTo: 'Passwords do not match'
                 }
             },
             onkeyup: function(element, event) {
@@ -1134,8 +1135,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email'
                 }
             },
             onkeyup: function(element, event) {
