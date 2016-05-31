@@ -25,10 +25,6 @@ while [[ $# > 0 ]]; do
 done
 
 function main() {
-    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
-    DOCKER_IP=$uri_host
-    DOCKER_PORT=$uri_port
-
     if [ `uname` == 'Darwin' ]; then
         prepare_docker_osx
         BASEDIR="/mist.core"
@@ -38,6 +34,10 @@ function main() {
         BASEDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
         DATADIR=$BASEDIR/data
     fi
+
+    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
+    DOCKER_IP=$uri_host
+    DOCKER_PORT=$uri_port
 
     if [ $MASTER -eq 1 ]; then
         MOUNTOPS=""

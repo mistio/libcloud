@@ -133,7 +133,7 @@ def show_template(request):
     return ret_dict
 
 
-# SEC FIXME document permissions in dockstring
+# SEC FIXME document permissions in docstring
 @view_config(route_name='api_v1_stacks', request_method='POST', renderer='json')
 def create_stack(request):
     """Start a template job to run the template"""
@@ -161,9 +161,10 @@ def create_stack(request):
                                  description=stack_description,
                                  stack_tags=stack_tags)
     # /SEC
+
     inputs = params.get("inputs")
     if inputs:
-        stack.inputs = inputs
+        stack.inputs = {'install': inputs}
         stack.save()
     ret["stack"] = stack.as_dict()
 
@@ -172,7 +173,7 @@ def create_stack(request):
         if not inputs:
             raise RequiredParameterMissingError("inputs")
         job_id = methods.run_workflow(auth_context.owner, stack,
-                                             "install", None)
+                                      "install", inputs)
     if job_id:
         stack.job_id = ret['job_id'] = job_id
 
@@ -198,10 +199,12 @@ def run_workflow(request):
     workflow = params.get("workflow")
     if not workflow:
         raise RequiredParameterMissingError("workflow")
+
+    if inputs:
+        stack.inputs[workflow] = inputs
+
     if workflow == "install":
-        stack.inputs = inputs
         stack.deploy = True
-        inputs = None
 
     ret = {}
     ret["job_id"] = methods.run_workflow(auth_context.owner, stack,

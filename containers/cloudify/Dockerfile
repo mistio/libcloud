@@ -5,8 +5,8 @@ ENV DEBIAN_FRONTEND noninteractive
 
 RUN virtualenv /venv
 
-RUN /venv/bin/pip install cloudify \
-        https://github.com/mistio/mist.client/archive/post_logs.zip
+RUN /venv/bin/pip install cloudify  ipdb \
+        https://github.com/mistio/mist.client/archive/workflow.zip
 RUN git clone https://github.com/mistio/cloudify-mist-plugin && \
     cd cloudify-mist-plugin && \
     /venv/bin/python setup.py develop && \

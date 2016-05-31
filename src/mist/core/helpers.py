@@ -46,8 +46,6 @@ from social.apps.pyramid_app.utils import load_strategy
 
 from mist.core.rbac.models import PERMISSIONS
 
-from mist.core.orchestration.models import Stack
-
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
@@ -601,24 +599,10 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
-                elif started['action'] in ['create_stack', 'execute_workflow']:
+                elif started['action'] in ['create_stack', 'execute_workflow',
+                                           'workflow_started']:
                     if eaction == 'workflow_finished':
                         update['$set']['finished_at'] = event['time']
-                        try:
-                            body = json.loads(started['response_body'])
-                            stack = Stack.objects.get(id=body['stack']['id'])
-                            if event['error']:
-                                stack.status = 'error'
-                            else:
-                                stack.status = 'ok'
-                            stack.save()
-                            owner = mist.core.user.models.Owner.objects.get(
-                                id=event['owner_id']
-                            )
-                            mist.io.helpers.trigger_session_update(owner,
-                                                                   ['stacks'])
-                        except Exception as e:
-                            log.error('failed to update stack: ' % str(e))
                 elif started['action'] == 'deploy_collectd_started':
                     if eaction == 'deploy_collectd_finished':
                         update['$set']['finished_at'] = event['time']

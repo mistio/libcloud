@@ -12,7 +12,9 @@ import dsl_parser.parser as parser
 from libcloud.compute.types import Provider
 from libcloud.compute.providers import get_driver
 
+from mist.io import helpers as io_helpers
 from mist.core import config
+from mist.core import helpers as core_helpers
 from mist.core.methods import set_tags
 from mist.core.auth.models import ApiToken
 from mist.core.tag.models import Tag
@@ -98,6 +100,7 @@ def run_workflow(owner, stack, workflow, inputs=None):
     new_api_token.set_user(owner)
     new_api_token.save()
 
+    inputs = inputs or stack.inputs.get(workflow)
     if workflow == 'install':
         stack.status = "start_creation"
     else:
@@ -106,17 +109,12 @@ def run_workflow(owner, stack, workflow, inputs=None):
     stack.job_id = job_id
     stack.save()
 
-    workflow_inputs = inputs
-
     try:
         wparams = [stack.id]
         wparams.append("-v")
         if workflow:
             wparams.append("-w")
             wparams.append(workflow)
-        if workflow_inputs:
-            wparams.append("-d")
-            wparams.append(json.dumps(workflow_inputs))
         wparams.append("-t")
         wparams.append(new_api_token.token)
         wparams.append("-u")
@@ -129,31 +127,57 @@ def run_workflow(owner, stack, workflow, inputs=None):
         return False
 
     log.info("docker run %s %s" % (job_id, " ".join(wparams)))
-    docker_run(name=job_id,
+
+    container = docker_run(name=job_id,
                image="mistio/cfy_mistplugin",
                env=["PARAMS=" + " ".join(wparams)],
                command="/entry.sh")
 
-    return job_id
-    started_at = time.time()
-
-    ret = {
+    log_entry = {
         'job_id': job_id,
+        'stack_id': stack.id,
+        'container_id': container.id,
         'owner_id': owner.id,
-        'template_id': template.id,
-        'inputs': stack.inputs,
-        'command': '',
-        'stdout': '',
-        'exit_code': '',
-        'wrapper_stdout': '',
-        'extra_output': '',
-        'error': False,
+        'template_id': stack.template.id,
+        'workflow': workflow,
+        'inputs': inputs
     }
-    mist.core.helpers.log_event(
-        event_type='job', action=action_prefix + 'template_started', **ret
+
+    core_helpers.log_event(
+        event_type='job', action='workflow_started', **log_entry
     )
 
-    if not ret['error']:
+    return job_id
+
+
+def finish_workflow(stack, job_id, workflow, exit_code, output, error):
+    prev_stack_status = stack.status
+
+    if error:
+        stack.status = 'error'
+    else:
+        stack.status = 'ok'
+    stack.save()
+
+    io_helpers.trigger_session_update(stack.owner.id, ['stacks'])
+
+    log_entry = {
+        'job_id': job_id,
+        'owner_id': stack.owner.id,
+        'template_id': stack.template.id,
+        'workflow': workflow,
+        'exit_code': exit_code,
+        'output': output,
+        'error': error
+    }
+
+    core_helpers.log_event(
+        event_type='job', action='workflow_finished', **log_entry
+    )
+
+    return
+
+    if not finish_event['error']:
         try:
             try:
                 exit_code = 0
@@ -222,9 +246,6 @@ def run_workflow(owner, stack, workflow, inputs=None):
             title, "%s\n\n%s" % (ret['stdout'], ret['error'])
         )
     return ret
-
-
-    return job_id
 
 
 def get_workflows(parsed):

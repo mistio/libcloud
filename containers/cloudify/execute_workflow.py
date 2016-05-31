@@ -50,8 +50,6 @@ def main():
                             mist_uri=args.uri)
         stack = client.show_stack(args.stack_id)
         inputs = stack["inputs"]
-        inputs['api_token'] = args.apitoken
-        inputs['mist_uri'] = args.uri
         template_id = stack["template"]
         template = client.show_template(template_id)
         location_type = template["location_type"]
@@ -97,13 +95,8 @@ def main():
 
         folder = find_folder('/tmp/templates')
         os.chdir(folder)
-        template_inputs = [ i['name'] for i in template['inputs'] ]
-        for i in ['mist_uri', 'api_token']:
-            if i not in template_inputs and i in inputs.keys():
-                del inputs[i]
-
         f = open("inputs.json", "wb")
-        f.write(json.dumps(inputs))
+        f.write(json.dumps(inputs['install']))
         f.close()
         cmd = 'cfy local init --install-plugins -p {0} -i inputs.json'.format(path)
         local_instances = os.path.join(folder,
@@ -119,9 +112,9 @@ def main():
         print mksep('end')
         print mksep('execute')
         cmd = "cfy local execute -w {0}".format(args.workflow)
-        if args.workdata:
+        if args.workflow != 'install' and inputs[args.workflow].keys():
             f = open("workflow_inputs.json", "wb")
-            f.write(args.workdata)
+            f.write(json.dumps(inputs[args.workflow]))
             f.close()
             cmd = cmd + " -p workflow_inputs.json"
         cmdret.append(shellcmd(cmd, break_on_error=False))
@@ -137,33 +130,20 @@ def main():
         log.info("Wrapper script execution completed successfully. "
                  "User script exited with rc %s." % exit_code)
         print mksep('end')
-        entry = {
-            'event_type': 'job',
-            'action': 'workflow_finished',
-            'job_id': stack['job_id'],
-            'error': exit_code,
-            'owner_id': stack['owner'],
-            'output': cmdret
-        }
-        client.post_logs([entry])
-
-        return exit_code
-
+        error = False
     except Exception as exc:
         print mksep('end')
         print mksep('summary')
         log.critical(exc)
         print mksep('end')
-        entry = {
-            'event_type': 'job',
-            'action': 'workflow_finished',
-            'job_id': stack['job_id'],
-            'error': str(exc),
-            'owner_id': stack['owner'],
-            'output': cmdret
-        }
-        client.post_logs([entry])
-        return -1
+        exit_code = -1
+        error = str(exc)
+
+    client.end_job(stack['job_id'],
+                   exit_code=exit_code,
+                   output=cmdret,
+                   error=error)
+    return exit_code
 
 
 def shellcmd(cmd, env={}, su=False, break_on_error=True):
