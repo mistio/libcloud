@@ -174,9 +174,9 @@ class CloudImage(me.Document):
     def clean(self):
         # os_type is needed for the pricing per VM
         if self.name and self.cloud_provider.startswith('ec2'):
-            if 'suse linux enterprise' in self.name.lower():
+            if 'suse linux enterprise' in self.name.lower() or 'sles' in self.name.lower():
                 self.os_type = 'sles'
-            if 'red hat' in self.name.lower():
+            if 'red hat' in self.name.lower() or 'rhel' in self.name.lower():
                 self.os_type = 'rhel'
             if 'windows' in self.name.lower():
                 self.os_type = 'mswin'
