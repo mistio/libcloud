@@ -120,7 +120,7 @@ def main():
         print mksep('end')
         print mksep('execute')
         cmd = "cfy local execute -w {0}".format(args.workflow)
-        if args.workflow != 'install' and inputs[args.workflow].keys():
+        if args.workflow != 'install' and inputs.get(args.workflow):
             f = open("workflow_inputs.json", "wb")
             f.write(json.dumps(inputs[args.workflow]))
             f.close()
