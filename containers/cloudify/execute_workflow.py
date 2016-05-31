@@ -52,6 +52,12 @@ def main():
         inputs = stack["inputs"]
         template_id = stack["template"]
         template = client.show_template(template_id)
+        template_inputs = [ i['name'] for i in template['inputs'] ]
+
+        if 'mist_uri' in template_inputs:
+            inputs['install']['mist_uri'] = args.uri
+            inputs['install']['api_token'] = args.apitoken,
+
         location_type = template["location_type"]
         if location_type == "inline":
             f = open("template.yaml")
