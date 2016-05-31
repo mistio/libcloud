@@ -58,7 +58,7 @@ def main():
 
         if 'mist_uri' in template_inputs:
             inputs['install']['mist_uri'] = args.uri
-            inputs['install']['api_token'] = args.apitoken,
+            inputs['install']['api_token'] = args.apitoken
 
         location_type = template["location_type"]
         if location_type == "inline":
