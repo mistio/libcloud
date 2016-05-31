@@ -1624,7 +1624,7 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def tag_resources(user, tags, resources):
+def tag_resources(user, tags, resource):
     resource_func = {
         "cloud": set_cloud_tags,
         "keypair": set_keypair_tags,
@@ -1635,11 +1635,11 @@ def tag_resources(user, tags, resources):
         # "network": set_network_tags,
         # "image": set_image_tags
     }
-    for resource in resources:
-        resource_type = resource['type']
-        del resource['type']
 
-        resource_func[resource_type](user, tags, **resource)
+    resource_type = resource['type']
+    del resource['type']
+
+    resource_func[resource_type](user, tags, **resource)
 
     return {"ok": True}
 

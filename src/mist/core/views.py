@@ -5008,8 +5008,8 @@ def tag_resources(request):
 
     # normalized_resources = []
     for resource in params:
-        resource_tags = resource.get('tags')  # list of dicts of key-value pairs
-        resource_data = resource.get('resource')  # dict of resource info
+        resource_tags = resource.get('tags', '')  # list of dicts of key-value pairs
+        resource_data = resource.get('resource', '')  # dict of resource info
         if not resource_tags:
             raise RequiredParameterMissingError("tags")
         if not resource_data:
@@ -5044,16 +5044,16 @@ def tag_resources(request):
 
         try:
             resource_obj = get_resource_model(rtype)(**query)
-            rid = resource_obj.id
+            resource_uuid = resource_obj.id
         except DoesNotExist:
             resource_obj = None
-            rid = ''
+            resource_uuid = ''
 
         # SEC require EDIT_TAGS permission on resource
-        auth_context.check_perm(rtype, 'edit_tags', rid)
+        auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
         if not mist.core.methods.modify_security_tags(auth_context, tags,
                                                       resource_obj):
-            auth_context._raise(rtype, 'edit_tags', rid)
+            auth_context._raise(rtype, 'edit_security_tags')
 
         # normalized_resources.append(resource_data)
         query['rtype'] = rtype
