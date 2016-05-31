@@ -119,9 +119,6 @@ def run_workflow(owner, stack, workflow, inputs=None):
         wparams.append(new_api_token.token)
         wparams.append("-u")
         wparams.append(config.CORE_URI)
-        for instance in stack.node_instances:
-            wparams.append(json.dumps(instance))
-        #wparams.append(path)
     except Exception as exc:
         log.error(str(exc))
         return False
