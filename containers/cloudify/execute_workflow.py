@@ -45,6 +45,8 @@ def main():
     kwargs = {}
     cmdret = []
     stack = {}
+    node_instances = []
+
     try:
         client = MistClient(api_token=args.apitoken,
                             mist_uri=args.uri)
@@ -125,7 +127,6 @@ def main():
             cmd = cmd + " -p workflow_inputs.json"
         cmdret.append(shellcmd(cmd, break_on_error=False))
         exit_code = cmdret[-1][0]
-        node_instances = []
         for instance in os.listdir(local_instances):
             print mksep('end')
             print mksep('cloudifyinstance')
