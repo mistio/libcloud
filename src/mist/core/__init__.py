@@ -195,6 +195,9 @@ def main(global_config, **settings):
     config.add_route('machine_tag',
                      '/clouds/{cloud_id}/machines/{machine_id}/tag/{tag_key}')
 
+    config.add_route('tunnels', '/org/{org_id}/tunnels')
+    config.add_route('tunnel', '/org/{org_id}/tunnel/{tunnel_id}')
+
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
