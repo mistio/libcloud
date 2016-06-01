@@ -66,6 +66,10 @@ EVENTS = {
         'connect',
         'disconnect',
     ),
+    'shell': (
+        'open',
+        'close',
+    )
 }
 
 #Users to be exluded
@@ -237,12 +241,18 @@ def push_events(start=0, mp=None):
             email = event['email']
         except:
             email = ''
+
         if not ((user_id or email) and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
             continue
         ename = action.capitalize().replace('_', ' ')
+
+        #make shell event prettier
+        if (ename == "Open") or (ename == "Close"):
+            ename += " Shell"
+
         try:
             if user_id not in USERS:
                 USERS.append(user_id)
