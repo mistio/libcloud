@@ -25,9 +25,10 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name):
             raise BadRequestError('Destination CIDR must be a private network')
         if IPNetwork(str(cidr)).version != 4:
             raise BadRequestError('CIDR must belong to the IPv4 address family')
+    if not IPAddress(str(client_addr)).is_private():
+        raise BadRequestError('Client IP must be a private address')
 
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
-    # the OpenVPN server will validate the client_addr
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
     if tun.status_code == requests.codes.ok:
         tun_data = json.loads(tun.content)
