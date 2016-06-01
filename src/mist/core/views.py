@@ -19,6 +19,7 @@ import mist.io.views
 import mist.io.methods
 import mist.core.methods
 from mist.core.methods import add_script_validate, edit_script_validate
+from mist.core.methods import filter_list_logs
 
 from mist.core import config
 from mist.core import tasks
@@ -4504,10 +4505,10 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
-        if auth_context.org is not None and not auth_context.is_owner():
-            raise ForbiddenError()
+        # if auth_context.org is not None and not auth_context.is_owner():
+        #     raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
-    return list(get_log_events(**kwargs))
+    return list(filter_list_logs(**kwargs))
 
 
 @view_config(route_name='ibm_subscr', request_method='GET')
