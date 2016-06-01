@@ -81,6 +81,10 @@ from mist.core.auth.models import SessionToken
 
 from mist.core.cronjobs.models import UserPeriodicTask
 
+from mist.core.vpn.models import Tunnel
+from mist.core.vpn.methods import add_vpn_tunnel, del_vpn_tunnel
+from mist.core.vpn.methods import list_vpn_tunnels
+
 from social.actions import do_complete
 from social.actions import do_auth
 
@@ -5413,6 +5417,104 @@ def delete_machine_tag(request):
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
                                                 tag_value, cloud_id,
                                                 machine_id)
+
+
+@view_config(route_name='tunnels', request_method='GET', renderer='json')
+def list_vpn_tunnels(request):
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+
+    if not (auth_context.org and auth_context.org.id == org_id and
+            auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+
+    tunnels = Tunnel.objects(owner=auth_context.owner)
+
+    return [tunnel.as_dict() for tunnel in tunnels]
+
+
+@view_config(route_name='tunnels', request_method='POST', renderer='json')
+def add_vpn_tunnel(request):
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    org_id = request.matchdict['org_id']
+    client_addr = params.get('client_addr', '')
+    cidr = params.get('cidr', [])
+    name = params.get('name', '')
+
+    if not (auth_context.org and auth_context.org.id == org_id and
+            auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+    if not client_addr:
+        raise RequiredParameterMissingError('VPN client IP address')
+    if not cidr:
+        raise RequiredParameterMissingError('Destination CIDR(s)')
+    if not name:
+        raise RequiredParameterMissingError('Tunnel name')
+
+    # SEC require ADD permission on tunnel
+    # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
+
+    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidr, name)
+
+    # if tunnel_tags:
+    #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
+    #                                       tunnel.id)
+
+    return tunnel.as_dict()
+
+
+@view_config(route_name='tunnel', request_method='DELETE', renderer='json')
+def del_vpn_tunnel(request):
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if not (auth_context.org and auth_context.org.id == org_id and
+            auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+
+    # SEC require REMOVE permission on tunnel
+    # auth_context.check_perm('tunnel', 'remove', tunnel_id)
+
+    del_vpn_tunnel(auth_context.owner, tunnel_id)
+
+    return OK
+
+
+# @view_config(route_name='tunnels', request_method='DELETE', renderer='json')
+# def del_vpn_tunnels(request):
+
+
+@view_config(route_name='tunnel', request_method='PUT', renderer='json')
+def edit_vpn_tunnel(request):
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request_info)
+    org_id = request.matchdict['org_id']
+    tunnel_id = request.matchdict['tunnel_id']
+    name = params.get('name', '')
+    cidrs = params.get('cidrs', [])
+
+    if not (auth_context.org and auth_context.org.id == org_id and
+            auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+    if not name:
+        raise RequiredParameterMissingError('Tunnel name')
+    if not cidrs:
+        raise RequiredParameterMissingError('Destination CIDR(s)')
+
+    # SEC require REMOVE permission on tunnel
+    # auth_context.check_perm('tunnel', 'edit', tunnel_id)
+
+    tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    tunnel.name = name
+    while tunnel.cidrs:
+        tunnel.cidrs.pop()
+    for cidr in cidrs:
+        tunnel.cidrs.append(cidr)
+    tunnel.save()
+
+    return tunnel.as_dict()
 
 
 @view_config(route_name="swagger")
