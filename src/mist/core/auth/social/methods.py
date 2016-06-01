@@ -7,7 +7,6 @@ from mist.core import config
 from mist.core.helpers import log_event
 
 from mist.core.helpers import ip_from_request
-from mist.core.helpers import user_from_email
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
 
@@ -24,8 +23,7 @@ from social.backends.google import GoogleOAuth2
 from social.backends.github import GithubOAuth2
 from mist.core.auth.social.backends.intralot import IntralotOAuth2
 
-from mist.core.user.models import Team
-from mist.core.user.models import Organization
+from mist.core.user.models import Team, User, Organization
 
 import logging
 
@@ -138,7 +136,7 @@ def auth_allowed(backend, verified_emails, request=None, *args, **kwargs):
         for email in verified_emails:
             try:
                 log.info('Looking for user with email %s' % email)
-                user = user_from_email(email)
+                user = User.objects.get(email=email)
                 log.info('User with email %s has been found' % user.email)
                 return {
                     'user': user

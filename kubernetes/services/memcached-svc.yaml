@@ -1,0 +1,11 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: memcached
+  labels:
+    name: memcached
+spec:
+  ports:
+    - port: 11211
+  selector:
+    app: memcached

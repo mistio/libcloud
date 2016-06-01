@@ -19,6 +19,7 @@ import mist.io.views
 import mist.io.methods
 import mist.core.methods
 from mist.core.methods import add_script_validate, edit_script_validate
+from mist.core.methods import filter_list_logs
 
 from mist.core import config
 from mist.core import tasks
@@ -28,7 +29,6 @@ from mist.core.exceptions import *
 from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import view_config
-from mist.core.helpers import user_from_email
 from mist.core.helpers import user_from_field
 from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
@@ -175,7 +175,6 @@ def manage(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True, redirect=True)
-    # /SEC
 
     return {
         'email': json.dumps(user.email),
@@ -302,16 +301,16 @@ def delete_account(request):
     # SEC only allow test user to self delete
     if email != config.SSO_TEST_EMAIL:
         raise MethodNotAllowedError("This method is only for the test user")
-    # /SEC
 
     try:
-        user = user_from_email(email)
+        User.objects.get(email=email)
     except UserNotFoundError:
         return OK
     if not user.check_password(password=plaintext_password):
         raise MethodNotAllowedError("Password is wrong!!")
     user.delete()
     return OK
+
 
 # SEC
 @view_config(route_name='card', request_method='POST', renderer='json')
@@ -375,7 +374,7 @@ def receive_stripe_webhooks(request):
         hook_email = params['data']['object'].get('email', '')
         if hook_email:
             email = hook_email
-            user = user_from_email(email)
+            user = User.objects.get(email=email)
             if not user:
                 msg = "Couldn't find user with email='%s'" % email
                 log.error(msg)
@@ -414,7 +413,6 @@ def update_user_settings(request):
 
     # SEC raise exception if not user
     user = user_from_request(request)
-    # /SEC
 
     params = params_from_request(request)
     stripe.api_key = config.STRIPE_SECRET_APIKEY
@@ -470,7 +468,6 @@ def update_user_settings(request):
         # SEC check if current_password valid
         if not user.check_password(current_password):
             raise UnauthorizedError("Invalid current password")
-        # /SEC
 
         # set new password
         user.set_password(password)
@@ -487,7 +484,6 @@ def users(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     ret = []
     for user in get_all_users():
@@ -541,10 +537,9 @@ def delete_user(request, renderer='json'):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     email = request.matchdict['user']
-    user = user_from_email(email)
+    user = User.objects.get(email=email)
     user.delete()
     return OK
 
@@ -560,7 +555,6 @@ def update_user(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     params = params_from_request(request)
     email = request.matchdict['user']
@@ -570,7 +564,7 @@ def update_user(request):
     promo_code = params.get('promo_code')
     days = params.get('days')
 
-    user = user_from_email(email)
+    user = User.objects.get(email=email)
 
     # assign promo code
     if action == 'assign_promo_code':
@@ -612,14 +606,14 @@ def update_user(request):
         for key in ('price', 'machines_limit'):
             if key not in params:
                 raise RequiredParameterMissingError(key)
-        mist.core.methods.assign_enterprise_plan(user_from_email(email),
+        mist.core.methods.assign_enterprise_plan(User.objects.get(email=email),
                                                  int(params['price']),
                                                  int(params['machines_limit']))
         return OK
 
     # remove custom enterprise plan
     if action == "remove_enterprise_plan":
-        mist.core.methods.remove_enterprise_plan(user_from_email(email))
+        mist.core.methods.remove_enterprise_plan(User.objects.get(email=email))
         return OK
 
     raise BadRequestError()
@@ -635,7 +629,6 @@ def add_promo_code(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     params = params_from_request(request)
     req_keys = ('plans', 'title', 'max_users', 'discount', 'duration',
@@ -665,7 +658,6 @@ def promo_codes(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     return [promo.api_view() for promo in get_all_promos()]
 
@@ -696,7 +688,6 @@ def delete_promo_code(request):
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     code = request.matchdict['promo_code']
     try:
@@ -788,24 +779,23 @@ def pledge(request):
 
 @view_config(route_name='pricing', renderer='templates/pricing.pt')
 def pricing(request):
-    """
-    User visits pricing page.
-    Depracated permanently
-    :param request:
-    :return:
-    """
-
-    return HTTPFound('/')
-    # return {
-    #     'layout': splash_layout(),
-    #     'privacy_policy': config.PRIVACY_POLICY,
-    #     'tos': config.TOS,
-    #     'csrf_token': json.dumps(get_csrf_token(request)),
-    #     'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
-    #     'css_build': config.CSS_BUILD,
-    #     'js_build': config.JS_BUILD,
-    #     'last_build': config.LAST_BUILD
-    # }
+    # """
+    # User visits pricing page.
+    # Depracated permanently
+    # :param request:
+    # :return:
+    # """
+    # return HTTPFound('/')
+    return {
+        'layout': splash_layout(),
+        'privacy_policy': config.PRIVACY_POLICY,
+        'tos': config.TOS,
+        'csrf_token': json.dumps(get_csrf_token(request)),
+        'google_analytics_id': config.GOOGLE_ANALYTICS_ID,
+        'css_build': config.CSS_BUILD,
+        'js_build': config.JS_BUILD,
+        'last_build': config.LAST_BUILD
+    }
 
 
 @view_config(route_name='plans', renderer='json')
@@ -1030,6 +1020,7 @@ def show_organization(request):
 
     return auth_context.org.as_dict()
 
+
 # SEC
 @view_config(route_name='teams', request_method='POST', renderer='json')
 def add_team(request):
@@ -1063,7 +1054,6 @@ def add_team(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     team = Team()
     team.name = name
@@ -1104,7 +1094,6 @@ def show_team(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1135,7 +1124,6 @@ def list_teams(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     return [team.as_dict() for team in auth_context.org.teams]
 
@@ -1178,7 +1166,6 @@ def edit_team(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1223,7 +1210,6 @@ def delete_team(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     if auth_context.org.get_team('Owners').id == team_id:
         raise ForbiddenError()
@@ -1270,7 +1256,6 @@ def delete_teams(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     if not isinstance(team_ids, (list, basestring)) or len(team_ids) == 0:
         raise RequiredParameterMissingError('No team ids provided')
@@ -1350,7 +1335,6 @@ def invite_member_to_team(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1574,7 +1558,6 @@ def delete_member_from_team(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1686,7 +1669,6 @@ def list_team_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1735,7 +1717,6 @@ def edit_team_policy_operator(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1800,7 +1781,6 @@ def append_rule_to_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -1893,7 +1873,6 @@ def insert_rule_to_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if entry exists
     try:
@@ -1984,7 +1963,6 @@ def edit_rule_to_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if entry exists
     try:
@@ -2079,7 +2057,6 @@ def patch_rule_to_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if entry exists
     try:
@@ -2158,7 +2135,6 @@ def delete_rule_from_policy(request):
     if not (auth_context.org and auth_context.is_owner()
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if entry exists
     try:
@@ -2214,7 +2190,6 @@ def edit_team_policy(request):
     if not (auth_context.org and auth_context.is_owner() and
             auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
-    # /SEC
 
     # Check if team entry exists
     try:
@@ -2312,7 +2287,7 @@ def login(request):
         raise RequiredParameterMissingError('email')
     email = email.lower()
     try:
-        user = user_from_email(email)
+        user = User.objects.get(email=email)
     except (UserNotFoundError, DoesNotExist):
         raise UserUnauthorizedError()
     if not user.status == 'confirmed':
@@ -2605,6 +2580,29 @@ def register(request):
     }
 
 
+@view_config(route_name='request_info', request_method='POST', renderer='json')
+def request_info(request):
+    """
+    User requests info about enterprise plan.
+    User's data are sent to sales@mist.io.
+    """
+    params = params_from_request(request)
+    name = params.get('name').encode('utf-8', 'ignore')
+    details = params.get('details').encode('utf-8', 'ignore')
+    comments = params.get('comments').encode('utf-8', 'ignore')
+
+    if not name or not name.strip():
+        raise RequiredParameterMissingError('name')
+    if not details or not details.strip():
+        raise RequiredParameterMissingError('details')
+
+    subject = "Enterprise Plan request"
+    body = "User %s has requested info about enterprise plan\n" \
+            "Contact Details: %s \n" \
+            "Comments: %s \n" % (name, details, comments)
+
+    tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['sales'])
+
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     """
@@ -2665,7 +2663,11 @@ def forgot_password(request):
     except UserUnauthorizedError:
         email = params_from_request(request).get('email', '')
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        # still return OK so that there's no leak on valid email
+        return OK
 
     if user.status != 'confirmed':
         # resend confirmation email
@@ -2726,9 +2728,11 @@ def reset_password(request):
         (token, email) = decrypt(key, config.SECRET).split(':')
     except:
         raise BadRequestError("invalid password token.")
-    # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
 
     # SEC check status, token, expiration
     if token != user.password_reset_token:
@@ -2736,7 +2740,6 @@ def reset_password(request):
     delay = time() - user.password_reset_token_created
     if delay > config.RESET_PASSWORD_EXPIRATION_TIME:
         raise MethodNotAllowedError("Password reset token has expired.")
-    # /SEC
 
     if request.method == 'GET':
         return render_to_response(
@@ -2788,9 +2791,12 @@ def set_password(request):
         (token, email) = decrypt(key, config.SECRET).split(':')
     except:
         raise BadRequestError("invalid password token.")
-    # /SEC
 
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
+
     if user.status != 'pending':
         raise ForbiddenError("Already confirmed and password set.")
     if token != user.password_set_token:
@@ -2829,14 +2835,14 @@ def set_password(request):
         user.last_login = time()
 
         # activate trial
-        plan = Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-        plan.isTrial = True
-        user.plans = []
-        user.plans.append(plan)
+        # plan = Plan()
+        # plan.title = 'Startup'
+        # plan.machine_limit = 20
+        # plan.started = time()
+        # plan.expiration = time() + 60 * 60 * 24 * 15
+        # plan.isTrial = True
+        # user.plans = []
+        # user.plans.append(plan)
 
         user.save()
 
@@ -2931,7 +2937,6 @@ def update_monitoring(request):
 
     try:
         cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-        cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud)
     except DoesNotExist:
         # TODO this code should be cleaned
         # cloud not found, perhaps standalone io is trying to enable monitoring
@@ -2961,12 +2966,8 @@ def update_monitoring(request):
         raise BadRequestError("Unknown cloud")
 
     # SEC require permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -2974,9 +2975,7 @@ def update_monitoring(request):
         machine_uuid = ""
 
     # SEC require permission EDIT on machine
-    if not auth_context.has_perm("machine", "edit", machine_uuid, machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit", machine_uuid)
 
     action = params.get('action')
     no_ssh = bool(params.get('no_ssh'))
@@ -3074,15 +3073,10 @@ def get_stats(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC require permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3090,9 +3084,7 @@ def get_stats(request):
         machine_uuid = ""
 
     # SEC require permission READ on machine
-    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "read", machine_uuid)
 
     data = mist.core.methods.get_stats(user=auth_context.owner,
                                        cloud_id=cloud_id,
@@ -3129,15 +3121,10 @@ def find_metrics(request):
     cloud_id = request.matchdict['cloud']
     machine_id = request.matchdict['machine']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC require permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3145,9 +3132,7 @@ def find_metrics(request):
         machine_uuid = ""
 
     # SEC require permission READ on machine
-    if not auth_context.has_perm("machine", "read", machine_uuid, machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "read", machine_uuid)
 
     return mist.core.methods.find_metrics(auth_context.owner, cloud_id,
                                           machine_id)
@@ -3180,15 +3165,10 @@ def assoc_metric(request):
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC require permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3196,10 +3176,7 @@ def assoc_metric(request):
         machine_uuid = ""
 
     # SEC require permission EDIT_GRAPHS on machine
-    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_graphs", machine_uuid)
 
     mist.core.methods.assoc_metric(auth_context.owner, cloud_id, machine_id,
                                    metric_id)
@@ -3233,15 +3210,10 @@ def disassoc_metric(request):
         raise RequiredParameterMissingError('metric_id')
     metric_id = params['metric_id']
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC require READ permission on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3249,10 +3221,7 @@ def disassoc_metric(request):
         machine_uuid = ""
 
     # SEC require EDIT_GRAPHS permission on machine
-    if not auth_context.has_perm("machine", "edit_graphs", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_graphs", machine_uuid)
 
     mist.core.methods.disassoc_metric(auth_context.owner, cloud_id, machine_id,
                                       metric_id)
@@ -3298,17 +3267,12 @@ def update_metric(request):
     cloud_id = params.get('cloud_id')
     machine_id = params.get('machine_id')
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     if cloud_id and machine_id:
 
         # SEC require permission READ on cloud
-        if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-            raise UnauthorizedError()
-        # /SEC
+        auth_context.check_perm("cloud", "read", cloud_id)
 
-        machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                          cloud_id, machine_id)
         try:
             machine = Machine.objects.get(
                 cloud=cloud_id, machine_id=machine_id)
@@ -3317,10 +3281,7 @@ def update_metric(request):
             machine_uuid = ""
 
         # SEC require permission EDIT_CUSTOM_METRICS on machine
-        if not auth_context.has_perm("machine", "edit_custom_metrics",
-                                     machine_uuid, machine_tags):
-            raise UnauthorizedError()
-        # /SEC
+        auth_context.check_perm("machine", "edit_custom_metrics", machine_uuid)
 
         # optionally also associate metric with some machine
         mist.core.methods.assoc_metric(auth_context.owner, cloud_id,
@@ -3328,10 +3289,10 @@ def update_metric(request):
 
     else:
 
+        # FIXME: this doesn't seem right
         # SEC require owner
         if not auth_context.is_owner():
             raise UnauthorizedError()
-        # /SEC
 
         mist.core.methods.update_metric(auth_context.owner, metric_id,
                                         name=name, unit=unit)
@@ -3356,7 +3317,10 @@ def new_metrics(request):
     uuid = payload['uuid']
     collectd_password = payload['collectd_password']
     metrics = payload['metrics']
-    machine = Machine.objects.get(id=uuid)
+    try:
+        machine = Machine.objects.get(id=uuid)
+    except DoesNotExist:
+        raise BadRequestError("Machine not found")
     cloud = machine.cloud
     user = cloud.owner
     # cloud = machine.get_cloud()
@@ -3368,7 +3332,6 @@ def new_metrics(request):
     # SEC FIXME: do proper auth, don't just compare the plaintext password :S
     if collectd_password != machine.collectd_password:
         raise UnauthorizedError()
-    # /SEC
 
     for item in metrics:
         metric_id, name, unit = item['alias'], item['name'], item['unit']
@@ -3386,7 +3349,9 @@ def new_metrics(request):
     return OK
 
 
-# SEC
+# SEC FIXME: deploying a plugin isn't the same as editing a custom metric,
+# it actually deploys and runs code on the server, it should have its own
+# permission that should work a bit like it does with scripts
 @view_config(route_name='api_v1_deploy_plugin',
              request_method='POST', renderer='json')
 @view_config(route_name='deploy_plugin', request_method='POST', renderer='json')
@@ -3437,15 +3402,10 @@ def deploy_plugin(request):
     plugin_type = params.get('plugin_type')
     host = params.get('host')
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC check permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3453,10 +3413,7 @@ def deploy_plugin(request):
         machine_uuid = ""
 
     # SEC check permission EDIT_CUSTOM_METRICS on machine
-    if not auth_context.has_perm('machine', 'edit_custom_metrics',
-                                 machine_uuid, machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm('machine', 'edit_custom_metrics', machine_uuid)
 
     try:
         Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
@@ -3487,6 +3444,9 @@ def deploy_plugin(request):
         raise BadRequestError("Invalid plugin_type: '%s'" % plugin_type)
 
 
+# FIXME (un)deploying a plugin isn't the same as editing a custom metric,
+# it actually deploys and runs code on the server, it should have its own
+# permission that should work a bit like it does with scripts
 @view_config(route_name='api_v1_deploy_plugin',
              request_method='DELETE', renderer='json')
 @view_config(route_name='deploy_plugin',
@@ -3527,15 +3487,10 @@ def undeploy_plugin(request):
     plugin_type = params.get('plugin_type')
     host = params.get('host')
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC check permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3543,10 +3498,7 @@ def undeploy_plugin(request):
         machine_uuid = ""
 
     # SEC check permission EDIT_CUSTOM_METRICS on machine
-    if not auth_context.has_perm("machine", "edit_custom_metrics",
-                                 machine_uuid, machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_custom_metrics", machine_uuid)
 
     if not host:
         host = machine.dns_name
@@ -3635,15 +3587,10 @@ def update_rule(request):
     if rule_id:  # Existing rule
         rule = auth_context.owner.rules[rule_id]
         cloud_id, machine_id = rule.cloud, rule.machine
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC check permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -3651,10 +3598,7 @@ def update_rule(request):
         machine_uuid = ""
 
     # SEC check permission EDIT_RULES on machine
-    if not auth_context.has_perm("machine", "edit_rules", machine_uuid,
-                                 machine_tags):
-        raise ForbiddenError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_rules", machine_uuid)
 
     if not rule_id:
         if not aggregate:
@@ -3704,7 +3648,7 @@ def delete_rule(request):
     EDIT_RULES permission required on machine.
     ---
     rule:
-      description: ' Rule id '
+      description: Rule id
       in: path
       required: true
       type: string
@@ -3712,33 +3656,25 @@ def delete_rule(request):
     rule_id = request.matchdict['rule']
     auth_context = auth_context_from_request(request)
 
-    if rule_id not in auth_context.user.rules:
+    if rule_id not in auth_context.owner.rules:
         raise NotFoundError('No such rule id')
-    rule = auth_context.user.rules[rule_id]
+    rule = auth_context.owner.rules[rule_id]
 
     try:
         cloud = Cloud.objects.get(id=rule.cloud, owner=auth_context.owner)
     except DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud.id)
 
     # SEC check permission READ on cloud
-    if not auth_context.has_perm("cloud", "read", cloud.id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud.id)
 
     try:
         machine = Machine.objects.get(cloud=cloud, machine_id=rule.machine)
     except DoesNotExist:
         raise
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud.id, machine.id)
     # SEC check permission EDIT_RULES on machine
-    if not auth_context.has_perm("machine", "edit_rules", machine.id,
-                                 machine_tags):
-        raise ForbiddenError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_rules", machine.id)
 
     mist.core.methods.delete_rule(auth_context.owner, rule_id)
     return OK
@@ -3787,7 +3723,6 @@ def rule_triggered(request):
     # SEC FIXME: do proper auth, don't just compare the plaintext password :S
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
-    # /SEC
 
     mist.core.methods.rule_triggered(
         machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
@@ -3812,7 +3747,6 @@ def su(request):
     """
     # SEC raise exception if user not admin
     user = user_from_request(request, admin=True)
-    # /SEC
 
     session = request.environ['session']
     if isinstance(session, ApiToken):
@@ -3822,7 +3756,10 @@ def su(request):
     email = params.get('email')
     if not email:
         raise RequiredParameterMissingError('email')
-    user = user_from_email(email)
+    try:
+        user = User.objects.get(email=email)
+    except (UserNotFoundError, DoesNotExist):
+        raise UserUnauthorizedError()
     reissue_cookie_session(request, real_email, su=user.id)
 
     # alert admins
@@ -3882,7 +3819,6 @@ def list_machines(request):
 
     # SEC get filtered resources based on auth_context
     machines = mist.core.methods.filter_list_machines(auth_context, cloud_id)
-    # /SEC
 
     try:
         cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
@@ -4046,15 +3982,14 @@ def list_scripts(request):
     return [script.as_dict() for script in scripts_list
             if not script['deleted']]
 
-
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='POST',
              renderer='json')
 @view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
     Add script to user scripts
-
+    ADD permission required on SCRIPT
     ---
     name:
       type: string
@@ -4072,12 +4007,12 @@ def add_script(request):
     description:
       type: string
     """
-    auth_context = auth_context_from_request(request)
-    script_tags = auth_context.get_tags("script", "add")
-
-    # TODO permission check
-
     params = params_from_request(request)
+
+    # SEC
+    auth_context = auth_context_from_request(request)
+    script_tags = auth_context.check_perm("script", "add", None)
+
     kwargs = {}
     for key in ('name', 'script', 'location_type', 'entrypoint', 'exec_type',
                 'description'):
@@ -4118,13 +4053,8 @@ def show_script(request):
     except DoesNotExist:
         raise NotFoundError('Script id not found')
 
-    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
-                                                             script)
-
     # SEC require READ permission on SCRIPT
-    if not auth_context.has_perm('script', 'read', script_id, script_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm('script', 'read', script_id)
 
     ret_dict = script.as_dict()
     jobs = mist.core.helpers.get_stories(
@@ -4159,13 +4089,8 @@ def delete_script(request):
     except DoesNotExist:
         raise NotFoundError('Script id not found')
 
-    script_tags = mist.core.methods.get_script_tags_no_query(auth_context.owner,
-                                                             script)
-
     # SEC require REMOVE permission on script
-    if not auth_context.has_perm('script', 'remove', script_id, script_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm('script', 'remove', script_id)
 
     script.update(set__deleted=True)
     return OK
@@ -4214,19 +4139,16 @@ def delete_scripts(request):
                                         (Q(id=script_id) | Q(name=script_id)))
         except DoesNotExist:
             report[script_id] = 'not_found'
+            continue
+        # SEC require REMOVE permission on script
+        try:
+            auth_context.check_perm('script', 'remove', script_id)
+        except PolicyUnauthorizedError:
+            report[script_id] = 'unauthorized'
         else:
-            script_tags = mist.core.methods.get_script_tags_no_query(
-                auth_context.owner,
-                script)
-
-            # SEC require REMOVE permission on script
-            if not auth_context.has_perm('script', 'remove', script_id,
-                                         script_tags):
-                report[script_id] = 'unauthorized'
-            else:
-                mist.core.methods.delete_script(auth_context.owner, script_id)
-                report[script_id] = 'deleted'
-            # /SEC
+            mist.core.methods.delete_script(auth_context.owner, script_id)
+            report[script_id] = 'deleted'
+        # /SEC
 
     # if no script id was valid raise exception
     if len(filter(lambda script_id: report[script_id] == 'not_found',
@@ -4266,12 +4188,8 @@ def edit_script(request):
     edit_script_validate(new_name, script_id)
 
     auth_context = auth_context_from_request(request)
-    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
-                                                    script_id)
     # SEC require EDIT permission on script
-    if not auth_context.has_perm('script', 'edit', script_id, script_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm('script', 'edit', script_id)
 
     mist.core.methods.edit_script(auth_context.owner, script_id, new_name,
                                   new_description)
@@ -4287,6 +4205,7 @@ def edit_script(request):
 def run_script(request):
     """
     Start a script job to run the script.
+    READ permission required on cloud.
     RUN_SCRIPT permission required on machine.
     RUN permission required on script.
     ---
@@ -4314,11 +4233,7 @@ def run_script(request):
         if key not in params:
             raise RequiredParameterMissingError(key)
     auth_context = auth_context_from_request(request)
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise PolicyUnauthorizedError("To read cloud")
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
+    auth_context.check_perm("cloud", "read", cloud_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -4326,18 +4241,9 @@ def run_script(request):
         machine_uuid = ""
 
     # SEC require permission RUN_SCRIPT on machine
-    if not auth_context.has_perm("machine", "run_script", machine_uuid,
-                                 machine_tags):
-        raise PolicyUnauthorizedError("To run script action")
-    ### /SEC
-
-    script_tags = mist.core.methods.get_script_tags(auth_context.owner,
-                                                    script_id)
-
+    auth_context.check_perm("machine", "run_script", machine_uuid)
     # SEC require permission RUN on script
-    if not auth_context.has_perm('script', 'run', script_id, script_tags):
-        raise PolicyUnauthorizedError("To run script")
-    # /SEC
+    auth_context.check_perm('script', 'run', script_id)
 
     job_id = mist.core.methods.run_script(
         auth_context.owner, script_id,
@@ -4599,10 +4505,10 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
-        if auth_context.org is not None and not auth_context.is_owner():
-            raise ForbiddenError()
+        # if auth_context.org is not None and not auth_context.is_owner():
+        #     raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
-    return list(get_log_events(**kwargs))
+    return list(filter_list_logs(**kwargs))
 
 
 @view_config(route_name='ibm_subscr', request_method='GET')
@@ -4789,7 +4695,7 @@ def list_tokens(request):
 @view_config(route_name="check_auth", request_method='POST', renderer='json')
 def create_token(request):
     """
-    Create api token
+    Create a new api token
     Used so that a user can send his credentials and produce a new api token.
     They api token itself will be returned in a json document along with it's
     id and it's name.
@@ -4805,11 +4711,11 @@ def create_token(request):
     Used by io to authenticate to core (when running separately. Io sends
     user's email and password. We return an access token that will be used to
     authenticate any further communications.
-    If the user uses the /auth path then he does not need to provide any api
-    or CSRF token. If he uses the /tokens path then he needs to authenticate
-    successfully first.
+    An anti-CSRF token is not needed to access this api call.
     If user is coming from oauth then he will be able to create a new token
     without a password provided he is authenticated somehow.
+    If you are using the /auth route please switch to /api_v1_tokens route. The
+    /auth route is deprecated and will be removed completely in the future.
     ---
     email:
       description: User's email
@@ -4834,10 +4740,7 @@ def create_token(request):
     # that must provide his credentials. If the user has used
     # su then requesting_user is the effective user.
     session = request.environ['session']
-    if request.path == '/auth':
-        requesting_user = session.get_user(effective=True)
-    else:
-        requesting_user = user_from_request(request)
+    requesting_user = session.get_user(effective=True)
 
     params = params_from_request(request)
     email = params.get('email', '').lower()
@@ -4857,7 +4760,7 @@ def create_token(request):
         concerned_user = session.get_user(effective=False)
     else:
         try:
-            requesting_user = concerned_user = user_from_email(email)
+            requesting_user = concerned_user = User.objects.get(email=email)
         except DoesNotExist:
             raise UserUnauthorizedError(email)
 
@@ -4925,7 +4828,13 @@ def create_token(request):
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
+    """
+    Check that an api token is correct.
+    ---
+    """
     user = user_from_request(request)
+    if isinstance(session_from_request(request), SessionToken):
+        raise BadRequestError('This call is for users with api tokens')
     return {'hello': user.email}
 
 
@@ -5026,6 +4935,7 @@ def delete_tags(request):
 
 
 # SEC FIXME add permission checks
+# filter_list_tag_resources, for each resource hasperm read
 @view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
 def list_tag_resources(request):
     user = user_from_request(request)
@@ -5038,10 +4948,11 @@ def list_tag_resources(request):
                                                 resource_type,
                                                 resource_property)
 
-    return tags
+    return tags # change to resources
 
 
 # SEC FIXME add permission checks
+# if edit permission a resource, means edit tag at this resource
 @view_config(route_name='tag', request_method='DELETE', renderer='json')
 def untag_resources(request):
     """
@@ -5070,6 +4981,7 @@ def untag_resources(request):
 
 
 # SEC FIXME add permission checks
+# edit at this resource
 @view_config(route_name='tag', request_method='POST', renderer='json')
 def tag_resources(request):
     """
@@ -5106,65 +5018,81 @@ def tag_resources(request):
                                            normalized_resources)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='cloud_tags', request_method='GET', renderer='json')
 def get_cloud_tags(request):
-    user = user_from_request(request)
+
+    auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
-    return mist.core.methods.get_cloud_tags(user, cloud_id)
+
+    # SEC require read permission on cloud
+    auth_context.check_perm("cloud", "read", cloud_id)
+
+    return cloud_tags
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='script_tags', request_method='GET', renderer='json')
 def get_script_tags(request):
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     script_id = request.matchdict["script_id"]
-    return mist.core.methods.get_script_tags(user, script_id)
+
+    # SEC require read permission on script
+    auth_context.check_perm("script", "read", script_id)
+
+    return script_tags
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='template_tags', request_method='GET', renderer='json')
-def get_template_tags(request):
-    user = user_from_request(request)
-    template_id = request.matchdict["template_id"]
-    return mist.core.methods.get_template_tags(user, template_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# # first comment out
+# @view_config(route_name='template_tags', request_method='GET', renderer='json')
+# def get_template_tags(request):
+#     user = user_from_request(request)
+#     template_id = request.matchdict["template_id"]
+#     return mist.core.methods.get_template_tags(user, template_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='stack_tags', request_method='GET', renderer='json')
+# def get_stack_tags(request):
+#     user = user_from_request(request)
+#     stack_id = request.matchdict["stack_id"]
+#     return mist.core.methods.get_stack_tags(user, stack_id)
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='stack_tags', request_method='GET', renderer='json')
-def get_stack_tags(request):
-    user = user_from_request(request)
-    stack_id = request.matchdict["stack_id"]
-    return mist.core.methods.get_stack_tags(user, stack_id)
-
-
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='keypair_tags', request_method='GET', renderer='json')
-def get_keypair_tags(request):
-    user = user_from_request(request)
-    keypair_id = request.matchdict["keypair_id"]
-    return mist.core.methods.get_keypair_tags(user, keypair_id)
+def get_key_tags(request):
+    auth_context = auth_context_from_request(request)
+    key_id = request.matchdict["keypair_id"]
+
+    # SEC require read permission on script
+    auth_context.check_perm("key", "read", key_id)
+
+    return key_tags
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='network_tags', request_method='GET', renderer='json')
-def get_network_tags(request):
-    user = user_from_request(request)
-    network_id = request.matchdict["network_id"]
-    cloud_id = request.params.get("cloud_id")
-    return mist.core.methods.get_network_tags(user, cloud_id, network_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# @view_config(route_name='network_tags', request_method='GET', renderer='json')
+# def get_network_tags(request):
+#     user = user_from_request(request)
+#     network_id = request.matchdict["network_id"]
+#     cloud_id = request.params.get("cloud_id")
+#     return mist.core.methods.get_network_tags(user, cloud_id, network_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='image_tags', request_method='GET', renderer='json')
+# def get_image_tags(request):
+#     user = user_from_request(request)
+#     image_id = request.matchdict["image_id"]
+#     cloud_id = request.params.get("cloud_id")
+#     return mist.core.methods.get_image_tags(user, cloud_id, image_id)
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='image_tags', request_method='GET', renderer='json')
-def get_image_tags(request):
-    user = user_from_request(request)
-    image_id = request.matchdict["image_id"]
-    cloud_id = request.params.get("cloud_id")
-    return mist.core.methods.get_image_tags(user, cloud_id, image_id)
-
-
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
 @view_config(route_name='machine_tags', request_method='GET', renderer='json')
 def get_machine_tags(request):
@@ -5181,10 +5109,25 @@ def get_machine_tags(request):
       required: true
       type: string
     """
-    user = user_from_request(request)
+
+    auth_context = auth_context_from_request(request)
+
     machine_id = request.matchdict["machine_id"]
     cloud_id = request.params.get("cloud_id")
-    return mist.core.methods.get_machine_tags(user, cloud_id, machine_id)
+
+    # SEC require read permission on cloud
+    auth_context.check_perm("cloud", "read", cloud_id)
+
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+        machine_uuid = machine.id
+    except me.DoesNotExist:
+        machine_uuid = ""
+
+    # SEC require read permission on cloud
+    auth_context.check_perm("machine", "read", machine_id)
+
+    return machine_tags
 
 
 # SEC FIXME add permission checks
@@ -5212,59 +5155,59 @@ def set_cloud_tags(request):
     return mist.core.methods.set_cloud_tags(user, tags,
                                             cloud_id)
 
-
-# SEC FIXME add permission checks
-@view_config(route_name='template_tags', request_method='POST', renderer='json')
-def set_template_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    template_id = request.matchdict["template_id"]
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-    return mist.core.methods.set_template_tags(user, tags,
-                                               template_id)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='image_tags', request_method='POST', renderer='json')
-def set_image_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-    image_id = request.matchdict["image_id"]
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-    return mist.core.methods.set_image_tags(user, tags, cloud_id,
-                                            image_id)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='location_tags', request_method='POST', renderer='json')
-def set_location_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-    location_id = request.matchdict["location_id"]
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-    return mist.core.methods.set_location_tags(user, tags,
-                                               cloud_id, location_id)
-
-# SEC FIXME security checks
-@view_config(route_name='network_tags', request_method='POST', renderer='json')
-def set_network_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-    network_id = request.matchdict["network_id"]
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-    return mist.core.methods.set_network_tags(user, tags,
-                                              cloud_id, network_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# @view_config(route_name='template_tags', request_method='POST', renderer='json')
+# def set_template_tags(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     template_id = request.matchdict["template_id"]
+#     tags = params.get("tags")
+#     if type(tags) != dict:
+#         raise BadRequestError('tags should be dictionary of tags')
+#     return mist.core.methods.set_template_tags(user, tags,
+#                                                template_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='image_tags', request_method='POST', renderer='json')
+# def set_image_tags(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     image_id = request.matchdict["image_id"]
+#     tags = params.get("tags")
+#     if type(tags) != dict:
+#         raise BadRequestError('tags should be dictionary of tags')
+#     return mist.core.methods.set_image_tags(user, tags, cloud_id,
+#                                             image_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='location_tags', request_method='POST', renderer='json')
+# def set_location_tags(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     location_id = request.matchdict["location_id"]
+#     tags = params.get("tags")
+#     if type(tags) != dict:
+#         raise BadRequestError('tags should be dictionary of tags')
+#     return mist.core.methods.set_location_tags(user, tags,
+#                                                cloud_id, location_id)
+#
+# # SEC FIXME security checks
+# @view_config(route_name='network_tags', request_method='POST', renderer='json')
+# def set_network_tags(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     network_id = request.matchdict["network_id"]
+#     tags = params.get("tags")
+#     if type(tags) != dict:
+#         raise BadRequestError('tags should be dictionary of tags')
+#     return mist.core.methods.set_network_tags(user, tags,
+#                                               cloud_id, network_id)
 
 
 # SEC FIXME security checks
@@ -5278,17 +5221,17 @@ def set_keypair_tags(request):
         raise BadRequestError('tags should be dictionary of tags')
     return mist.core.methods.set_keypair_tags(user, tags, key_id)
 
-
-# SEC FIXME add permission checks
-@view_config(route_name='stack_tags', request_method='POST', renderer='json')
-def set_stack_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    stack_id = request.matchdict["stack_id"]
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-    return mist.core.methods.set_stack_tags(user, tags, stack_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# @view_config(route_name='stack_tags', request_method='POST', renderer='json')
+# def set_stack_tags(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     stack_id = request.matchdict["stack_id"]
+#     tags = params.get("tags")
+#     if type(tags) != dict:
+#         raise BadRequestError('tags should be dictionary of tags')
+#     return mist.core.methods.set_stack_tags(user, tags, stack_id)
 
 
 # SEC
@@ -5319,11 +5262,7 @@ def set_machine_tags(request):
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
+    auth_context.check_perm("cloud", "read", cloud_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -5331,10 +5270,7 @@ def set_machine_tags(request):
         machine_uuid = ""
 
     # SEC require EDIT_TAGS permission on machine
-    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_tags", machine_uuid)
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5366,44 +5302,44 @@ def delete_cloud_tag(request):
     return mist.core.methods.delete_cloud_tag(user, tag_key, tag_value,
                                               cloud_id)
 
-
-# SEC FIXME add permission checks
-@view_config(route_name='template_tag', request_method='DELETE',
-             renderer='json')
-def delete_template_tag(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    template_id = request.matchdict["template_id"]
-    tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
-    return mist.core.methods.delete_template_tag(user, tag_key, tag_value,
-                                                 template_id)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='image_tag', request_method='DELETE', renderer='json')
-def delete_image_tag(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-    image_id = request.matchdict["image_id"]
-    tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
-    return mist.core.methods.delete_image_tag(user, tag_key, tag_value,
-                                              cloud_id, image_id)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='network_tag', request_method='DELETE', renderer='json')
-def delete_network_tag(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-    network_id = request.matchdict["network_id"]
-    tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
-    return mist.core.methods.delete_network_tag(user, tag_key, tag_value,
-                                                cloud_id, network_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# @view_config(route_name='template_tag', request_method='DELETE',
+#              renderer='json')
+# def delete_template_tag(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     template_id = request.matchdict["template_id"]
+#     tag_key = request.matchdict["tag_key"]
+#     tag_value = params.get("value")
+#     return mist.core.methods.delete_template_tag(user, tag_key, tag_value,
+#                                                  template_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='image_tag', request_method='DELETE', renderer='json')
+# def delete_image_tag(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     image_id = request.matchdict["image_id"]
+#     tag_key = request.matchdict["tag_key"]
+#     tag_value = params.get("value")
+#     return mist.core.methods.delete_image_tag(user, tag_key, tag_value,
+#                                               cloud_id, image_id)
+#
+#
+# # SEC FIXME add permission checks
+# @view_config(route_name='network_tag', request_method='DELETE', renderer='json')
+# def delete_network_tag(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     cloud_id = request.matchdict["cloud_id"]
+#     network_id = request.matchdict["network_id"]
+#     tag_key = request.matchdict["tag_key"]
+#     tag_value = params.get("value")
+#     return mist.core.methods.delete_network_tag(user, tag_key, tag_value,
+#                                                 cloud_id, network_id)
 
 
 # SEC FIXME add permission checks
@@ -5417,17 +5353,17 @@ def delete_keypair_tag(request):
     return mist.core.methods.delete_keypair_tag(user, tag_key, tag_value,
                                                 key_id)
 
-
-# SEC FIXME add permission checks
-@view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
-def delete_stack_tag(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    stack_id = request.matchdict["stack_id"]
-    tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
-    return mist.core.methods.delete_stack_tag(user, tag_key, tag_value,
-                                              stack_id)
+# this code is not used, retain for future use bad comment it out
+# # SEC FIXME add permission checks
+# @view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
+# def delete_stack_tag(request):
+#     user = user_from_request(request)
+#     params = params_from_request(request)
+#     stack_id = request.matchdict["stack_id"]
+#     tag_key = request.matchdict["tag_key"]
+#     tag_value = params.get("value")
+#     return mist.core.methods.delete_stack_tag(user, tag_key, tag_value,
+#                                               stack_id)
 
 
 # SEC
@@ -5461,15 +5397,10 @@ def delete_machine_tag(request):
     machine_id = request.matchdict["machine_id"]
     tag_key = request.matchdict["tag_key"]
     tag_value = params.get("value")
-    cloud_tags = mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
 
     # SEC require read permission on cloud
-    if not auth_context.has_perm("cloud", "read", cloud_id, cloud_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("cloud", "read", cloud_id)
 
-    machine_tags = mist.core.methods.get_machine_tags(auth_context.owner,
-                                                      cloud_id, machine_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
@@ -5477,10 +5408,7 @@ def delete_machine_tag(request):
         machine_uuid = ""
 
     # SEC require edit_tags permission on machine
-    if not auth_context.has_perm("machine", "edit_tags", machine_uuid,
-                                 machine_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm("machine", "edit_tags", machine_uuid)
 
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
                                                 tag_value, cloud_id,

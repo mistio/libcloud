@@ -294,15 +294,6 @@ def params_from_request(request):
     return params
 
 
-def user_from_email(email):
-    """Given request and email, initiate User model from request settings
-    and find user by email.
-
-    """
-
-    return mist.core.user.models.User.objects.get(email=email)
-
-
 def user_from_field(key, value):
     return mist.core.user.models.User.objects.get(**{key:value})
 
@@ -805,9 +796,22 @@ def subscribe_log_events(callback=None, email='*', event_type='*', action='*',
 def get_log_events(owner_id='', user_id='', event_type='', action='',
                    error=None, start=0, stop=0, limit=0, newest=True,
                    **kwargs):
-    """Get logging events"""
+    """
+    Get logging events
+    :param owner_id:
+    :param user_id:
+    :param event_type:
+    :param action:
+    :param error:
+    :param start:
+    :param stop:
+    :param limit:
+    :param newest:
+    :param kwargs:
+    :return:
+    """
 
-    connection = MongoClient(config.MONGO_URI)   # todo vasilis
+    connection = MongoClient(config.MONGO_URI)
     logging = connection['mist'].logging
     query = kwargs
     if owner_id:

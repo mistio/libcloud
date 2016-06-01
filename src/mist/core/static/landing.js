@@ -28,6 +28,7 @@ var Mist = {
         this.register();
         this.requestDemo();
         this.requestPrivateBeta();
+        this.requestInfo();
         this.signin();
         this.passwordSet();
         this.passwordReset();
@@ -40,43 +41,17 @@ var Mist = {
         this.scrollTo();
         this.controlGif();
         this.makeImgFocus();
-        this.rotateWords();
         this.blinking();
+        this.makeDropdown();
     },
     makeImgFocus: function(){
         $(document).ready(function(){
             $('.materialboxed').materialbox();
         });
     },
-    rotateWords: function(){
-        var list = $('#rotating-list .rotating-item');
-        var l = list.length;
-        var i = 1;
-
-        var dotime = function (){
-            var currenttext = list.eq(i).text();
-            var currentlength = currenttext.length * 0.55 ;
-            var val = currentlength+"em";
-            // console.log(currenttext, val);
-            $('#rotating-list').css("width", val);
-
-            $('#rotating-list .active.rotating-item').removeClass("active");
-            $('#rotating-list .next.rotating-item').removeClass("next");
-            $('#rotating-list .rotating-item').eq(i).addClass("active");
-
-            if ( i < l-1 ) {
-                $('#rotating-list .rotating-item').eq(i+1).addClass("next");
-                i++;
-            }
-            else {
-                $('#rotating-list .rotating-item').eq(0).addClass("next");
-                i = 0;
-            }
-
-        }
-
-        $(document).ready( function(){
-            setInterval(dotime, 1800);
+    makeDropdown: function(){
+        $(document).ready(function(){
+            $(".dropdown-button").dropdown();
         });
     },
     // Pass data from backend
@@ -200,8 +175,8 @@ var Mist = {
             var plan = $(this).data('plan');
 
             sessionStorage.setItem('selectedPlan', plan); // Store it to session
-            ga('send', 'event', 'ClickedPlanJS', plan);
-            $('#modalRegister').openModal(); // Click the top signup button
+            //ga('send', 'event', 'ClickedPlanJS', plan);
+            //$('#modalRegister').openModal(); // Click the top signup button
         })
     },
 
@@ -218,7 +193,8 @@ var Mist = {
     },
     modalFormsToggle: function() {
         // Manipulate Step 1 options
-        $('.step1').on('click', 'a', function(e) {
+        // Manipulate Sign Up options
+        $('#modalRegister').on('click', '.path-btn', function(e) {
             var path = $(this).data('path');
             Mist.path = path;
             $('.step1').hide(0);
@@ -273,8 +249,8 @@ var Mist = {
                 // Reset forms errors / inputs / info messages
                 $('.modal-content')
                     .find('.progress, .error-msg').hide(0).end()
-                    .find('input').val('').removeClass('valid').end()
-                    .find('.input-field').removeClass('has-error has-success').end()
+                    .find('input, textarea').val('').removeClass('valid').end()
+                    .find('.input-field, .materialize-textarea').removeClass('has-error has-success').end()
                     .find('label').removeClass('active').end()
                     .find('.help-block').remove();
 
@@ -316,7 +292,7 @@ var Mist = {
 
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#registerForm').validate({
             errorElement: "p",
@@ -332,8 +308,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -445,7 +421,7 @@ var Mist = {
     requestDemo: function() {
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#demoForm').validate({
             errorElement: "p",
@@ -461,8 +437,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -570,7 +546,7 @@ var Mist = {
     requestPrivateBeta: function() {
         $.validator.addMethod("customRequired", function(value, element, params) {
             return value.trim().length > 0;
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Please enter your name'));
+        }, $.validator.format('Please enter your name'));
 
         $('#registerPrivateBetaForm').validate({
             errorElement: "p",
@@ -586,8 +562,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email address'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address'
                 }
             },
             onkeyup: function(element, event) {
@@ -693,6 +669,100 @@ var Mist = {
             }
         });
     },
+    requestInfo: function() {
+        $.validator.addMethod("customRequired", function(value, element, params) {
+            return value.trim().length > 0;
+        }, $.validator.format('Please enter your name'));
+
+        $('#requestInfoForm').validate({
+            errorElement: "p",
+            errorClass: "help-block invalid",
+            rules: {
+                name: {
+                    customRequired: true
+                },
+                details: {
+                    customRequired: true
+                }
+            },
+            messages: {
+                details: {
+                    customRequired: 'Please enter your contact details'
+                }
+            },
+            onkeyup: function(element, event) {
+                $(element).valid();
+            },
+            highlight: function(element, errorClass, validClass) {
+                $(element).removeClass('valid');
+                $(element)
+                    .closest('div').removeClass('has-success').addClass('has-error');
+            },
+            errorPlacement: function(error, element) {
+                element.after(error);
+            },
+            success: function(label, element) {
+                label.addClass('valid');
+                $(element).closest('div')
+                    .removeClass('has-error').addClass('has-success');
+            },
+            invalidHandler: function(event, validator) {
+                var errors = validator.numberOfInvalids();
+                if (errors > 0) {
+                    Mist.showErrors($('#requestInfoForm'), 'Please enter valid data!');
+                }
+            },
+            submitHandler: function(form) {
+                var myform = $(form),
+                    name = myform.find('input[name="name"]').val().trim(),
+                    details = myform.find('textarea[name="details"]').val().trim(),
+                    comments = myform.find('textarea[name="comments"]').val().trim(),
+                    inputs = myform.find('input, button');
+
+                Mist.hideErrors(myform);
+
+                $.ajax({
+                    url: '/request-info',
+                    type: 'POST',
+                    headers: {
+                        'Csrf-Token': CSRF_TOKEN
+                    },
+                    cache: false,
+                    data: JSON.stringify({
+                        name: name,
+                        details: details,
+                        comments: comments
+                    }),
+                    success: function(data) {
+                        // Close signup popup
+                        $('#modalRequestInfo').find('.modal-close').trigger('click');
+
+                        // Redirect user
+                        setTimeout(function() {
+                            var title = 'Thanks',
+                            content = 'Thank you for your interest. We will contact you within 24h.';
+                            $('#modalSuccess')
+                                .find('.modal-title h5').text(title).end()
+                                .find('.modal-content').html('<p>' + content + '</p>').end()
+                                .openModal();
+                        }, 500);
+                    },
+                    error: function(jqXHR) {
+                        // Show errors
+                        Mist.showErrors(myform, 'Error while sending request!');
+                    },
+                    beforeSend: function() {
+                        myform.closest('.modal').find('.progress').show();
+                        inputs.prop("disabled", true);
+                    },
+                    complete: function() {
+                        myform.closest('.modal').find('.progress').hide();
+                        inputs.prop("disabled", false);
+                    }
+                });
+            }
+        });
+    },
     signin: function() {
 
         /* Signup with Google */
@@ -721,11 +791,11 @@ var Mist = {
             },
             messages: {
                 email: {
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email',
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email'
+                    email: 'Please enter a valid email',
+                    required: 'Please enter your email'
                 },
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password'
+                    required: 'Please enter your password'
                 }
             },
             onkeyup: function(element, event) {
@@ -814,19 +884,19 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
+        }, $.validator.format('Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
             var regex = /([A-Za-z])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+        }, $.validator.format('Your password should contain at least one alphabetic character'));
 
         $.validator.addMethod("regex3", function(value, element, params) {
             var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
+        }, $.validator.format('Your password should contain at least one special character'));
 
         $('#passwordSetForm').validate({
             errorElement: "p",
@@ -846,12 +916,12 @@ var Mist = {
             },
             messages: {
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password',
-                    minlength: '<i class="mdi-navigation-close"></i>&nbsp;Password should contain at least 7 characters'
+                    required: 'Please enter your password',
+                    minlength: 'Password should contain at least 7 characters'
                 },
                 confirm_password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password again',
-                    equalTo: '<i class="mdi-navigation-close"></i>&nbsp;Passwords do not match'
+                    required: 'Please enter your password again',
+                    equalTo: 'Passwords do not match'
                 }
             },
             onkeyup: function(element, event) {
@@ -903,9 +973,6 @@ var Mist = {
 
                         var planAllowsRedirection = true;
                         var planRequiresRedirection = false;
-                        if (data.selectedPlan && (data.selectedPlan == 'Lite' || data.selectedPlan == 'Trial')) {
-                            planAllowsRedirection = false;
-                        }
                         if (data.selectedPlan && (data.selectedPlan != 'Lite' && data.selectedPlan != 'Trial')) {
                             planRequiresRedirection = true;
                         }
@@ -945,19 +1012,19 @@ var Mist = {
             var regex = /([0-9])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one number'));
+        }, $.validator.format('Your password should contain at least one number'));
 
         $.validator.addMethod("regex2", function(value, element, params) {
             var regex = /([A-Za-z])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one alphabetic character'));
+        }, $.validator.format('Your password should contain at least one alphabetic character'));
 
         $.validator.addMethod("regex3", function(value, element, params) {
             var regex = /([~@!#$%^&\*()\-_=+{}[\]<>?!,])/;
 
             return regex.test(value);
-        }, $.validator.format('<i class="mdi-navigation-close"></i>&nbsp;Your password should contain at least one special character'));
+        }, $.validator.format('Your password should contain at least one special character'));
 
         $('#passwordResetForm').validate({
             errorElement: "p",
@@ -977,12 +1044,12 @@ var Mist = {
             },
             messages: {
                 password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password',
-                    minlength: '<i class="mdi-navigation-close"></i>&nbsp;Password should contain at least 7 characters'
+                    required: 'Please enter your password',
+                    minlength: 'Password should contain at least 7 characters'
                 },
                 confirm_password: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your password again',
-                    equalTo: '<i class="mdi-navigation-close"></i>&nbsp;Passwords do not match'
+                    required: 'Please enter your password again',
+                    equalTo: 'Passwords do not match'
                 }
             },
             onkeyup: function(element, event) {
@@ -1068,8 +1135,8 @@ var Mist = {
             },
             messages: {
                 email: {
-                    required: '<i class="mdi-navigation-close"></i>&nbsp;Please enter your email',
-                    email: '<i class="mdi-navigation-close"></i>&nbsp;Please enter a valid email'
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email'
                 }
             },
             onkeyup: function(element, event) {
@@ -1253,7 +1320,7 @@ var Mist = {
             typeSpeed: 100,
             backSpeed: 70,
             backDelay: 700,
-            loop: true,
+            loop: false,
             cursorChar: "| "
         });
     },

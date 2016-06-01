@@ -70,7 +70,7 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
 
                 var plan = Mist.plansController.getPlan(this.selectedPlan);
 
-                if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo.stripe_coupon_id)) {
+                if (Mist.detailsController.detailsCreditCard || (plan && plan.promo && !plan.promo.stripe_coupon_id)) {
                     this.purchaseSubFunction();
                 } else {
                     Mist.subscriptionController.set('didPurchase', false);
@@ -92,7 +92,7 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                             return true;
                         }
                     });
-                    var name = 'Monitor up to ' + plan.machine_limit + ' servers';
+                    var name = 'Manage up to ' + plan.manage_limit + ' servers';
                     var description = '30-day money back guarantee';
                     var price = plan.price;
 
@@ -147,14 +147,16 @@ define('app/controllers/subscription', ['app/models/plan_record', 'ember'],
                     // Check if user purchased
                     if (Mist.data) {
                         Ember.run.later(function() {
-                            if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
+                            /*if (!Mist.subscriptionController.didPurchase && (Mist.data.selectedPlan || Mist.data.sendToPurchase)) {
                                 Mist.notificationController.set('msgHeader', 'Second thoughts ?');
                                 Mist.notificationController.set('msgPart1', 'So it seems like you didn\'t want to get that plan yet.');
                                 Mist.notificationController.set('msgPart2', 'It\'s ok! We will give you a free 15-day trial to get a \
                                                                              taste of our monitoring services!');
                                 Mist.notificationController.set('msgCallback', function() {location.reload();});
                                 Mist.notificationController.showMessagebox();
-                            }
+                            }*/
+                            if (Mist.subscriptionController.didPurchase)
+                                sessionStorage.clear();
                         }, 500);
                     }
 

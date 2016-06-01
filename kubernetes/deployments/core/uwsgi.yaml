@@ -1,0 +1,29 @@
+apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: uwsgi
+spec:
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: uwsgi
+        component: core
+    spec:
+      containers:
+        - name: uwsgi
+          image: gcr.io/mist-ops/release:flying_circus
+          imagePullPolicy: Always
+          env:
+            - name: SETTINGS_FILE
+              value: "/etc/config/mist.config"
+          args: ["uwsgi", "--plugin", "/usr/lib/uwsgi/python_plugin.so", "--http-socket", "0.0.0.0:80", "--paste-logger", "--ini-paste", "/uwsgi.ini"]
+          ports:
+            - containerPort: 80
+          volumeMounts:
+          - name: config-volume
+            mountPath: /etc/config/
+      volumes:
+      - name: config-volume
+        configMap:
+          name: mist-config

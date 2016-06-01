@@ -17,24 +17,6 @@ class MistCoreApi(MistIoApi):
         req = MistRequests(uri=self.uri + '/logout', cookie=cookie, csrf=csrf)
         return req
 
-    def check_auth(self, email, password='', api_token_name='', ttl='',
-                   org_id=None, api_token=None):
-        data = {'email': email}
-        if password:
-            data.update({'password': password})
-        if api_token_name:
-            data.update({'name': api_token_name})
-        if ttl:
-            data.update({'ttl': ttl})
-        if org_id:
-            data.update({'org_id': org_id})
-        req = MistRequests(uri=self.uri + '/auth', data=data,
-                           api_token=api_token)
-        req.get = req.unavailable_api_call
-        req.delete = req.unavailable_api_call
-        req.put = req.unavailable_api_call
-        return req
-
     def list_tokens(self, api_token):
         req = MistRequests(uri=self.uri + '/tokens', api_token=api_token)
         req.post = req.unavailable_api_call
@@ -42,8 +24,8 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def create_token(self, email, password, api_token, ttl=None, org_id=None,
-                     new_api_token_name=None):
+    def create_token(self, email, password, api_token=None, ttl=None,
+                     org_id=None, new_api_token_name=None):
         data = {
             'email': email,
             'password': password,
@@ -74,8 +56,8 @@ class MistCoreApi(MistIoApi):
         req.put = req.unavailable_api_call
         return req
 
-    def ping(self, api_token):
-        req = MistRequests(uri=self.uri + '/ping', api_token=api_token)
+    def check_token(self, api_token):
+        req = MistRequests(uri=self.uri + '/check_token', api_token=api_token)
         req.put = req.unavailable_api_call
         req.delete = req.unavailable_api_call
         return req
@@ -266,6 +248,15 @@ class MistCoreApi(MistIoApi):
 
     def show_user_invitations(self, api_token):
         req = MistRequests(uri=self.uri + '/user_invitations',
+                           api_token=api_token)
+
+        req.post = req.unavailable_api_call
+        req.delete = req.unavailable_api_call
+        req.put = req.unavailable_api_call
+        return req
+
+    def confirm_invitation(self, api_token, invitoken):
+        req = MistRequests(uri=self.uri + '/confirm_invitation?invitoken=%s' % invitoken,
                            api_token=api_token)
 
         req.post = req.unavailable_api_call
