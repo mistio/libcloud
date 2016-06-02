@@ -5000,6 +5000,8 @@ def tag_resources(request):
       required: true
       type: string
     """
+    import ipdb
+    ipdb.set_trace()
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     # key = request.matchdict["tag_key"]
@@ -5015,8 +5017,14 @@ def tag_resources(request):
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
-        tags = {tag.values[0]: tag.values[1] for tag in resource_tags}  # why not simple key-value pairs?
+        # find e better way
+        tags = {}
+        for tag in resource_tags:
+            k = tag['key']
+            v = tag['value']
+            tags = {k: v}
 
+        # ui send this only for machine. image, network, location
         cloud_id = resource_data['cloud_id']
         if cloud_id:
             auth_context.check_perm('cloud', 'read', cloud_id)
@@ -5037,8 +5045,10 @@ def tag_resources(request):
         rid = resource_data['item_id']
         if rtype == 'machine':
             query['machine_id'] = rid  # TODO: networks, locations, images
+        # for cloud, script, keypair
         else:
             query['id'] = rid
+
         if cloud_id:
             query['cloud'] = cloud_id
 
@@ -5051,6 +5061,7 @@ def tag_resources(request):
 
         # SEC require EDIT_TAGS permission on resource
         auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
+
         if not mist.core.methods.modify_security_tags(auth_context, tags,
                                                       resource_obj):
             auth_context._raise(rtype, 'edit_security_tags')
@@ -5059,7 +5070,7 @@ def tag_resources(request):
         query['rtype'] = rtype
         mist.core.methods.tag_resources(auth_context.owner, tags, **query)
 
-    return {'ok': True}
+    return OK
 
 
 # SEC
