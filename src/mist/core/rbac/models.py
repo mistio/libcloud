@@ -114,6 +114,14 @@ class Rule(me.EmbeddedDocument):
                                        'Action' + error_message).lower()
         self.action = '' if self.action == 'all' or self.action == '*' else self.action
 
+        if self.rtags is None:
+            self.rtags = {}
+        elif self.rtags == '' or self.rtags == u'':
+            self.rtags = {}
+        elif not isinstance(self.rtags, dict) != dict:
+            raise me.ValidationError('Resource tags must be a dictionary')
+
+
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
