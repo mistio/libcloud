@@ -90,7 +90,7 @@ class Rule(me.EmbeddedDocument):
             the action will be applied to all types of resources.
         """
 
-        def normalize_strings(s, error_msg):
+        def normalize_string(s, error_msg):
             if s is None:
                 s = ''
             elif isinstance(s, unicode):
@@ -98,6 +98,21 @@ class Rule(me.EmbeddedDocument):
             elif not isinstance(s, basestring):
                 raise me.ValidationError(error_msg)
             return s
+
+        error_message = ' must be unicode or string'
+
+        self.operator = normalize_string(self.operator,
+                                         'Rule operator' + error_message).upper()
+
+        self.rtype = normalize_string(self.rtype,
+                                      'Rtype' + error_message).lower()
+        self.rtype = '' if self.rtype == 'all' or self.rtype == '*' else self.rtype
+
+        self.rid = normalize_string(self.rid, 'Resource id' + error_message)
+
+        self.action = normalize_string(self.action,
+                                       'Action' + error_message).lower()
+        self.action = '' if self.action == 'all' or self.action == '*' else self.action
 
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
