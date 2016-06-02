@@ -89,6 +89,16 @@ class Rule(me.EmbeddedDocument):
         12)The resource of a rule can be an empty string or none, meaning that
             the action will be applied to all types of resources.
         """
+
+        def normalize_strings(s, error_msg):
+            if s is None:
+                s = ''
+            elif isinstance(s, unicode):
+                s = s.encode('ascii', 'ignore')
+            elif not isinstance(s, basestring):
+                raise me.ValidationError(error_msg)
+            return s
+
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
