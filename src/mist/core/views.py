@@ -4,6 +4,8 @@ import copy
 import urllib
 import traceback
 
+from netaddr import IPAddress, IPNetwork
+
 from time import time
 from datetime import date
 
@@ -5452,6 +5454,12 @@ def add_vpn_tunnel(request):
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
 
+    for cidr in cidrs:
+        if not IPNetwork(str(cidr)).is_private():
+            raise BadRequestError('Destination CIDR must be a private network')
+        if IPNetwork(str(cidr)).version != 4:
+            raise BadRequestError('CIDR must belong to the IPv4 address family')
+
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
@@ -5504,9 +5512,15 @@ def edit_vpn_tunnel(request):
     if not cidrs:
         raise RequiredParameterMissingError('Destination CIDR(s)')
 
+    for cidr in cidrs:
+        if not IPNetwork(str(cidr)).is_private():
+            raise BadRequestError('Destination CIDR must be a private network')
+        if IPNetwork(str(cidr)).version != 4:
+            raise BadRequestError('CIDR must belong to the IPv4 address family')
+
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
-    
+
     cidr_conflict(auth_context.owner, cidrs)
     tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     tunnel.name = name

@@ -20,11 +20,6 @@ log = logging.getLogger(__name__)
 
 
 def add_vpn_tunnel(owner, client_addr, cidrs, name):
-    for cidr in cidrs:
-        if not IPNetwork(str(cidr)).is_private():
-            raise BadRequestError('Destination CIDR must be a private network')
-        if IPNetwork(str(cidr)).version != 4:
-            raise BadRequestError('CIDR must belong to the IPv4 address family')
     if not IPAddress(str(client_addr)).is_private():
         raise BadRequestError('Client IP must be a private address')
 
