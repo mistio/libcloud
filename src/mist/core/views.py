@@ -2603,6 +2603,7 @@ def request_info(request):
 
     tasks.send_email.delay(subject, body, config.NOTIFICATION_EMAIL['sales'])
 
+
 @view_config(route_name='confirm', request_method='GET')
 def confirm(request):
     """
