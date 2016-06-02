@@ -83,7 +83,7 @@ from mist.core.cronjobs.models import UserPeriodicTask
 
 from mist.core.vpn.models import Tunnel
 from mist.core.vpn.methods import add_vpn_tunnel, del_vpn_tunnel
-from mist.core.vpn.methods import list_vpn_tunnels
+from mist.core.vpn.methods import cidr_conflict
 
 from social.actions import do_complete
 from social.actions import do_auth
@@ -5455,6 +5455,7 @@ def add_vpn_tunnel(request):
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
+    cidr_conflict(auth_context.owner, cidrs)
     tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidrs, name)
 
     # if tunnel_tags:
@@ -5505,7 +5506,8 @@ def edit_vpn_tunnel(request):
 
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
-
+    
+    cidr_conflict(auth_context.owner, cidrs)
     tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     tunnel.name = name
     while tunnel.cidrs:

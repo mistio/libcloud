@@ -96,6 +96,18 @@ def del_vpn_tunnel(owner, tunnel_id):
 #     return allowed_tunnels
 
 
+def cidr_conflict(owner, cidrs):
+    tunnels = Tunnel.objects(owner=owner).only('name', 'cidrs')
+    for tunnel in tunnels:
+        for ex_cidr in tunnel.cidrs:
+            for cidr in cidrs:
+                if IPNetwork(str(cidr)) in IPNetwork(str(ex_cidr)):
+                    raise BadRequestError('Network %s is a subnet of %s, '
+                                          'which is already reachable via %s'
+                                          % (cidr, ex_cidr, tunnel.name))
+    return
+
+
 # def ping_vpn_host(owner, tunnel_id, host=''):
 #     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
 #     ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
