@@ -5439,7 +5439,7 @@ def add_vpn_tunnel(request):
     params = params_from_request(request)
     org_id = request.matchdict['org_id']
     client_addr = params.get('client_addr', '')
-    cidr = params.get('cidr', [])
+    cidrs = params.get('cidrs', [])
     name = params.get('name', '')
 
     if not (auth_context.org and auth_context.org.id == org_id and
@@ -5447,7 +5447,7 @@ def add_vpn_tunnel(request):
         raise OrganizationAuthorizationFailure()
     if not client_addr:
         raise RequiredParameterMissingError('VPN client IP address')
-    if not cidr:
+    if not cidrs:
         raise RequiredParameterMissingError('Destination CIDR(s)')
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
@@ -5455,7 +5455,7 @@ def add_vpn_tunnel(request):
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
-    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidr, name)
+    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidrs, name)
 
     # if tunnel_tags:
     #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
