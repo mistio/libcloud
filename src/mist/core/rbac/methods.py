@@ -4,14 +4,10 @@ import mist.core.tag.models
 
 from mongoengine import Q
 from mongoengine import DoesNotExist
-from mongoengine import ValidationError
 
-from mist.core.exceptions import PolicyError
 from mist.core.exceptions import NotFoundError
 from mist.core.exceptions import UnauthorizedError
 from mist.core.exceptions import PolicyUnauthorizedError
-
-from mist.core.helpers import get_resource_model
 
 
 class AuthContext(object):
@@ -163,6 +159,8 @@ class AuthContext(object):
 
 def validate_rule_rid(rule, owner):
     if rule.rid != '':
+        # this import is here because it might cause a circular dependency
+        from mist.core.helpers import get_resource_model
         ResourceModel = get_resource_model(rule.rtype)
         if rule.rtype == 'script' or rule.rtype == 'key':
             try:

@@ -91,7 +91,7 @@ from social.exceptions import AuthAlreadyAssociated
 
 from social.backends.google import GoogleOAuth2
 
-from mist.core.rbac.methods import normalize_and_validate_policy_rules
+from mist.core.rbac.methods import validate_rule_rid
 
 from mist.core.auth.social.methods import monadic_login_user
 
@@ -1795,24 +1795,15 @@ def append_rule_to_policy(request):
         except:
             raise BadRequestError('Rtags are not in an acceptable form')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-            auth_context.owner,
-            params.get('operator'),
-            params.get('rtype'),
-            params.get('action'),
-            params.get('rid'),
-            rtags
-        )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
     rule.rtags = rtags
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules.append(rule)
     team_dict = team.as_dict()
@@ -2212,23 +2203,16 @@ def edit_team_policy(request):
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
-        operator, rtype, action, rid, rtags = \
-            normalize_and_validate_policy_rules(
-                                                auth_context.owner,
-                                                r.get('operator'),
-                                                r.get('rtype'),
-                                                r.get('action'),
-                                                r.get('rid'),
-                                                r.get('rtags'))
 
-        # If everything is fine then create and append the new rule to the
-        # temporary list
         rule = Rule()
-        rule.operator = operator
-        rule.rtype = rtype
-        rule.action = action
-        rule.rid = rid
-        rule.rtags = rtags
+        rule.operator = r.get('operator')
+        rule.rtype = r.get('rtype')
+        rule.action = r.get('action')
+        rule.rid = r.get('rid')
+        rule.rtags = r.get('rtags')
+
+        rule.clean()
+        validate_rule_rid(rule, auth_context.owner)
 
         new_rule_list.append(rule)
 
