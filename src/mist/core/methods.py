@@ -1449,12 +1449,12 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
 
     if config.SAVE_TAGS_ON_PROVIDER:
         tags = get_machine_tags(user, cloud.id, machine.machine_id)
-        try:
-            # try to set tag in the providers
-            io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-        except:
-            pass
-    return {"ok": True}
+
+        # try to set tag in the providers
+        # change this to io.methods.set
+        io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+
+    return True
 
 
 def set_cloud_tags(user, tags, cloud_id):
@@ -1462,11 +1462,17 @@ def set_cloud_tags(user, tags, cloud_id):
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=cloud)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+
+    Tag.objects(owner=user, resource=cloud).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=cloud, value=value).save()
+
+    # for key in tags:
+    #     value = tags[key]
+    #     tag = Tag.objects(owner=user, key=key, resource=cloud)
+    #     tag.modify(upsert=True, new=True, value=value)
+    return True
 
 
 def set_script_tags(user, tags, script_id):
@@ -1624,7 +1630,7 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def tag_resources(user, tags, resource):
+def tag_resources(user, tags, **resource):
     resource_func = {
         "cloud": set_cloud_tags,
         "keypair": set_keypair_tags,
@@ -1636,12 +1642,22 @@ def tag_resources(user, tags, resource):
         # "image": set_image_tags
     }
 
-    resource_type = resource['type']
-    del resource['type']
+    resource_type = resource['rtype']
+    del resource['rtype']
+
+    if 'cloud' in resource:
+        resource['cloud_id'] = resource.pop('cloud')
+
+    if resource_type == 'cloud':
+        resource['cloud_id'] = resource.pop('id')
+    elif resource_type == 'script':
+        resource['script_id'] = resource.pop('id')
+    elif resource_type == 'keypair':
+        resource['key_id'] = resource.pop('id')
 
     resource_func[resource_type](user, tags, **resource)
 
-    return {"ok": True}
+    return True
 
 
 def add_script(user, name, script, location_type,
