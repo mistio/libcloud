@@ -1875,24 +1875,15 @@ def insert_rule_to_policy(request):
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules.insert(index_id, rule)
     team_dict = team.as_dict()
@@ -1965,24 +1956,15 @@ def edit_rule_to_policy(request):
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules[index_id] = rule
     team_dict = team.as_dict()
@@ -2061,24 +2043,15 @@ def patch_rule_to_policy(request):
     elif index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules[index_id] = rule
 
