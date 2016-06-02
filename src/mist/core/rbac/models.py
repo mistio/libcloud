@@ -121,19 +121,29 @@ class Rule(me.EmbeddedDocument):
         elif not isinstance(self.rtags, dict) != dict:
             raise me.ValidationError('Resource tags must be a dictionary')
 
+        if self.operator not in ['ALLOW', 'DENY']:
+            raise me.ValidationError('Operator must be either ALLOW or DENY')
+
+        if self.rtype != '' and self.rtype not in PERMISSIONS.keys():
+            raise me.ValidationError('Resource type must be one off '
+                                     '%s' % PERMISSIONS.keys())
+
+        if self.action != '':
+            if self.rtype == '' and self.action not in ['all', 'read', 'edit']:
+                raise me.ValidationError(
+                    'Allowed actions are: All, Read and Edit')
+            elif self.action not in PERMISSIONS[self.rtype]:
+                raise me.ValidationError('This action is not allowed for this'
+                                         ' resource type')
+
+        if self.rid != '' and self.rtype == '':
+            raise me.ValidationError('If you provide the id of the resource you'
+                                     'must also provide the type of the resource')
 
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
                                      "rid=%s,rtags=%s" % (self.rid, self.rtags))
-        if self.rtype:
-            if self.rtype not in PERMISSIONS:
-                raise me.ValidationError("Unknown rtype '%s'." % self.rtype)
-            if self.action and self.action not in PERMISSIONS[self.rtype]:
-                raise me.ValidationError("Unknown action '%s' for rtype '%s'."
-                                         % (self.action, self.rtype))
-        elif self.action and self.action not in ALL_ACTIONS:
-            raise me.ValidationError("Unknown action '%s'." % self.action)
 
     def match_partial(self, rtype, action):
         if self.rtype and self.rtype != rtype:
