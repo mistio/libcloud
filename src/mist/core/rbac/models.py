@@ -68,10 +68,25 @@ class Rule(me.EmbeddedDocument):
     rtags = me.DictField(default={})
 
     def clean(self):
-        """Basic sanitization of fields"""
-        # need to store empty dict for the comfort of the frontend developer
-        # if self.rtags == {}:
-        #     self.rtags = None  # no reason to store empty dict
+        """
+        Sanitize and validate values of fields
+        How the validity of a rule is established in no particular order:
+        1) A rule can have just an operator and nothing else.
+        2) The operator must be uppercase.
+        3) The operator must be either ALLOW or DENY.
+        4) If a rule has a resource type it must be one of:
+            [cloud, machine, script, key].
+        5) The action of a rule must be one of the actions in the PERMISSIONS.
+        6) A rule may have either a resource id or a resource tag, none of
+            them but not both of them.
+        7) If a rule has a resource id then a resource type must also be provided.
+        8) If a rule has a resource id the object with that id must exist and must
+            be owned by the user.
+        9) If a rule has a resource tag it must be a dict.
+        10)If an rid is given then an rtype must also be given.
+        11)If an action is given but no resource type, allowed values other than
+            all are read and edit.
+        """
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
