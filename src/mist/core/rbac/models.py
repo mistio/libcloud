@@ -86,6 +86,8 @@ class Rule(me.EmbeddedDocument):
         10)If an rid is given then an rtype must also be given.
         11)If an action is given but no resource type, allowed values other than
             all are read and edit.
+        12)The resource of a rule can be an empty string or none, meaning that
+            the action will be applied to all types of resources.
         """
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
