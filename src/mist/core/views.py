@@ -5000,8 +5000,6 @@ def tag_resources(request):
       required: true
       type: string
     """
-    import ipdb
-    ipdb.set_trace()
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     # key = request.matchdict["tag_key"]
