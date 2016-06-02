@@ -47,7 +47,6 @@ from mist.core.script.models import Script
 from mist.core.rbac.models import Rule
 from mist.core.user.models import User
 from mist.core.user.models import Promo
-from mist.core.user.models import Plan
 from mist.core.user.models import Organization
 from mist.core.user.models import Team
 from mist.core.user.models import MemberInvitation
@@ -104,6 +103,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 OK = Response("OK", 200)
+
 
 @view_config(context=Exception)
 def exception_handler_mist(exc, request):
