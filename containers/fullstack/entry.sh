@@ -32,10 +32,11 @@ if ! git diff --quiet --exit-code master bower.json; then
     bower install --allow-root
 fi
 cd -
+/core.env/bin/pip install -e /mist.core
 /monitor.env/bin/pip install -e /mist.core/src/mist.monitor
 supervisord -c /etc/supervisord.conf
 echo "Mist.io launched at http://$DOCKER_IP"
-if [ $INTERACTIVE -eq 1 ]; then
+if [ "$INTERACTIVE" -eq 1 ]; then
     echo "$SSH_KEY" > fullstack_ssh_key
     chmod 600 fullstack_ssh_key
     SSH_PUB_KEY=`ssh-keygen -f fullstack_ssh_key -y`

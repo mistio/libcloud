@@ -284,11 +284,18 @@
 /* Billing
 -----------------------------------------------------------------------------------------------------------*/
 
+#billing .plans {
+    text-align: center;
+    width: 100%;
+    display: table;
+    table-layout: fixed;
+}
+
 #billing .plan {
-    float: left;
+    display: table-cell;
+    width: 100%;
     margin: 15px 1%;
     text-align: center;
-    width: 23%;
 }
 
 #billing .plans:after {
@@ -334,8 +341,13 @@
 
 @media only screen and  (max-width: 850px) {
 
+    #billing .plans {
+        display: block;
+    }
+
     #billing .plan {
-        width: 46%;
+        display: inline-block;
+        width: 45%;
         margin: 15px 2%;
     }
 
