@@ -36,12 +36,13 @@ def main():
     for rackspace_region in ['dfw', 'ord', 'iad', 'lon', 'syd', 'hkg']:
         driver = get_driver(Provider.RACKSPACE)
         conn = driver(RACKSPACE_USER, RACKSPACE_SECRET, region=rackspace_region)
-        print 'getting images for %s' % conn.type
+        print 'getting images for rackspace %s' % conn.region
         images = conn.list_images()
         print 'got %s images' % len(images)
         save_images(images, conn.type, region=rackspace_region)
-        sizes = conn.list_sizes()
         print 'saved %s images on %s %s' % (len(images), conn.type, conn.region)
+        sizes = conn.list_sizes()
+        print 'got %s sizes' % len(sizes)
         save_sizes(sizes, conn.type, region=rackspace_region)
 
     for rackspace_region in ['uk', 'us']:
@@ -51,8 +52,9 @@ def main():
         images = conn.list_images()
         print 'got %s images' % len(images)
         save_images(images, conn.type, region=rackspace_region)
-        sizes = conn.list_sizes()
         print 'saved %s images on %s %s' % (len(images), conn.type, conn.region)
+        sizes = conn.list_sizes()
+        print 'got %s sizes' % len(sizes)
         save_sizes(sizes, conn.type, region=rackspace_region)
 
     # TODO: list_sizes for GCE
@@ -74,10 +76,10 @@ def save_images(images, provider, region=None):
         if provider.startswith('rackspace'):
             os_type = image.extra.get('metadata', {}).get('os_type', 'linux')
         try:
-            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type, region=region)
+            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type)
             new.save()
         except NotUniqueError:
-            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider, region=region)
+            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider)
             existing.name = image.name
             existing.save()
 
@@ -86,10 +88,10 @@ def save_sizes(sizes, provider, region=None):
     "Save cloud sizes on the db"
     for size in sizes:
         try:
-            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=size.price, region=region)
+            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=str(size.price), cloud_region=region)
             new.save()
         except NotUniqueError:
-            existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider, region=region)
+            existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider, cloud_region=region)
             existing.name = size.name
             existing.save()
 

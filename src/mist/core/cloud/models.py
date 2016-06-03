@@ -203,7 +203,7 @@ class CloudImage(me.Document):
 
 class CloudSize(me.Document):
     """A base Cloud Size Model."""
-    size_id = me.StringField(required=True, unique_with="cloud_provider")
+    size_id = me.StringField(required=True, unique_with=("cloud_provider", "cloud_region"))
     cloud_provider = me.StringField(required=True)
     cloud_region = me.StringField() # eg for RackSpace
     name = me.StringField()
