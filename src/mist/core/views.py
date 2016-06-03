@@ -2576,7 +2576,7 @@ def register(request):
     return {
         'msg': msg,
         'user_ga_id': user and user.get_external_id('ga'),
-        'user_id': user.id
+        'user_id': user and user.id
     }
 
 
