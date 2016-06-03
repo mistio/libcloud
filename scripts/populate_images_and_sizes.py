@@ -33,15 +33,27 @@ def main():
         save_images(images, conn.type)
         print 'saved %s images on %s' % (len(images), conn.type)
 
-    for rackspace_provider in (Provider.RACKSPACE_FIRST_GEN, Provider.RACKSPACE):
-        driver = get_driver(rackspace_provider)
-        conn = driver(RACKSPACE_USER, RACKSPACE_SECRET)
+    for rackspace_region in ['dfw', 'ord', 'iad', 'lon', 'syd', 'hkg']:
+        driver = get_driver(Provider.RACKSPACE)
+        conn = driver(RACKSPACE_USER, RACKSPACE_SECRET, region=rackspace_region)
+        print 'getting images for %s' % conn.type
         images = conn.list_images()
-        save_images(images, conn.type)
+        print 'got %s images' % len(images)
+        save_images(images, conn.type, region=rackspace_region)
         sizes = conn.list_sizes()
-        save_sizes(sizes, conn.type)
+        print 'saved %s images on %s %s' % (len(images), conn.type, conn.region)
+        save_sizes(sizes, conn.type, region=rackspace_region)
 
-    # TODO: make sure that images have the same ids per different Rackspace datacenter
+    for rackspace_region in ['uk', 'us']:
+        driver = get_driver(Provider.RACKSPACE_FIRST_GEN_REGIONS)
+        conn = driver(RACKSPACE_USER, RACKSPACE_SECRET, region=rackspace_region)
+        print 'getting images for %s' % conn.type
+        images = conn.list_images()
+        print 'got %s images' % len(images)
+        save_images(images, conn.type, region=rackspace_region)
+        sizes = conn.list_sizes()
+        print 'saved %s images on %s %s' % (len(images), conn.type, conn.region)
+        save_sizes(sizes, conn.type, region=rackspace_region)
 
     # TODO: list_sizes for GCE
 
@@ -55,30 +67,29 @@ def main():
     sizes = conn.list_sizes()
     save_sizes(sizes, conn.type)
 
-def save_images(images, provider):
+def save_images(images, provider, region=None):
     "Save cloud images on the db"
     for image in images:
         os_type = 'linux'
         if provider.startswith('rackspace'):
             os_type = image.extra.get('metadata', {}).get('os_type', 'linux')
-            # TODO: further research how pricing is done on Rackspace and if this is enough
         try:
-            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type)
+            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type, region=region)
             new.save()
         except NotUniqueError:
-            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider)
+            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider, region=region)
             existing.name = image.name
             existing.save()
 
 
-def save_sizes(sizes, provider):
+def save_sizes(sizes, provider, region=None):
     "Save cloud sizes on the db"
     for size in sizes:
         try:
-            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=size.price)
+            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=size.price, region=region)
             new.save()
         except NotUniqueError:
-            existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider)
+            existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider, region=region)
             existing.name = size.name
             existing.save()
 

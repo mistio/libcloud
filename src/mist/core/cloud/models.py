@@ -186,6 +186,18 @@ class CloudImage(me.Document):
                         self.os_type = 'mswinSQLWeb'
             if 'vyatta' in self.name.lower():
                 self.os_type = 'vyatta'
+        if self.name and self.cloud_provider.startswith('rackspace'):
+            if 'red hat' in self.name.lower():
+                self.os_type = 'redhat'
+            if 'windows server' in self.name.lower():
+                self.os_type = 'windows'
+                if 'sql' in self.name.lower():
+                    self.os_type = 'mssql-standard'
+                    if 'web' in self.name.lower():
+                        self.os_type = 'mssql-web'
+            if 'vyatta' in self.name.lower():
+                self.os_type = 'vyatta'
+
         super(CloudImage, self).clean()
 
 
@@ -193,6 +205,7 @@ class CloudSize(me.Document):
     """A base Cloud Size Model."""
     size_id = me.StringField(required=True, unique_with="cloud_provider")
     cloud_provider = me.StringField(required=True)
+    cloud_region = me.StringField() # eg for RackSpace
     name = me.StringField()
     price = me.StringField()
 
