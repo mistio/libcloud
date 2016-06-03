@@ -1660,7 +1660,7 @@ def tag_resources(user, tags, **resource):
 
     resource_func[resource_type](user, tags, **resource)
 
-    return
+    return True
 
 
 def add_script(user, name, script, location_type,
