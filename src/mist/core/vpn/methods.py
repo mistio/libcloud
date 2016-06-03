@@ -1,6 +1,10 @@
 import requests
 import json
+import socket
 from netaddr import IPAddress, IPNetwork
+
+from mongoengine import Q
+from mongoengine import ValidationError
 
 from mist.core.vpn.models import Tunnel
 
@@ -8,9 +12,13 @@ from mist.core.exceptions import PolicyUnauthorizedError
 from mist.io.exceptions import BadRequestError
 from mist.core.exceptions import VPNTunnelError
 
+from mist.io.helpers import sanitize_host
+
 from mist.core import config
 from mist.io.config import VPN_SERVER_API_ADDRESS
 
+from libcloud.utils.networking import is_private_subnet
+from libcloud.compute.types import Provider
 import logging
 
 
@@ -31,12 +39,13 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name):
         log.error('%d: VPN tunnel request failed: %s' % (tun.status_code,
                                                          tun.content))
         raise VPNTunnelError()
-
+    # from ipdb import set_trace
+    # set_trace()
     tunnel = Tunnel()
     tunnel.tunnel_id = tun_data['id']
     tunnel.name = name
     for cidr in cidrs:
-        tunnel.cidrs.append(cidr)
+        tunnel.cidrs.append(str(cidr))
     tunnel.server = tun_data['server']
     tunnel.client = tun_data['client']
     tunnel.owner = owner
@@ -52,7 +61,8 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name):
         raise VPNTunnelError()
 
     client_script = requests.get(VPN_SERVER_API_ADDRESS +
-                                 '/%s/client_script/', tun_data['id'])
+                                 '/%s/client_script/' % tun_data['id'])
+
     if client_script.status_code == requests.codes.ok:
         tunnel.script = client_script.content
     else:
@@ -66,7 +76,7 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name):
         tunnel.save()
         log.info('Tunnel %s to %s established successfully' % (name, cidrs))
         return tunnel
-    except Tunnel.ValidationError as e:
+    except ValidationError as e:
         # TODO delete tunnel?
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
 
@@ -103,10 +113,20 @@ def cidr_conflict(owner, cidrs):
     return
 
 
-# def ping_vpn_host(owner, tunnel_id, host=''):
-#     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
-#     ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
-#                         % (tunnel.tunnel_id, host))
+def ping_vpn_host(owner, tunnel_id='', host=''):
+    if tunnel_id:
+        tun = Tunnel.objects.get(owner=owner, id=tunnel_id)
+    elif host:
+        tunnels = Tunnel.objects(owner=owner)
+        for tunnel in tunnels:
+            for cidr in tunnel.cidrs:
+                if IPAddress(str(host)) in IPNetwork(str(cidr)):
+                    tun = tunnel
+                    break
+    ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
+                        % (tun.tunnel_id, host))
+    return ping  # json.loads(ping.content)
+
 
 def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
     url = VPN_SERVER_API_ADDRESS + '/%d/forwardings/%s/%d/'
@@ -118,6 +138,6 @@ def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
                 break
     if tunnel_id:
         port = requests.get(url % (tunnel_id, dst_addr, dst_port))
-        return VPN_SERVER_API_ADDRESS, port
+        return sanitize_host(VPN_SERVER_API_ADDRESS), int(port.text)
     else:
         raise VPNTunnelError('No VPN tunnel associated with the target CIDR')

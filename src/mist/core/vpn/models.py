@@ -23,11 +23,11 @@ except:
 class Tunnel(me.Document):
     id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
     # ID held by the OpenVPN server
-    tunnel_id = me.StringField(unique=True, required=True)
+    tunnel_id = me.IntField(unique=True, required=True)
     name = me.StringField(unique_with='owner', required=True)
     # Tunnel name at the OpenVPN server
     # tunnel_name = me.StringField()
-    cidrs = me.ListField(me.StringField, required=True)  # unique CIDRs/owner
+    cidrs = me.ListField(required=True)  # unique CIDRs/owner
     server = me.StringField(required=True)
     client = me.StringField(required=True)
     script = me.StringField(required=True)
