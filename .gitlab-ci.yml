@@ -141,6 +141,7 @@ before_script:
   - ln -s /builds/mistio/mist.core /mist.core
   - cd /mist.core
   - ls
+  - git status
   - ./test_entry.sh
 
 user_registration:
