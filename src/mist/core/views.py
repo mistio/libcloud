@@ -4990,16 +4990,15 @@ def tag_resources(request):
     """
     Add a tag to the specified resource
     ---
-    tag_key:
+    tags:
       required: true
-      type: string
-    value:
-      required: true
-      type: string
+      type: list
     resource:
       required: true
-      type: string
+      type: dict
     """
+    import ipdb
+    ipdb.set_trace()
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     # key = request.matchdict["tag_key"]
@@ -5007,6 +5006,7 @@ def tag_resources(request):
     # resources = params.get("resources")
 
     # normalized_resources = []
+    tags = {}
     for resource in params:
         resource_tags = resource.get('tags', '')  # list of dicts of key-value pairs
         resource_data = resource.get('resource', '')  # dict of resource info
@@ -5016,14 +5016,17 @@ def tag_resources(request):
             raise RequiredParameterMissingError("resources")
 
         # find e better way
-        tags = {}
-        for tag in resource_tags:
-            k = tag['key']
-            v = tag['value']
-            tags = {k: v}
+        # tags = {}
+        # for tag in resource_tags:
+            # k = tag['key']
+            # v = tag['value']
+            # tags = {k: v}
+        tags = {tag['key']:tag['value'] for tag in resource_tags}
+        # tags = [{tag['key']: tag['value']} for tag in resource_tags]
 
-        # ui send this only for machine. image, network, location
+        # ui send this var only for machine. image, network, location
         cloud_id = resource_data['cloud_id']
+
         if cloud_id:
             auth_context.check_perm('cloud', 'read', cloud_id)
         elif resource_data['type'] in ['machine', 'image', 'network', 'location']:
@@ -5060,6 +5063,7 @@ def tag_resources(request):
         # SEC require EDIT_TAGS permission on resource
         auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
 
+        # resource_type
         if not mist.core.methods.modify_security_tags(auth_context, tags,
                                                       resource_obj):
             auth_context._raise(rtype, 'edit_security_tags')
