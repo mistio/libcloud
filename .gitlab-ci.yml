@@ -36,85 +36,85 @@
 #   image: busybox
 #   script:
 #     - echo "Yeah3"
-  #   - sleep 8
-  # only:
-  #   - gitlab_test
-
-
+#     - sleep 8
+#   only:
+#     - gitlab_test
+#
+#
 # PIPELINING
-
-image: docker:latest
-
-services:
-- docker:dind
-
-stages:
-  - build
-  - test
-  - deploy
-  - cleanup
-
-build_image1:
-  stage: build
-  script:
-    - echo "Build_image 1"
-
-build_image2:
-  stage: build
-  script:
-    - echo "Build_image 2; sleep 10"
-
-test_image1:
-  stage: test
-  script:
-    - echo "Test image 1"
-
-test_image2:
-  stage: test
-  script:
-    - echo "Test image 2"
-
-test_image3:
-  stage: test
-  script:
-    - echo "Test image 3"
-
-test_image4:
-  stage: test
-  script:
-    - echo "Test image 4"
-
-test_image5:
-  stage: test
-  script:
-    - echo "Test image 5"
-
-test_image6:
-  stage: test
-  script:
-    - echo "Test image 6"
-
-test_private_image:
-  stage: test
-  image: gcr.io/mist-ops/busybox
-  script:
-    - echo "Priavte"
-
-deploy_staging:
-  stage: deploy
-  script:
-    - echo "Deploy staging"
-
-deploy_staging2:
-  stage: deploy
-  script:
-    - echo "Deploy staging2"
-
-cleanup_job:
-  stage: cleanup
-  script:
-    - echo "Doing cleanup"
-
+#
+#image: docker:latest
+#
+#services:
+#- docker:dind
+#
+#stages:
+#  - build
+#  - test
+#  - deploy
+#  - cleanup
+#
+#build_image1:
+#  stage: build
+#  script:
+#    - echo "Build_image 1"
+#
+#build_image2:
+#  stage: build
+#  script:
+#    - echo "Build_image 2; sleep 10"
+#
+#test_image1:
+#  stage: test
+#  script:
+#    - echo "Test image 1"
+#
+#test_image2:
+#  stage: test
+#  script:
+#    - echo "Test image 2"
+#
+#test_image3:
+#  stage: test
+#  script:
+#    - echo "Test image 3"
+#
+#test_image4:
+#  stage: test
+#  script:
+#    - echo "Test image 4"
+#
+#test_image5:
+#  stage: test
+#  script:
+#    - echo "Test image 5"
+#
+#test_image6:
+#  stage: test
+#  script:
+#    - echo "Test image 6"
+#
+#test_private_image:
+#  stage: test
+#  image: gcr.io/mist-ops/busybox
+#  script:
+#    - echo "Priavte"
+#
+#deploy_staging:
+#  stage: deploy
+#  script:
+#    - echo "Deploy staging"
+#
+#deploy_staging2:
+#  stage: deploy
+#  script:
+#    - echo "Deploy staging2"
+#
+#cleanup_job:
+#  stage: cleanup
+#  script:
+#    - echo "Doing cleanup"
+#
 # SUBMODULE
 # image: gcr.io/mist-ops/python
 #
@@ -127,3 +127,20 @@ cleanup_job:
 #     - ls src/mist.io
 #   only:
 #     - gitlab_test
+
+# RUN TESTS ONE BY ONE 
+# BASICALLY THE SAME WAY WE DO NOW IN JENKINS 
+# ONLY IN A CONTAINER
+# AND BY GITLAB
+
+image: gcr.io/mist-ops/fulltest
+
+before_script:
+  - echo "bla"
+  - echo $(pwd)
+
+user_registration:
+  script:
+    - echo $(pwd)
+    - cd /mist.core
+    - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
