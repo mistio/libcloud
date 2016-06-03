@@ -142,7 +142,7 @@ before_script:
   - cd /mist.core
   - ls
   - git status
-  - ./test_entry.sh
+  - /bin/bash /test_entry.sh
 
 user_registration:
   script:
