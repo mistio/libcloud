@@ -4997,8 +4997,6 @@ def tag_resources(request):
       required: true
       type: dict
     """
-    import ipdb
-    ipdb.set_trace()
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     # key = request.matchdict["tag_key"]
@@ -5129,7 +5127,7 @@ def get_key_tags(request):
     auth_context = auth_context_from_request(request)
     key_id = request.matchdict["keypair_id"]
 
-    # SEC require READ permission on script
+    # SEC require READ permission on key
     auth_context.check_perm("key", "read", key_id)
 
     return mist.core.methods.get_key_tags(auth_context.owner, key_id)
@@ -5172,6 +5170,8 @@ def get_machine_tags(request):
     """
     List tags of a machine
     List tags for specified resource_type
+    READ permission required on CLOUD
+
     ---
     cloud:
       in: path
@@ -5192,7 +5192,7 @@ def get_machine_tags(request):
     except me.DoesNotExist:
         machine_uuid = ""
 
-    # SEC require READ permission on cloud
+    # SEC
     auth_context.check_perm("machine", "read", machine_id)
 
     return mist.core.methods.get_machine_tags(auth_context.owner, cloud_id,
@@ -5202,13 +5202,26 @@ def get_machine_tags(request):
 # SEC
 @view_config(route_name='script_tags', request_method='POST', renderer='json')
 def set_script_tags(request):
+    """
+    Set tags to owner's script
+    EDIT_TAGS permission required on SCRIPT
+    ---
+    script:
+      in: path
+      required: true
+      type: string
+    tags:
+      type: dict
+      required: true
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     script_id = request.matchdict["script_id"]
-    script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
     # SEC require EDIT_TAGS permission on script
     auth_context.check_perm("script", "edit_tags", script_id)
+
+    script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5223,13 +5236,22 @@ def set_script_tags(request):
 # SEC
 @view_config(route_name='cloud_tags', request_method='POST', renderer='json')
 def set_cloud_tags(request):
+    """
+    Set tags to owner's cloud
+    EDIT_TAGS permission required on SCRIPT
+    ---
+    tags:
+      type: dict
+      required: true
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
 
     # SEC require EDIT_TAGS permission on cloud
     auth_context.check_perm("cloud", "edit_tags", cloud_id)
+
+    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5341,13 +5363,26 @@ def set_cloud_tags(request):
 # SEC
 @view_config(route_name='keypair_tags', request_method='POST', renderer='json')
 def set_keypair_tags(request):
+    """
+    Set tags to owner's key
+    EDIT_TAGS permission required on KEY
+    ---
+    key_id:
+      in: path
+      required: true
+      type: string
+    tags:
+      type: dict
+      required: true
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     key_id = request.matchdict["key_id"]
-    key = Keypair.objects.get(owner=auth_context.owner, name=key_id)  # name?
 
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm("key", "edit_tags", key_id)
+
+    key = Keypair.objects.get(owner=auth_context.owner, id=key_id)
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5391,11 +5426,11 @@ def set_machine_tags(request):
     READ permission required on cloud.
     EDIT_TAGS permission required on machine.
     ---
-    cloud:
+    cloud_id:
       in: path
       required: true
       type: string
-    machine:
+    machine_id:
       in: path
       required: true
       type: string
