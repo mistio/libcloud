@@ -142,7 +142,7 @@ before_script:
   - cd /mist.core
   - git submodule update
   - /bin/bash /test_entry.sh
-  - cp /test_settins.py /mist.core/
+  - cp /test_settings.py /mist.core/
 
 user_registration:
   script:
