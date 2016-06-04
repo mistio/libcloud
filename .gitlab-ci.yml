@@ -137,12 +137,12 @@ image: gcr.io/mist-ops/fulltest
 
 before_script:
   - echo $(pwd)
+  - git submodule update
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
-  - cd /mist.core
-  - git submodule update
   - /bin/bash /test_entry.sh
   - cp /test_settings.py /mist.core/
+  - tail -n 100 /var/log/bucky-std*
 
 user_registration:
   script:
