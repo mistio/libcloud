@@ -142,6 +142,8 @@ before_script:
   - cd /mist.core
   - git submodule update
   - /bin/bash /test_entry.sh
+  - ls -l /mist.core/parts/chromedriver
+  - echo $PATH
 
 user_registration:
   script:
