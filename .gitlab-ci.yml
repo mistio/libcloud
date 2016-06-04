@@ -137,6 +137,7 @@ image: gcr.io/mist-ops/fulltest
 
 before_script:
   - echo $(pwd)
+  - git submodule init
   - git submodule update
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
