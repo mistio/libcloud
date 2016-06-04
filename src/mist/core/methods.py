@@ -98,10 +98,9 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
-def enable_monitoring(user, cloud_id, machine_id,
-                      name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False, job_id='', plugins=None,
-                      deploy_async=True):
+def enable_monitoring(user, cloud_id, machine_id,name='', dns_name='',
+                      public_ips=None, private_ips=None, no_ssh=False,
+                      dry=False, job_id='', plugins=None, deploy_async=True):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -120,7 +119,8 @@ def enable_monitoring(user, cloud_id, machine_id,
         machine_id=machine_id,
         name=name,
         dns_name=dns_name,
-        public_ips=public_ips
+        public_ips=public_ips,
+        private_ips=private_ips
     )
 
     unix_command = get_deploy_collectd_command_unix(
@@ -195,7 +195,7 @@ def enable_monitoring(user, cloud_id, machine_id,
 
 
 def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
-                               dns_name='', public_ips=None):
+                               dns_name='', public_ips=None, private_ips=None):
     """Make all necessary checks and populate all fields in order to proceed
     to enabling monitoring for a machine. Saves the machine in the user object
     with hasMonitoring = False
@@ -239,11 +239,13 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if not machine.collectd_password:
         machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
-        machine.dns_name = dns_name
+        machine.dns_name = dns_name  # no DNS name in case of private host
     if name:
         machine.name = name
     if public_ips:
         machine.public_ips = public_ips
+    if private_ips:
+        machine.private_ips = private_ips
     if not machine.dns_name and machine.public_ips:
         # filter out IPv6 addresses
         ips = filter(lambda ip: ':' not in ip, machine.public_ips)
@@ -254,6 +256,8 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
                 "Trying to enable monitor but no DNS name or IPv4 "
                 "address specified."
             )
+    if not (machine.dns_name and machine.public_ips) and machine.private_ips:
+        log.info('Preparing to enable monitoring for a private host')
     machine.hasMonitoring = False
     machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.id)

@@ -2997,8 +2997,11 @@ def update_monitoring(request):
         if dns_name == 'n/a':
             dns_name = ''
         public_ips = params.get('public_ips', [])
+        private_ips = params.get('private_ips', [])
         if isinstance(public_ips, basestring):
             public_ips = str(public_ips).split(',')
+        if isinstance(private_ips, basestring):
+            private_ips = str(private_ips).split(',')
         ret_dict = mist.core.methods.enable_monitoring(
             user=auth_context.owner,
             cloud_id=cloud_id,
@@ -3006,6 +3009,7 @@ def update_monitoring(request):
             name=name,
             dns_name=dns_name,
             public_ips=public_ips,
+            private_ips=private_ips,
             no_ssh=no_ssh,
             dry=dry,
         )
