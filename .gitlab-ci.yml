@@ -142,7 +142,6 @@ before_script:
   - cp -R /builds/mistio/mist.core /
   - /bin/bash /test_entry.sh
   - cp /test_settings.py /mist.core/
-  - tail -n 100 /var/log/bucky-std*
 
 user_registration:
   script:
