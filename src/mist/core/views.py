@@ -3431,6 +3431,8 @@ def deploy_plugin(request):
         raise NotFoundError('Cloud id %s does not exist' % cloud_id)
     if not host:
         host = machine.dns_name
+    if not host:
+        host = machine.private_ips[0]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
@@ -3512,6 +3514,8 @@ def undeploy_plugin(request):
 
     if not host:
         host = machine.dns_name
+    if not host:
+        host = machine.private_ips[0]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
