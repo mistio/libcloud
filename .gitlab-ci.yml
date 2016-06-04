@@ -139,12 +139,10 @@ before_script:
   - echo $(pwd)
   - rm -rf /mist.core
   - ln -s /builds/mistio/mist.core /mist.core
-  - cd /mist.core
   - git submodule update
   - /bin/bash /test_entry.sh
-  - ls -l /mist.core/parts/chromedriver
-  - echo $PATH
 
 user_registration:
   script:
+    - cd /mist.core
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
