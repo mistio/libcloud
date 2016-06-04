@@ -1,9 +1,8 @@
 from mist.io.tests.api.conftest import *
 
 from mist.core.tests.api.helpers import *
-from mist.core.helpers import user_from_email
 from mist.core.tests.api.core import MistCoreApi
-
+from mist.core.user.models import User
 from mist.core.auth.models import get_secure_rand_token
 
 from mist.io.tests.api.utils import *
@@ -24,7 +23,7 @@ def fresh_api_token():
 def user():
     _email = email()
     print "\n>>> Getting user with email %s from db" % _email
-    return user_from_email(_email)
+    return User.objects.get(email=email)
 
 
 @pytest.fixture

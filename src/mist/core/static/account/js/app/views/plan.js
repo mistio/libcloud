@@ -12,6 +12,8 @@ define('app/views/plan', ['app/views/templated'],
              */
 
             templateName: 'plan',
+            classNames: ['plan'],
+            classNameBindings: ['isVisible:visible:hidden', 'isCurrent:current'],
             plan: null,
 
             /**
@@ -19,6 +21,14 @@ define('app/views/plan', ['app/views/templated'],
              *  Calculated Properties
              *
              */
+
+            isCurrent: Ember.computed('plan.isCurrentPlan', function() {
+                return this.get('plan.isCurrentPlan');
+            }),
+
+            isVisible: Ember.computed('plan.visible', function() {
+                return this.get('plan.visible');
+            }),
 
             priceText: function() {
                 return this.plan.price != null ? '$' + this.plan.price + '/month' : 'Contact us';
@@ -69,50 +79,7 @@ define('app/views/plan', ['app/views/templated'],
 
 
                 purchaseClicked: function() {
-
-                    var plan = this.plan;
-
-                    if (plan.weightIndex == 0) {
-
-                        $('#cancel-plan-popup').popup('open');
-
-                    } else {
-
-                        // User cannot manually get a promo code if he has
-                        // already purchased a plan
-
-                        if (Mist.plan_records.length) {
-                            $('#have-promo-link').hide();
-                            $('#purchase-promo-bundle').hide();
-                        } else {
-                            $('#have-promo-link').show();
-                            $('#purchase-promo-bundle').hide();
-                        }
-
-                        // Check if there is an available promo code
-                        if (plan.promo && plan.promo.notUsed) {
-                            Mist.subscriptionController.set('promoCode', plan.promo.title);
-                            $('#have-promo-link').hide();
-                        } else {
-                            Mist.subscriptionController.set('promoCode', null);
-                        }
-
-                        // Update popup text
-                        if (Mist.plansController.currentPlan == undefined || plan.weightIndex > Mist.plansController.currentPlan.weightIndex) {
-                            $('#change-plan-action').text('upgrade to another plan');
-                        } else if (plan.weightIndex < Mist.plansController.currentPlan.weightIndex) {
-                            $('#change-plan-action').text('downgrade to another plan');
-                        } else {
-                            $('#change-plan-action').text('renew your plan');
-                        }
-
-                        Mist.subscriptionController.set('selectedPlan', plan.title);
-                        if (Mist.detailsController.detailsCreditCard || (plan.promo && !plan.promo.stripe_coupon_id)) {
-                            $("#change-plan-dialog").popup('open');
-                        } else {
-                            Mist.subscriptionController.purchase();
-                        }
-                    }
+                    this.plan.purchase();
                 },
 
                 infoClicked: function() {

@@ -14,7 +14,6 @@ from mist.core.user.models import User, Organization, Team
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
-from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
@@ -67,6 +66,10 @@ EVENTS = {
         'connect',
         'disconnect',
     ),
+    'shell': (
+        'open',
+        'close',
+    )
 }
 
 #Users to be exluded
@@ -192,7 +195,7 @@ def push_user(user,mp=None):
         'Team Count': team_count,
         'Teams': teams,
         'Keypairs': keypairs.count(),
-#        'Machines': user.total_machine_count,
+        'Machines': user.total_machine_count,
         'Monitored': user.count_mon_machines(),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
@@ -238,12 +241,18 @@ def push_events(start=0, mp=None):
             email = event['email']
         except:
             email = ''
+
         if not ((user_id or email) and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
             continue
         ename = action.capitalize().replace('_', ' ')
+
+        #make shell event prettier
+        if (ename == "Open") or (ename == "Close"):
+            ename += " Shell"
+
         try:
             if user_id not in USERS:
                 USERS.append(user_id)
@@ -264,7 +273,7 @@ def push_events(start=0, mp=None):
                 else:
                     result = 'Success'
 
-                user = user_from_email(email)
+                user = User.objects.get(email=email)
                 params = urllib.urlencode({
                     'v': 1,
                     'tid': config.GOOGLE_ANALYTICS_ID,

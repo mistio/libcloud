@@ -16,7 +16,7 @@
         <div class="step1">
             <div class="row">
                 <div class="col s12 m5 center">
-                    <a href="javascript:void(0)" data-path="account" class="btn-large waves-effect waves-light white-text blue">Sign Up</a>
+                    <a href="javascript:void(0)" data-path="account" class="path-btn btn-large waves-effect waves-light white-text blue">Sign Up</a>
 
                     <p>Easy sign up with Gmail, Github or your email.</p>
                 </div>
@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="col s12 m5 center">
-                    <a href="javascript:void(0)" data-path="demo" class="btn-large waves-effect waves-light white-text black">Request Demo</a>
+                    <a href="javascript:void(0)" data-path="demo" class="path-btn btn-large waves-effect waves-light white-text black">Request Demo</a>
 
                     <p>Schedule a demo with a Mist.io engineer</p>
                 </div>
@@ -142,7 +142,7 @@
 </div>
 
 
-<!-- Request Beta Access Success Popup -->
+<!-- Signup Success Popup -->
 <div id="modalSuccess" class="modal modal-mini">
     <div class="modal-title">
         <h5 class="light">Thanks for signing up</h5>
@@ -153,14 +153,35 @@
     </div>
 </div>
 
-<!-- Signup Success Popup -->
-<div id="modalSuccess" class="modal modal-mini">
+
+<!-- Request enterprise plan modal -->
+<div id="modalRequestInfo" class="modal modal-mini">
     <div class="modal-title">
-        <h5 class="light">Thanks for signing up</h5>
+        <h5 class="light">Request Info</h5>
         <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
-        <p>Dear <span class="name">friend</span>, you will soon receive an activation email. If it doesn't appear in your Inbox within a few minutes, please check your spam folder.</p>
+        <form id="requestInfoForm">
+            <div class="error-msg">
+                <p class="center"></p>
+                <a href="javascript:void(0)"><i class="material-icons">close</i></a>
+            </div>
+            <div class="input-field">
+                <label for="enterprise-name">Name</label>
+                <input type="text" id="enterprise-name" name="name">
+            </div>
+            <div class="input-field">
+                <label for="enterprise-details">Contact Details</label>
+                <textarea id="enterprise-details" class="materialize-textarea" name="details"></textarea>
+            </div>
+            <div class="input-field">
+                <label for="enterprise-comments">Comments</label>
+                <textarea id="enterprise-comments" class="materialize-textarea" name="comments"></textarea>
+            </div>
+            <div class="input-field right-align">
+                <button type="submit" class="btn-large black white-text">Submit</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -260,7 +281,8 @@
         <a href="javascript:void(0)" class="modal-action modal-close"><i class="material-icons">close</i></a>
     </div>
     <div class="modal-content">
-        <p>You will soon receive an email with further instructions.</p>
+        <p>You will soon receive further instructions over email.</p>
+        <p>If you are not sure about which email you used for your Mist.io account, please contact support@mist.io</p>
     </div>
 </div>
 

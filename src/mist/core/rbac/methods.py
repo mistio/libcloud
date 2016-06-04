@@ -1,5 +1,6 @@
 import mist.core.user.models
 import mist.core.auth.models
+import mist.core.tag.models
 
 from mongoengine import Q
 from mongoengine import DoesNotExist
@@ -31,34 +32,80 @@ class AuthContext(object):
             return True
         return self.user in self.org.teams.get(name='Owners').members
 
-    def has_perm(self, rtype, action, rid='', rtags=None):
+    def _raise(self, rtype, action, rid='', rtags=''):
+        """Helper to raise PolicyUnauthorizedError with proper message"""
+        err = "User '%s' " % self.user.email
+        if self.org is not None:
+            err += "of organization '%s' " % self.org.name
+        err += "is NOT authorized to perform action '%s' " % action
+        err += "to resources of type '%s' " % rtype
+        if rid:
+            err += "with id == '%s'." % rid
+        elif rtags:
+            err += "with tags %s." % rtags
+        raise PolicyUnauthorizedError(err)
+
+    def check_perm(self, rtype, action, rid):
+        """Check if permission on resource is granted.
+
+        If permission is not granted, raise a PolicyUnauthorizedError.
+
+        If `rid` is None/False/'', then only check if permission is granted on
+        resource type. The `rid` param doesn't have a default value for a
+        reason: Since forgetting to provide it would create a security hole,
+        one needs to be explicit in wanting to check permissions for a resource
+        type and not a specific resource. In this case, the method will return
+        the dictionary of resource tags specified in the matching policy rule.
+        Otherwise it returns None.
+
+        Note: The tags created in add/created actions should be applied by the
+        calling code on the resource to be created.
+
+        """
+
         # private context
         if self.org is None:
-            return True
+            # keep the convention of returning dict when no rid specified
+            return {} if not rid else None
 
-        allowed = False
+        # fetch rtags
+        # NOTE: since resource is a GenericReference, the id is not enough,
+        # we need to provide an instance of the appropriate model class
+        if rid:
+            from mist.core.helpers import get_resource_model
+            resource = get_resource_model(rtype)(id=rid)
+            rtags = {tag.key: tag.value
+                     for tag in mist.core.tag.models.Tag.objects(
+                                            owner=self.owner,
+                                            resource_type=rtype,
+                                            resource=resource)}
+        else:
+            rtags = self._get_matching_tags(rtype, action)
 
         # org context: allow if any team allows
         for team in self.org.teams:
             if self.user in team.members:
                 if team.policy.has_perm(rtype, action, rid, rtags):
-                    allowed = True
                     break
+        else:
+            # this gets executed if there's no break out of the loop
+            self._raise(rtype, action, rid, rtags)
 
         # since tags are used for policy rules, currently only owners can edit
         # them
         if action == 'edit_tags' and not self.is_owner():
-            allowed = False
+            self._raise(rtype, action, rid, rtags)
 
         # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
             if self.token.policy is not None:
                 if not self.token.policy.has_perm(rtype, action, rid, rtags):
-                    allowed = False
+                    self._raise(rtype, action, rid, rtags)
 
-        return allowed
+        # if no rid specified, return tags of matching rule, else None
+        return rtags if not rid else None
 
-    def get_tags(self, rtype, action):
+    def _get_matching_tags(self, rtype, action):
         """
         This method will return a dict with the tags that ALLOW a user to
         perform the action for a resource of type rtype. If the user is in a
@@ -84,7 +131,8 @@ class AuthContext(object):
                 if matches:
                     return matches[0].rtags or {}
 
-        raise PolicyUnauthorizedError(' to %s a %s' % (action, rtype))
+        # if not found, raise
+        self._raise(rtype, action)
 
     def serialize(self):
         """This returns the basic context info in a dict of strings and can
@@ -278,7 +326,8 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
             ResourceModel = get_resource_model(rtype)
             if rtype == 'script' or rtype == 'key':
                 try:
-                    obj = ResourceModel.objects.get(Q(id=rid) | Q(name=rid))
+                    ResourceModel.objects.get(Q(owner=owner) &
+                                              (Q(id=rid) | Q(name=rid)))
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
                                         'exist' % (rtype, rid))
@@ -287,9 +336,12 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                     obj = ResourceModel.objects.get(id=rid)
                 except DoesNotExist:
                     raise NotFoundError('%s with id %s does not '
-                                        'exist' % (rtype, rid))
-            if obj.owner != owner:
-                raise UnauthorizedError
+                                        'exist or you are not permitted'
+                                        ' to use it' % (rtype, rid))
+                # this check is used because machine model doesn't have an
+                # owner field
+                if obj.owner != owner:
+                    raise UnauthorizedError
 
     if validate['tag_and_rid']:
         if rid is not '' and len(rtags) > 0:
