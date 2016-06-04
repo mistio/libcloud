@@ -140,8 +140,7 @@ before_script:
   - rm -rf /mist.core
   - ln -s /builds/mistio/mist.core /mist.core
   - cd /mist.core
-  - ls
-  - git status
+  - git submodule update
   - /bin/bash /test_entry.sh
 
 user_registration:
