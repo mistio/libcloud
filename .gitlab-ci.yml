@@ -1,34 +1,6 @@
-# SIMPLE TESTS IN PARALLEL
-#
-# image: python:2.7
-#
-# before_script:
-#   - echo "Yeah"
-#
 # test:
 #   script:
 #     - echo $CI_BUILD_REF_NAME
-#   only:
-#     - gitlab_test
-#
-# test2:
-#   script:
-#     - echo "Yeah1"
-#     - sleep 13
-#   only:
-#     - gitlab_test
-#
-# test3:
-#   script:
-#     - echo "Yeah2"
-#     - sleep 12
-#   only:
-#     - gitlab_test
-#
-# test4:
-#   script:
-#     - echo "Yeah3"
-#     - sleep 11
 #   only:
 #     - gitlab_test
 #
@@ -133,7 +105,4 @@ before_script:
 user_registration:
   script:
     - cd /mist.core
-    - echo $DOCKER_IP
-    - ls -l /mist.core/parts/chromedriver
-    - chromium --no-sandbox --dns-prefetch-disable
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
