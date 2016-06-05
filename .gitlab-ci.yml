@@ -146,5 +146,4 @@ before_script:
 user_registration:
   script:
     - cd /mist.core
-    - ls
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
