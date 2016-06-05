@@ -134,4 +134,6 @@ user_registration:
   script:
     - cd /mist.core
     - echo $DOCKER_IP
+    - ls -l /mist.core/parts/chromedriver
+    - chromium --no-sandbox --dns-prefetch-disable
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
