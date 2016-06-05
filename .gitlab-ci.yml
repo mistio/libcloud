@@ -114,19 +114,6 @@
 #  stage: cleanup
 #  script:
 #    - echo "Doing cleanup"
-#
-# SUBMODULE
-# image: gcr.io/mist-ops/python
-#
-# before_script:
-#   - git submodule update --init
-#
-# test:
-#   script:
-#     - echo $CI_BUILD_REF_NAME
-#     - ls src/mist.io
-#   only:
-#     - gitlab_test
 
 # RUN TESTS ONE BY ONE 
 # BASICALLY THE SAME WAY WE DO NOW IN JENKINS 
