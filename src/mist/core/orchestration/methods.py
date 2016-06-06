@@ -29,14 +29,14 @@ log = logging.getLogger(__name__)
 # SEC
 def filter_list_templates(auth_context):
     ret = []
-    # FIXME: A filtered template list must be called
     for item in Template.objects(owner=auth_context.owner):
         if item.deleted:
             continue
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Template(id=item.id))}
-        if auth_context.has_perm('template', 'read', item.id, tags):
+        try:
+            auth_context.check_perm('template', 'read', item.id)
             ret.append(item.as_dict())
+        except:
+            continue
     return ret
 
 
@@ -46,10 +46,11 @@ def filter_list_stacks(auth_context):
     for item in Stack.objects(owner=auth_context.owner):
         if item.deleted:
             continue
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Stack(id=item.id))}
-        if auth_context.has_perm('stack', 'read', item.id, tags):
+        try:
+            auth_context.check_perm('stack', 'read', item.id)
             ret.append(item.as_dict())
+        except:
+            continue
     return ret
 
 

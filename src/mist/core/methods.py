@@ -2051,20 +2051,19 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
 def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
         scripts = Script.objects(owner=auth_context.owner)
-
+    ret = []
     for script in scripts:
         if script.deleted:
-            scripts.pop(script)
             continue
-        script_id = script.id
         tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Script(id=script_id))}
+                for tag in Tag.objects(resource=Script(id=script.id))}
         try:
             auth_context.check_perm('script', perm, script.id)
+            ret.append(script.as_dict())
         except PolicyUnauthorizedError:
-            scripts.pop(script)
+            continue
 
-    return scripts
+    return ret
 
 
 def validate_cronjob_entry(cronj_entry):
