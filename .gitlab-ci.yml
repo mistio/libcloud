@@ -46,10 +46,6 @@
 #  script:
 #    - echo "Test image 3"
 #
-#test_image4:
-#  stage: test
-#  script:
-#    - echo "Test image 4"
 #
 #test_private_image:
 #  stage: test
