@@ -4618,7 +4618,8 @@ def get_logs(request):
         # if auth_context.org is not None and not auth_context.is_owner():
         #     raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
-    return list(filter_list_logs(**kwargs))
+
+    return list(filter_list_logs(auth_context, **kwargs))
 
 
 # SEC FIXME implement proper perms

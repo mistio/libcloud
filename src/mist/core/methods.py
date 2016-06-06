@@ -1859,9 +1859,9 @@ def fetch_xml_field(route, xml_fragment):
 
 
 # SEC
-def filter_list_logs(owner_id='', user_id='', event_type='', action='',
-                     error=None, start=0, stop=0, limit=0, newest=True,
-                     auth_context=None, **kwargs):
+def filter_list_logs(auth_context=None, owner_id='', user_id='', event_type='',
+                     action='', error=None, start=0, stop=0, limit=0,
+                     newest=True, **kwargs):
     """
     Filter list logs.
     It checks for every resource if the owner has permissions for these logs.
