@@ -12,11 +12,6 @@
 #   only:
 #     - gitlab_test
 #
-#
-# PIPELINING
-#
-#image: docker:latest
-#
 #services:
 #- docker:dind
 #
