@@ -1220,6 +1220,11 @@ def delete_team(request):
     except DoesNotExist:
         raise NotFoundError()
 
+    team = auth_context.org.get_team_by_id(team_id)
+    if team.members:
+        raise BadRequestError(
+            'Team not empty. Remove all members and try again')
+
     try:
         auth_context.org.update(pull__teams__id=team_id)
     except ValidationError as e:
@@ -1278,17 +1283,22 @@ def delete_teams(request):
         else:
             if team.name == 'Owners':
                 report[team_id] = 'forbidden'
+            elif team.members != 0:
+                report[team_id] = 'not_empty'
             else:
                 Organization.objects(id=org_id).modify(pull__teams=team)
-                # auth_context.org.teams.remove(team)
                 report[team_id] = 'deleted'
 
     # if no team id was valid raise exception
     if len(filter(lambda team_id: report[team_id] == 'not_found',
                   report)) == len(teams_ids):
         raise NotFoundError('No valid team id provided')
-    # if user was not authorized for any script raise exception
-    if len(filter(lambda script_id: report[script_id] == 'forbidden',
+    # if team is not empty raise exception
+    if len(filter(lambda team_id: report[team_id] == 'not_empty',
+                  report)) == len(teams_ids):
+        raise BadRequestError('Delete only empty teams')
+    # if user was not authorized for any team raise exception
+    if len(filter(lambda team_id: report[team_id] == 'forbidden',
                   report)) == len(team_ids):
         raise TeamForbidden()
     return report
