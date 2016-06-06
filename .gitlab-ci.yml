@@ -51,11 +51,6 @@
 #  script:
 #    - echo "Test image 4"
 #
-#test_image5:
-#  stage: test
-#  script:
-#    - echo "Test image 5"
-#
 #test_image6:
 #  stage: test
 #  script:
