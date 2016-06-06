@@ -16,6 +16,7 @@ PERMISSIONS = {
         'edit',
         'remove',
         'create_resources',  # refers to creating resource
+        'edit_tags',
         'read_logs',
     ],
     'machine': [
@@ -43,6 +44,7 @@ PERMISSIONS = {
         'edit',
         'run',
         'remove',
+        'edit_tags',
         'read_logs',
     ],
     'key': [
@@ -51,6 +53,7 @@ PERMISSIONS = {
         'read_private',
         'edit',
         'remove',
+        'edit_tags',
         'read_logs',
     ],
 }
