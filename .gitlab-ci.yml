@@ -72,10 +72,6 @@
 #  script:
 #    - echo "Deploy staging"
 #
-#deploy_staging2:
-#  stage: deploy
-#  script:
-#    - echo "Deploy staging2"
 #
 #cleanup_job:
 #  stage: cleanup
