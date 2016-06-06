@@ -51,11 +51,6 @@
 #  script:
 #    - echo "Test image 4"
 #
-#test_image6:
-#  stage: test
-#  script:
-#    - echo "Test image 6"
-#
 #test_private_image:
 #  stage: test
 #  image: gcr.io/mist-ops/busybox
