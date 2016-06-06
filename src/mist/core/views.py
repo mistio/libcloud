@@ -4644,6 +4644,46 @@ def show_job(request):
     return job
 
 
+@view_config(route_name='api_v1_job', request_method='DELETE', renderer='json')
+def end_job(request):
+    """
+    End running job
+    ---
+    job_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+
+    job_id = request.matchdict['job_id']
+    job = mist.core.helpers.get_story(job_id)
+
+    # SEC
+    if job['owner_id'] != auth_context.owner.id:
+        return NotFoundError(job_id)
+
+    try:
+        stack_id = job['logs'][0]['stack_id']
+        workflow = job['logs'][0].get('workflow', 'install')
+        from mist.core.orchestration.models import Stack
+        stack = Stack.objects.get(id=stack_id)
+        # SEC
+        if stack.owner.id != auth_context.owner.id:
+            return ForbiddenError()
+        from mist.core.orchestration.methods import finish_workflow
+        finish_workflow(stack, job_id, workflow, params.get('exit_code'),
+                        params.get('output'), params.get('error'),
+                        params.get('node_instances'))
+    except Exception as e:
+        log.error('failed to finish_workflow %s' % str(e))
+
+    # TODO: what if it's not a workflow job ?
+
+    return {}
+
+
 @view_config(route_name='story', request_method='DELETE', renderer='json')
 def close_story(request):
     """Close story"""
@@ -4701,6 +4741,33 @@ def get_logs(request):
             raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
     return list(get_log_events(**kwargs))
+
+
+# SEC FIXME implement proper perms
+# @view_config(route_name='api_v1_logs', request_method='POST', renderer='json')
+# def post_logs(request):
+#     """
+#     Post logs
+#     ---
+#     entries:
+#       type: array
+#       description: log entries to be added
+#     ---
+#
+#     """
+#     auth_context = auth_context_from_request(request)
+#     params = params_from_request(request)
+#     if not auth_context.is_owner():
+#         raise ForbiddenError()
+#
+#     entries = params.get('entries', [])
+#
+#     for entry in entries:
+#         if entry.get('owner_id') != auth_context.owner.id:
+#             raise ForbiddenError()
+#         log_event(**entry)
+#
+#     return OK
 
 
 @view_config(route_name='ibm_subscr', request_method='GET')

@@ -1,6 +1,6 @@
 from mist.io.helpers import trigger_session_update
 
-from mist.core.helpers import view_config
+from mist.core.helpers import view_config, get_stories
 from mist.core import methods as core_methods
 from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
@@ -125,15 +125,15 @@ def show_template(request):
         template = Template.objects.get(owner=auth_context.owner, id=template_id)
     except:
         raise NotFoundError("Template not found")
-    ret_dict = {"template": template.as_dict()}
-    jobs = mist.core.helpers.get_stories(
-        'job', owner.id, template_id=template_id
+    ret_dict = template.as_dict()
+    jobs = get_stories(
+        'job', auth_context.owner.id, template_id=template_id
     )
     ret_dict['jobs'] = [job['job_id'] for job in jobs]
     return ret_dict
 
 
-# SEC FIXME document permissions in dockstring
+# SEC FIXME document permissions in docstring
 @view_config(route_name='api_v1_stacks', request_method='POST', renderer='json')
 def create_stack(request):
     """Start a template job to run the template"""
@@ -161,17 +161,21 @@ def create_stack(request):
                                  description=stack_description,
                                  stack_tags=stack_tags)
     # /SEC
+
     inputs = params.get("inputs")
     if inputs:
-        stack.inputs = inputs
+        stack.inputs = {'install': inputs}
         stack.save()
     ret["stack"] = stack.as_dict()
+
+    job_id = False
     if deploy:
         if not inputs:
             raise RequiredParameterMissingError("inputs")
-        ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                             workflow="install")
-        stack.job_id = ret["job_id"]
+        job_id = methods.run_workflow(auth_context.owner, stack,
+                                      "install", inputs)
+    if job_id:
+        stack.job_id = ret['job_id'] = job_id
 
     stack.deploy = deploy
     stack.save()
@@ -191,13 +195,22 @@ def run_workflow(request):
         stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
     except:
         raise NotFoundError("Stack not found")
-    inputs = params.get("inputs", {})
+    inputs = params.get("inputs", None)
     workflow = params.get("workflow")
     if not workflow:
         raise RequiredParameterMissingError("workflow")
+
+    if inputs:
+        stack.inputs[workflow] = inputs
+
+    if workflow == "install":
+        stack.deploy = True
+
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                         workflow=workflow)
+    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+                                         workflow, inputs)
+    stack.job_id = ret["job_id"]
+    stack.save()
 
     return ret
 
@@ -221,13 +234,27 @@ def delete_stack(request):
         raise NotFoundError("Stack not found")
     inputs = params.get("inputs", {})
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack, inputs,
-                                         workflow="uninstall")
+    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+                                         "uninstall", inputs)
     stack.update(set__deleted=True)
     trigger_session_update(auth_context.owner, ['stacks'])
 
     return ret
 
+
+@view_config(route_name='api_v1_stack', request_method='GET', renderer='json')
+def show_stack(request):
+    """Start a template job to run the template"""
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    try:
+        stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
+    except:
+        raise NotFoundError("Stack not found")
+    inputs = params.get("inputs", {})
+
+    return stack.as_dict()
 
 
 # $update_template
