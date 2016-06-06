@@ -200,7 +200,7 @@ class PolicyError(BadRequestError):
 
 # UNAUTHORIZED (translated as 401 in views)
 class PolicyUnauthorizedError(ForbiddenError):
-    msg = "You are not authorized"
+    msg = "Policy Unauthorized Error"
 
 
 # FORBIDDEN (translated as 403 in views)

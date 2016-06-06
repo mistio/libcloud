@@ -8,7 +8,9 @@ from mist.io.sockjs_mux import MultiplexConnection
 from mist.io.amqp_tornado import Consumer
 
 from mist.core import config
-from mist.core.helpers import log_event, get_log_events, get_stories
+from mist.core.helpers import log_event, get_stories
+
+from mist.core.methods import filter_list_logs, filter_log_event
 
 import mist.io.sock
 
@@ -75,11 +77,8 @@ class LogsConnection(mist.io.sock.MistConnection):
         self.enabled = True
         if self.auth_context.org is None:
             self.enforce_logs_for = self.auth_context.user.id
-        elif self.auth_context.is_owner():
-            self.enforce_logs_for = self.auth_context.org.id
         else:
-            self.enforce_logs_for = None
-            self.enabled = False
+            self.enforce_logs_for = self.auth_context.org.id
         self.consumer = None
 
     def on_ready(self):
@@ -112,7 +111,10 @@ class LogsConnection(mist.io.sock.MistConnection):
                     event[key] = val
             except:
                 pass
-            self.send('event', event)
+            # filter event for rbac reasons
+            event = filter_log_event(self.auth_context, event)
+            if event:
+                self.send('event', event)
 
     def on_get_logs(self, params):
         if not self.enabled:
@@ -142,7 +144,9 @@ class LogsConnection(mist.io.sock.MistConnection):
             kwargs['limit'] = 100
 
         logs = []
-        for entry in get_log_events(**kwargs):
+        # filter events fr rbac reasons
+        for entry in filter_list_logs(auth_context=self.auth_context,
+                                      **kwargs):
             entry = self.filter_log_entry(entry)
             if entry:
                 logs.append(entry)
