@@ -5,7 +5,7 @@
 # eg linux, mswin, rhel
 # This can be updated through the crontab, on a monthly base
 
-
+import json
 from mist.core.cloud.models import CloudSize, Cloud, CloudImage
 from libcloud.compute.providers import get_driver
 from libcloud.compute.types import Provider
@@ -88,7 +88,7 @@ def save_sizes(sizes, provider, region=None):
     "Save cloud sizes on the db"
     for size in sizes:
         try:
-            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=str(size.price), cloud_region=region)
+            new = CloudSize.objects.create(size_id=size.id, cloud_provider=provider, name=size.name, price=json.dumps(size.price), cloud_region=region)
             new.save()
         except NotUniqueError:
             existing = CloudSize.objects.get(size_id=size.id, cloud_provider=provider, cloud_region=region)
