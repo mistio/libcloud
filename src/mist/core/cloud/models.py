@@ -128,6 +128,9 @@ class Machine(me.Document):
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
     cloud = me.ReferenceField(Cloud, required=True)
 
+    last_seen = me.DateTimeField()
+    missing_since = me.DateTimeField()
+
     @property
     def owner(self):
         return self.cloud.owner

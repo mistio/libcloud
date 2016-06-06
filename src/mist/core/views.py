@@ -1221,6 +1221,11 @@ def delete_team(request):
     except DoesNotExist:
         raise NotFoundError()
 
+    team = auth_context.org.get_team_by_id(team_id)
+    if team.members:
+        raise BadRequestError(
+            'Team not empty. Remove all members and try again')
+
     try:
         auth_context.org.update(pull__teams__id=team_id)
     except ValidationError as e:
@@ -1279,17 +1284,22 @@ def delete_teams(request):
         else:
             if team.name == 'Owners':
                 report[team_id] = 'forbidden'
+            elif team.members != 0:
+                report[team_id] = 'not_empty'
             else:
                 Organization.objects(id=org_id).modify(pull__teams=team)
-                # auth_context.org.teams.remove(team)
                 report[team_id] = 'deleted'
 
     # if no team id was valid raise exception
     if len(filter(lambda team_id: report[team_id] == 'not_found',
                   report)) == len(teams_ids):
         raise NotFoundError('No valid team id provided')
-    # if user was not authorized for any script raise exception
-    if len(filter(lambda script_id: report[script_id] == 'forbidden',
+    # if team is not empty raise exception
+    if len(filter(lambda team_id: report[team_id] == 'not_empty',
+                  report)) == len(teams_ids):
+        raise BadRequestError('Delete only empty teams')
+    # if user was not authorized for any team raise exception
+    if len(filter(lambda team_id: report[team_id] == 'forbidden',
                   report)) == len(team_ids):
         raise TeamForbidden()
     return report
@@ -2578,7 +2588,7 @@ def register(request):
     return {
         'msg': msg,
         'user_ga_id': user and user.get_external_id('ga'),
-        'user_id': user.id
+        'user_id': user and user.id
     }
 
 
@@ -5107,8 +5117,6 @@ def get_script_tags(request):
 #     auth_context.check_perm('template', 'read', template_id)
 #
 #     return mist.core.methods.get_template_tags(auth_context.owner, template_id)
-#
-#
 # # SEC
 # @view_config(route_name='stack_tags', request_method='GET', renderer='json')
 # def get_stack_tags(request):
@@ -5228,7 +5236,7 @@ def set_script_tags(request):
         raise BadRequestError('tags should be dictionary of tags')
 
     if not mist.core.methods.modify_security_tags(auth_context, tags, script):
-        raise UnauthorizedError()
+        raise auth_context._raise('script', 'edit_security_tags')
 
     return mist.core.methods.set_script_tags(auth_context.owner, tags, script_id)
 
@@ -5258,7 +5266,7 @@ def set_cloud_tags(request):
         raise BadRequestError('tags should be dictionary of tags')
 
     if not mist.core.methods.modify_security_tags(auth_context, tags, cloud):
-        raise UnauthorizedError()
+        raise auth_context._raise('cloud', 'edit_security_tags')
 
     return mist.core.methods.set_cloud_tags(auth_context.owner, tags, cloud_id)
 
@@ -5279,7 +5287,7 @@ def set_cloud_tags(request):
 #         raise BadRequestError('tags should be dictionary of tags')
 #
 #     if not mists.core.methods.modify_security_tags(auth_context, tags, template):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('template', 'edit_security_tags')
 #
 #     return mist.core.methods.set_template_tags(auth_context.owner, tags,
 #                                                template_id)
@@ -5304,7 +5312,7 @@ def set_cloud_tags(request):
 #         raise BadRequestError('tags should be dictionary of tags')
 #
 #     if not mist.core.methods.modify_security_tags(auth_context, tags, image):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('image', 'edit_security_tags')
 #
 #     return mist.core.methods.set_image_tags(auth_context.owner, tags, cloud_id,
 #                                             image_id)
@@ -5329,7 +5337,7 @@ def set_cloud_tags(request):
 #         raise BadRequestError('tags should be dictionary of tags')
 #
 #     if not mist.core.methods.modify_security_tags(auth_context, tags, location):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('location', 'edit_security_tags')
 #
 #     return mist.core.methods.set_location_tags(auth_context.owner, tags,
 #                                                cloud_id, location_id)
@@ -5354,7 +5362,7 @@ def set_cloud_tags(request):
 #         raise BadRequestError('tags should be dictionary of tags')
 #
 #     if not mist.core.methods.modify_security_tags(auth_context, tags, network):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('network', 'edit_security_tags')
 #
 #     return mist.core.methods.set_network_tags(auth_context.owner, tags,
 #                                               cloud_id, network_id)
@@ -5389,7 +5397,7 @@ def set_keypair_tags(request):
         raise BadRequestError('tags should be dictionary of tags')
 
     if not mist.core.methods.modify_security_tags(auth_context, tags, key):
-        raise UnauthorizedError()
+        raise auth_context._raise('keypair', 'edit_security_tags')
 
     return mist.core.methods.set_keypair_tags(auth_context.owner, tags, key_id)
 
@@ -5410,7 +5418,7 @@ def set_keypair_tags(request):
 #         raise BadRequestError('tags should be dictionary of tags')
 #
 #     if not mist.core.methods.modify_security_tags(auth_context, tags, stack):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('stack', 'edit_security_tags')
 #
 #     return mist.core.methods.set_stack_tags(auth_context.owner, tags, stack_id)
 
@@ -5459,7 +5467,7 @@ def set_machine_tags(request):
         raise BadRequestError('tags should be dictionary of tags')
 
     if not mist.core.methods.modify_security_tags(auth_context, tags, machine):
-        raise UnauthorizedError()
+        raise auth_context._raise('machine', 'edit_security_tags')
 
     return mist.core.methods.set_machine_tags(auth_context.owner, tags,
                                               cloud_id, machine_id)
@@ -5477,7 +5485,7 @@ def delete_script_tag(request):
     # SEC require EDIT_TAGS permission on script
     auth_context.check_perm('script', 'edit_tags', script_id)
     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-        raise UnauthorizedError()
+        raise auth_context._raise('script', 'edit_security_tags')
 
     return mist.core.methods.delete_script_tag(auth_context.owner, tag_key,
                                                tag_value, script_id)
@@ -5495,7 +5503,7 @@ def delete_cloud_tag(request):
     # SEC require EDIT_TAGS permission on cloud
     auth_context.check_perm('cloud', 'edit_tags', cloud_id)
     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-        raise UnauthorizedError()
+        raise auth_context._raise('cloud', 'edit_security_tags')
 
     return mist.core.methods.delete_cloud_tag(auth_context.owner, tag_key,
                                               tag_value, cloud_id)
@@ -5514,7 +5522,7 @@ def delete_cloud_tag(request):
 #     # SEC require EDIT_TAGS permission on template
 #     auth_context.check_perm('template', 'edit_tags', template_id)
 #     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('template', 'edit_security_tags')
 #
 #     return mist.core.methods.delete_template_tag(auth_context.owner, tag_key,
 #                                                  tag_value, template_id)
@@ -5534,7 +5542,7 @@ def delete_cloud_tag(request):
 #     # SEC require EDIT_TAGS permission on image
 #     auth_context.check_perm('image', 'edit_tags', image_id)
 #     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('image', 'edit_security_tags')
 #
 #     return mist.core.methods.delete_image_tag(auth_context.owner, tag_key,
 #                                               tag_value, cloud_id, image_id)
@@ -5554,7 +5562,7 @@ def delete_cloud_tag(request):
 #     # SEC require EDIT_TAGS permission on network
 #     auth_context.check_perm('network', 'edit_tags', network_id)
 #     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('network', 'edit_security_tags')
 #
 #     return mist.core.methods.delete_network_tag(auth_context.owner, tag_key,
 #                                                 tag_value, cloud_id, network_id)
@@ -5572,7 +5580,7 @@ def delete_keypair_tag(request):
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm('key', 'edit_tags', key_id)
     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-        raise UnauthorizedError()
+        raise auth_context._raise('keypair', 'edit_security_tags')
 
     return mist.core.methods.delete_keypair_tag(auth_context.owner, tag_key,
                                                 tag_value, key_id)
@@ -5590,7 +5598,7 @@ def delete_keypair_tag(request):
 #     # SEC require EDIT_TAGS permission on stack
 #     auth_context.check_perm('stack', 'edit_tags', stack_id)
 #     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise UnauthorizedError()
+#         raise auth_context._raise('stack', 'edit_security_tags')
 #
 #     return mist.core.methods.delete_stack_tag(auth_context.owner, tag_key,
 #                                               tag_value, stack_id)
@@ -5643,7 +5651,7 @@ def delete_machine_tag(request):
     # SEC require EDIT_TAGS permission on machine
     auth_context.check_perm("machine", "edit_tags", machine_uuid)
     if not mist.core.methods.delete_security_tag(auth_context.owner, tag_key):
-        raise UnauthorizedError()
+        raise auth_context._raise('machine', 'edit_security_tags')
 
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
                                                 tag_value, cloud_id, machine_id)

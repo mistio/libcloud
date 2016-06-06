@@ -43,11 +43,12 @@ except:
 class Tag(me.Document):
 
     owner = me.ReferenceField(Owner, required=True)
-    key = me.StringField(unique_with="resource", required=True)
+    key = me.StringField(unique_with="resource", regex=r'^[a-z0-9_-]+$',
+                         required=True)
     resource_type = me.StringField(choices=['cloud', 'keypair', 'script',
                                             'machine', 'template', 'stack',
                                             'image', 'network'])
-    value = me.StringField()
+    value = me.StringField(regex=r'^[a-z0-9_-]+$')
     resource = me.GenericReferenceField()
 
     def clean(self):
