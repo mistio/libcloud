@@ -256,8 +256,6 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
                 "Trying to enable monitor but no DNS name or IPv4 "
                 "address specified."
             )
-    if not (machine.dns_name and machine.public_ips) and machine.private_ips:
-        log.info('Preparing to enable monitoring for a private host')
     machine.hasMonitoring = False
     machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.id)
@@ -789,7 +787,7 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
-    ips = ", ".join(machine.public_ips)
+    ips = ", ".join(machine.public_ips)  # TODO private IPs
     hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
     if not hostname:
         host = ips
@@ -976,8 +974,9 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 try:
+                    hostname = machine.public_ips[0] if machine.public_ips else machine.private_ips[0]
                     output = ssh_command(owner, cloud_id, machine_id,
-                                         machine.public_ips[0], rule.command)
+                                         hostname, rule.command)
                 except:
                     _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",
