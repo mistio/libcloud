@@ -5052,7 +5052,7 @@ def tag_resources(request):
             query['cloud'] = cloud_id
 
         try:
-            resource_obj = get_resource_model(rtype)(**query)
+            resource_obj = get_resource_model(rtype).objects.get(**query)
             resource_uuid = resource_obj.id
         except DoesNotExist:
             resource_obj = None
