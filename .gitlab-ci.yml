@@ -75,8 +75,9 @@ before_script:
   - git submodule update --init --recursive
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
-  - /bin/bash /test_entry.sh
+  - cp /settings.py /mist.core/
   - cp /test_settings.py /mist.core/
+  - /bin/bash /test_entry.sh
 
 user_registration:
   stage: build
