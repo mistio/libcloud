@@ -5463,7 +5463,7 @@ def delete_script_tag(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     script_id = request.matchdict["script_id"]
-    tag_key = request.matchdict["tag_key"]
+    tag_key = params.get("tag_key")
 
     # SEC require EDIT_TAGS permission on script
     auth_context.check_perm('script', 'edit_tags', script_id)
@@ -5478,8 +5478,9 @@ def delete_script_tag(request):
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
 def delete_cloud_tag(request):
     auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
-    tag_key = request.matchdict["tag_key"]
+    tag_key = params.get("tag_key")
 
     # SEC require EDIT_TAGS permission on cloud
     auth_context.check_perm('cloud', 'edit_tags', cloud_id)
@@ -5553,8 +5554,9 @@ def delete_cloud_tag(request):
 @view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
 def delete_keypair_tag(request):
     auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
     key_id = request.matchdict["key_id"]
-    tag_key = request.matchdict["tag_key"]
+    tag_key = params.get("tag_key")
 
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm('key', 'edit_tags', key_id)
@@ -5612,9 +5614,10 @@ def delete_machine_tag(request):
       type: string
     """
     auth_context = auth_context_from_request(request)
+    params =params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
-    tag_key = request.matchdict["tag_key"]
+    tag_key = params.get("tag_key")
 
     # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
