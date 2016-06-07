@@ -24,6 +24,7 @@ user_registration:
     - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - /core.env/bin/py.test -s tests/api/core/key_test.py
+    - /core.env/bin/py.test -s tests/api/core/script_test.py
     - /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
     - /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
     - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
