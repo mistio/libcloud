@@ -5133,7 +5133,7 @@ def get_script_tags(request):
 @view_config(route_name='keypair_tags', request_method='GET', renderer='json')
 def get_key_tags(request):
     auth_context = auth_context_from_request(request)
-    key_id = request.matchdict["keypair_id"]
+    key_id = request.matchdict["key_id"]
 
     # SEC require READ permission on key
     auth_context.check_perm("key", "read", key_id)
@@ -5192,7 +5192,7 @@ def get_machine_tags(request):
     """
     auth_context = auth_context_from_request(request)
     machine_id = request.matchdict["machine_id"]
-    cloud_id = request.params.get("cloud_id")
+    cloud_id = request.matchdict["cloud_id"]
     auth_context.check_perm("cloud", "read", cloud_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
@@ -5480,7 +5480,6 @@ def delete_script_tag(request):
     params = params_from_request(request)
     script_id = request.matchdict["script_id"]
     tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
 
     # SEC require EDIT_TAGS permission on script
     auth_context.check_perm('script', 'edit_tags', script_id)
@@ -5488,17 +5487,15 @@ def delete_script_tag(request):
         raise auth_context._raise('script', 'edit_security_tags')
 
     return mist.core.methods.delete_script_tag(auth_context.owner, tag_key,
-                                               tag_value, script_id)
+                                               script_id)
 
 
 # SEC
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
 def delete_cloud_tag(request):
     auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
 
     # SEC require EDIT_TAGS permission on cloud
     auth_context.check_perm('cloud', 'edit_tags', cloud_id)
@@ -5506,7 +5503,7 @@ def delete_cloud_tag(request):
         raise auth_context._raise('cloud', 'edit_security_tags')
 
     return mist.core.methods.delete_cloud_tag(auth_context.owner, tag_key,
-                                              tag_value, cloud_id)
+                                              cloud_id)
 
 
 # # SEC
@@ -5572,10 +5569,8 @@ def delete_cloud_tag(request):
 @view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
 def delete_keypair_tag(request):
     auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
     key_id = request.matchdict["key_id"]
     tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
 
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm('key', 'edit_tags', key_id)
@@ -5583,7 +5578,7 @@ def delete_keypair_tag(request):
         raise auth_context._raise('keypair', 'edit_security_tags')
 
     return mist.core.methods.delete_keypair_tag(auth_context.owner, tag_key,
-                                                tag_value, key_id)
+                                                key_id)
 
 
 # # SEC
@@ -5633,11 +5628,9 @@ def delete_machine_tag(request):
       type: string
     """
     auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
     machine_id = request.matchdict["machine_id"]
     tag_key = request.matchdict["tag_key"]
-    tag_value = params.get("value")
 
     # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
@@ -5650,11 +5643,11 @@ def delete_machine_tag(request):
 
     # SEC require EDIT_TAGS permission on machine
     auth_context.check_perm("machine", "edit_tags", machine_uuid)
-    if not mist.core.methods.delete_security_tag(auth_context.owner, tag_key):
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
         raise auth_context._raise('machine', 'edit_security_tags')
 
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
-                                                tag_value, cloud_id, machine_id)
+                                                cloud_id, machine_id)
 
 
 @view_config(route_name="swagger")
