@@ -82,7 +82,7 @@ user_registration:
   stage: build
   script:
     - cd /mist.core
-    - ls -l /cache
+    - ls -l /screenshots
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
   except:
     - master
