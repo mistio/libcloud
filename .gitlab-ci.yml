@@ -79,6 +79,9 @@ before_script:
   - cp /test_settings.py /mist.core/
 
 user_registration:
+  stage: build
   script:
     - cd /mist.core
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+  except:
+    - master
