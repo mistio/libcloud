@@ -1397,7 +1397,8 @@ def get_machine_tags(user, cloud_id, machine_id):
         raise NotFoundError('Cloud does not exist')
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
-        machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
+        machine_tags = Tag.objects(owner=user, resource=machine).only(
+                                                        "key", "value")
         machine_tags = [{tag.key:tag.value} for tag in machine_tags]
         return machine_tags
     else:
@@ -1517,21 +1518,25 @@ def set_keypair_tags(user, tags, key_id):
     return True
 
 
-def delete_cloud_tag(user, key, value, cloud_id):
+def delete_cloud_tag(user, key, cloud_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=cloud, key=key).delete()
 
-    return {"ok": True}
+    return True
 
 
-def delete_script_tag(user, key, value, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
-    Tag.objects(owner=user, resource=script, key=key, value=value).delete()
+def delete_script_tag(user, key, script_id):
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script does not exist')
 
-    return {"ok": True}
+    Tag.objects(owner=user, resource=script, key=key).delete()
+
+    return True
 
 
 def delete_template_tag(user, key, value, template_id):
@@ -1548,11 +1553,14 @@ def delete_stack_tag(user, key, value, stack_id):
     return {"ok": True}
 
 
-def delete_keypair_tag(user, key, value, key_id):
-    keypair = Keypair.objects.get(owner=user, id=key_id)
-    Tag.objects(owner=user, resource=keypair, key=key, value=value).delete()
+def delete_keypair_tag(user, key, key_id):
+    try:
+        keypair = Keypair.objects.get(owner=user, id=key_id)
+    except DoesNotExist:
+        raise NotFoundError('Keypair does not exist')
+    Tag.objects(owner=user, resource=keypair, key=key).delete()
 
-    return {"ok": True}
+    return True
 
 
 def delete_network_tag(user, key, value, cloud_id, network_id):
@@ -1577,13 +1585,16 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
     return {"ok": True}
 
 
-def delete_machine_tag(user, key, value, cloud_id, machine_id):
+def delete_machine_tag(user, key, cloud_id, machine_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except:
+        raise NotFoundError('Machine does not exist')
+    Tag.objects(owner=user, key=key, resource=machine).delete()
 
     return True
 
