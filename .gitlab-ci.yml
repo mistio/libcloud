@@ -29,5 +29,6 @@ user_registration:
     - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
     - /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
     - /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
