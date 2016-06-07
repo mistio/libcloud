@@ -5009,28 +5009,19 @@ def tag_resources(request):
     """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    # key = request.matchdict["tag_key"]
-    # value = params.get("value")
-    # resources = params.get("resources")
 
-    # normalized_resources = []
     tags = {}
     for resource in params:
-        resource_tags = resource.get('tags', '')  # list of dicts of key-value pairs
-        resource_data = resource.get('resource', '')  # dict of resource info
+        # list of dicts of key-value pairs
+        resource_tags = resource.get('tags', '')
+        # dict of resource info
+        resource_data = resource.get('resource', '')
         if not resource_tags:
             raise RequiredParameterMissingError("tags")
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
-        # find e better way
-        # tags = {}
-        # for tag in resource_tags:
-            # k = tag['key']
-            # v = tag['value']
-            # tags = {k: v}
         tags = {tag['key']:tag['value'] for tag in resource_tags}
-        # tags = [{tag['key']: tag['value']} for tag in resource_tags]
 
         # ui send this var only for machine. image, network, location
         cloud_id = resource_data['cloud_id']
@@ -5042,13 +5033,6 @@ def tag_resources(request):
         else:
             del resource_data['cloud_id']
 
-        # resource_type, kwargs = transform_resource_properties(resource_data)
-        # if resource_type:
-        #     kwargs["resource_type"] = resource_type
-        #     normalized_resources.append(kwargs)
-        # else:
-        #     raise RequiredParameterMissingError("Parameters don't match any "
-        #                                         "resource type")
         query = {}
         rtype = resource_data['type']
         rid = resource_data['item_id']
