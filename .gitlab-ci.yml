@@ -57,12 +57,11 @@
 #  script:
 #    - echo "Deploy staging"
 #
-#
 #cleanup_job:
 #  stage: cleanup
 #  script:
 #    - echo "Doing cleanup"
-
+#
 # RUN TESTS ONE BY ONE 
 # BASICALLY THE SAME WAY WE DO NOW IN JENKINS 
 # ONLY IN A CONTAINER
@@ -84,6 +83,12 @@ user_registration:
   script:
     - cd /mist.core
     - ls -l /screenshots
+    - grunt -f
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+    - /core.env/bin/behave -k --stop --tags=user_actions tests/gui/core/pr/features
   except:
     - master
