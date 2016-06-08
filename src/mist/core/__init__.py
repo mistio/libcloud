@@ -204,7 +204,7 @@ def main(global_config, **settings):
     config.add_route('api_v1_machine_tags',
                      '/api/v1/clouds/{cloud_id}/machines/{machine_id}/tags')
 
-    config.add_route('script_tag', '/scripts/{script_id}/tag/{tag_key}')
+    config.add_route('script_tag', '/scripts/{script_id}/tag')
     config.add_route('template_tag', '/templates/{template_id}/tag/{tag_key}')
     config.add_route('image_tag',
                      '/clouds/{cloud_id}/images/{image:.*}/tag/{tag_key}')
@@ -212,13 +212,16 @@ def main(global_config, **settings):
                      '/clouds/{cloud}/locations/{location_id}/tag/{tag_key}')
     config.add_route('network_tag',
                      '/clouds/{cloud}/networks/{network_id}/tag/{tag_key}')
-    config.add_route('keypair_tag', '/keys/{key_id}/tag/{tag_key}')
+    config.add_route('keypair_tag', '/keys/{key_id}/tag')
     config.add_route('stack_tag', '/stacks/{stack_id}/tag/{tag_key}')
-    config.add_route('cloud_tag', '/clouds/{cloud_id}/tag/{tag_key}')
+    config.add_route('cloud_tag', '/clouds/{cloud_id}/tag')
     config.add_route(
         'api_v1_machine_tag',
         '/api/v2/clouds/{cloud_id}/machines/{machine_id}/tags/{tag_key}'
     )
+
+    config.add_route('machine_tag',
+                     '/clouds/{cloud_id}/machines/{machine_id}/tag')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')

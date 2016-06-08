@@ -91,7 +91,7 @@ class AuthContext(object):
         else:
             # this gets executed if there's no break out of the loop
             self._raise(rtype, action, rid, rtags)
-
+            
         # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
             if self.token.policy is not None:
