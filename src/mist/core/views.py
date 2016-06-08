@@ -5616,6 +5616,9 @@ def add_vpn_tunnel(request):
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
 
+    if not IPAddress(client_addr).is_private():
+        raise BadRequestError('Client IP must be an IPv4 private address')
+
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 

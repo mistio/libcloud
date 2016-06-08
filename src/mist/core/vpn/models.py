@@ -35,9 +35,8 @@ class Tunnel(me.Document):
     owner = me.ReferenceField(Owner, required=True)
 
     def validate(self, clean=True):
-        if not (IPAddress(self.client).is_private() or
-                IPAddress(self.client).version != 4):
-            raise me.ValidationError('Client IP must be a private IPv4 address')
+        if IPAddress(self.client).version != 4:
+            raise me.ValidationError('Client IP must be an IPv4 address')
         for cidr in self.cidrs:
             if IPNetwork(cidr).version != 4:
                 raise me.ValidationError('CIDR must belong to the '
