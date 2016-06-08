@@ -137,6 +137,10 @@ def show_template(request):
 def create_stack(request):
     """Start a template job to run the template"""
     auth_context = auth_context_from_request(request)
+
+    # SEC
+    stack_tags = auth_context.check_perm("stack", "create", None)
+
     params = request.json_body
     template_id = params.get('template_id')
     stack_name = params.get('name')
@@ -151,16 +155,16 @@ def create_stack(request):
                                         id=template_id)
     except:
         raise NotFoundError("Template not found")
-    ret = {}
 
     # SEC
-    stack_tags = auth_context.check_auth("stack", "create", None)
+    auth_context.check_perm("template", "apply", template_id)
     stack = methods.create_stack(auth_context.owner, template,
                                  stack_name,
                                  description=stack_description,
                                  stack_tags=stack_tags)
     # /SEC
 
+    ret = {}
     inputs = params.get("inputs")
     if inputs:
         stack.inputs = {'install': inputs}
