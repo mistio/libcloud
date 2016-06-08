@@ -37,7 +37,6 @@ def add_template(request):
     """
     # SEC
     auth_context = auth_context_from_request(request)
-    required_tags = auth_context.get_tags("template", "add")
     # /SEC
 
     params = request.json_body
@@ -52,6 +51,7 @@ def add_template(request):
         if params.get(key):
             kwargs[key] = params.get(key)
 
+    required_tags = auth_context.check_perm('template', 'add', None)
     template = Template(owner=auth_context.owner, **kwargs)
     template = methods.analyze_template(template)
     template.save()
@@ -75,9 +75,7 @@ def delete_template(request):
     template_id = request.matchdict['template_id']
 
     # SEC require REMOVE permission on script
-    template_tags = core_methods.get_template_tags(auth_context.owner, template_id)
-    if not auth_context.has_perm('script', 'remove', template_id, template_tags):
-        raise UnauthorizedError()
+    auth_context.check_perm('template', 'remove', template_id)
     # /SEC
 
     try:
@@ -101,26 +99,27 @@ def list_templates(request):
     return methods.filter_list_templates(auth_context)
 
 
-# SEC
+# SEC TODO add required permissions to docstring
 @view_config(route_name='api_v1_stacks', request_method='GET', renderer='json')
 def list_stacks(request):
     """List user stacks"""
-
     auth_context = auth_context_from_request(request)
+    # SEC
+    auth_context.check_perm('stack', 'read', None)
     return methods.filter_list_stacks(auth_context)
 
 
-# $show_template
-## [get] /template/{template_id}
-### ~scripts
+# SEC TODO add required permissions to docstring
 @view_config(route_name='api_v1_template', request_method='GET', renderer='json')
 def show_template(request):
     """Show template details and job history"""
     auth_context = auth_context_from_request(request)
-    template_tags = auth_context.get_tags("template", "read")
-    if template_tags is None:
-        raise UnauthorizedError()
+
     template_id = request.matchdict['template_id']
+
+    # SEC
+    auth_context.check_perm('template', 'read', template_id)
+
     try:
         template = Template.objects.get(owner=auth_context.owner, id=template_id)
     except:
@@ -155,7 +154,7 @@ def create_stack(request):
     ret = {}
 
     # SEC
-    stack_tags = auth_context.get_tags("stack", "create")
+    stack_tags = auth_context.check_auth("stack", "create", None)
     stack = methods.create_stack(auth_context.owner, template,
                                  stack_name,
                                  description=stack_description,
@@ -222,11 +221,9 @@ def delete_stack(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     stack_id = request.matchdict["stack_id"]
-    stack_tags = core_methods.get_stack_tags(auth_context.owner, stack_id)
+
     # SEC require REMOVE permission on script
-    if not auth_context.has_perm('stack', 'remove', stack_id, stack_tags):
-        raise UnauthorizedError()
-    # /SEC
+    auth_context.check_perm('stack', 'remove', stack_id)
 
     try:
         stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
@@ -242,12 +239,16 @@ def delete_stack(request):
     return ret
 
 
+# SEC TODO add required permissions to docstring
 @view_config(route_name='api_v1_stack', request_method='GET', renderer='json')
 def show_stack(request):
     """Start a template job to run the template"""
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     stack_id = request.matchdict["stack_id"]
+
+    # SEC
+    auth_context.check_perm('stack', 'read', stack_id)
     try:
         stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
     except:
@@ -255,31 +256,3 @@ def show_stack(request):
     inputs = params.get("inputs", {})
 
     return stack.as_dict()
-
-
-# $update_template
-## [put] /templates
-### ~scripts
-
-
-
-# $create_stack
-## [post] /stacks
-### [%template_id]
-
-# $deploy_stack , $run_workflow("install")
-## [put] /stack/{stack_id}/install
-### [inputs]
-
-# $run_workflow
-## [put] /stack/{stack_id}/{workflow}
-
-# $show_stack
-
-# $delete_stack , $run_workflow("uninstall")
-## [delete] /stack/{stack_id}/uninstall
-## [get] /stack/{stack_id}
-
-# $list_stacks
-## [get] /stacks
-# $edit_stack
