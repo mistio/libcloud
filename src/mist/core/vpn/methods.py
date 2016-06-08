@@ -91,7 +91,7 @@ def del_vpn_tunnel(owner, tunnel_id):
         log.info('Tunnel %s removed', tunnel_id)
         return
     else:
-        log.error('Error %d: OpenVPN server responded with a bad status code: %s'
+        log.error('%d: OpenVPN server responded with a bad status code: %s'
                   % (delete_tunnel.status_code, delete_tunnel.content))
         raise VPNTunnelError()
 
@@ -131,6 +131,9 @@ def ping_vpn_host(owner, tunnel_id='', host=''):
                 if IPAddress(str(host)) in IPNetwork(str(cidr)):
                     tun = tunnel
                     break
+            else:
+                continue
+            break
     ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
                         % (tun.tunnel_id, host))
     return ping  # json.loads(ping.content)
@@ -144,6 +147,9 @@ def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
             if IPAddress(str(dst_addr)) in IPNetwork(str(cidr)):
                 tunnel_id = tunnel.tunnel_id
                 break
+        else:
+            continue
+        break
     if tunnel_id:
         port = requests.get(url % (tunnel_id, dst_addr, dst_port))
         return sanitize_host(VPN_SERVER_API_ADDRESS), int(port.text)
