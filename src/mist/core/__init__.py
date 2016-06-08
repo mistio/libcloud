@@ -188,7 +188,7 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
     config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
-    config.add_route('tags', '/tags')
+    config.add_route('api_v1_tags', '/tags')
     config.add_route('tag', '/tags/{tag_key}')
 
     config.add_route('script_tags', '/scripts/{script_id}/tags')
