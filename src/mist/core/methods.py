@@ -363,7 +363,12 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
 
     # check if machine has monitoring enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise BadRequestError("Machine doesn't appear to have "
+                              "monitoring enabled.")
+
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
