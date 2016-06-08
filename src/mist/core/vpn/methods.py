@@ -29,8 +29,9 @@ log = logging.getLogger(__name__)
 
 
 def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
-    if not IPAddress(str(client_addr)).is_private():
-        raise BadRequestError('Client IP must be a private address')
+    if not (IPAddress(str(client_addr)).is_private() or
+            IPAddress(str(client_addr)).version != 4):
+        raise BadRequestError('Client IP must be a private IPv4 address')
 
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
@@ -58,27 +59,25 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
     else:
         log.error('%d: VPN tunnel activation failed: %s'
                   % (activate_tunnel.status_code, activate_tunnel.content))
-        # TODO delete tunnel?
+        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise VPNTunnelError()
 
-    client_script = requests.get(VPN_SERVER_API_ADDRESS +
-                                 '/%s/client_script/' % tun_data['id'])
-
+    client_script = requests.get(VPN_SERVER_API_ADDRESS + '/%s/client_script/'
+                                 % tun_data['id'])
     if client_script.status_code == requests.codes.ok:
         tunnel.script = client_script.content
     else:
         log.error('%d: Could not retrieve client configuration script : %s'
                   % (client_script.status_code, client_script.content))
-        # TODO delete tunnel?
+        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise VPNTunnelError()
 
     try:
-        # TODO: tunnel activation from within save()?
         tunnel.save()
         log.info('Tunnel %s to %s established successfully' % (name, cidrs))
         return tunnel
     except ValidationError as e:
-        # TODO delete tunnel?
+        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
 
 
