@@ -850,7 +850,7 @@ def list_plans(request):
 def home(request):
     """
     User visits home page.
-    Redirect to mist app if logged in, splash page otherwise.
+    Redirect to mist app if logged in, landing page otherwise.
     """
     params = params_from_request(request)
     token = params.get('p', '')
@@ -878,10 +878,12 @@ def home(request):
 
     # TODO: When BETA UI goes live the legacy UI should become the fallback option
     ui = request.cookies.get('ui', '')
-    if ui == 'legacy':
+    if params.get('ember'):
         template = 'home.pt'
-    else:
+    elif ui == 'beta' or params.get('poly'):
         template = 'poly.pt'
+    else:
+        template = 'home.pt'
 
     current_org = show_user_organization(request)
     orgs = [{'id': org.id, 'name': org.name}
