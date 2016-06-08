@@ -163,7 +163,7 @@ def is_private(owner, host):
     if is_private_subnet(host):
         return True
     elif ALLOW_PUBLIC_VPN:
-        tunnels = Tunnel.objects(owner=owner)
+        tunnels = Tunnel.objects(owner=owner).only('cidrs')
         for tunnel in tunnels:
             for cidr in tunnel.cidrs:
                 if IPAddress(str(host)) in IPNetwork(str(cidr)):
