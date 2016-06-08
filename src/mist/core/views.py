@@ -5122,7 +5122,7 @@ def untag_resources(request):
 
 
 # SEC
-@view_config(route_name='tags', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
     """
     Add a tag to the specified resource
