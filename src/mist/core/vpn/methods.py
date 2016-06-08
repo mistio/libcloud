@@ -108,8 +108,8 @@ def del_vpn_tunnel(owner, tunnel_id):
 #     return allowed_tunnels
 
 
-def cidr_conflict(owner, cidrs):
-    tunnels = Tunnel.objects(owner=owner).only('name', 'cidrs')
+def cidr_conflict(owner, cidrs, exclude_id=None):
+    tunnels = Tunnel.objects(owner=owner, id__ne=exclude_id).only('name', 'cidrs')
     for tunnel in tunnels:
         for ex_cidr in tunnel.cidrs:
             for cidr in cidrs:

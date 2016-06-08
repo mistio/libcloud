@@ -5649,7 +5649,6 @@ def del_vpn_tunnel(request):
     # auth_context.check_perm('tunnel', 'remove', tunnel_id)
 
     del_vpn_tunnel(auth_context.owner, tunnel_id)
-
     return OK
 
 
@@ -5684,9 +5683,8 @@ def edit_vpn_tunnel(request):
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
 
-    # TODO verify that the VPN client IP address hasn't been modified
+    cidr_conflict(auth_context.owner, cidrs, exclude_id=tunnel_id)
 
-    cidr_conflict(auth_context.owner, cidrs)
     tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     tunnel.name = name
     tunnel.description = description
