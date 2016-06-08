@@ -1683,7 +1683,7 @@ def tag_resources(user, tags, **resource):
         resource['cloud_id'] = resource.pop('id')
     elif resource_type == 'script':
         resource['script_id'] = resource.pop('id')
-    elif resource_type == 'keypair':
+    elif resource_type == 'key':
         resource['key_id'] = resource.pop('id')
 
     resource_func[resource_type](user, tags, **resource)
