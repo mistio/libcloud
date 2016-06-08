@@ -16,7 +16,7 @@ from mist.io.helpers import sanitize_host
 
 from mist.core import config
 from mist.io.config import VPN_SERVER_API_ADDRESS
-from mist.io.config import EXCLUDED_PRIVATE_ADDRESSES
+from mist.io.config import EXCLUDED_PRIVATE_ADDRESSES, ALLOW_PUBLIC_VPN
 
 from libcloud.utils.networking import is_private_subnet
 
@@ -152,7 +152,7 @@ def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
         raise VPNTunnelError('No VPN tunnel associated with the target CIDR')
 
 
-def is_private(host):
+def is_private(owner, host):
     host = socket.gethostbyname(sanitize_host(host))
     # this is mainly for dev purposes. Include the docker-dev IP address
     # (172.17.0.1) in settings.py in order for the docker cloud to be
@@ -162,3 +162,12 @@ def is_private(host):
             return False
     if is_private_subnet(host):
         return True
+    elif ALLOW_PUBLIC_VPN:
+        tunnels = Tunnel.objects(owner=owner)
+        for tunnel in tunnels:
+            for cidr in tunnel.cidrs:
+                if IPAddress(str(host)) in IPNetwork(str(cidr)):
+                    log.warning('Routing public IP %s over VPN %s' % (host, tunnel))
+                    return True
+        return False
+
