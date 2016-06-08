@@ -5044,7 +5044,7 @@ def revoke_session(request):
 
 
 # SEC FIXME add permission checks
-@view_config(route_name='tags', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_tags', request_method='GET', renderer='json')
 def list_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
@@ -5060,7 +5060,7 @@ def list_tags(request):
 
 
 # SEC FIXME add permission checks
-@view_config(route_name='tags', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_tags', request_method='DELETE', renderer='json')
 def delete_tags(request):
     user = user_from_request(request)
     params = params_from_request(request)
