@@ -4516,10 +4516,8 @@ def get_logs(request):
         if 'owner_id' in params:
             kwargs['owner_id'] = params['owner_id']
     else:
-        # if auth_context.org is not None and not auth_context.is_owner():
-        #     raise ForbiddenError()
         kwargs['owner_id'] = auth_context.owner.id
-    return list(filter_list_logs(**kwargs))
+    return list(filter_list_logs(auth_context, **kwargs))
 
 
 @view_config(route_name='ibm_subscr', request_method='GET')
