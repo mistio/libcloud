@@ -1,5 +1,6 @@
 """Model storing VPN information as received from the OpenVPN server"""
 
+from netaddr import IPAddress, IPNetwork
 from uuid import uuid4
 import json
 import mongoengine as me
@@ -25,8 +26,6 @@ class Tunnel(me.Document):
     # ID held by the OpenVPN server
     tunnel_id = me.IntField(unique=True, required=True)
     name = me.StringField(unique_with='owner', required=True)
-    # Tunnel name at the OpenVPN server
-    # tunnel_name = me.StringField()
     description = me.StringField()
     cidrs = me.ListField(required=True)  # unique CIDRs/owner
     server = me.StringField(required=True)
@@ -35,8 +34,17 @@ class Tunnel(me.Document):
     active = me.BooleanField(default=False)
     owner = me.ReferenceField(Owner, required=True)
 
+    def validate(self, clean=True):
+        if not (IPAddress(self.client).is_private() or
+                IPAddress(self.client).version != 4):
+            raise me.ValidationError('Client IP must be a private IPv4 address')
+        for cidr in self.cidrs:
+            if IPNetwork(cidr).version != 4:
+                raise me.ValidationError('CIDR must belong to the '
+                                         'IPv4 address family')
+
     def __str__(self):
-        return 'Tunnel %s (%s) to %s' % (self.name, self.id, self.cidrs)
+        return "Tunnel '%s' (%s) to %s" % (self.name, self.id, self.cidrs)
 
     def as_dict(self):
         return json.loads(self.to_json())

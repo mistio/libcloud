@@ -5619,8 +5619,6 @@ def add_vpn_tunnel(request):
     for cidr in cidrs:
         if not IPNetwork(str(cidr)).is_private():
             raise BadRequestError('Destination CIDR must be a private network')
-        if IPNetwork(str(cidr)).version != 4:
-            raise BadRequestError('CIDR must belong to the IPv4 address family')
 
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
@@ -5677,8 +5675,6 @@ def edit_vpn_tunnel(request):
     for cidr in cidrs:
         if not IPNetwork(str(cidr)).is_private():
             raise BadRequestError('Destination CIDR must be a private network')
-        if IPNetwork(str(cidr)).version != 4:
-            raise BadRequestError('CIDR must belong to the IPv4 address family')
 
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)

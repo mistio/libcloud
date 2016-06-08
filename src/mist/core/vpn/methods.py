@@ -29,10 +29,6 @@ log = logging.getLogger(__name__)
 
 
 def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
-    if not (IPAddress(str(client_addr)).is_private() or
-            IPAddress(str(client_addr)).version != 4):
-        raise BadRequestError('Client IP must be a private IPv4 address')
-
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
     if tun.status_code == requests.codes.ok:
@@ -135,7 +131,7 @@ def ping_vpn_host(owner, tunnel_id='', host=''):
             break
     ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
                         % (tun.tunnel_id, host))
-    return ping  # json.loads(ping.content)
+    return ping
 
 
 def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
