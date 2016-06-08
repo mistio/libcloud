@@ -1665,7 +1665,7 @@ def tag_resources(user, tags, **resource):
     resource_func = {
         "cloud": set_cloud_tags,
         "machine": set_machine_tags,
-        "keypair": set_keypair_tags,
+        "key": set_keypair_tags,
         "script": set_script_tags,
         "template": set_template_tags,
         "stack": set_stack_tags,
