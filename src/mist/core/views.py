@@ -5616,10 +5616,6 @@ def add_vpn_tunnel(request):
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
 
-    for cidr in cidrs:
-        if not IPNetwork(str(cidr)).is_private():
-            raise BadRequestError('Destination CIDR must be a private network')
-
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
@@ -5671,10 +5667,6 @@ def edit_vpn_tunnel(request):
         raise RequiredParameterMissingError('Tunnel name')
     if not cidrs:
         raise RequiredParameterMissingError('Destination CIDR(s)')
-
-    for cidr in cidrs:
-        if not IPNetwork(str(cidr)).is_private():
-            raise BadRequestError('Destination CIDR must be a private network')
 
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
