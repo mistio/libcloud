@@ -27,6 +27,7 @@ class Tunnel(me.Document):
     name = me.StringField(unique_with='owner', required=True)
     # Tunnel name at the OpenVPN server
     # tunnel_name = me.StringField()
+    description = me.StringField()
     cidrs = me.ListField(required=True)  # unique CIDRs/owner
     server = me.StringField(required=True)
     client = me.StringField(required=True)

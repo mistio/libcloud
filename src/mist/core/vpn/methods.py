@@ -28,7 +28,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
 log = logging.getLogger(__name__)
 
 
-def add_vpn_tunnel(owner, client_addr, cidrs, name):
+def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
     if not IPAddress(str(client_addr)).is_private():
         raise BadRequestError('Client IP must be a private address')
 
@@ -40,11 +40,11 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name):
         log.error('%d: VPN tunnel request failed: %s' % (tun.status_code,
                                                          tun.content))
         raise VPNTunnelError()
-    # from ipdb import set_trace
-    # set_trace()
+
     tunnel = Tunnel()
     tunnel.tunnel_id = tun_data['id']
     tunnel.name = name
+    tunnel.description = description
     for cidr in cidrs:
         tunnel.cidrs.append(str(cidr))
     tunnel.server = tun_data['server']

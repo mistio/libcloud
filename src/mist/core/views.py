@@ -5604,6 +5604,7 @@ def add_vpn_tunnel(request):
     client_addr = params.get('client_addr', '')
     cidrs = params.get('cidrs', [])
     name = params.get('name', '')
+    description = params.get('description', '')
 
     if not (auth_context.org and auth_context.org.id == org_id and
             auth_context.is_owner()):
@@ -5625,7 +5626,7 @@ def add_vpn_tunnel(request):
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
     cidr_conflict(auth_context.owner, cidrs)
-    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidrs, name)
+    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidrs, name, description)
 
     # if tunnel_tags:
     #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
@@ -5664,6 +5665,7 @@ def edit_vpn_tunnel(request):
     tunnel_id = request.matchdict['tunnel_id']
     name = params.get('name', '')
     cidrs = params.get('cidrs', [])
+    description = params.get('description', '')
 
     if not (auth_context.org and auth_context.org.id == org_id and
             auth_context.is_owner()):
@@ -5682,9 +5684,12 @@ def edit_vpn_tunnel(request):
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
 
+    # TODO verify that the VPN client IP address hasn't been modified
+
     cidr_conflict(auth_context.owner, cidrs)
     tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     tunnel.name = name
+    tunnel.description = description
     while tunnel.cidrs:
         tunnel.cidrs.pop()
     for cidr in cidrs:
