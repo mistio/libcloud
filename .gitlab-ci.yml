@@ -8,23 +8,19 @@ image: gcr.io/mist-ops/fulltest
 before_script:
   - echo $CI_BUILD_ID
   - git submodule update --init --recursive | echo "Done fetching submodules"
-
-build_mist_core:
-  stage: build
-  script:
-    - cd ~
-    - ls -l
-    - echo $(pwd)
-    - rm -rf /mist.core
-    - cp -R /builds/mistio/mist.core /
-    - cp /settings.py /mist.core/
-    - cp /test_settings.py /mist.core/
-    - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
-    - mkdir "/logs/$CI_BUILD_ID"
-    - /bin/bash /test_entry.sh
+  - cd ~
+  - ls -l
+  - echo $(pwd)
+  - rm -rf /mist.core
+  - cp -R /builds/mistio/mist.core /
+  - cp /settings.py /mist.core/
+  - cp /test_settings.py /mist.core/
+  - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
+  - mkdir "/logs/$CI_BUILD_ID"
+  - /bin/bash /test_entry.sh
 
 execute_test_suite:
-  stage: deploy
+  stage: build
   script:
     - cd /mist.core
     - exit 1
@@ -44,7 +40,7 @@ execute_test_suite:
     - master
 
 cleanup_on_test_faillure:
-  stage: test
+  stage: deploy
   script:
     - cp /var/log/*-std* "/logs/$CI_BUILD_ID"
     - cp /var/log/rabbitmq/* "/logs/$CI_BUILD_ID"
