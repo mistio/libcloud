@@ -48,7 +48,7 @@ class Tag(me.Document):
     resource_type = me.StringField(choices=['cloud', 'keypair', 'script',
                                             'machine', 'template', 'stack',
                                             'image', 'network'])
-    value = me.StringField(regex=r'^[a-z0-9_-]+$')
+    value = me.StringField(regex=r'^$|^[a-z0-9_-]+$')
     resource = me.GenericReferenceField()
 
     def clean(self):
