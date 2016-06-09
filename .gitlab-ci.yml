@@ -7,12 +7,13 @@ image: gcr.io/mist-ops/fulltest
 
 before_script:
   - echo $CI_BUILD_ID
+  - ls -l /
   - git submodule update --init --recursive
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
   - cp /settings.py /mist.core/
   - cp /test_settings.py /mist.core/
-  - chmod 600 gitlab_runner_id_rsa
+  - chmod 600 /gitlab_runner_id_rsa
   - eval `ssh-agent -s`
   - ssh-add /gitlab_runner_id_rsa
   - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
