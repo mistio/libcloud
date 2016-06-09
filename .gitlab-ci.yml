@@ -17,10 +17,12 @@ setup_mist_core:
     - cp /settings.py /mist.core/
     - cp /test_settings.py /mist.core/
     - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
+    - echo PATH=/mist.core/parts/chromedriver/:$PATH
     - cd /mist.core
     - /bin/bash /test_entry.sh
-    - grunt -f
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
