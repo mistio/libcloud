@@ -43,7 +43,7 @@ execute_test_suite:
     - master
 
 cleanup_on_test_faillure:
-  stage: deploy
+  stage: build
   script:
     - cp /var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
     - cp /var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
