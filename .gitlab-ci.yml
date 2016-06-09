@@ -5,25 +5,29 @@
 
 image: gcr.io/mist-ops/fulltest
 
-before_script:
-  - echo $CI_BUILD_ID
-  - ls -l /
-  - git submodule update --init --recursive
-  - rm -rf /mist.core
-  - cp -R /builds/mistio/mist.core /
-  - cp /settings.py /mist.core/
-  - cp /test_settings.py /mist.core/
-  - chmod 600 /gitlab_runner_id_rsa
-  - eval `ssh-agent -s`
-  - ssh-add /gitlab_runner_id_rsa
-  - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
-  - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
-  - mkdir "/logs/mist.core/$CI_BUILD_ID"
+stages:
+  - build
+  - test
+  - save_test_logs
 
-  - /bin/bash /test_entry.sh
+setup_mist_core:
+  stage: build
+  script:
+    - git submodule update --init --recursive
+    - rm -rf /mist.core
+    - cp -R /builds/mistio/mist.core /
+    - cp /settings.py /mist.core/
+    - cp /test_settings.py /mist.core/
+    - chmod 600 /gitlab_runner_id_rsa
+    - eval `ssh-agent -s`
+    - ssh-add /gitlab_runner_id_rsa
+    - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
+    - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
+    - mkdir "/logs/mist.core/$CI_BUILD_ID"
+    - /bin/bash /test_entry.sh
 
 execute_test_suite:
-  stage: build
+  stage: test
   script:
     - cd /mist.core
     - grunt -f
@@ -43,7 +47,7 @@ execute_test_suite:
     - master
 
 cleanup_on_test_faillure:
-  stage: test
+  stage: save_test_logs
   script:
     - cp /var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
     - cp /var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
