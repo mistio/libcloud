@@ -20,6 +20,7 @@ setup_mist_core:
     - /bin/bash /test_entry.sh
     - grunt -f
     - ls -l /builds/mistio/mist.core/var/log
+    - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
     - chmod 744 /mist.core/run_test_or_commit.sh
     - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
