@@ -17,6 +17,7 @@ setup_mist_core:
     - cp /settings.py /mist.core/
     - cp /test_settings.py /mist.core/
     - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - mkdir -p /mist.core/parts/chromedriver
     - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
