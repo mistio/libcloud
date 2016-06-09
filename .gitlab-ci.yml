@@ -7,6 +7,7 @@ image: gcr.io/mist-ops/fulltest
 
 before_script:
   - echo $(pwd)
+  - echo $CI_BUILD_ID
   - git submodule update --init --recursive
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
@@ -15,21 +16,26 @@ before_script:
   - /bin/bash /test_entry.sh
 
 user_registration:
-  stage: build
+  stage: test
   script:
     - cd /mist.core
-    - ls -l /screenshots
-    - grunt -f
-    - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
-    - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
-    - /core.env/bin/py.test -s tests/api/core/api_token_test.py
-    - /core.env/bin/py.test -s tests/api/core/key_test.py
-    - /core.env/bin/py.test -s tests/api/core/script_test.py
-    - /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
+    - exit 1
+#    - grunt -f
+#    - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+#    - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
+#    - /core.env/bin/py.test -s tests/api/core/api_token_test.py
+#    - /core.env/bin/py.test -s tests/api/core/key_test.py
+#    - /core.env/bin/py.test -s tests/api/core/script_test.py
+#    - /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+#    - /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
+#    - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
+#    - /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
+#    - /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+#    - /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
+
+cleanup_job:
+  stage: cleanup
+  script:
+    - echo "Doing some cleanup. Yey!"
