@@ -7,7 +7,7 @@ image: gcr.io/mist-ops/fulltest
 
 before_script:
   - echo $CI_BUILD_ID
-  - git submodule update --init --recursive | echo "Done fetching submodules"
+  - git submodule update --init --recursive
   - cd ~
   - ls -l
   - echo $(pwd)
