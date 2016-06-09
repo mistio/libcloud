@@ -14,7 +14,7 @@ cache:
     - var/log/
 
 setup_mist_core:
-  stage: build
+  stage: test
   script:
     - git submodule update --init --recursive
     - mkdir var
