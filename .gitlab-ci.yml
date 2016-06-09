@@ -7,20 +7,11 @@ image: gcr.io/mist-ops/fulltest
 
 stages:
   - test
-  - save_test_logs
-
-cache:
-  paths:
-    - var/log/
 
 setup_mist_core:
   stage: test
   script:
     - git submodule update --init --recursive
-    - mkdir -p var/log
-    - cd /var
-    - rm -rf log
-    - ln -s /builds/mistio/mist.core/var/log log
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
     - cp /settings.py /mist.core/
@@ -29,37 +20,18 @@ setup_mist_core:
     - /bin/bash /test_entry.sh
     - grunt -f
     - ls -l /builds/mistio/mist.core/var/log
-    - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
-    - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
-    - /core.env/bin/py.test -s tests/api/core/api_token_test.py
-    - /core.env/bin/py.test -s tests/api/core/key_test.py
-    - /core.env/bin/py.test -s tests/api/core/script_test.py
-    - /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
-    - /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
+    - chmod 744 /mist.core/run_test_or_commit.sh
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
+    - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/api_token_test.py
+    - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/key_test.py
+    - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/script_test.py
+    - ./run_test_or_commit.sh/core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+    - ./run_test_or_commit.sh/core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
-
-# this needs some more fixing in order to be used
-cleanup_on_test_faillure:
-  stage: save_test_logs
-  script:
-    - chmod 600 /gitlab_runner_id_rsa
-    - eval `ssh-agent -s`
-    - ssh-add /gitlab_runner_id_rsa
-    - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
-    - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
-    - mkdir "/logs/mist.core/$CI_BUILD_ID"
-    - cp /builds/mistio/mist.core/var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
-    - cp /builds/mistio/mist.core/var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
-    - cp /builds/mistio/mist.core/var/log/supervisord.log "/logs/mist.core/$CI_BUILD_ID"
-    - cp /builds/mistio/mist.core/var/log/error* "/logs/mist.core/$CI_BUILD_ID"
-    - cd /logs
-    - git add "mist.core/$CI_BUILD_ID"
-    - git commit -m "Logs for build $CI_BUILD_ID"
-    - git push origin master
-  when: on_failure
