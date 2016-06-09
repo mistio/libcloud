@@ -69,22 +69,22 @@ def main():
     sizes = conn.list_sizes()
     save_sizes(sizes, conn.type)
 
-def save_images(images, provider, region=None):
+def save_images(images, provider, region=''):
     "Save cloud images on the db"
     for image in images:
         os_type = 'linux'
         if provider.startswith('rackspace'):
             os_type = image.extra.get('metadata', {}).get('os_type', 'linux')
         try:
-            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type)
+            new = CloudImage.objects.create(image_id=image.id, cloud_provider=provider, name=image.name, os_type=os_type, cloud_region=region)
             new.save()
         except NotUniqueError:
-            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider)
+            existing = CloudImage.objects.get(image_id=image.id, cloud_provider=provider, cloud_region=region)
             existing.name = image.name
             existing.save()
 
 
-def save_sizes(sizes, provider, region=None):
+def save_sizes(sizes, provider, region=''):
     "Save cloud sizes on the db"
     for size in sizes:
         try:
