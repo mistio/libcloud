@@ -25,8 +25,8 @@ setup_mist_core:
     - cp -R /builds/mistio/mist.core /
     - cp /settings.py /mist.core/
     - cp /test_settings.py /mist.core/
-    - /bin/bash /test_entry.sh
     - cd /mist.core
+    - /bin/bash /test_entry.sh
     - grunt -f
     - ls -l /builds/mistio/mist.core/var/log
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
