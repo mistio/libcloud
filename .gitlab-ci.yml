@@ -9,8 +9,8 @@ before_script:
   - echo $CI_BUILD_ID
   - git submodule update --init --recursive
   - cd ~
-  - ls -l
   - echo $(pwd)
+  - cat /root/.ssh/*
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
   - cp /settings.py /mist.core/
