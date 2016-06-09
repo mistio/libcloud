@@ -6,36 +6,26 @@
 image: gcr.io/mist-ops/fulltest
 
 stages:
-  - build
   - test
   - save_test_logs
 
 cache:
   paths:
-    - /mist.core/
-    - /var/log/
+    - var/log/
 
 setup_mist_core:
   stage: build
   script:
     - git submodule update --init --recursive
+    - mkdir var
+    - ln -s var/log/ /var/log/
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
     - cp /settings.py /mist.core/
     - cp /test_settings.py /mist.core/
-    - chmod 600 /gitlab_runner_id_rsa
-    - eval `ssh-agent -s`
-    - ssh-add /gitlab_runner_id_rsa
-    - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
-    - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
-    - mkdir "/logs/mist.core/$CI_BUILD_ID"
     - /bin/bash /test_entry.sh
     - cd /mist.core
     - grunt -f
-
-execute_test_suite:
-  stage: test
-  script:
     - cd /mist.core
     - git status
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
@@ -53,13 +43,20 @@ execute_test_suite:
   except:
     - master
 
+# this needs some more fixing in order to be used
 cleanup_on_test_faillure:
   stage: save_test_logs
   script:
-    - cp /var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
-    - cp /var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
-    - cp /var/log/supervisord.log "/logs/mist.core/$CI_BUILD_ID"
-    - cp /var/log/error* "/logs/mist.core/$CI_BUILD_ID"
+    - chmod 600 /gitlab_runner_id_rsa
+    - eval `ssh-agent -s`
+    - ssh-add /gitlab_runner_id_rsa
+    - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
+    - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
+    - mkdir "/logs/mist.core/$CI_BUILD_ID"
+    - cp /builds/mistio/mist.core/var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
+    - cp /builds/mistio/mist.core/var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
+    - cp /builds/mistio/mist.core/var/log/supervisord.log "/logs/mist.core/$CI_BUILD_ID"
+    - cp /builds/mistio/mist.core/var/log/error* "/logs/mist.core/$CI_BUILD_ID"
     - cd /logs
     - git add "mist.core/$CI_BUILD_ID"
     - git commit -m "Logs for build $CI_BUILD_ID"
