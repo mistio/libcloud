@@ -77,7 +77,7 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
 
 
-def del_vpn_tunnel(owner, tunnel_id):
+def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
     log.info('Removing VPN Tunnel %s', tunnel_id)
     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
     delete_tunnel = requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tunnel.tunnel_id)
@@ -88,6 +88,8 @@ def del_vpn_tunnel(owner, tunnel_id):
     else:
         log.error('%d: OpenVPN server responded with a bad status code: %s'
                   % (delete_tunnel.status_code, delete_tunnel.content))
+        if skip_exc:
+            return delete_tunnel.status_code
         raise VPNTunnelError()
 
 

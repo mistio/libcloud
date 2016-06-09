@@ -5649,8 +5649,41 @@ def del_vpn_tunnel(request):
     return OK
 
 
-# @view_config(route_name='tunnels', request_method='DELETE', renderer='json')
-# def del_vpn_tunnels(request):
+# TODO permission checking
+@view_config(route_name='tunnels', request_method='DELETE', renderer='json')
+def del_vpn_tunnels(request):
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    tunnel_ids = params.get('tunnel_ids', [])
+
+    if not (auth_context.org and auth_context.org.id == org_id and
+            auth_context.is_owner()):
+        raise OrganizationAuthorizationFailure()
+
+    if not tunnel_ids or type(tunnel_ids) != list:
+        raise RequiredParameterMissingError('No tunnels provided to be deleted')
+
+    report = {}
+    for tunnel_id in tunnel_ids:
+        try:
+            Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+        except DoesNotExist:
+            report[tunnel_id] = 'not_found'
+            continue
+        else:
+            status = del_vpn_tunnel(auth_context.owner, tunnel_id, skip_exc=True)
+            if status:
+                report[tunnel_id] = 'error'  # FIXME improve this
+            else:
+                report[tunnel_id] = 'deleted'
+
+    # raise exception in case no tunnel_id was valid
+    if len(filter(lambda tunnel_id: report[tunnel_id] == 'not_found',
+                  report)) == len(tunnel_ids):
+        raise NotFoundError()
+
+    return report
 
 
 @view_config(route_name='tunnel', request_method='PUT', renderer='json')
