@@ -12,6 +12,9 @@ before_script:
 build_mist_core:
   stage: build
   script:
+    - cd ~
+    - ls -l
+    - echo $(pwd)
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
     - cp /settings.py /mist.core/
