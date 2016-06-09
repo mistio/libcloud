@@ -10,6 +10,11 @@ stages:
   - test
   - save_test_logs
 
+cache:
+  paths:
+    - /mist.core/
+    - /var/log/
+
 setup_mist_core:
   stage: build
   script:
