@@ -8,16 +8,17 @@ image: gcr.io/mist-ops/fulltest
 before_script:
   - echo $CI_BUILD_ID
   - git submodule update --init --recursive
-  - cd ~
-  - echo $(pwd)
-  - ls /root/.ssh/
-  - cat /root/.ssh/*
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
   - cp /settings.py /mist.core/
   - cp /test_settings.py /mist.core/
+  - chmod 600 gitlab_runner_id_rsa
+  - eval `ssh-agent -s`
+  - ssh-add /gitlab_runner_id_rsa
+  - ssh-keyscan 104.196.122.66 >> ~/.ssh/known_hosts
   - git clone git@104.196.122.66:mistio/mist.test.logs.git /logs
-  - mkdir "/logs/$CI_BUILD_ID"
+  - mkdir "/logs/mist.core/$CI_BUILD_ID"
+
   - /bin/bash /test_entry.sh
 
 execute_test_suite:
@@ -25,7 +26,7 @@ execute_test_suite:
   script:
     - cd /mist.core
     - exit 1
-    - grunt -f
+#    - grunt -f
 #    - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
 #    - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
 #    - /core.env/bin/py.test -s tests/api/core/api_token_test.py
@@ -43,10 +44,13 @@ execute_test_suite:
 cleanup_on_test_faillure:
   stage: deploy
   script:
-    - cp /var/log/*-std* "/logs/$CI_BUILD_ID"
-    - cp /var/log/rabbitmq/* "/logs/$CI_BUILD_ID"
-    - cp /var/log/supervisord.log "/logs/$CI_BUILD_ID"
+    - cp /var/log/*-std* "/logs/mist.core/$CI_BUILD_ID"
+    - cp /var/log/rabbitmq/* "/logs/mist.core/$CI_BUILD_ID"
+    - cp /var/log/supervisord.log "/logs/mist.core/$CI_BUILD_ID"
+    - cp /var/log/error* "/logs/mist.core/$CI_BUILD_ID"
     - cd /logs
-    - git commit -am "Logs for build $CI_BUILD_ID"
+    - git add "mist.core/$CI_BUILD_ID"
+    - git commit -m "Logs for build $CI_BUILD_ID"
+    - git push origin master
   when: on_failure
 
