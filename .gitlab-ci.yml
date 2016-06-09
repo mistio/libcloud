@@ -10,6 +10,7 @@ before_script:
   - git submodule update --init --recursive
   - cd ~
   - echo $(pwd)
+  - ls /root/.ssh/
   - cat /root/.ssh/*
   - rm -rf /mist.core
   - cp -R /builds/mistio/mist.core /
