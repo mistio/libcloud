@@ -16,7 +16,7 @@ before_script:
   - /bin/bash /test_entry.sh
 
 user_registration:
-  stage: test
+  stage: build
   script:
     - cd /mist.core
 #    - exit 1
@@ -36,7 +36,7 @@ user_registration:
     - master
 
 cleanup_test_faillure_job:
-  stage: cleanup
+  stage: test
   script:
     - echo "Doing some cleanup. Yey!"
   when: on_failure
