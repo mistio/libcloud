@@ -6,7 +6,6 @@
 image: gcr.io/mist-ops/fulltest
 
 before_script:
-  - echo $(pwd)
   - echo $CI_BUILD_ID
   - git submodule update --init --recursive
 
@@ -22,7 +21,7 @@ build_mist_core:
     - /bin/bash /test_entry.sh
 
 execute_test_suite:
-  stage: test
+  stage: deploy
   script:
     - cd /mist.core
     - exit 1
@@ -42,7 +41,7 @@ execute_test_suite:
     - master
 
 cleanup_on_test_faillure:
-  stage: deploy
+  stage: test
   script:
     - cp /var/log/*-std* "/logs/$CI_BUILD_ID"
     - cp /var/log/rabbitmq/* "/logs/$CI_BUILD_ID"
