@@ -1,7 +1,7 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.cloud.models import Owner
+from mist.core.user.models import Owner
 # import mist.core.script.models
 # import mist.core.keypair.models
 # from mist.core.stack.models import Stack
@@ -48,7 +48,7 @@ class Tag(me.Document):
     resource_type = me.StringField(choices=['cloud', 'keypair', 'script',
                                             'machine', 'template', 'stack',
                                             'image', 'network'])
-    value = me.StringField(regex=r'^[a-z0-9_-]+$')
+    value = me.StringField(regex=r'^$|^[a-z0-9_-]+$')
     resource = me.GenericReferenceField()
 
     def clean(self):

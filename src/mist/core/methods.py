@@ -364,7 +364,12 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
 
     # check if machine has monitoring enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise BadRequestError("Machine doesn't appear to have "
+                              "monitoring enabled.")
+
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
@@ -1294,7 +1299,7 @@ def remove_enterprise_plan(user):
 
 
 def list_tags(user, key=None, resource_type=None):
-    "List tags"
+    """List tags"""
     query = {}
     if key:
         query["key"] = key
@@ -1307,7 +1312,7 @@ def list_tags(user, key=None, resource_type=None):
 
 
 def list_tag_resources(user, key, value=None, resource_type=None, resource_property=None):
-    "List tag resources"
+    """List tag resources"""
     # check deprecated tagging system
     query = {}
     query["key"] = key
@@ -1338,7 +1343,10 @@ def get_cloud_tags(user, _cloud):
 
 
 def get_script_tags(user, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script does not exist')
     return get_script_tags_no_query(user, script)
 
 
@@ -1363,7 +1371,10 @@ def get_stack_tags(user, stack_id):
 
 
 def get_key_tags(user, key_id):
-    key = Keypair.objects.get(owner=user, id=key_id)
+    try:
+        key = Keypair.objects.get(owner=user, id=key_id)
+    except DoesNotExist:
+        raise NotFoundError('Key does not exist')
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
     key_tags = [{tag.key: tag.value} for tag in key_tags]
     return key_tags
@@ -1398,7 +1409,8 @@ def get_machine_tags(user, cloud_id, machine_id):
         raise NotFoundError('Cloud does not exist')
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
-        machine_tags = Tag.objects(owner=user, resource=machine).only("key", "value")
+        machine_tags = Tag.objects(owner=user, resource=machine).only(
+                                                        "key", "value")
         machine_tags = [{tag.key:tag.value} for tag in machine_tags]
         return machine_tags
     else:
@@ -1450,12 +1462,12 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
 
     if config.SAVE_TAGS_ON_PROVIDER:
         tags = get_machine_tags(user, cloud.id, machine.machine_id)
-        try:
-            # try to set tag in the providers
-            io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-        except:
-            pass
-    return {"ok": True}
+
+        # try to set tag in the providers
+        # change this to io.methods.set
+        io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+
+    return True
 
 
 def set_cloud_tags(user, tags, cloud_id):
@@ -1463,11 +1475,13 @@ def set_cloud_tags(user, tags, cloud_id):
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=cloud)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+
+    Tag.objects(owner=user, resource=cloud).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=cloud, value=value).save()
+
+    return True
 
 
 def set_script_tags(user, tags, script_id):
@@ -1475,11 +1489,13 @@ def set_script_tags(user, tags, script_id):
         script = Script.objects.get(owner=user, id=script_id)
     except Script.DoesNotExist:
         raise NotFoundError('Script does not exist')
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=script)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+
+    Tag.objects(owner=user, resource=script).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=script, value=value).save()
+
+    return True
 
 
 def set_template_tags(user, tags, template_id):
@@ -1501,29 +1517,38 @@ def set_stack_tags(user, tags, stack_id):
 
 
 def set_keypair_tags(user, tags, key_id):
-    key = Keypair.objects.get(owner=user, id=key_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=key)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        keypair = Keypair.objects.get(owner=user, id=key_id)
+    except:
+        raise NotFoundError('Key does not exist')
+
+    Tag.objects(owner=user, resource=keypair).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=keypair, value=value).save()
+
+    return True
 
 
-def delete_cloud_tag(user, key, value, cloud_id):
+def delete_cloud_tag(user, key, cloud_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    Tag.objects(owner=user, resource=cloud, key=key, value=value).delete()
+    Tag.objects(owner=user, resource=cloud, key=key).delete()
 
-    return {"ok": True}
+    return True
 
 
-def delete_script_tag(user, key, value, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
-    Tag.objects(owner=user, resource=script, key=key, value=value).delete()
+def delete_script_tag(user, key, script_id):
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script does not exist')
 
-    return {"ok": True}
+    Tag.objects(owner=user, resource=script, key=key).delete()
+
+    return True
 
 
 def delete_template_tag(user, key, value, template_id):
@@ -1540,11 +1565,14 @@ def delete_stack_tag(user, key, value, stack_id):
     return {"ok": True}
 
 
-def delete_keypair_tag(user, key, value, key_id):
-    key = Keypair.objects.get(owner=user, id=key_id)
-    Tag.objects(owner=user, resource=key, key=key, value=value).delete()
+def delete_keypair_tag(user, key, key_id):
+    try:
+        keypair = Keypair.objects.get(owner=user, id=key_id)
+    except DoesNotExist:
+        raise NotFoundError('Keypair does not exist')
+    Tag.objects(owner=user, resource=keypair, key=key).delete()
 
-    return {"ok": True}
+    return True
 
 
 def delete_network_tag(user, key, value, cloud_id, network_id):
@@ -1569,15 +1597,18 @@ def delete_image_tag(user, key, value, cloud_id, image_id):
     return {"ok": True}
 
 
-def delete_machine_tag(user, key, value, cloud_id, machine_id):
+def delete_machine_tag(user, key, cloud_id, machine_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
         raise NotFoundError('Cloud does not exist')
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    Tag.objects(owner=user, key=key, value=value, resource=machine).delete()
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except:
+        raise NotFoundError('Machine does not exist')
+    Tag.objects(owner=user, key=key, resource=machine).delete()
 
-    return {"ok": True}
+    return True
 
 
 # def delete_resource_tag(user, key, value, resource_type, primary_id,
@@ -1625,27 +1656,34 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
-def set_tags(user, tags, resource):
+def tag_resources(user, tags, **resource):
     resource_func = {
         "cloud": set_cloud_tags,
-        "keypair": set_keypair_tags,
+        "machine": set_machine_tags,
+        "key": set_keypair_tags,
         "script": set_script_tags,
         "template": set_template_tags,
         "stack": set_stack_tags,
-        "machine": set_machine_tags,
         # "network": set_network_tags,
         # "image": set_image_tags
     }
-    resource_type = resource[0]
-    del resource[0]
-    resource_func[resource_type](user, tags, *resource)
 
+    resource_type = resource['rtype']
+    del resource['rtype']
 
-def tag_resources(user, key, value, resources):
-    for resource in resources:
-        set_tags(user, [{key: value}], resource)
+    if 'cloud' in resource:
+        resource['cloud_id'] = resource.pop('cloud')
 
-    return {"ok": True}
+    if resource_type == 'cloud':
+        resource['cloud_id'] = resource.pop('id')
+    elif resource_type == 'script':
+        resource['script_id'] = resource.pop('id')
+    elif resource_type == 'key':
+        resource['key_id'] = resource.pop('id')
+
+    resource_func[resource_type](user, tags, **resource)
+
+    return True
 
 
 def add_script(user, name, script, location_type,
