@@ -12,8 +12,8 @@ stages:
 
 cache:
   paths:
-    - /mist.core/*
-    - /var/log/*
+    - /mist.core/
+    - /var/log/
 
 setup_mist_core:
   stage: build
@@ -36,6 +36,8 @@ setup_mist_core:
 execute_test_suite:
   stage: test
   script:
+    - cd /mist.core
+    - git status
     - /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - /core.env/bin/py.test -s tests/api/core/api_token_test.py
@@ -63,4 +65,3 @@ cleanup_on_test_faillure:
     - git commit -m "Logs for build $CI_BUILD_ID"
     - git push origin master
   when: on_failure
-
