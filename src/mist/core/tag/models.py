@@ -1,7 +1,7 @@
 import mongoengine as me
 
 from mist.core import config
-from mist.core.cloud.models import Owner
+from mist.core.user.models import Owner
 # import mist.core.script.models
 # import mist.core.keypair.models
 # from mist.core.stack.models import Stack

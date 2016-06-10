@@ -56,7 +56,8 @@
     "toast-er": "^0.4.0",
     "sc-timeago": "*",
     "paper-chip": "^1.0.0",
-    "paper-steps": "^0.2.0"
+    "paper-steps": "^0.2.0",
+    "iron-list": "d-mo/iron-list#^1.3.3"
   },
   "resolutions": {
     "jquery": "~2.1.4",
