@@ -42,5 +42,3 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
-  only:
-    - /^merge-requests/*
