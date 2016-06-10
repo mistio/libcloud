@@ -5634,7 +5634,7 @@ def add_vpn_tunnel(request):
 
 
 @view_config(route_name='tunnel', request_method='DELETE', renderer='json')
-def del_vpn_tunnel(request):
+def delete_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     org_id = request.matchdict['org_id']
     tunnel_id = request.matchdict['tunnel_id']
@@ -5652,7 +5652,7 @@ def del_vpn_tunnel(request):
 
 # TODO permission checking
 @view_config(route_name='tunnels', request_method='DELETE', renderer='json')
-def del_vpn_tunnels(request):
+def delete_vpn_tunnels(request):
     auth_context = auth_context_from_request(request)
     org_id = request.matchdict['org_id']
     params = params_from_request(request)
