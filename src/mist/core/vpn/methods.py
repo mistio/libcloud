@@ -118,6 +118,11 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
                     raise BadRequestError('Network %s is a subnet of %s, '
                                           'which is already reachable via %s'
                                           % (cidr, ex_cidr, tunnel.name))
+                if IPNetwork(str(ex_cidr)) in IPNetwork(str(cidr)):
+                    raise BadRequestError('Part of the address space of %s '
+                                          'overlaps with %s, which is already '
+                                          'accessible via %s' % (cidr, ex_cidr,
+                                                                 tunnel.name))
     return
 
 
