@@ -11,8 +11,6 @@ stages:
 setup_mist_core:
   stage: test
   script:
-    - echo $CI_BUILD_REF
-    - echo $CI_BUILD_REF_NAME
     - git status
     - git submodule update --init --recursive
     - rm -rf /mist.core
