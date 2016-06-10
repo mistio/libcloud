@@ -4,12 +4,12 @@ import socket
 from netaddr import IPAddress, IPNetwork
 
 from mongoengine import Q
-from mongoengine import ValidationError
+from mongoengine import ValidationError, NotUniqueError
 
 from mist.core.vpn.models import Tunnel
 
 from mist.core.exceptions import PolicyUnauthorizedError
-from mist.io.exceptions import BadRequestError
+from mist.io.exceptions import BadRequestError, ConflictError
 from mist.core.exceptions import VPNTunnelError
 
 from mist.io.helpers import sanitize_host
@@ -75,6 +75,9 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
     except ValidationError as e:
         requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except NotUniqueError:
+        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
+        raise ConflictError('Tunnel name already in use')
 
 
 def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
