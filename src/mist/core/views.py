@@ -83,9 +83,8 @@ from mist.core.auth.models import SessionToken
 
 from mist.core.cronjobs.models import UserPeriodicTask
 
+import mist.core.vpn.methods
 from mist.core.vpn.models import Tunnel
-from mist.core.vpn.methods import add_vpn_tunnel, del_vpn_tunnel
-from mist.core.vpn.methods import cidr_conflict
 
 from social.actions import do_complete
 from social.actions import do_auth
@@ -5622,8 +5621,10 @@ def add_vpn_tunnel(request):
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
-    cidr_conflict(auth_context.owner, cidrs)
-    tunnel = add_vpn_tunnel(auth_context.owner, client_addr, cidrs, name, description)
+    mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
+    tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner,
+                                                  client_addr, cidrs, name,
+                                                  description)
 
     # if tunnel_tags:
     #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
@@ -5645,7 +5646,7 @@ def del_vpn_tunnel(request):
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'remove', tunnel_id)
 
-    del_vpn_tunnel(auth_context.owner, tunnel_id)
+    mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner, tunnel_id)
     return OK
 
 
@@ -5672,7 +5673,9 @@ def del_vpn_tunnels(request):
             report[tunnel_id] = 'not_found'
             continue
         else:
-            status = del_vpn_tunnel(auth_context.owner, tunnel_id, skip_exc=True)
+            status = mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner,
+                                                          tunnel_id,
+                                                          skip_exc=True)
             if status:
                 report[tunnel_id] = 'error'  # FIXME improve this
             else:
@@ -5689,7 +5692,7 @@ def del_vpn_tunnels(request):
 @view_config(route_name='tunnel', request_method='PUT', renderer='json')
 def edit_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
-    params = params_from_request(request_info)
+    params = params_from_request(request)
     org_id = request.matchdict['org_id']
     tunnel_id = request.matchdict['tunnel_id']
     name = params.get('name', '')
@@ -5707,7 +5710,8 @@ def edit_vpn_tunnel(request):
     # SEC require REMOVE permission on tunnel
     # auth_context.check_perm('tunnel', 'edit', tunnel_id)
 
-    cidr_conflict(auth_context.owner, cidrs, exclude_id=tunnel_id)
+    mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs,
+                                        exclude_id=tunnel_id)
 
     tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     tunnel.name = name
