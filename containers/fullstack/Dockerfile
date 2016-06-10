@@ -45,6 +45,8 @@ RUN apt-get install -y xvfb chromium zip gconf2
 RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
 RUN unzip chromedriver_linux64.zip
 
+RUN chmod +x chromedriver
+
 # Install nodejs
 RUN curl -sL https://deb.nodesource.com/setup_5.x | bash && \
     apt-get install -y nodejs && \
