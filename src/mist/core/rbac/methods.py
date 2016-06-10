@@ -90,12 +90,7 @@ class AuthContext(object):
         else:
             # this gets executed if there's no break out of the loop
             self._raise(rtype, action, rid, rtags)
-
-        # since tags are used for policy rules, currently only owners can edit
-        # them
-        if action == 'edit_tags' and not self.is_owner():
-            self._raise(rtype, action, rid, rtags)
-
+            
         # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
             if self.token.policy is not None:
@@ -104,6 +99,14 @@ class AuthContext(object):
 
         # if no rid specified, return tags of matching rule, else None
         return rtags if not rid else None
+
+    def get_security_tags(self):
+        security_tags = []
+        for team in self.org.teams:
+            for rule in team.policy.rules:
+                for key, value in rule.rtags.items():
+                    security_tags.append({key: value})
+        return security_tags
 
     def _get_matching_tags(self, rtype, action):
         """
