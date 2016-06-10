@@ -848,6 +848,7 @@ def list_plans(request):
 @view_config(route_name='teams', request_method='GET')
 @view_config(route_name='team', request_method='GET')
 @view_config(route_name='add-team', request_method='GET')
+@view_config(route_name='my-account', request_method='GET')
 def home(request):
     """
     User visits home page.
@@ -889,6 +890,17 @@ def home(request):
     current_org = show_user_organization(request)
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
+    curr_plan, promos = get_all_user_plan_info(user)
+    plans = copy.deepcopy(config.PLANS)
+    # customize enterprise plan if one is assigned to user
+    if user.enterprise_plan:
+        enterprise_plan = plans[-1]
+        for key in ('price', 'machine_limit', 'description'):
+            plans[-1][key] = user.enterprise_plan[key]
+
+    if user.is_ibm_user:
+        plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     return render_to_response(
         '../../mist.io/src/mist/io/templates/%s' % template,
         {
@@ -896,6 +908,11 @@ def home(request):
             'email': json.dumps(user.email),
             'first_name': json.dumps(user.first_name),
             'last_name': json.dumps(user.last_name),
+            'company_name': json.dumps(user.feedback.company_name),
+            'country': json.dumps(user.feedback.country),
+            'number_of_servers': json.dumps(user.feedback.number_of_servers),
+            'number_of_people': json.dumps(user.feedback.number_of_people),
+            'has_pass': json.dumps(user.password is not None and user.password != ''),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
@@ -911,7 +928,11 @@ def home(request):
             'last_build': config.LAST_BUILD,
             'organization': json.dumps(current_org),
             'orgs': json.dumps(orgs),
-            'can_create_org': json.dumps(user.can_create_org)
+            'can_create_org': json.dumps(user.can_create_org),
+            'current_plan': json.dumps(curr_plan),
+            'user_plans': json.dumps(get_subscription_history(user)),
+            'plans': json.dumps(plans),
+            'promo_codes': json.dumps(promos)
         },
         request=request
     )

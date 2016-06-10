@@ -75,6 +75,7 @@ def main(global_config, **settings):
     config.add_route('teams', '/teams')
     config.add_route('team', '/teams/{team_id}')
     config.add_route('add-team', '/add-team')
+    config.add_route('my-account', '/my-account')
 
     config.add_route('about', '/about')
     config.add_route('product', '/product')
