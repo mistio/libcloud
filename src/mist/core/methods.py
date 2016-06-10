@@ -2120,6 +2120,25 @@ def filter_list_scripts(auth_context, scripts=None, perm='read'):
     return ret
 
 
+# SEC
+def get_user_data(auth_context):
+    user = auth_context.user
+    orgs = [{
+        'id': org.id,
+        'name': org.name,
+        'members': len(org.members),
+        'isOwner': user in org.get_team('Owners').members,
+        } for org in Organization.objects(members=user)]
+    ret = {
+        'email': user.email,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'username': user.username,
+        'feedback': user.feedback.as_dict(),
+        'orgs': orgs}
+    return ret
+
+
 def validate_cronjob_entry(cronj_entry):
     try:
         for k, v in cronj_entry.items():
