@@ -115,6 +115,7 @@ RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
 RUN mkdir -p /mist.core/conf
+RUN mkdir -p /mist.core/var/mail
 ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
@@ -138,6 +139,7 @@ ADD entry.sh /entry.sh
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
 ENV DOCKER_IP=localhost:80
+ENV NO_BASH=0
 
 EXPOSE 80
 EXPOSE 22
