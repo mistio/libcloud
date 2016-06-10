@@ -38,6 +38,13 @@ RUN apt-get update && \
         collectd && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
+# Install chromium, Xvfb
+RUN apt-get install -y xvfb chromium zip gconf2
+
+# Get chromedriver and unzip it
+RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
+RUN unzip chromedriver_linux64.zip
+
 # Install nodejs
 RUN curl -sL https://deb.nodesource.com/setup_5.x | bash && \
     apt-get install -y nodejs && \
