@@ -25,7 +25,7 @@ setup_mist_core:
     - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
-    - echo PATH=/mist.core/parts/chromedriver/:$PATH
+    - export PATH=/mist.core/parts/chromedriver/:$PATH
     - cd /mist.core
     - /bin/bash /test_entry.sh
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
