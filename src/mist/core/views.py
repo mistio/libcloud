@@ -5584,10 +5584,8 @@ def delete_machine_tag(request):
 @view_config(route_name='tunnels', request_method='GET', renderer='json')
 def list_vpn_tunnels(request):
     auth_context = auth_context_from_request(request)
-    org_id = request.matchdict['org_id']
 
-    if not (auth_context.org and auth_context.org.id == org_id and
-            auth_context.is_owner()):
+    if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
 
     tunnels = Tunnel.objects(owner=auth_context.owner)
@@ -5599,15 +5597,14 @@ def list_vpn_tunnels(request):
 def add_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    org_id = request.matchdict['org_id']
     client_addr = params.get('client_addr', '')
     cidrs = params.get('cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
 
-    if not (auth_context.org and auth_context.org.id == org_id and
-            auth_context.is_owner()):
+    if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
+
     if not client_addr:
         raise RequiredParameterMissingError('VPN client IP address')
     if not cidrs:
@@ -5636,11 +5633,9 @@ def add_vpn_tunnel(request):
 @view_config(route_name='tunnel', request_method='DELETE', renderer='json')
 def delete_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
-    org_id = request.matchdict['org_id']
     tunnel_id = request.matchdict['tunnel_id']
 
-    if not (auth_context.org and auth_context.org.id == org_id and
-            auth_context.is_owner()):
+    if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
 
     # SEC require REMOVE permission on tunnel
@@ -5654,12 +5649,10 @@ def delete_vpn_tunnel(request):
 @view_config(route_name='tunnels', request_method='DELETE', renderer='json')
 def delete_vpn_tunnels(request):
     auth_context = auth_context_from_request(request)
-    org_id = request.matchdict['org_id']
     params = params_from_request(request)
     tunnel_ids = params.get('tunnel_ids', [])
 
-    if not (auth_context.org and auth_context.org.id == org_id and
-            auth_context.is_owner()):
+    if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
 
     if not tunnel_ids or type(tunnel_ids) != list:
@@ -5693,15 +5686,14 @@ def delete_vpn_tunnels(request):
 def edit_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    org_id = request.matchdict['org_id']
     tunnel_id = request.matchdict['tunnel_id']
     name = params.get('name', '')
     cidrs = params.get('cidrs', [])
     description = params.get('description', '')
 
-    if not (auth_context.org and auth_context.org.id == org_id and
-            auth_context.is_owner()):
+    if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
+
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
     if not cidrs:
