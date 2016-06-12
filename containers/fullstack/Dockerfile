@@ -36,10 +36,11 @@ RUN apt-get update && \
         zsh \
         openssh-server \
         collectd && \
+    apt-get install -y gconf2 \
+        zip \
+        chromium \
+        xvfb && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
-
-# Install chromium, Xvfb
-RUN apt-get install -y xvfb chromium zip gconf2
 
 # Get chromedriver and unzip it
 RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
