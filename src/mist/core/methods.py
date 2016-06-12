@@ -779,7 +779,7 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
         if rule.reminder_offset:
             # rules are always checked for the last minute and the first
             # notification is sent reminder_offset secs after the rule is
-            # triggered. This createsthe false impression that the rule is
+            # triggered. This creates the false impression that the rule is
             # being checked for the last 1 + reminder_offset / 60 minutes
             period = int(1 + rule.reminder_offset / 60)
             condition += ' within %s mins' % period
@@ -787,8 +787,8 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
-    ips = ", ".join(machine.public_ips)  # TODO private IPs
-    hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
+    ips = ", ".join(machine.public_ips) if machine.public_ips else ", ".join(machine.private_ips)
+    hostname = machine.dns_name if (machine.dns_name and machine.dns_name != 'n/a') else ''
     if not hostname:
         host = ips
     else:
