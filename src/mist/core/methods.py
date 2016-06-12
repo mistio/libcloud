@@ -2120,6 +2120,11 @@ def filter_list_scripts(auth_context, scripts=None, perm='read'):
     return ret
 
 
+# SEC TODO
+def filter_list_tags(auth_context, scripts=None, perm='read'):
+    return {}
+
+
 # SEC
 def get_user_data(auth_context):
     user = auth_context.user
