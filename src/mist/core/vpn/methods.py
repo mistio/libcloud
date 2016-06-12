@@ -31,11 +31,10 @@ log = logging.getLogger(__name__)
 def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
-    if tun.status_code == requests.codes.ok:
-        tun_data = json.loads(tun.content)
+    if tun.ok:
+        tun_data = tun.json()
     else:
-        log.error('%d: VPN tunnel request failed: %s' % (tun.status_code,
-                                                         tun.content))
+        log.error('%d: VPN tunnel request failed: %s', tun.status_code, tun.content)
         raise VPNTunnelError()
 
     tunnel = Tunnel()
@@ -49,28 +48,28 @@ def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
     tunnel.owner = owner
 
     activate_tunnel = requests.post(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
-    if activate_tunnel.status_code == requests.codes.ok:
+    if activate_tunnel.ok:
         # TODO: the OpenVPN server sends the tunnel dict with `active=True`
         tunnel.active = True
     else:
-        log.error('%d: VPN tunnel activation failed: %s'
-                  % (activate_tunnel.status_code, activate_tunnel.content))
+        log.error('%d: VPN tunnel activation failed: %s',
+                  activate_tunnel.status_code, activate_tunnel.content)
         requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise VPNTunnelError()
 
     client_script = requests.get(VPN_SERVER_API_ADDRESS + '/%s/client_script/'
                                  % tun_data['id'])
-    if client_script.status_code == requests.codes.ok:
+    if client_script.ok:
         tunnel.script = client_script.content
     else:
-        log.error('%d: Could not retrieve client configuration script : %s'
-                  % (client_script.status_code, client_script.content))
+        log.error('%d: Could not retrieve client configuration script : %s',
+                  client_script.status_code, client_script.content)
         requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
         raise VPNTunnelError()
 
     try:
         tunnel.save()
-        log.info('Tunnel %s to %s established successfully' % (name, cidrs))
+        log.info('Tunnel %s to %s established successfully', name, cidrs)
         return tunnel
     except ValidationError as e:
         requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
@@ -89,8 +88,8 @@ def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
         log.info('Tunnel %s removed', tunnel_id)
         return
     else:
-        log.error('%d: OpenVPN server responded with a bad status code: %s'
-                  % (delete_tunnel.status_code, delete_tunnel.content))
+        log.error('%d: OpenVPN server responded with a bad status code: %s',
+                  delete_tunnel.status_code, delete_tunnel.content)
         if skip_exc:
             return delete_tunnel.status_code
         raise VPNTunnelError()
@@ -123,7 +122,6 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
                                           'overlaps with %s, which is already '
                                           'accessible via %s' % (cidr, ex_cidr,
                                                                  tunnel.name))
-    return
 
 
 def ping_vpn_host(owner, tunnel_id='', host=''):
@@ -177,7 +175,7 @@ def is_private(owner, host):
         for tunnel in tunnels:
             for cidr in tunnel.cidrs:
                 if IPAddress(str(host)) in IPNetwork(str(cidr)):
-                    log.warning('Routing public IP %s over VPN %s' % (host, tunnel))
+                    log.warning('Routing public IP %s over VPN %s', host, tunnel)
                     return True
         return False
 
