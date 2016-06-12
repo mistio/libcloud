@@ -208,5 +208,5 @@ class BetaForbiddenError(ForbiddenError):
     msg = "Please try a different email"
 
 
-class VPNTunnelError(InternalServerError):
-    msg = 'VPN Internal Error'
+class VPNTunnelError(ServiceUnavailableError):
+    msg = 'VPN Service Error'
