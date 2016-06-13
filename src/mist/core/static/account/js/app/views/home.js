@@ -18,22 +18,31 @@ define('app/views/home', ['app/views/templated'],
             number_of_servers: ["1-5", "6-20", "21-100", "100+"],
             options_ttl: [{
                 title: "1 Day",
-                val: 3600*24
+                val: 3600 * 24
             }, {
                 title: "1 Week",
-                val: 3600*24*7
+                val: 3600 * 24 * 7
             }, {
                 title: "1 Month",
-                val: 3600*24*7*30
+                val: 3600 * 24 * 7 * 30
             }, {
                 title: "1 Year",
-                val: 3600*24*7*30*12
+                val: 3600 * 24 * 7 * 30 * 12
             }, {
                 title: "Never",
                 val: '0'
             }],
-            options_orgs: Ember.computed(function() {
-                return [{'id': '', 'name': 'Personal Account'}].concat(Mist.orgs);
+            organizations: Ember.computed(function() {
+                var organizations = Mist.orgs.slice();
+
+                if (Mist.personal) {
+                    organizations.unshift({
+                        'id': '',
+                        'name': 'Personal Account'
+                    });
+                }
+
+                return organizations;
             }),
             hasPass: Ember.computed(function() {
                 return HAS_PASS;
@@ -130,12 +139,12 @@ define('app/views/home', ['app/views/templated'],
 
                 setPassword: function() {
                     Mist.ajax.POST('/forgot')
-                    .success(function() {
-                        Mist.notificationController.notify('An email was sent to your email account: "' + Mist.detailsController.detailsEmail +'"');
-                    })
-                    .error(function(message) {
-                        Mist.notificationController.notify('An error occured: ' + message);
-                    });
+                        .success(function() {
+                            Mist.notificationController.notify('An email was sent to your email account: "' + Mist.detailsController.detailsEmail + '"');
+                        })
+                        .error(function(message) {
+                            Mist.notificationController.notify('An error occured: ' + message);
+                        });
                 },
 
                 changeCountry: function() {
@@ -155,7 +164,7 @@ define('app/views/home', ['app/views/templated'],
 
                 submitNewCard: function() {
                     Mist.subscriptionController.startStripeTracker();
-                    var token = function(res){
+                    var token = function(res) {
                         $('#please-wait h1').text('Updating');
                         $('#please-wait').popup('open');
                         Mist.ajax.POST('/card', {
@@ -171,12 +180,12 @@ define('app/views/home', ['app/views/templated'],
                     };
 
                     StripeCheckout.open({
-                        key:         STRIPE_PUBLIC_KEY,
-                        name:        'mist.io',
+                        key: STRIPE_PUBLIC_KEY,
+                        name: 'mist.io',
                         description: 'Update credit card',
-                        panelLabel:  'Update Card',
-                        token:       token,
-                        email:       Mist.email
+                        panelLabel: 'Update Card',
+                        token: token,
+                        email: Mist.email
                     });
                 },
 
@@ -207,7 +216,7 @@ define('app/views/home', ['app/views/templated'],
                     Mist.subscriptionController.purchase();
                 },
 
-                closeInfo: function(){
+                closeInfo: function() {
                     $('#info-popup').popup('close');
                 },
 
@@ -216,13 +225,14 @@ define('app/views/home', ['app/views/templated'],
                 },
 
                 changeTTL: function() {
-                    var ttl = this.get('options_ttl')[this.$('select#new-token-ttl')[0].selectedIndex], val = ttl ? ttl.val : ttl;
+                    var ttl = this.get('options_ttl')[this.$('select#new-token-ttl')[0].selectedIndex],
+                        val = ttl ? ttl.val : ttl;
 
                     Mist.tokensController.changeTTL(val);
                 },
 
                 changeOrgToBind: function() {
-                    var org = this.get('options_orgs')[this.$('select#new-token-org')[0].selectedIndex];
+                    var org = this.get('organizations')[this.$('select#new-token-org')[0].selectedIndex];
 
                     Mist.tokensController.changeOrgToBind(org);
                 },
