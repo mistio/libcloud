@@ -2109,6 +2109,8 @@ def filter_list_scripts(auth_context, scripts=None, perm='read'):
             continue
         tags = {tag.key: tag.value
                 for tag in Tag.objects(resource=Script(id=script.id))}
+        # script['tags'] = mist.core.methods.get_script_tags(
+        #                                     auth_context.owner, script.id)
         try:
             auth_context.check_perm('script', perm, script.id)
             ret.append(script.as_dict())
