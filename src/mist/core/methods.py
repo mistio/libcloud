@@ -364,7 +364,12 @@ def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
 
     # check if machine has monitoring enabled
     cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise BadRequestError("Machine doesn't appear to have "
+                              "monitoring enabled.")
+
     if not machine.hasMonitoring:
         raise BadRequestError("Machine doesn't appear to have "
                               "monitoring enabled.")
@@ -1338,7 +1343,10 @@ def get_cloud_tags(user, _cloud):
 
 
 def get_script_tags(user, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise NotFoundError('Script does not exist')
     return get_script_tags_no_query(user, script)
 
 
@@ -1363,7 +1371,10 @@ def get_stack_tags(user, stack_id):
 
 
 def get_key_tags(user, key_id):
-    key = Keypair.objects.get(owner=user, id=key_id)
+    try:
+        key = Keypair.objects.get(owner=user, id=key_id)
+    except DoesNotExist:
+        raise NotFoundError('Key does not exist')
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
     key_tags = [{tag.key: tag.value} for tag in key_tags]
     return key_tags
@@ -1510,14 +1521,12 @@ def set_keypair_tags(user, tags, key_id):
         keypair = Keypair.objects.get(owner=user, id=key_id)
     except:
         raise NotFoundError('Key does not exist')
-
     Tag.objects(owner=user, resource=keypair).delete()
 
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=keypair, value=value).save()
 
     return True
-
 
 def delete_cloud_tag(user, key, cloud_id):
     try:

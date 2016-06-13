@@ -7,7 +7,9 @@ from Crypto.PublicKey import RSA
 
 from mist.core.config import MONGO_URI
 
+import mist.core.tag.models
 from mist.core.user.models import Owner
+
 
 try:
     me.connect(db='mist2', host=MONGO_URI)
@@ -64,6 +66,10 @@ class Keypair(me.Document):
             except:
                 pass
         return False
+
+    def delete(self):
+        super(Keypair, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
 
     def as_dict(self):
         return json.loads(self.to_json())
