@@ -353,13 +353,16 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                               'but not both')
 
 # SEC TODO check actual permissions
-def filter_list_teams(auth_context):
+def filter_org(auth_context):
     if not auth_context.org:
         return {}
 
+    org = auth_context.org.as_dict()
+
     # SEC return my teams + visible teams or all teams if owner
-    teams = [team.as_dict() for team in auth_context.org.teams if team.visible \
-            or auth_context.user in team.members or auth_context.is_owner()]
+    teams = [team for team in org['teams'] if team['visible'] \
+                or auth_context.user.id in team['members'] \
+                or auth_context.is_owner()]
 
     # Get info about members in my teams or of all org if owner
     team_mates = set()
@@ -367,15 +370,9 @@ def filter_list_teams(auth_context):
         for m in t['members']:
             team_mates.add(m)
 
+    members = [m for m in org['members'] if auth_context.is_owner() \
+                    or m['id'] in team_mates]
+    org['teams'] = teams
+    org['members'] = members
 
-    members = [{ 'id': m.id,
-                 'name': ('%s %s' % (m.first_name or '',
-                                     m.last_name or '')).strip(),
-                 'email': m.email,
-                 'pending': m.status != 'confirmed'
-              } for m in auth_context.org.members if auth_context.is_owner() \
-                    or m.id in team_mates]
-
-
-    return {'teams': teams,
-            'members': members}
+    return org
