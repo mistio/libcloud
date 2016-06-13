@@ -3,6 +3,8 @@ import json
 import copy
 import urllib
 import traceback
+import random
+import string
 
 from time import time
 from datetime import date
@@ -72,6 +74,7 @@ from mongoengine import NotUniqueError
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
 from mist.core.auth.methods import reissue_cookie_session
+from mist.core.auth.methods import reissue_cookie_user_to_org
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
@@ -253,6 +256,9 @@ def account(request):
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
     data = show_user_organization(request)
+    personal = bool(
+        Cloud.objects(owner=auth_context_from_request(request).user).count()
+    )
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -280,7 +286,8 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(user.can_create_org)
+        'can_create_org': json.dumps(user.can_create_org),
+        'personal': json.dumps(personal)
     }
 
 
@@ -875,7 +882,7 @@ def home(request):
             'signup': (token and 1 or 0),
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
-            'last_build': config.LAST_BUILD
+            'last_build': config.LAST_BUILD,
         }
 
     # TODO: When BETA UI goes live the legacy UI should become the fallback option
@@ -888,6 +895,9 @@ def home(request):
         template = 'home.pt'
 
     current_org = show_user_organization(request)
+    personal = bool(
+        Cloud.objects(owner=auth_context_from_request(request).user).count()
+    )
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
     curr_plan, promos = get_all_user_plan_info(user)
@@ -932,7 +942,8 @@ def home(request):
             'current_plan': json.dumps(curr_plan),
             'user_plans': json.dumps(get_subscription_history(user)),
             'plans': json.dumps(plans),
-            'promo_codes': json.dumps(promos)
+            'promo_codes': json.dumps(promos),
+            'personal': json.dumps(personal)
         },
         request=request
     )
@@ -1097,6 +1108,49 @@ def show_organization(request):
             and auth_context.org.id == org_id):
         raise OrganizationAuthorizationFailure()
 
+    return auth_context.org.as_dict()
+
+
+@view_config(route_name='api_v1_org_info', request_method='PUT', renderer='json')
+def edit_organization(request):
+    """
+        Edit an organization entry in the db
+        Means rename.
+        Only available to organization owners.
+        ---
+        org_id:
+          description: The org's org id
+          type: string
+          required: true
+        name:
+          description: The team's name
+          type:string
+        """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    name = params.get('new_name')
+
+    if not name:
+        raise RequiredParameterMissingError()
+
+    # SEC check if owner
+    if not (auth_context.org and auth_context.is_owner() and
+                    auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    if Organization.objects(name=name):
+        raise OrganizationNameExistsError()
+
+    auth_context.org.name = name
+
+    try:
+        auth_context.org.save()
+    except ValidationError as e:
+        raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+    except OperationError:
+        raise OrganizationOperationError()
+    log.info("Editing org with name '%s'.", name)
     return auth_context.org.as_dict()
 
 
@@ -2427,11 +2481,8 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    org = None
-    old_session = SessionToken.objects(user_id=user.id).first()
-    if old_session is not None:
-        org = old_session.org
-    reissue_cookie_session(request, user, org=org)
+    reissue_cookie_user_to_org(request, user)
+
     user.last_login = time()
     user.user_agent = request.user_agent
     user.save()
@@ -2465,7 +2516,6 @@ def switch_org(request):
       required: true
 
     """
-
     org_id = request.matchdict.get('org_id')
     user = user_from_request(request)
     org = None
@@ -2591,12 +2641,12 @@ def register(request):
 
     if type(name) == unicode:
         name = name.encode('utf-8', 'ignore')
-
     if not request_beta:
         try:
             user = mist.core.user.models.User.objects.get(email=email)
             if user.status == 'confirmed' and not request_demo:
-                raise ConflictError("User already registered and confirmed email.")
+                raise ConflictError("User already registered "
+                                    "and confirmed email.")
         except me.DoesNotExist:
             # User does not exist so we have to add him/her to the database
             # First make sure that email is not banned
@@ -2611,7 +2661,21 @@ def register(request):
             user.status = 'pending'
             user.activation_key = get_secure_rand_token()
             user.selected_plan = selected_plan
+            user.can_create_org = True
             user.save()
+
+            org_name = ''
+
+            org = Organization()
+            org.add_member_to_team('Owners', user)
+            org.name = org_name
+
+            try:
+                org.save()
+            except ValidationError as e:
+                raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
+            except OperationError:
+                raise OrganizationOperationError()
 
             # assign promo if applicable
             if promo_code or token:
@@ -2628,7 +2692,8 @@ def register(request):
                                                      config.CORE_URI)
 
             if not send_email(subject, body, user.email):
-                raise ServiceUnavailableError("Could not send confirmation email.")
+                raise ServiceUnavailableError("Could not send "
+                                              "confirmation email.")
 
     if request_demo:
         # if user requested a demo then notify the mist.io team
@@ -2661,12 +2726,10 @@ def register(request):
               "doesn't appear in your Inbox within a few minutes, please " \
               "check your spam folder." % (user.first_name, user.last_name)
 
-    # FIXME user is an object, user.get_external_id('ga') is a string. WTF?
     return {
         'msg': msg,
         'user_ga_id': user and user.get_external_id('ga'),
-        'user_id': user and user.id
-    }
+        'user_id': user and user.id}
 
 
 @view_config(route_name='request_info', request_method='POST', renderer='json')
@@ -2847,16 +2910,20 @@ def reset_password(request):
             request=request
         )
     elif request.method == 'POST':
+
         password = params.get('password', '')
         if not password:
             raise RequiredParameterMissingError('password')
+
         # change password
         user.set_password(password)
         user.status = 'confirmed'
         # in case the use has been with a pending confirm state
         user.password_reset_token_created = 0
         user.save()
-        reissue_cookie_session(request, email)
+
+        reissue_cookie_user_to_org(request, user)
+
         return OK
     raise BadRequestError("Bad method %s" % request.method)
 
@@ -2871,6 +2938,7 @@ def set_password(request):
     """
     params = params_from_request(request)
     key = params.get('key', '')
+
     invitoken = params.get('invitoken', '')
 
     if not key:
@@ -2942,7 +3010,8 @@ def set_password(request):
         send_email(subject, body, 'we@mist.io')
 
         # log in user
-        reissue_cookie_session(request, email)
+        reissue_cookie_user_to_org(request, user)
+
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
             promo_code = user.promo_codes[-1]
