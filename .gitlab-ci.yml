@@ -52,11 +52,13 @@ build_staging_images:
   image: docker:git
   script:
     - mkdir /root/.ssh
-    - echo $ID_RSA > /root/.ssh/id_rsa
-    - chmod 700 /root/.ssh/id_rsa
-    - chown -R root:root /root/.ssh
+    # - echo $ID_RSA > /root/.ssh/id_rsa
+    # - chmod 700 /root/.ssh/id_rsa
+    # - chown -R root:root /root/.ssh
     - ssh-keyscan -H github.com > /root/.ssh/known_hosts
-    - cat /root/.ssh/id_rsa
+    # - cat /root/.ssh/id_rsa
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$ID_RSA")
     - git status
     - git submodule update --init --recursive
     - rm -rf /mist.core
