@@ -51,8 +51,8 @@ build_staging_images:
   stage: build
   image: docker:latest
   script:
-    - mkdir ~/.docker
-    - echo $DOCKER_CONFIG > ~/.docker/config.json
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     - docker --config=~/.docker/config.json pull gcr.io/mist-ops/busybox
   only:
     - gitlab_test_kubernetes
