@@ -28,7 +28,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
 log = logging.getLogger(__name__)
 
 
-def add_vpn_tunnel(owner, client_addr, cidrs, name, description):
+def add_vpn_tunnel(owner, name, cidrs, client_addr='', description=''):
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
     if tun.ok:

@@ -4,8 +4,6 @@ import copy
 import urllib
 import traceback
 
-from netaddr import IPAddress, IPNetwork
-
 from time import time
 from datetime import date
 
@@ -5605,22 +5603,17 @@ def add_vpn_tunnel(request):
     if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
 
-    if not client_addr:
-        raise RequiredParameterMissingError('VPN client IP address')
     if not cidrs:
         raise RequiredParameterMissingError('Destination CIDR(s)')
     if not name:
         raise RequiredParameterMissingError('Tunnel name')
 
-    if not IPAddress(client_addr).is_private():
-        raise BadRequestError('Client IP must be an IPv4 private address')
-
     # SEC require ADD permission on tunnel
     # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
 
     mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
-    tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner,
-                                                  client_addr, cidrs, name,
+    tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner, name,
+                                                  cidrs, client_addr,
                                                   description)
 
     # if tunnel_tags:
