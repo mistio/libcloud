@@ -49,7 +49,7 @@ build_staging_images:
   services:
   - docker:dind
   stage: build
-  image: docker:latest
+  image: docker:git
   script:
     - git status
     - git submodule update --init --recursive
