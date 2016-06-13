@@ -168,11 +168,12 @@ class ShellCapture(me.Document):
 
 class CloudImage(me.Document):
     """A base Cloud Image Model."""
-    image_id = me.StringField(required=True, unique_with="cloud_provider")
+    image_id = me.StringField(required=True, unique_with=("cloud_provider", "cloud_region"))
     cloud_provider = me.StringField(required=True)
     cloud_region = me.StringField() # eg for RackSpace
     name = me.StringField()
     os_type = me.StringField(default='linux')
+    deprecated = me.BooleanField(default=False)
 
     meta = {
         'indexes': [
@@ -221,6 +222,7 @@ class CloudSize(me.Document):
     cloud_region = me.StringField() # eg for RackSpace
     name = me.StringField()
     price = me.StringField()
+    deprecated = me.BooleanField(default=False)
 
     meta = {
         'indexes': [
