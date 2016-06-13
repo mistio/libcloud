@@ -433,6 +433,7 @@ class Team(me.EmbeddedDocument):
     name = me.StringField(required=True)
     description = me.StringField()
     members = me.ListField(me.ReferenceField(User))
+    visible = me.BooleanField(default=True)
     policy = me.EmbeddedDocumentField(Policy,
                                       default=lambda: Policy(operator='DENY'),
                                       required=True)
@@ -575,7 +576,7 @@ class Organization(Owner):
         # make sure org name is unique - we can't use the unique keyword on the
         # field definition because both User and Organization subclass Owner
         # but only Organization has a name
-        if Organization.objects(name=self.name, id__ne=self.id):
+        if self.name and Organization.objects(name=self.name, id__ne=self.id):
             raise me.ValidationError("Organization with name '%s' "
                                      "already exists." % self.name)
 

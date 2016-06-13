@@ -1,3 +1,5 @@
+import re
+
 import mongoengine as me
 
 from mist.core.config import MONGO_URI
@@ -16,6 +18,8 @@ PERMISSIONS = {
         'edit',
         'remove',
         'create_resources',  # refers to creating resource
+        'edit_tags',
+        'read_logs',
     ],
     'machine': [
         'read',
@@ -34,6 +38,7 @@ PERMISSIONS = {
         'open_shell',
         'associate_key',
         'disassociate_key',
+        'read_logs',
     ],
     'script': [
         'add',
@@ -41,6 +46,8 @@ PERMISSIONS = {
         'edit',
         'run',
         'remove',
+        'edit_tags',
+        'read_logs',
     ],
     'key': [
         'add',
@@ -48,6 +55,8 @@ PERMISSIONS = {
         'read_private',
         'edit',
         'remove',
+        'edit_tags',
+        'read_logs',
     ],
 }
 
@@ -62,6 +71,19 @@ class Rule(me.EmbeddedDocument):
     rtype = me.StringField(max_length=20, default="")
     rid = me.StringField(max_length=64, default="")
     rtags = me.DictField(default={})
+
+    def validate(self, clean=True):
+        if self.rtags:
+            regex = re.compile(r'^[a-z0-9_-]+$')
+            for key, value in self.rtags.iteritems():
+                if not key:
+                    raise me.ValidationError('You cannot add a tag without a '
+                                             'key')
+                elif not regex.match(key) or (value and not regex.match(value)):
+                    raise me.ValidationError('Tags must be in key=value '
+                                             'format and only contain the '
+                                             'characters a-z, 0-9, _, -')
+        super(Rule, self).validate(clean=True)
 
     def clean(self):
         """Basic sanitization of fields"""

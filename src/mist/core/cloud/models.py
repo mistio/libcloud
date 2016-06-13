@@ -5,9 +5,11 @@ import mongoengine as me
 
 from uuid import uuid4
 
+import mist.core.tag.models
 from mist.core.config import MONGO_URI
 from mist.core.user.models import Owner
 from mist.core.keypair.models import Keypair
+
 
 
 try:
@@ -87,6 +89,10 @@ class Cloud(me.Document):
     unstarred = me.ListField()
     images_location = me.StringField()
 
+    def delete(self):
+        super(Cloud, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
+
     def as_dict(self):
         return json.loads(self.to_json())
 
@@ -128,9 +134,16 @@ class Machine(me.Document):
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
     cloud = me.ReferenceField(Cloud, required=True)
 
+    last_seen = me.DateTimeField()
+    missing_since = me.DateTimeField()
+
     @property
     def owner(self):
         return self.cloud.owner
+
+    def delete(self):
+        super(Machine, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
 
     def as_dict(self):
         return json.loads(self.to_json())

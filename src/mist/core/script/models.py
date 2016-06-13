@@ -4,6 +4,7 @@ import mongoengine as me
 from uuid import uuid4
 
 from mist.core import config
+import mist.core.tag.models
 from mist.core.user.models import Owner
 
 try:
@@ -44,6 +45,10 @@ class Script(me.Document):
     #     db = conn['mist']
     #     cursor = db.ansible_jobs.find({'script_id': self.id})
     #     # FIXME
+
+    def delete(self):
+        super(Script, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
 
     def as_dict(self):  # ToDO to_json
         """Data representation for api calls."""

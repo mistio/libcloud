@@ -413,7 +413,7 @@
                         <div class="form-field required">
                             <label for="new-token-org">Context</label>
                             <select id="new-token-org" {{action 'changeOrgToBind' on='change' target=view}}>
-                                {{#each view.options_orgs key="@index" as |item|}}
+                                {{#each view.organizations key="@index" as |item|}}
                                     <option value="{{item.id}}" selected={{is-equal item.id Mist.tokensController.newToken.org_id}}>
                                         {{item.name}}
                                     </option>
