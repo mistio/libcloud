@@ -11,4 +11,12 @@ RUN pip install --upgrade pip
 
 RUN pip install libvirt-python==1.2.20
 
+RUN mkdir /root/.ssh
+
+ADD id_rsa /root/.ssh/id_rsa
+
+RUN chmod 700 /root/.ssh/id_rsa && \
+    chown -R root:root /root/.ssh && \
+    ssh-keyscan -H github.com > /root/.ssh/known_hosts
+
 RUN rm -rf /var/cache/apk/*
