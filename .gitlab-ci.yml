@@ -57,7 +57,7 @@ build_staging_images:
     # - chown -R root:root /root/.ssh
     - ssh-keyscan -H github.com > /root/.ssh/known_hosts
     # - cat /root/.ssh/id_rsa
-    - eval $(ssh-agent -s)
+    - eval `ssh-agent -s`
     - ssh-add <(echo "$ID_RSA")
     - git status
     - git submodule update --init --recursive
