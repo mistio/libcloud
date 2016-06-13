@@ -91,7 +91,7 @@ class AuthContext(object):
         else:
             # this gets executed if there's no break out of the loop
             self._raise(rtype, action, rid, rtags)
-            
+
         # an optional api token policy can further restrict permissions
         if isinstance(self.token, mist.core.auth.models.ApiToken):
             if self.token.policy is not None:
@@ -353,10 +353,26 @@ def validate_policy_rule(owner, operator, rtype, action, rid, rtags, settings):
                               'but not both')
 
 # SEC TODO check actual permissions
-def filter_list_teams(auth_context):
-    # SEC check if owner
-    if not (auth_context.org and auth_context.is_owner()):
-        raise OrganizationAuthorizationFailure()
-    # /SEC
+def filter_org(auth_context):
+    if not auth_context.org:
+        return {}
 
-    return [team.as_dict() for team in auth_context.org.teams if team.visible or auth_context.user in team.members]
+    org = auth_context.org.as_dict()
+
+    # SEC return my teams + visible teams or all teams if owner
+    teams = [team for team in org['teams'] if team['visible'] \
+                or auth_context.user.id in team['members'] \
+                or auth_context.is_owner()]
+
+    # Get info about members in my teams or of all org if owner
+    team_mates = set()
+    for t in teams:
+        for m in t['members']:
+            team_mates.add(m)
+
+    members = [m for m in org['members'] if auth_context.is_owner() \
+                    or m['id'] in team_mates]
+    org['teams'] = teams
+    org['members'] = members
+
+    return org
