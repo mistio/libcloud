@@ -51,7 +51,8 @@ build_staging_images:
   stage: build
   image: docker:latest
   script:
-    # - docker pull gcr.io/mist-ops/busybox
-    - echo $DOCKER_CONFIG
+    - mkdir ~/.docker
+    - echo $DOCKER_CONFIG > ~/.docker/config.json
+    - docker pull gcr.io/mist-ops/busybox
   only:
     - gitlab_test_kubernetes
