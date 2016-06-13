@@ -53,7 +53,7 @@ class Script(me.Document):
     def as_dict(self):  # ToDO to_json
         """Data representation for api calls."""
         return {
-            "script_id": str(self.id),
+            "id": str(self.id),
             "name": self.name,
             "description": self.description,
             "exec_type": self.exec_type,
