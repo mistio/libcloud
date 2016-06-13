@@ -54,6 +54,7 @@ build_staging_images:
     - echo $KEYFILE_JSON > /keyfile.json
     - cat /keyfile.json
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    - docker pull gcr.io/mist-ops/busybox
+    - docker build --tm -t gcr.io/mist-ops/core_base /builds/mistio/mist.core/containers/core_base
+    - docker push gcr.io/mist-ops/core_base
   only:
     - gitlab_test_kubernetes
