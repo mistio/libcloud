@@ -51,10 +51,10 @@ build_staging_images:
   stage: build
   image: docker:git
   script:
-    - mkdir ~/.ssh
-    - echo $ID_RSA > ~/.ssh/id_rsa
+    - mkdir /root/.ssh
+    - echo $ID_RSA > /root/.ssh/id_rsa
     - chmod 700 /root/.ssh/id_rsa
-    - ssh-keyscan -H github.com > ~.ssh/known_hosts
+    - ssh-keyscan -H github.com > /root/.ssh/known_hosts
     - git status
     - git submodule update --init --recursive
     - rm -rf /mist.core
