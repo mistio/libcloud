@@ -4069,7 +4069,7 @@ def list_scripts(request):
     # /SEC
     for script in scripts_list:
         script['tags'] = mist.core.methods.get_script_tags(
-                                            auth_context.owner, script.id)
+                                            auth_context.owner, script['script_id'])
     return [script for script in scripts_list
             if not script.get('deleted')]
 
