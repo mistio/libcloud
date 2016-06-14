@@ -52,9 +52,8 @@ build_staging_images:
   image: gcr.io/mist-ops/docker:git
   script:
     - echo $KEYFILE_JSON > /keyfile.json
-    - ls /builds
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    - docker build --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
-    # - docker push gcr.io/mist-ops/core_base
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
   only:
     - gitlab_test_kubernetes

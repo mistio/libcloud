@@ -23,4 +23,11 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts && \
     ssh-keyscan -H gitlab.ops.mist.io >> /root/.ssh/known_hosts
 
+RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git clone git@gitlab.ops.mist.io:mistio/mist.core.git
+
+WORKDIR /mist.core
+
+RUN git submodule init && \
+    git submodule update
+
 RUN rm -rf /var/cache/apk/*

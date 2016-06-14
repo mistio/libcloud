@@ -4,11 +4,10 @@ ARG branch=staging
 
 ENV BRANCH=$branch
 
-RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git clone git@gitlab.ops.mist.io:mistio/mist.core.git
-
 WORKDIR /mist.core
 
-RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git checkout $BRANCH && \
+RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git fetch -p && \
+    GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git checkout $BRANCH && \
     GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git pull
 
 RUN git submodule init && \
