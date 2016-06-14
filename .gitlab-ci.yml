@@ -27,9 +27,8 @@ setup_mist_core:
     - export PATH=/mist.core/parts/chromedriver/:$PATH
     - export INTERACTIVE=0
     - export DOCKER_IP=localhost:80
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1  &
     - cd /mist.core
-    - /bin/bash /entry.sh
+    - /bin/bash /test_entry.sh
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
