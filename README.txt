@@ -168,7 +168,7 @@ the image is downloaded:
 
     ./mistctl vagrant ssh
     docker images
-    <we should se the mist/core_base image, otherwise we wait :) )
+    <we should see the mist/core_base image, otherwise we wait :) )
 
 When the mist/core_base image is downloaded, we can then proceed with deploying our kubernetes pods. This can be done in 2 steps.
 For the core application we do:
