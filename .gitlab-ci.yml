@@ -44,7 +44,7 @@ setup_mist_core:
     - staging
     - gitlab_test_kubernetes
 
-## STAGING
+## STAGING BUILD AND DEPLOY IMAGES
 build_staging_images:
   services:
   - docker:dind
