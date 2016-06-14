@@ -12,7 +12,8 @@ from mist.core.exceptions import PolicyUnauthorizedError
 from mist.io.exceptions import BadRequestError, ConflictError
 from mist.core.exceptions import VPNTunnelError
 
-from mist.io.helpers import sanitize_host
+from mist.io.helpers import sanitize_host, extract_port
+from mist.io.helpers import extract_params, extract_prefix
 
 from mist.core import config
 from mist.io.config import VPN_SERVER_API_ADDRESS
@@ -83,7 +84,7 @@ def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
     log.info('Removing VPN Tunnel %s', tunnel_id)
     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
     delete_tunnel = requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tunnel.tunnel_id)
-    if delete_tunnel.status_code == 200:
+    if delete_tunnel.ok:
         tunnel.delete()
         log.info('Tunnel %s removed', tunnel_id)
         return
@@ -142,25 +143,35 @@ def ping_vpn_host(owner, tunnel_id='', host=''):
     return ping
 
 
-def destination_nat(owner, dst_addr, dst_port, tunnel_id=''):
+def destination_nat(owner, dst_addr, dst_port='', tunnel_id=''):
+    host = to_tunnel(owner=owner, host=dst_addr)
+    if not host:
+        return (dst_addr, dst_port) if dst_port else dst_addr
+
     url = VPN_SERVER_API_ADDRESS + '/%d/forwardings/%s/%d/'
     tunnels = Tunnel.objects(owner=owner).only('cidrs', 'tunnel_id')
     for tunnel in tunnels:
         for cidr in tunnel.cidrs:
-            if IPAddress(str(dst_addr)) in IPNetwork(str(cidr)):
+            if IPAddress(str(host)) in IPNetwork(str(cidr)):
                 tunnel_id = tunnel.tunnel_id
                 break
         else:
             continue
         break
     if tunnel_id:
-        port = requests.get(url % (tunnel_id, dst_addr, dst_port))
-        return sanitize_host(VPN_SERVER_API_ADDRESS), int(port.text)
+        _port = dst_port if dst_port else extract_port(dst_addr)
+        port = requests.get(url % (tunnel_id, dst_addr, _port)).text
+        if dst_port:
+            return sanitize_host(VPN_SERVER_API_ADDRESS), int(port)
+        _params = extract_params(dst_addr)
+        port += '/' + _params if _params else ''
+        return '%s%s:%s' % (extract_prefix(dst_addr),
+                            sanitize_host(VPN_SERVER_API_ADDRESS), port)
     else:
         raise VPNTunnelError('No VPN tunnel associated with the target CIDR')
 
 
-def is_private(owner, host):
+def to_tunnel(owner, host):
     host = socket.gethostbyname(sanitize_host(host))
     # this is mainly for dev purposes. Include the docker-dev IP address
     # (172.17.0.1) in settings.py in order for the docker cloud to be
@@ -169,13 +180,13 @@ def is_private(owner, host):
         if host in EXCLUDED_PRIVATE_ADDRESSES:
             return False
     if is_private_subnet(host):
-        return True
+        return host
     elif ALLOW_PUBLIC_VPN:
         tunnels = Tunnel.objects(owner=owner).only('cidrs')
         for tunnel in tunnels:
             for cidr in tunnel.cidrs:
                 if IPAddress(str(host)) in IPNetwork(str(cidr)):
                     log.warning('Routing public IP %s over VPN %s', host, tunnel)
-                    return True
+                    return host
         return False
 
