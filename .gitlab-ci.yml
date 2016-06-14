@@ -54,6 +54,7 @@ build_staging_images:
     - git status
     - git submodule update --init --recursive
     - echo $KEYFILE_JSON > /keyfile.json
+    - ls /builds
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     - docker build --rm -t gcr.io/mist-ops/mist /builds/mistio/mist.core/containers/mist
     # - docker push gcr.io/mist-ops/core_base
