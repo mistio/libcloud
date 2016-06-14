@@ -21,6 +21,8 @@ from mist.core.rbac.methods import AuthContext
 from mist.core.auth.models import ApiToken
 from mist.core.auth.models import SessionToken
 
+from mist.core.cloud.models import Cloud
+
 
 log = logging.getLogger(__name__)
 
@@ -245,3 +247,17 @@ def get_random_name_for_token(user):
             pass
     raise InternalServerError('Could not produce random api token name for '
                               'user %s' % user.email)
+
+
+def reissue_cookie_user_to_org(request, user):
+    org = None
+    old_session = SessionToken.objects(user_id=user.id).first()
+    if old_session is not None:
+        org = old_session.org
+    # if in personal context but with no clouds, switch to org context
+    if not org and not Cloud.objects(owner=user):
+        try:
+            org = Organization.objects(members=user).first()
+        except Organization.DoesNotExist:
+            pass
+    reissue_cookie_session(request, user, org=org)
