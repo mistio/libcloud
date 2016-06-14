@@ -57,5 +57,10 @@ build_staging_images:
     # - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
     - TEMP_DIR=`mktemp -d`
     - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF_NAME/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
   only:
     - gitlab_test_kubernetes
