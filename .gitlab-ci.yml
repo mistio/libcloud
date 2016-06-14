@@ -38,12 +38,7 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=images tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds,keys,machines,scripts,user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
