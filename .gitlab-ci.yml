@@ -51,13 +51,14 @@ build_staging_images:
   stage: build
   image: gcr.io/mist-ops/docker:git
   script:
-    - git status
-    - git submodule update --init --recursive
-    - cp -R /builds/mistio/mist.core /mist.core
-    - echo $KEYFILE_JSON > /keyfile.json
-    - cat /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    - docker build --rm -t gcr.io/mist-ops/mist /builds/mistio/mist.core/containers/mist
+    - echo $CI_PROJECT_DIR
+    - ls $CI_PROJECT_DIR
+    # - git status
+    # - git submodule update --init --recursive
+    # - cp -R /builds/mistio/mist.core /mist.core
+    # - echo $KEYFILE_JSON > /keyfile.json
+    # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # - docker build --rm -t gcr.io/mist-ops/mist /builds/mistio/mist.core/containers/mist
     # - docker push gcr.io/mist-ops/core_base
   only:
     - gitlab_test_kubernetes
