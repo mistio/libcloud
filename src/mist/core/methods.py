@@ -2102,22 +2102,35 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
 # SEC
 def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
-        scripts = Script.objects(owner=auth_context.owner)
-    ret = []
+        scripts = list_scripts(auth_context.owner)
     for script in scripts:
+        script_id = script['id']
+
+        try:
+            auth_context.check_perm('script', perm, script_id)
+        except PolicyUnauthorizedError:
+            scripts.pop(script)
+    return scripts
+
+
+def list_scripts(user):
+    scripts = Script.objects(owner=user)
+    script_objects = []
+    for script in scripts:
+        script_object = {}
         if script.deleted:
             continue
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Script(id=script.id))}
-        # script['tags'] = mist.core.methods.get_script_tags(
-        #                                     auth_context.owner, script.id)
-        try:
-            auth_context.check_perm('script', perm, script.id)
-            ret.append(script.as_dict())
-        except PolicyUnauthorizedError:
-            continue
+        script_object["id"] = script.id
+        script_object["name"] = script.name
+        script_object["description"] = script.description
+        script_object["entrypoint"] = script.entrypoint
+        script_object["exec_type"] = script.exec_type
+        script_object["extra"] = script.extra
+        script_object["script"] = script.script
 
-    return ret
+        script_object["tags"] = get_script_tags(user, script.id)
+        script_objects.append(script_object)
+    return script_objects
 
 
 # SEC TODO
