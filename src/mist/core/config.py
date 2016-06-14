@@ -21,11 +21,17 @@ from mist.io.config import GCE_IMAGES
 
 # Parse user defined settings from settings.py in the top level project dir
 log = logging.getLogger(__name__)
+
+# If SETTINGS_FILE ebv variable exists, it will point to a mounted
+# file that hosts the configuration option of our Kubernetes
+# configMap.
+settings_file = os.getenv('SETTINGS_FILE') or 'settings.py'
+
 settings = {}
 try:
-    execfile("settings.py", settings)
+    execfile(settings_file, settings)
 except IOError:
-    log.warning("No settings.py file found.")
+    log.warning("No %s file found." % settings_file)
 except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
@@ -277,7 +283,16 @@ NOTIFICATION_EMAIL = {
     }
 
 JS_LOG_LEVEL = settings.get("JS_LOG_LEVEL", 3)
-LAST_BUILD = settings.get("LAST_BUILD", '')
+
+settings_py = {}
+try:
+    execfile("settings.py", settings_py)
+except IOError:
+    log.warning("No settings.py file found.")
+except Exception as exc:
+    log.error("Error parsing settings py: %r", exc)
+
+LAST_BUILD = settings_py.get("LAST_BUILD", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
