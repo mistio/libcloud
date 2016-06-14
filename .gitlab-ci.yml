@@ -1,14 +1,17 @@
-# RUN TESTS ONE BY ONE 
-# BASICALLY THE SAME WAY WE DO NOW IN JENKINS 
+# RUN TESTS ONE BY ONE
+# BASICALLY THE SAME WAY WE DO NOW IN JENKINS
 # ONLY IN A CONTAINER
 # AND BY GITLAB
 
 stages:
+  - build
   - test
+  - deploy
 
 setup_mist_core:
   image: gcr.io/mist-ops/fulltest
   stage: test
+  image: gcr.io/mist-ops/fulltest
   script:
     - git status
     - git submodule update --init --recursive
@@ -39,3 +42,4 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
+    - staging
