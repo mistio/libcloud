@@ -9,7 +9,7 @@ stages:
   - deploy
 
 setup_mist_core:
-  image: gcr.io/mist-ops/fullstack
+  image: gcr.io/mist-ops/fulltest
   stage: test
   script:
     - git status
