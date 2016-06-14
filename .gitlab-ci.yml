@@ -11,7 +11,6 @@ stages:
 setup_mist_core:
   image: gcr.io/mist-ops/fulltest
   stage: test
-  image: gcr.io/mist-ops/fulltest
   script:
     - git status
     - git submodule update --init --recursive
@@ -26,9 +25,10 @@ setup_mist_core:
     - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
-    - cd /mist.core
     - export INTERACTIVE=0
+    - export DOCKER_IP=localhost:80
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1  &
+    - cd /mist.core
     - /bin/bash /entry.sh
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
