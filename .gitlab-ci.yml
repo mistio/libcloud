@@ -49,20 +49,12 @@ build_staging_images:
   services:
   - docker:dind
   stage: build
-  image: docker:git
+  image: gcr.io/mist-ops/docker:git
   script:
-    - mkdir /root/.ssh
-    # - echo $ID_RSA > /root/.ssh/id_rsa
-    # - chmod 700 /root/.ssh/id_rsa
-    # - chown -R root:root /root/.ssh
-    - ssh-keyscan -H github.com > /root/.ssh/known_hosts
-    # - cat /root/.ssh/id_rsa
-    - eval `ssh-agent -s`
-    - ssh-add <(echo "$ID_RSA")
     - git status
     - git submodule update --init --recursive
     - rm -rf /mist.core
-    - cp -R /builds/mistio/mist.core /
+    # - cp -R /builds/mistio/mist.core /
     - echo $KEYFILE_JSON > /keyfile.json
     - cat /keyfile.json
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
