@@ -27,7 +27,9 @@ setup_mist_core:
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
     - cd /mist.core
-    - /bin/bash /test_entry.sh
+    - export INTERACTIVE=0
+    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1  &
+    - /bin/bash /entry.sh
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
