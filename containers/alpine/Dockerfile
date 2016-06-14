@@ -15,8 +15,12 @@ RUN mkdir /root/.ssh
 
 ADD id_rsa /root/.ssh/id_rsa
 
+ADD pdles /root/.ssh/pdles
+
 RUN chmod 700 /root/.ssh/id_rsa && \
+    chmod 700 /root/.ssh/pdles && \
     chown -R root:root /root/.ssh && \
-    ssh-keyscan -H github.com > /root/.ssh/known_hosts
+    ssh-keyscan -H github.com > /root/.ssh/known_hosts && \
+    ssh-keyscan -H gitlab.ops.mist.io >> /root/.ssh/known_hosts
 
 RUN rm -rf /var/cache/apk/*
