@@ -139,8 +139,6 @@ ADD entry.sh /entry.sh
 
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
-ENV DOCKER_IP=localhost:80
-ENV NO_BASH=0
 
 EXPOSE 80
 EXPOSE 22
