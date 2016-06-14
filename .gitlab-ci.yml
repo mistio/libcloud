@@ -39,8 +39,6 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/validate_tags.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/security_tags.py
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds,keys,machines,scripts,user-actions tests/gui/core/pr/features
   except:
     - master
