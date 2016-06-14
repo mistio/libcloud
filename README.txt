@@ -137,7 +137,7 @@ manually stop paster with CTRL+C and then restart it.
 To visit the service, point your browser and to http://127.0.0.1:6543 were you
 should see the landing page. Login with the credentials mentiond above.
 
-To completely shutdown everything do:
+To completely shutdown everything run the command:
 
     ./bin/supervisorctl shutdown
 
