@@ -29,6 +29,9 @@ setup_mist_core:
     - export DOCKER_IP=localhost:80
     - cd /mist.core
     - /bin/bash /test_entry.sh
+    - npm install
+    - bower install --allow-root
+    - grunt
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
