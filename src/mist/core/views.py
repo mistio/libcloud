@@ -4136,9 +4136,9 @@ def list_scripts(request):
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
     # /SEC
-    for script in scripts_list:
-        script['tags'] = mist.core.methods.get_script_tags(
-                                        auth_context.owner, script['script_id'])
+    # for script in scripts_list:
+    #     script['tags'] = mist.core.methods.get_script_tags(
+    #                                     auth_context.owner, script['script_id'])
     return [script for script in scripts_list if not script.get('deleted')]
 
 
