@@ -3,12 +3,11 @@
 # ONLY IN A CONTAINER
 # AND BY GITLAB
 
-image: gcr.io/mist-ops/fulltest
-
 stages:
   - test
 
 setup_mist_core:
+  image: gcr.io/mist-ops/fulltest
   stage: test
   script:
     - git status
