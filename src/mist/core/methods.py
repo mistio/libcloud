@@ -1460,13 +1460,13 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=machine, value=value).save()
 
-    if config.SAVE_TAGS_ON_PROVIDER:
-        tags = get_machine_tags(user, cloud.id, machine.machine_id)
-
-        # try to set tag in the providers
-        # change this to io.methods.set
-        io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-    trigger_session_update(user, ['machines'])
+    # TODO check this with Markovitch
+    # if config.SAVE_TAGS_ON_PROVIDER:
+    #     tags = get_machine_tags(user, cloud.id, machine.machine_id)
+    #
+    #     # try to set tag in the providers
+    #     # change this to io.methods.set
+    #     io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
     return True
 
 
