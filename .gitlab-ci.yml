@@ -28,6 +28,7 @@ setup_mist_core:
     - export INTERACTIVE=0
     - export DOCKER_IP=localhost:80
     - cd /mist.core
+    - apt-get update && apt-get upgrade -y openssl
     - /bin/bash /test_entry.sh
     - npm install
     - bower install --allow-root

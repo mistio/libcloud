@@ -35,7 +35,8 @@ RUN apt-get update && \
         multitail \
         zsh \
         openssh-server \
-        collectd && \
+        collectd \
+        openssl && \
     apt-get install -y gconf2 \
         zip \
         chromium \
