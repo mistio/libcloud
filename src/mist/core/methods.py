@@ -1466,7 +1466,7 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
         # try to set tag in the providers
         # change this to io.methods.set
         io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-
+    trigger_session_update(user, ['machines'])
     return True
 
 
@@ -1481,6 +1481,7 @@ def set_cloud_tags(user, tags, cloud_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=cloud, value=value).save()
 
+    trigger_session_update(user, ['clouds'])
     return True
 
 
@@ -1495,6 +1496,7 @@ def set_script_tags(user, tags, script_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=script, value=value).save()
 
+    trigger_session_update(user, ['scripts'])
     return True
 
 
@@ -1525,7 +1527,7 @@ def set_keypair_tags(user, tags, key_id):
 
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=keypair, value=value).save()
-
+    trigger_session_update(user, ['keys'])
     return True
 
 def delete_cloud_tag(user, key, cloud_id):
