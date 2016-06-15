@@ -1376,7 +1376,7 @@ def get_key_tags(user, key_id):
     except DoesNotExist:
         raise NotFoundError('Key does not exist')
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
-    key_tags = [{tag.key: tag.value} for tag in key_tags]
+    key_tags = [{'key':tag.key, 'value':tag.value} for tag in key_tags]
     return key_tags
 
 
