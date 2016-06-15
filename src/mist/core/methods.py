@@ -1501,21 +1501,31 @@ def set_script_tags(user, tags, script_id):
 
 
 def set_template_tags(user, tags, template_id):
-    template = Template.objects.get(owner=user, id=template_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=template)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        template = Template.objects.get(owner=user, id=template_id)
+    except:
+        raise NotFoundError('Template does not exist')
+    Tag.objects(owner=user, resource=template).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=template, value=value).save()
+
+    trigger_session_update(user, ['templates'])
+    return True
 
 
 def set_stack_tags(user, tags, stack_id):
-    stack = Stack.objects.get(owner=user, id=stack_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=stack)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        stack = Stack.objects.get(owner=user, id=stack_id)
+    except:
+        raise NotFoundError('Stack does not exist')
+    Tag.objects(owner=user, resource=stack).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=stack, value=value).save()
+
+    trigger_session_update(user, ['stacks'])
+    return True
 
 
 def set_keypair_tags(user, tags, key_id):
