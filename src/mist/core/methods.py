@@ -1352,7 +1352,7 @@ def get_script_tags(user, script_id):
 
 def get_script_tags_no_query(user, script):
     script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
-    script_tags = [{tag.key: tag.value} for tag in script_tags]
+    script_tags = [{'key':tag.key, 'value':tag.value} for tag in script_tags]
     return script_tags
 
 
