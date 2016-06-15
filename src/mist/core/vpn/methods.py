@@ -144,6 +144,10 @@ def ping_vpn_host(owner, tunnel_id='', host=''):
 
 
 def destination_nat(owner, dst_addr, dst_port='', tunnel_id=''):
+    if extract_port(dst_addr, no_return=True) and dst_port:
+        log.error('Bad destination tuple: (%s, %s). Got port number twice!',
+                  dst_addr, dst_port)
+        raise BadRequestError()
     host = to_tunnel(owner=owner, host=dst_addr)
     if not host:
         return (dst_addr, dst_port) if dst_port else dst_addr
