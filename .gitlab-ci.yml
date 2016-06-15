@@ -34,13 +34,14 @@ setup_mist_core:
     - bower install --allow-root
     - grunt
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds,keys,machines,scripts,user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys,machines,scripts,user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
