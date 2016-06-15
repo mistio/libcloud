@@ -1338,7 +1338,7 @@ def get_cloud_tags(user, _cloud):
         except Cloud.DoesNotExist:
             raise NotFoundError('Cloud does not exist')
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
-    cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
+    cloud_tags = [{'key':tag.key, 'value':tag.value} for tag in cloud_tags]
     return cloud_tags
 
 
