@@ -5228,8 +5228,8 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        if not resource_tags:
-            raise RequiredParameterMissingError("tags")
+        # if not resource_tags:
+        #     raise RequiredParameterMissingError("tags")
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
