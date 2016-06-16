@@ -1,0 +1,47 @@
+# RUN TESTS ONE BY ONE
+# BASICALLY THE SAME WAY WE DO NOW IN JENKINS
+# ONLY IN A CONTAINER
+# AND BY GITLAB
+
+stages:
+  - build
+  - test
+  - deploy
+
+setup_mist_core:
+  image: gcr.io/mist-ops/fulltest
+  stage: test
+  script:
+    - git status
+    - git submodule update --init --recursive
+    - rm -rf /mist.core
+    - cp -R /builds/mistio/mist.core /
+    - cp /settings.py /mist.core/
+    - cp /test_settings.py /mist.core/
+    - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - mkdir -p /mist.core/parts/chromedriver
+    - mkdir -p /mist.core/var/mail
+    - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /mist.core/run_test_or_commit.sh
+    - export PATH=/mist.core/parts/chromedriver/:$PATH
+    - export INTERACTIVE=0
+    - export DOCKER_IP=localhost:80
+    - cd /mist.core
+    - apt-get update && apt-get upgrade -y openssl
+    - /bin/bash /test_entry.sh
+    - npm install
+    - bower install --allow-root
+    - grunt
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys,machines,scripts,user-actions tests/gui/core/pr/features
+  except:
+    - master
+    - staging

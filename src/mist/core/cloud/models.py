@@ -5,9 +5,11 @@ import mongoengine as me
 
 from uuid import uuid4
 
+import mist.core.tag.models
 from mist.core.config import MONGO_URI
 from mist.core.user.models import Owner
 from mist.core.keypair.models import Keypair
+
 
 
 try:
@@ -87,6 +89,10 @@ class Cloud(me.Document):
     unstarred = me.ListField()
     images_location = me.StringField()
 
+    def delete(self):
+        super(Cloud, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
+
     def as_dict(self):
         return json.loads(self.to_json())
 
@@ -128,9 +134,16 @@ class Machine(me.Document):
     key_associations = me.EmbeddedDocumentListField(KeyAssociation)
     cloud = me.ReferenceField(Cloud, required=True)
 
+    last_seen = me.DateTimeField()
+    missing_since = me.DateTimeField()
+
     @property
     def owner(self):
         return self.cloud.owner
+
+    def delete(self):
+        super(Machine, self).delete()
+        mist.core.tag.models.Tag.objects(resource=self).delete()
 
     def as_dict(self):
         return json.loads(self.to_json())
@@ -151,3 +164,72 @@ class ShellCapture(me.Document):
     finished_at = me.FloatField()
     columns = me.IntField()
     rows = me.IntField()
+
+
+class CloudImage(me.Document):
+    """A base Cloud Image Model."""
+    image_id = me.StringField(required=True, unique_with=("cloud_provider", "cloud_region"))
+    cloud_provider = me.StringField(required=True)
+    cloud_region = me.StringField() # eg for RackSpace
+    name = me.StringField()
+    os_type = me.StringField(default='linux')
+    deprecated = me.BooleanField(default=False)
+
+    meta = {
+        'indexes': [
+            'cloud_provider', 'image_id'
+        ],
+    }
+
+    def __str__(self):
+        name = "%s, %s (%s)" % (self.name, self.cloud_provider, self.image_id )
+        return name
+
+    def clean(self):
+        # os_type is needed for the pricing per VM
+        if self.name and self.cloud_provider.startswith('ec2'):
+            if 'suse linux enterprise' in self.name.lower() or 'sles' in self.name.lower():
+                self.os_type = 'sles'
+            if 'red hat' in self.name.lower() or 'rhel' in self.name.lower():
+                self.os_type = 'rhel'
+            if 'windows' in self.name.lower():
+                self.os_type = 'mswin'
+                if 'sql' in self.name.lower():
+                    self.os_type = 'mswinSQL'
+                    if 'web' in self.name.lower():
+                        self.os_type = 'mswinSQLWeb'
+            if 'vyatta' in self.name.lower():
+                self.os_type = 'vyatta'
+        if self.name and self.cloud_provider.startswith('rackspace'):
+            if 'red hat' in self.name.lower():
+                self.os_type = 'redhat'
+            if 'windows server' in self.name.lower():
+                self.os_type = 'windows'
+                if 'sql' in self.name.lower():
+                    self.os_type = 'mssql-standard'
+                    if 'web' in self.name.lower():
+                        self.os_type = 'mssql-web'
+            if 'vyatta' in self.name.lower():
+                self.os_type = 'vyatta'
+
+        super(CloudImage, self).clean()
+
+
+class CloudSize(me.Document):
+    """A base Cloud Size Model."""
+    size_id = me.StringField(required=True, unique_with=("cloud_provider", "cloud_region"))
+    cloud_provider = me.StringField(required=True)
+    cloud_region = me.StringField() # eg for RackSpace
+    name = me.StringField()
+    price = me.StringField()
+    deprecated = me.BooleanField(default=False)
+
+    meta = {
+        'indexes': [
+            'cloud_provider'
+        ],
+    }
+
+    def __str__(self):
+        name = "%s, %s (%s)" % (self.name, self.size_id, self.cloud_provider)
+        return name

@@ -13,14 +13,14 @@ define('app/controllers/tokens', ['ember'],
                 name: null,
                 value: null,
                 ttl: '0',
-                org_id: null,
+                org_id: ORGANIZATION.id || null,
                 clear: function() {
                     this.setProperties({
                         id: null,
                         name: null,
                         value: null,
                         ttl: '0',
-                        org_id: null
+                        org_id: ORGANIZATION.id || null
                     });
                 }
             }),
