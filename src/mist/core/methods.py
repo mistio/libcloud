@@ -1614,32 +1614,6 @@ def delete_machine_tag(user, key, cloud_id, machine_id):
     return True
 
 
-# def delete_resource_tag(user, key, value, resource_type, primary_id,
-#                          secondary_id=None):
-#     "Delete tag on a resource"
-#     user_id = user.get_id()
-#     resource = {
-#         "resource_type": resource_type,
-#         "primary_id": primary_id,
-#     }
-#     if secondary_id:
-#         resource["secondary_id"] = secondary_id
-#     resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
-#                                 resources__exact=resource)
-#     while resource_tags.modify(pull__resources=resource):
-#         pass
-#     if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
-#         try:
-#             # try to set tag in the providers
-#             tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
-#             mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
-#                                              tags)
-#         except:
-#             pass
-
-#     return {"ok": True}
-
-
 def untag_resources(user, key, value, resources):
     resource_func = {
         "cloud": delete_cloud_tag,
