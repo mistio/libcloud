@@ -5212,7 +5212,8 @@ def set_script_tags(request):
     if not mist.core.methods.modify_security_tags(auth_context, tags, script):
         raise auth_context._raise('script', 'edit_security_tags')
 
-    return mist.core.methods.set_script_tags(auth_context.owner, tags, script_id)
+    return mist.core.methods.set_script_tags(auth_context.owner,
+                                             tags, script_id)
 
 
 # SEC
