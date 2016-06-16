@@ -1279,24 +1279,6 @@ def remove_enterprise_plan(user):
     user.save()
 
 
-# def migrate_tags(user):
-#     tags = user.get_tags_for_resource_type(resource_type="machine")
-#     if tags:
-#         for tag in tags:
-#             resource = {
-#                 "resource_type": "machine",
-#                 "primary_id": tag["cloud_id"],
-#                 "secondary_id": tag["machine_id"]
-#             }
-#             if not tag["value"]:
-#                 tag["value"] = None
-#             tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
-#                               value=tag["value"])
-#             tag.modify(upsert=True, new=True,
-#                        add_to_set__resources=resource)
-#         user.remove_tags("machine")
-
-
 def list_tags(user, key=None, resource_type=None):
     """List tags"""
     query = {}
