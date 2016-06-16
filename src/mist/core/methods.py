@@ -2148,9 +2148,9 @@ def get_user_data(auth_context):
         'last_name': user.last_name,
         'username': user.username,
         'feedback': user.feedback.as_dict(),
-        'has_pass':json.dumps(user.password is not None and user.password != ''),
-        'currrent_plan':json.dumps(curr_plan),
-        'user_plans':json.dumps(get_subscription_history(user)),
+        'has_pass': user.password is not None and user.password != '',
+        'currrent_plan': curr_plan,
+        'user_plans': get_subscription_history(user),
         'orgs': orgs}
     return ret
 
