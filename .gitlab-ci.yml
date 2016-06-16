@@ -102,8 +102,8 @@ deploy_staging_images:
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
 
     # Apply rolling-update
-    - /kubectl --kubeconfig="/kubeconfig" apply-f $TEMP_DIR/deployments/core
-    - /kubectl --kubeconfig="/kubeconfig" apply-f $TEMP_DIR/deployments/nginx
+    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
+    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
     - /kubectl --kubeconfig="/kubeconfig" get pods
   only:
     - gitlab_test_kubernetes
