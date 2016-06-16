@@ -918,10 +918,6 @@ def home(request):
             'email': json.dumps(user.email),
             'first_name': json.dumps(user.first_name),
             'last_name': json.dumps(user.last_name),
-            'company_name': json.dumps(user.feedback.company_name),
-            'country': json.dumps(user.feedback.country),
-            'number_of_servers': json.dumps(user.feedback.number_of_servers),
-            'number_of_people': json.dumps(user.feedback.number_of_people),
             'has_pass': json.dumps(user.password is not None and user.password != ''),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
@@ -982,7 +978,7 @@ def list_user_organizations(request):
             for org in Organization.objects(members=user)]
 
 
-# SEC 
+# SEC
 @view_config(route_name='api_v1_org', request_method='POST', renderer='json')
 def create_organization(request):
     """
