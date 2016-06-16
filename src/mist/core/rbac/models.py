@@ -130,6 +130,9 @@ class Rule(me.EmbeddedDocument):
                                        'Action').lower()
         self.action = '' if self.action == 'all' or self.action == '*' else self.action
 
+        if self.action and self.action not in ALL_ACTIONS:
+            raise me.ValidationError('Unknown action: %s' % self.action)
+
         if self.rtags is None:
             self.rtags = {}
         elif self.rtags == '' or self.rtags == u'':
