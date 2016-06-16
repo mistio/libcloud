@@ -121,9 +121,6 @@ class Rule(me.EmbeddedDocument):
         elif not isinstance(self.rtags, dict):
             raise me.ValidationError('Resource tags must be a dictionary')
 
-        if self.operator not in ['ALLOW', 'DENY']:
-            raise me.ValidationError('Operator must be either ALLOW or DENY')
-
         if self.rtype != '' and self.rtype not in PERMISSIONS.keys():
             raise me.ValidationError('Resource type must be one off '
                                      '%s' % PERMISSIONS.keys())
