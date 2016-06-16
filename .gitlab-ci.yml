@@ -92,10 +92,8 @@ deploy_staging_images:
   image: gcr.io/mist-ops/docker:git
   script:
     - echo $KEYFILE_JSON > /keyfile.json
-    - mkdir /root/.kube/
-    - echo $LIFE_OF_BRIAN_KUBE_CONFIG > /root/.kube/config
     - ls / | grep kube
-    - /kubectl get pods
+    - /kubectl --config /kubeconfig get pods
     # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     # - ls /.kube
     # - cat /.kube/config
