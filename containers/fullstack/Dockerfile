@@ -35,8 +35,19 @@ RUN apt-get update && \
         multitail \
         zsh \
         openssh-server \
-        collectd && \
+        collectd \
+        openssl && \
+    apt-get install -y gconf2 \
+        zip \
+        chromium \
+        xvfb && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Get chromedriver and unzip it
+RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
+RUN unzip chromedriver_linux64.zip
+
+RUN chmod +x chromedriver
 
 # Install nodejs
 RUN curl -sL https://deb.nodesource.com/setup_5.x | bash && \
@@ -106,6 +117,7 @@ RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
 RUN mkdir -p /mist.core/conf
+RUN mkdir -p /mist.core/var/mail
 ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
@@ -125,6 +137,9 @@ ADD supervisord.conf /etc/supervisord.conf
 ADD nginx.conf /etc/nginx/nginx.conf
 ADD uwsgi-debug.sh /uwsgi-debug.sh
 ADD entry.sh /entry.sh
+
+ENV PATH=/mist.core/parts/chromedriver/:$PATH
+ENV DISPLAY=:1.0
 
 EXPOSE 80
 EXPOSE 22

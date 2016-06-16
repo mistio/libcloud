@@ -1464,9 +1464,13 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     # if config.SAVE_TAGS_ON_PROVIDER:
     #     tags = get_machine_tags(user, cloud.id, machine.machine_id)
     #
-    #     # try to set tag in the providers
-    #     # change this to io.methods.set
-    #     io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+    # try to set tag in the providers
+    # change this to io.methods.set
+    # do not break if this fails
+    #     try:
+    #         io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+    #     except:
+    #         pass
     return True
 
 
