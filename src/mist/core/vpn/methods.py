@@ -1,7 +1,9 @@
+import os
 import requests
 import json
 import socket
 from netaddr import IPAddress, IPNetwork
+import subprocess
 
 from mongoengine import Q
 from mongoengine import ValidationError, NotUniqueError
@@ -125,7 +127,20 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
                                                                  tunnel.name))
 
 
-def ping_vpn_host(owner, tunnel_id='', host=''):
+def super_ping(owner, tunnel_id='', host='', pkts=10, system_util=False):
+    if not to_tunnel(owner=owner, host=host):
+        if system_util:
+            try:
+                ping = os.system('ping -c 1 -w 5 ' + host + ' > /dev/null 2>&1')
+            except:
+                ping = 256
+            return ping
+        log.info('Starting ping for host %s', host)
+        ping = subprocess.Popen(['ping', '-c', str(pkts), '-i', '0.4', '-W',
+                                 '1', '-q', host], stdout=subprocess.PIPE)
+        return ping
+
+    log.info('Pinging host %s over VPN', host)
     if tunnel_id:
         tun = Tunnel.objects.get(owner=owner, id=tunnel_id)
     elif host:
@@ -138,8 +153,11 @@ def ping_vpn_host(owner, tunnel_id='', host=''):
             else:
                 continue
             break
+    # TODO try/except in case host-tunnel association does not exist
     ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping/%s/'
                         % (tun.tunnel_id, host))
+    if system_util:
+        ping = 0 if (ping.ok and int(json.load(ping.content)['packets_rx']) > 0) else 256
     return ping
 
 
