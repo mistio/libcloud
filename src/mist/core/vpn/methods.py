@@ -182,7 +182,7 @@ def destination_nat(owner, dst_addr, dst_port='', tunnel_id=''):
         break
     if tunnel_id:
         _port = dst_port if dst_port else extract_port(dst_addr)
-        port = requests.get(url % (tunnel_id, dst_addr, _port)).text
+        port = requests.get(url % (tunnel_id, host, _port)).text
         if dst_port:
             return sanitize_host(VPN_SERVER_API_ADDRESS), int(port)
         _params = extract_params(dst_addr)
