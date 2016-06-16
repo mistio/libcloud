@@ -4,8 +4,8 @@
 # AND BY GITLAB
 
 stages:
-  - build
   - test
+  - build
   - deploy
 
 setup_mist_core:
@@ -76,7 +76,7 @@ build_staging_images:
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
   only:
-    - gitlab_test_kubernetes
+    - staging
   tags:
     - builder
 
