@@ -926,7 +926,8 @@ def create_organization(request):
 
     user = auth_context.user
     if not user.can_create_org:
-        raise OrganizationAuthorizationFailure('Unauthorized to create organization')
+        raise OrganizationAuthorizationFailure('Unauthorized to '
+                                               'create organization')
     params = params_from_request(request)
 
     name = params.get('name')
