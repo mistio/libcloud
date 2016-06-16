@@ -222,6 +222,13 @@ class Owner(me.Document):
         Plan
     )
 
+    #billing related fields
+    customerId = me.StringField()
+    card = me.StringField()
+    selected_plan = me.StringField()
+    promo_codes = me.ListField()
+    enterprise_plan = me.DictField()
+
     meta = {
         'allow_inheritance': True,
         'ordering': ['-activation_date'],
@@ -255,7 +262,7 @@ class User(Owner):
     feedback = me.EmbeddedDocumentField(Feedback, default=Feedback())
 
     activation_key = me.StringField()
-    customerId = me.StringField()
+
     first_name = HtmlSafeStrField()
     invitation_accepted = me.FloatField()
     invitation_date = me.FloatField()
@@ -269,10 +276,7 @@ class User(Owner):
     demo_request_date = me.FloatField()
     role = me.StringField()
     status = me.StringField()
-    card = me.StringField()
-    selected_plan = me.StringField()
-    promo_codes = me.ListField()
-    enterprise_plan = me.DictField()
+
     is_ibm_user = me.BooleanField()
 
     open_id_url = HtmlSafeStrField()
