@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: uwsgi
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:gitlab_test_kubernetes
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE

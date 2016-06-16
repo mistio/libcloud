@@ -64,3 +64,16 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
   only:
     - gitlab_test_kubernetes
+
+build_fullstack_image:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker push gcr.io/mist-ops/fullstack
+  only:
+    - gitlab_test_kubernetes
