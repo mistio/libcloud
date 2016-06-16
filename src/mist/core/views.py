@@ -327,13 +327,13 @@ def add_card(request):
     """
     Add a credit card to a user's account in stripe.
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     card = params.get('token')
     if not card:
         raise RequiredParameterMissingError('token')
-    mist.core.methods.add_card(user, card)
-    return user.card
+    mist.core.methods.add_card(auth_context, card)
+    return auth_context.user.card
 
 
 @view_config(route_name='purchase', request_method='POST', renderer='json')
