@@ -60,5 +60,6 @@ test_settings.py
 .cache
 celerybeat.pid
 mist.config
+data
 fullstack_ssh_key
 fullstack_ssh_key.pub
