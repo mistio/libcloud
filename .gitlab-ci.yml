@@ -54,10 +54,10 @@ setup_mist_core:
 
 ######TEST STAGE####################
 build_staging_images:
-  # services:
-  # - docker:dind
+  services:
+  - docker:dind
   stage: build
-  # image: gcr.io/mist-ops/docker:git
+  image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
     - echo $KEYFILE_JSON > /keyfile.json
