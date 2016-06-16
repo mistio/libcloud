@@ -179,4 +179,4 @@ def validate_rule_rid(rule, owner):
             # this check is used because machine model doesn't have an
             # owner field
             if obj.owner != owner:
-                raise UnauthorizedError
+                raise UnauthorizedError()
