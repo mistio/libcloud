@@ -4,8 +4,8 @@
 # AND BY GITLAB
 
 stages:
-  - build
   - test
+  - build
   - deploy
 
 setup_mist_core:
@@ -44,4 +44,59 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys,machines,scripts,user-actions tests/gui/core/pr/features
   except:
     - master
+    - staging
+
+####################################
+## STAGING BUILD AND DEPLOY IMAGES##
+####################################
+
+######TEST STAGE####################
+build_staging_images:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
+    # Build nginx image FROM the mist that we build
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+  only:
+    - staging
+  tags:
+    - builder
+
+######DEPLOY STAGE##################
+deploy_staging_images:
+  services:
+  - docker:dind
+  stage: deploy
+  image: gcr.io/mist-ops/docker:git
+  script:
+    - /kubectl --kubeconfig="/kubeconfig" get pods
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r kubernetes/deployments $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+
+    # Apply rolling-update
+    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
+    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
+    - /kubectl --kubeconfig="/kubeconfig" get pods
+  only:
     - staging
