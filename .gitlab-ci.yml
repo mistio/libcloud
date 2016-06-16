@@ -91,6 +91,7 @@ deploy_staging_images:
   stage: deploy
   image: gcr.io/mist-ops/docker:git
   script:
+    - echo $KEYFILE_JSON > /keyfile.json
     - echo $LIFE_OF_BRIAN_KUBE_CONFIG > /kubeconfig
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     - docker run -v /kubeconfig:/root/.kube/config get pods
