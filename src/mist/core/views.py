@@ -4984,22 +4984,6 @@ def revoke_session(request):
     return OK
 
 
-# filter_list_tag_resources, for each resource hasperm read
-@view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
-def list_tag_resources(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict["tag_key"]
-    value = params.get("value")
-    resource_type = params.get("type")
-    resource_property = params.get("property")
-    tags = mist.core.methods.list_tag_resources(user, key, value,
-                                                resource_type,
-                                                resource_property)
-
-    return tags # change to resources
-
-
 # SEC FIXME add permission checks
 # if edit permission a resource, means edit tag at this resource
 @view_config(route_name='tag', request_method='DELETE', renderer='json')
