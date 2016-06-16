@@ -118,7 +118,7 @@ class Rule(me.EmbeddedDocument):
             self.rtags = {}
         elif self.rtags == '' or self.rtags == u'':
             self.rtags = {}
-        elif not isinstance(self.rtags, dict) != dict:
+        elif not isinstance(self.rtags, dict):
             raise me.ValidationError('Resource tags must be a dictionary')
 
         if self.operator not in ['ALLOW', 'DENY']:
