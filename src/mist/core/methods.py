@@ -37,6 +37,8 @@ from mist.core import config
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
+from mist.core.helpers import get_subscription_history
+from mist.core.helpers import get_all_user_plan_info
 
 from urlparse import urlparse
 
@@ -2127,7 +2129,13 @@ def filter_list_tags(auth_context, scripts=None, perm='read'):
 
 # SEC
 def get_user_data(auth_context):
+    """
+    This function sends user's data to socket
+    :param auth_context:
+    :return: dict
+    """
     user = auth_context.user
+    curr_plan, promos = get_all_user_plan_info(user)
     orgs = [{
         'id': org.id,
         'name': org.name,
@@ -2140,6 +2148,9 @@ def get_user_data(auth_context):
         'last_name': user.last_name,
         'username': user.username,
         'feedback': user.feedback.as_dict(),
+        'has_pass':json.dumps(user.password is not None and user.password != ''),
+        'currrent_plan':json.dumps(curr_plan),
+        'user_plans':json.dumps(get_subscription_history(user)),
         'orgs': orgs}
     return ret
 
