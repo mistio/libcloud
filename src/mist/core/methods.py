@@ -1338,7 +1338,7 @@ def get_cloud_tags(user, _cloud):
         except Cloud.DoesNotExist:
             raise NotFoundError('Cloud does not exist')
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
-    cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
+    cloud_tags = [{'key':tag.key, 'value':tag.value} for tag in cloud_tags]
     return cloud_tags
 
 
@@ -1352,7 +1352,7 @@ def get_script_tags(user, script_id):
 
 def get_script_tags_no_query(user, script):
     script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
-    script_tags = [{tag.key: tag.value} for tag in script_tags]
+    script_tags = [{'key':tag.key, 'value':tag.value} for tag in script_tags]
     return script_tags
 
 
@@ -1376,7 +1376,7 @@ def get_key_tags(user, key_id):
     except DoesNotExist:
         raise NotFoundError('Key does not exist')
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
-    key_tags = [{tag.key: tag.value} for tag in key_tags]
+    key_tags = [{'key':tag.key, 'value':tag.value} for tag in key_tags]
     return key_tags
 
 
@@ -1460,17 +1460,17 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=machine, value=value).save()
 
-    if config.SAVE_TAGS_ON_PROVIDER:
-        tags = get_machine_tags(user, cloud.id, machine.machine_id)
-
-        # try to set tag in the providers
-        # change this to io.methods.set
-        # do not break if this fails
-        try:
-            io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-        except:
-            pass
-
+    # TODO check this with Markovitch
+    # if config.SAVE_TAGS_ON_PROVIDER:
+    #     tags = get_machine_tags(user, cloud.id, machine.machine_id)
+    #
+    # try to set tag in the providers
+    # change this to io.methods.set
+    # do not break if this fails
+    #     try:
+    #         io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+    #     except:
+    #         pass
     return True
 
 
@@ -1485,6 +1485,7 @@ def set_cloud_tags(user, tags, cloud_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=cloud, value=value).save()
 
+    trigger_session_update(user, ['clouds'])
     return True
 
 
@@ -1499,25 +1500,36 @@ def set_script_tags(user, tags, script_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=script, value=value).save()
 
+    trigger_session_update(user, ['scripts'])
     return True
 
 
 def set_template_tags(user, tags, template_id):
-    template = Template.objects.get(owner=user, id=template_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=template)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        template = Template.objects.get(owner=user, id=template_id)
+    except:
+        raise NotFoundError('Template does not exist')
+    Tag.objects(owner=user, resource=template).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=template, value=value).save()
+
+    trigger_session_update(user, ['templates'])
+    return True
 
 
 def set_stack_tags(user, tags, stack_id):
-    stack = Stack.objects.get(owner=user, id=stack_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=stack)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        stack = Stack.objects.get(owner=user, id=stack_id)
+    except:
+        raise NotFoundError('Stack does not exist')
+    Tag.objects(owner=user, resource=stack).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=stack, value=value).save()
+
+    trigger_session_update(user, ['stacks'])
+    return True
 
 
 def set_keypair_tags(user, tags, key_id):
@@ -1525,12 +1537,11 @@ def set_keypair_tags(user, tags, key_id):
         keypair = Keypair.objects.get(owner=user, id=key_id)
     except:
         raise NotFoundError('Key does not exist')
-
     Tag.objects(owner=user, resource=keypair).delete()
 
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=keypair, value=value).save()
-
+    trigger_session_update(user, ['keys'])
     return True
 
 
@@ -2108,20 +2119,35 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
 # SEC
 def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
-        scripts = Script.objects(owner=auth_context.owner)
-    ret = []
+        scripts = list_scripts(auth_context.owner)
     for script in scripts:
+        script_id = script['id']
+
+        try:
+            auth_context.check_perm('script', perm, script_id)
+        except PolicyUnauthorizedError:
+            scripts.pop(script)
+    return scripts
+
+
+def list_scripts(user):
+    scripts = Script.objects(owner=user)
+    script_objects = []
+    for script in scripts:
+        script_object = {}
         if script.deleted:
             continue
-        tags = {tag.key: tag.value
-                for tag in Tag.objects(resource=Script(id=script.id))}
-        try:
-            auth_context.check_perm('script', perm, script.id)
-            ret.append(script.as_dict())
-        except PolicyUnauthorizedError:
-            continue
+        script_object["id"] = script.id
+        script_object["name"] = script.name
+        script_object["description"] = script.description
+        script_object["entrypoint"] = script.entrypoint
+        script_object["exec_type"] = script.exec_type
+        script_object["extra"] = script.extra
+        script_object["script"] = script.script
 
-    return ret
+        script_object["tags"] = get_script_tags(user, script.id)
+        script_objects.append(script_object)
+    return script_objects
 
 
 # SEC TODO

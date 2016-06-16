@@ -4121,7 +4121,7 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 #@view_config(route_name='scripts', request_method='GET', renderer='json')
@@ -4131,14 +4131,9 @@ def list_scripts(request):
     READ permission required on each script.
     ---
     """
-
-    # SEC
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    # /SEC
-
-    return [script for script in scripts_list
-            if not script.get('deleted')]
+    return [script for script in scripts_list if not script.get('deleted')]
 
 
 # SEC
@@ -5233,8 +5228,8 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        if not resource_tags:
-            raise RequiredParameterMissingError("tags")
+        # if not resource_tags:
+        #     raise RequiredParameterMissingError("tags")
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
