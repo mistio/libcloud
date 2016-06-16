@@ -132,7 +132,7 @@ class Rule(me.EmbeddedDocument):
                 raise me.ValidationError('This action is not allowed for this'
                                          ' resource type')
 
-        if self.rid != '' and self.rtype == '':
+        if self.rid != '' and not self.rtype:
             raise me.ValidationError('If you provide the id of the resource you'
                                      'must also provide the type of the resource')
 
