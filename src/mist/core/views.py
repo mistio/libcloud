@@ -39,6 +39,7 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
+from mist.core.helpers import get_all_user_plan_info
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -189,43 +190,6 @@ def manage(request):
         'csrf_token': json.dumps(get_csrf_token(request)),
         'last_build': config.LAST_BUILD
     }
-
-
-def get_all_user_plan_info(user):
-    """
-    Helper function returns a view of user current plan
-    and available promo codes
-    """
-    def promo_reduced_view(promo):
-        return {
-            'plans': promo.plans,
-            'title': promo.code,
-            'discount': promo.discount,
-            'duration': promo.duration,
-            'expiration': date.fromtimestamp(promo.expiration).isoformat(),
-            'description': promo.describe(),
-            'stripe_coupon_id': promo.stripe_coupon_id,
-            'send_to_purchase': promo.send_to_purchase
-        }
-    promos = []
-    promo_objects = Promo.objects(code__in=user.promo_codes,
-                                  expiration__gt=time())  # was expiration
-    for promo in promo_objects:
-        promos.append(promo_reduced_view(promo))
-    curr_plan = curr_plan_as_dict(user)
-    if curr_plan:
-        if curr_plan.get('promo_code'):
-            try:
-                promo = Promo.objects.get(code=curr_plan['promo_code'])
-                curr_plan['promo_code'] = promo_reduced_view(promo)
-            except DoesNotExist:
-                log.info("No promo with code %s found for user"
-                         " %s" % (curr_plan['promo_code'], user.email))
-                curr_plan['promo_code'] = None
-        else:
-            curr_plan['promo_code'] = None
-
-    return curr_plan, promos
 
 
 @view_config(route_name='feedback', renderer='templates/account.pt')
