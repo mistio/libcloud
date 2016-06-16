@@ -1540,6 +1540,7 @@ def set_keypair_tags(user, tags, key_id):
     trigger_session_update(user, ['keys'])
     return True
 
+
 def delete_cloud_tag(user, key, cloud_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
