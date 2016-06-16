@@ -48,29 +48,32 @@ setup_mist_core:
     - gitlab_test_kubernetes
 
 ## STAGING BUILD AND DEPLOY IMAGES
-# build_staging_images:
-#   services:
-#   - docker:dind
-#   stage: build
-#   image: gcr.io/mist-ops/docker:git
-#   script:
-#     - echo $KEYFILE_JSON > /keyfile.json
-#     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-#     - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
-#     - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
-#     - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
-#     - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
-#     - TEMP_DIR=`mktemp -d`
-#     - echo $TEMP_DIR
-#     - cp -r containers/nginx $TEMP_DIR
-#     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF_NAME/" $TEMP_DIR/nginx/Dockerfile
-#     - cat $TEMP_DIR/nginx/Dockerfile
-#     - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
-#     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
-#     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
-#     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
-#   only:
-#     - gitlab_test_kubernetes
+build_staging_images:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
+    # Build nginx image FROM the mist that we build
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+  only:
+    - gitlab_test_kubernetes
 
 # build_fullstack_image:
 #   services:
@@ -91,23 +94,16 @@ deploy_staging_images:
   stage: deploy
   image: gcr.io/mist-ops/docker:git
   script:
-    - echo $KEYFILE_JSON > /keyfile.json
-    - ls / | grep kube
     - /kubectl --kubeconfig="/kubeconfig" get pods
-    # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    # - ls /.kube
-    # - cat /.kube/config
-    # - docker run -v /.kube:/root/.kube/ gcr.io/mist-ops/kubeclient:1.2.4 get pods
-    # - docker ps
-    # - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
-    # - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
-    # - TEMP_DIR=`mktemp -d`
-    # - echo $TEMP_DIR
-    # - cp -r containers/nginx $TEMP_DIR
-    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF_NAME/" $TEMP_DIR/nginx/Dockerfile
-    # - cat $TEMP_DIR/nginx/Dockerfile
-    # - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
-    # - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
-    # - echo $CI_BUILD_REF
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r kubernetes/deployments $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+
+    # Apply rolling-update
+    - /kubectl --kubeconfig="/kubeconfig" apply-f $TEMP_DIR/deployments/core
+    - /kubectl --kubeconfig="/kubeconfig" apply-f $TEMP_DIR/deployments/nginx
+    - /kubectl --kubeconfig="/kubeconfig" get pods
   only:
     - gitlab_test_kubernetes

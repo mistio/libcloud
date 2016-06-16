@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: hub-shell
-          image: gcr.io/mist-ops/mist:gitlab_test_kubernetes
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
