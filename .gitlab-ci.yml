@@ -93,7 +93,7 @@ deploy_staging_images:
   script:
     - echo $KEYFILE_JSON > /keyfile.json
     - ls / | grep kube
-    - /kubectl --config /kubeconfig get pods
+    - /kubectl --kubeconfig="/kubeconfig" get pods
     # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     # - ls /.kube
     # - cat /.kube/config
