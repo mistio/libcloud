@@ -4984,23 +4984,6 @@ def revoke_session(request):
     return OK
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='api_v1_tags', request_method='DELETE', renderer='json')
-def delete_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    resource_type = params.get("resource_type", "").split(",")
-    key = params.get("key")
-    if not key:
-        raise RequiredParameterMissingError("Mass deleting needs "
-                                            "at least a key")
-    value = params.get("value")
-    resources = params.get("resources")
-    return mist.core.methods.delete_tags(user, key, value, resource_type,
-                                         resources)
-
-
-# SEC FIXME add permission checks
 # filter_list_tag_resources, for each resource hasperm read
 @view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
 def list_tag_resources(request):
