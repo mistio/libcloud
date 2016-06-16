@@ -4984,35 +4984,6 @@ def revoke_session(request):
     return OK
 
 
-# SEC FIXME add permission checks
-# if edit permission a resource, means edit tag at this resource
-@view_config(route_name='tag', request_method='DELETE', renderer='json')
-def untag_resources(request):
-    """
-    Untag a specific resource
-    :param request:
-    :return:
-    """
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict("tag_key")
-    value = params.get("value")
-    resources = params.get("resources")
-    # if not key or not resource_type:
-    if not key or not resources:
-        raise RequiredParameterMissingError("key and resource_type are "
-                                            "required fields")
-    if not resources:
-        raise RequiredParameterMissingError("resources")
-    normalized_resources = []
-    for resource in resources:
-        resource_type, args = transform_resource_properties(resource)
-        args.insert(0, resource_type)
-        normalized_resources.append(args)
-    return mist.core.methods.untag_resources(user, key, value,
-                                             normalized_resources)
-
-
 # SEC
 @view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
