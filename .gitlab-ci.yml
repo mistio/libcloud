@@ -54,8 +54,8 @@ build_staging_images:
   stage: build
   image: gcr.io/mist-ops/docker:git
   script:
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # - echo $KEYFILE_JSON > /keyfile.json
+    # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     # - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
     # - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
     # - TEMP_DIR=`mktemp -d`
@@ -65,7 +65,7 @@ build_staging_images:
     # - cat $TEMP_DIR/nginx/Dockerfile
     # - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
     # - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
-    - docker pull gcr.io/mist-ops/busybox
+    - echo $CI_BUILD_REF
   only:
     - gitlab_test_kubernetes
 
@@ -88,9 +88,9 @@ deploy_staging_images:
   stage: deploy
   image: gcr.io/mist-ops/docker:git
   script:
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    - docker ps
+    # - echo $KEYFILE_JSON > /keyfile.json
+    # - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # - docker ps
     # - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
     # - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
     # - TEMP_DIR=`mktemp -d`
@@ -100,5 +100,6 @@ deploy_staging_images:
     # - cat $TEMP_DIR/nginx/Dockerfile
     # - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
     # - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - echo $CI_BUILD_REF
   only:
     - gitlab_test_kubernetes
