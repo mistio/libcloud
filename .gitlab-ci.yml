@@ -99,4 +99,4 @@ deploy_staging_images:
     - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
     - /kubectl --kubeconfig="/kubeconfig" get pods
   only:
-    - gitlab_test_kubernetes
+    - staging
