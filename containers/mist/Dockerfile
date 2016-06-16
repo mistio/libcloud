@@ -25,7 +25,7 @@ RUN npm install .
 
 RUN node ./node_modules/bower/bin/bower install --config.interactive=false --allow-root
 
-RUN node ./node_modules/grunt-cli/bin/grunt --force && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist
+RUN node ./node_modules/grunt-cli/bin/grunt all && ln -fs `pwd`/dist `pwd`/src/mist.io/src/mist/io/static/dist
 
 RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
