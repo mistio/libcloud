@@ -92,9 +92,12 @@ deploy_staging_images:
   image: gcr.io/mist-ops/docker:git
   script:
     - echo $KEYFILE_JSON > /keyfile.json
-    - echo $LIFE_OF_BRIAN_KUBE_CONFIG > /kubeconfig
+    - mkdir /.kube/
+    - echo $LIFE_OF_BRIAN_KUBE_CONFIG > /.kube/config
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    - docker run -v /kubeconfig:/root/.kube/config gcr.io/mist-ops/kubeclient:1.2.4 get pods
+    - ls /.kube
+    - cat /.kube/config
+    - docker run -v /kube:/root/.kube/ gcr.io/mist-ops/kubeclient:1.2.4 get pods
     # - docker ps
     # - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
     # - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
