@@ -246,16 +246,18 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         machine.public_ips = public_ips
     if private_ips:
         machine.private_ips = private_ips
-    if not machine.dns_name and machine.public_ips:
+    if not machine.dns_name:
         # filter out IPv6 addresses
         ips = filter(lambda ip: ':' not in ip, machine.public_ips)
-        if ips:
-            machine.dns_name = ips[0]
+        if not ips:
+            ips = filter(lambda ip: ':' not in ip, machine.private_ips)
+            if not ips:
+                raise RequiredParameterMissingError(
+                    'Trying to enable monitor, but neither public nor private '
+                    'IPv4 address specified.'
+                )
         else:
-            raise RequiredParameterMissingError(
-                "Trying to enable monitor but no DNS name or IPv4 "
-                "address specified."
-            )
+            machine.dns_name = ips[0]
     machine.hasMonitoring = False
     machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.id)
