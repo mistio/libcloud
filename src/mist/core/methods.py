@@ -444,7 +444,7 @@ def cancel_plan(user):
     trigger_session_update(user, ['monitoring'])
 
 
-# only for org from know on
+# only for org from now on
 def purchase_plan(owner, plan_title, promo_code='', card=''):
 
     plans = {plan['title']: plan for plan in config.PLANS}
