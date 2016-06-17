@@ -444,11 +444,12 @@ def cancel_plan(user):
     trigger_session_update(user, ['monitoring'])
 
 
-def purchase_plan(user, plan_title, promo_code='', card=''):
+# only for org from know on
+def purchase_plan(owner, plan_title, promo_code='', card=''):
 
     plans = {plan['title']: plan for plan in config.PLANS}
-    if user.enterprise_plan:
-        plans['Enterprise'] = user.enterprise_plan
+    if owner.enterprise_plan:
+        plans['Enterprise'] = owner.enterprise_plan
     else:
         del plans['Enterprise']
     if plan_title not in plans:
@@ -456,7 +457,7 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     plan = plans[plan_title]
 
     limit = plan['machine_limit']
-    mon_count = user.count_mon_machines()
+    mon_count = owner.count_mon_machines()
 
     if mon_count > limit:
         raise MethodNotAllowedError("You have %d monitored machines, but the "
@@ -466,8 +467,8 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     no_stripe = False
     promo = None
     if promo_code:
-        if promo_code not in user.promo_codes:
-            raise ForbiddenError("User doesn't have '%s' promo assigned.",
+        if promo_code not in owner.promo_codes:
+            raise ForbiddenError("user doesn't have '%s' promo assigned.",
                                  promo_code)
         try:
             promo = Promo.objects.get(code=promo_code)
@@ -480,30 +481,30 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     if not no_stripe:
         stripe.api_key = config.STRIPE_SECRET_APIKEY
 
-        # if user doesn't exist in stripe, create him first
-        if not user.customerId:
-            log.info("Creating user %s in stripe.", user.email)
+        # if owner doesn't exist in stripe, create him first
+        if not owner.customerId:
+            log.info("Creating user %s in stripe.", owner.get_email())
             customer = stripe.Customer.create(
-                description=user.email,
-                email=user.email
+                description=owner.get_email(),
+                email=owner.get_email()
             )
-            user.customerId = customer.id
-            user.save()
+            owner.customerId = customer.id
+            owner.save()
         # retrieve user and update subscription
         subscription = {'plan': plan.get('stripe_plan_id', plan_title)}
         if card:
             subscription['card'] = card
         if promo:
             subscription['coupon'] = promo.stripe_coupon_id
-        customer = stripe.Customer.retrieve(user.customerId)
+        customer = stripe.Customer.retrieve(owner.customerId)
         customer.update_subscription(**subscription)
-        customer = stripe.Customer.retrieve(user.customerId)
-        user.card = customer['cards']['data'][0]['last4']
-        user.save()
+        customer = stripe.Customer.retrieve(owner.customerId)
+        owner.card = customer['cards']['data'][0]['last4']
+        owner.save()
 
     # expire previous plan, if it exists
-    if user.plans:
-        user.plans[-1].expiration = time()
+    if owner.plans:
+        owner.plans[-1].expiration = time()
     # create and append new plan
     new_plan = Plan()
     new_plan.title = plan['title']
@@ -514,10 +515,10 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
         new_plan.expiration = time() + promo.duration * 24 * 60 * 60
     if promo:
         new_plan.promo_code = promo.code
-        user.promo_codes.remove(promo.code)
-    user.plans.append(new_plan)
-    user.save()
-    trigger_session_update(user, ['monitoring'])
+        owner.promo_codes.remove(promo.code)
+    owner.plans.append(new_plan)
+    owner.save()
+    trigger_session_update(owner, ['monitoring'])
 
     price = float(plan['price'])
     if promo:
@@ -525,17 +526,22 @@ def purchase_plan(user, plan_title, promo_code='', card=''):
     return price
 
 
-def add_card(user, card):
+def add_card(owner, card):
     """Add a credit card to a user's account in stripe."""
     stripe.api_key = config.STRIPE_SECRET_APIKEY
-    if user.customerId:
-        customer = stripe.Customer.retrieve(user.customerId)
+    if owner.customerId:
+        customer = stripe.Customer.retrieve(owner.customerId)
         customer.card = card
         customer.save()
         card_last4 = customer['cards']['data'][0]['last4']
-        user.card = card_last4
-        user.save()
-        log.info("Updated credit card (%s) for %s.", user.card, user.email)
+        owner.card = card_last4
+        owner.save()
+
+        if isinstance(owner, User):
+            log.info("Updated credit card (%s) for %s.", owner.card, owner.email)
+        else:
+            log.info("Updated credit card (%s) for %s.",
+                     owner.card, owner.get_email())
     else:
         raise BadRequestError("User doesn't have a customer id set.")
 
@@ -1220,7 +1226,7 @@ def add_promo(code, discount, plans=['Small', 'Medium', 'Large'], max_users=0,
     return promo
 
 
-def assign_promo(user, promo_code='', promo_token='', force=False):
+def assign_promo(org, promo_code='', promo_token='', force=False):
     """Assign a promo to some user.
 
     If user has already been assigned the promo, it won't be read, unless
@@ -1239,11 +1245,11 @@ def assign_promo(user, promo_code='', promo_token='', force=False):
         pass
     if not promo:
         raise NotFoundError("promo")
-    if user.email in promo.users and not force:
+    if org.get_email() in promo.orgs and not force:
         raise ForbiddenError("user has already been assigned the promo.")
-    user.promo_codes.append(promo.code)
-    user.save()
-    promo.users.append(user.email)
+    org.promo_codes.append(promo.code)
+    org.save()
+    promo.users.append(org.get_email())
     promo.save()
 
 
