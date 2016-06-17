@@ -45,6 +45,7 @@ setup_mist_core:
   except:
     - master
     - staging
+    - update_deploy_step
 
 ####################################
 ## STAGING BUILD AND DEPLOY IMAGES##
@@ -100,3 +101,24 @@ deploy_staging_images:
     - /kubectl --kubeconfig="/kubeconfig" get pods
   only:
     - staging
+
+deploy_staging_images:
+  services:
+  - docker:dind
+  stage: deploy
+  image: gcr.io/mist-ops/docker:runner
+  script:
+    # - /kubectl --kubeconfig="/kubeconfig" get pods
+    # - TEMP_DIR=`mktemp -d`
+    # - echo $TEMP_DIR
+    # - cp -r kubernetes/deployments $TEMP_DIR
+    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
+    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+    #
+    # # Apply rolling-update
+    # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
+    # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
+    # - /kubectl --kubeconfig="/kubeconfig" get pods
+    - echo $KUBECFG_AUTHORITY_DATA
+  only:
+    - update_deploy_step
