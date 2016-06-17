@@ -119,6 +119,6 @@ deploy_staging_images:
     # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
     # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
     # - /kubectl --kubeconfig="/kubeconfig" get pods
-    - echo $KUBECFG_AUTHORITY_DATA
+    - env
   only:
     - update_deploy_step
