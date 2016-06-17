@@ -312,7 +312,7 @@ def delete_account(request):
         raise MethodNotAllowedError("This method is only for the test user")
 
     try:
-        User.objects.get(email=email)
+        user = User.objects.get(email=email)
     except UserNotFoundError:
         return OK
     if not user.check_password(password=plaintext_password):
