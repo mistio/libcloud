@@ -120,6 +120,7 @@ deploy_staging_images:
     # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
     # - /kubectl --kubeconfig="/kubeconfig" get pods
     - ls /
-    - cat /kati
+    - cat /kubeconfig.sh
+    - env
   only:
     - update_deploy_step
