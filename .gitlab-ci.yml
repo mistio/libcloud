@@ -121,4 +121,3 @@ deploy_staging_images:
     - echo $YEAH
   only:
     - triggers
-    - trigger_job
