@@ -191,7 +191,7 @@ def manage(request):
     }
 
 
-def get_all_user_plan_info(user):
+def get_all_user_plan_info(owner):
     """
     Helper function returns a view of user current plan
     and available promo codes
@@ -208,19 +208,24 @@ def get_all_user_plan_info(user):
             'send_to_purchase': promo.send_to_purchase
         }
     promos = []
-    promo_objects = Promo.objects(code__in=user.promo_codes,
+    promo_objects = Promo.objects(code__in=owner.promo_codes,
                                   expiration__gt=time())  # was expiration
     for promo in promo_objects:
         promos.append(promo_reduced_view(promo))
-    curr_plan = curr_plan_as_dict(user)
+    curr_plan = curr_plan_as_dict(owner)
     if curr_plan:
         if curr_plan.get('promo_code'):
             try:
                 promo = Promo.objects.get(code=curr_plan['promo_code'])
                 curr_plan['promo_code'] = promo_reduced_view(promo)
             except DoesNotExist:
-                log.info("No promo with code %s found for user"
-                         " %s" % (curr_plan['promo_code'], user.email))
+                if isinstance(owner, User):
+                    log.info("No promo with code %s found for user"
+                             " %s" % (curr_plan['promo_code'], owner.email))
+                else:
+                    log.info("No promo with code %s found for user"
+                             " %s" % (curr_plan['promo_code'],
+                                      owner.get_email()))
                 curr_plan['promo_code'] = None
         else:
             curr_plan['promo_code'] = None
@@ -234,7 +239,6 @@ def account(request):
     """
     Account view.
     """
-
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
@@ -328,20 +332,27 @@ def add_card(request):
     Add a credit card to a user's account in stripe.
     """
     auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
     params = params_from_request(request)
     card = params.get('token')
     if not card:
         raise RequiredParameterMissingError('token')
-    mist.core.methods.add_card(auth_context, card)
+    mist.core.methods.add_card(auth_context.owner, card)
     return auth_context.user.card
 
 
+# from know on only for owner/org
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request):
     """
     Subscribe to a plan via stripe.
+
     """
-    user = user_from_request(request)
+    # user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
     params = params_from_request(request)
     plan_title = params.get('plan')
     card = params.get('token')
@@ -350,18 +361,18 @@ def purchase_plan(request):
         raise RequiredParameterMissingError('plan')
     if promo_code:
         # if promo not already assigned, assign it if allowed
-        if promo_code not in user.promo_codes:
-            if user.plans:
-                for plan in user.plans:
+        if promo_code not in auth_context.owner.promo_codes:
+            if auth_context.owner.plans:
+                for plan in auth_context.owner.plans:
                     if not plan.isTrial:
                         raise ForbiddenError("Cannot use a promo you have not "
                                              "previously been assigned.")
-            mist.core.methods.assign_promo(user, promo_code)
-    price = mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    curr_plan, promos = get_all_user_plan_info(user)
+            mist.core.methods.assign_promo(auth_context.owner, promo_code)
+    price = mist.core.methods.purchase_plan(auth_context.owner, plan_title, promo_code, card)
+    curr_plan, promos = get_all_user_plan_info(auth_context.owner)
     return {
         'current_plan': curr_plan,
-        'user_plans': get_subscription_history(user),
+        'user_plans': get_subscription_history(auth_context.owner),
         'promo_codes': promos,
         'initial_price': price,
     }
@@ -2583,7 +2594,7 @@ def register(request):
             user.registration_date = time()
             user.status = 'pending'
             user.activation_key = get_secure_rand_token()
-            user.selected_plan = selected_plan
+
             user.can_create_org = True
             user.save()
 
@@ -2592,6 +2603,7 @@ def register(request):
             org = Organization()
             org.add_member_to_team('Owners', user)
             org.name = org_name
+            org.selected_plan = selected_plan
 
             try:
                 org.save()
@@ -2602,7 +2614,7 @@ def register(request):
 
             # assign promo if applicable
             if promo_code or token:
-                mist.core.methods.assign_promo(user, promo_code, token)
+                mist.core.methods.assign_promo(org, promo_code, token)
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
