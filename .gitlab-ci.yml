@@ -111,7 +111,7 @@ deploy_staging_images:
     - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
     - chmod +x kubectl && mv kubectl /usr/local/bin/
     - mkdir -p ~/.kube/
-    - echo $KUBE_CONFIG | base54 -d > ~/.kube/config
+    - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
     - kubectl get pods
     # - /kubectl --kubeconfig="/kubeconfig" get pods
     # - TEMP_DIR=`mktemp -d`
