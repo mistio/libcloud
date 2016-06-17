@@ -51,6 +51,7 @@ setup_mist_core:
   except:
     - master
     - staging
+    - trigger_job
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
@@ -111,3 +112,13 @@ deploy_staging_images:
     - kubectl get pods
   only:
     - staging
+
+# TRIGGERED JOBS
+deploy_staging_images:
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    - echo $YEAH
+  only:
+    - triggers
+    - trigger_job
