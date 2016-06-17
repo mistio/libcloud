@@ -8,6 +8,11 @@ stages:
   - build
   - deploy
 
+#####################################
+## STAGING BUILD AND DEPLOY IMAGES ##
+#####################################
+
+######TEST STAGE#####################
 setup_mist_core:
   image: gcr.io/mist-ops/fulltest
   stage: test
@@ -47,11 +52,11 @@ setup_mist_core:
     - master
     - staging
 
-####################################
-## STAGING BUILD AND DEPLOY IMAGES##
-####################################
+#####################################
+## STAGING BUILD AND DEPLOY IMAGES ##
+#####################################
 
-######TEST STAGE####################
+######BUILD STAGE####################
 build_staging_images:
   services:
   - docker:dind
