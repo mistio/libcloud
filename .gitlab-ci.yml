@@ -16,6 +16,7 @@ setup_mist_core:
     - git submodule update --init --recursive
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
     - cp /settings.py /mist.core/
     - cp /test_settings.py /mist.core/
     - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
