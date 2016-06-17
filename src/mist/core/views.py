@@ -342,7 +342,7 @@ def add_card(request):
     return auth_context.user.card
 
 
-# from know on only for owner/org
+# from now on only for owner/org
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request):
     """
