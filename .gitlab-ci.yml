@@ -22,9 +22,7 @@ setup_mist_core:
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /settings.py
-    - cp /settings.py /mist.core/
-    - cp /test_settings.py /mist.core/
-    - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - cp /tests/* /mist.core/
     - mkdir -p /mist.core/parts/chromedriver
     - mkdir -p /mist.core/var/mail
     - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
