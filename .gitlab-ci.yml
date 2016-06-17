@@ -21,11 +21,12 @@ setup_mist_core:
     - git submodule update --init --recursive
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /settings.py
-    - cp /tests/* /mist.core/
     - mkdir -p /mist.core/parts/chromedriver
     - mkdir -p /mist.core/var/mail
-    - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /settings.py
+    - cp /tests/test_settings.py /mist.core/
+    - cp /tests/run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - cp /tests/chromedriver /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
