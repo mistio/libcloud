@@ -119,7 +119,7 @@ deploy_staging_images:
 
 
 #####################################
-## TRIGGER BUILD AND DEPLOY IMAGES ##
+## TRIGGER BUILD            IMAGES ##
 #####################################
 build_trigger_images:
   services:
