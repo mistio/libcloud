@@ -106,8 +106,13 @@ deploy_staging_images:
   services:
   - docker:dind
   stage: deploy
-  image: gcr.io/mist-ops/docker:runner
+  image: gcr.io/mist-ops/docker:git
   script:
+    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
+    - chmod +x kubectl && mv kubectl /usr/local/bin/
+    - mkdir -p ~/.kube/
+    - echo $KUBE_CONFIG | base54 -d > ~/.kube/config
+    - kubectl get pods
     # - /kubectl --kubeconfig="/kubeconfig" get pods
     # - TEMP_DIR=`mktemp -d`
     # - echo $TEMP_DIR
@@ -119,8 +124,8 @@ deploy_staging_images:
     # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
     # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
     # - /kubectl --kubeconfig="/kubeconfig" get pods
-    - ls /
-    - cat /kubeconfig.sh
-    - env
+    # - ls /
+    # - cat /kubeconfig.sh
+    # - env
   only:
     - update_deploy_step
