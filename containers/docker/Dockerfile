@@ -18,4 +18,4 @@ ADD kubeconfig.sh /kubeconfig.sh
 
 RUN chmod +x /kubeconfig.sh
 
-ENTRYPOINT ["/kubeconfig.sh"]
+# ENTRYPOINT ["/kubeconfig.sh"]
