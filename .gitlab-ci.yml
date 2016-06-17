@@ -126,6 +126,6 @@ deploy_staging_images:
   stage: build
   image: gcr.io/mist-ops/docker:git
   script:
-    - echo $YEAH
+    - echo qeffeq
   except:
     - triggers
