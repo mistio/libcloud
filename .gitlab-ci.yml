@@ -87,7 +87,12 @@ deploy_staging_images:
   stage: deploy
   image: gcr.io/mist-ops/docker:git
   script:
-    - /kubectl --kubeconfig="/kubeconfig" get pods
+    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
+    - chmod +x kubectl && mv kubectl /usr/local/bin/
+    - mkdir -p ~/.kube/
+    # KUBE_CONFIG is our kubectl config file passed as base64 encoded var
+    - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
+    - kubectl get pods
     - TEMP_DIR=`mktemp -d`
     - echo $TEMP_DIR
     - cp -r kubernetes/deployments $TEMP_DIR
@@ -95,8 +100,8 @@ deploy_staging_images:
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
 
     # Apply rolling-update
-    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
-    - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
-    - /kubectl --kubeconfig="/kubeconfig" get pods
+    - kubectl apply -f $TEMP_DIR/deployments/core
+    - kubectl apply -f $TEMP_DIR/deployments/nginx
+    - kubectl get pods
   only:
     - staging
