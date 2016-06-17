@@ -45,7 +45,6 @@ setup_mist_core:
   except:
     - master
     - staging
-    - update_deploy_step
 
 ####################################
 ## STAGING BUILD AND DEPLOY IMAGES##
@@ -91,7 +90,7 @@ deploy_staging_images:
     - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
     - chmod +x kubectl && mv kubectl /usr/local/bin/
     - mkdir -p ~/.kube/
-    # KUBE_CONFIG is our kubectl config file passed as base65 encoded var
+    # KUBE_CONFIG is our kubectl config file passed as base64 encoded var
     - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
     - kubectl get pods
     - TEMP_DIR=`mktemp -d`
@@ -106,32 +105,3 @@ deploy_staging_images:
     - kubectl get pods
   only:
     - staging
-
-deploy_staging_images:
-  services:
-  - docker:dind
-  stage: deploy
-  image: gcr.io/mist-ops/docker:git
-  script:
-    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
-    - chmod +x kubectl && mv kubectl /usr/local/bin/
-    - mkdir -p ~/.kube/
-    - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
-    - kubectl get pods
-    - ls kubernetes/deployments
-    # - /kubectl --kubeconfig="/kubeconfig" get pods
-    # - TEMP_DIR=`mktemp -d`
-    # - echo $TEMP_DIR
-    # - cp -r kubernetes/deployments $TEMP_DIR
-    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
-    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
-    #
-    # # Apply rolling-update
-    # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/core
-    # - /kubectl --kubeconfig="/kubeconfig" apply -f $TEMP_DIR/deployments/nginx
-    # - /kubectl --kubeconfig="/kubeconfig" get pods
-    # - ls /
-    # - cat /kubeconfig.sh
-    # - env
-  only:
-    - update_deploy_step
