@@ -121,3 +121,11 @@ deploy_staging_images:
     - echo $YEAH
   only:
     - triggers
+
+deploy_staging_images:
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    - echo $YEAH
+  except:
+    - triggers
