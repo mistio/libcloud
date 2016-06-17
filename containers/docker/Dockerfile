@@ -14,4 +14,8 @@ RUN wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/li
     chmod +x kubectl && \
     mv kubectl /usr/local/bin/
 
-ENTRYPOINT ["echo $KUBECFG_AUTHORITY_DATA"]
+ADD kubeconfig.sh /kubeconfig.sh
+
+RUN chmod +x /kubeconfig.sh
+
+ENTRYPOINT ["/kubeconfig.sh"]
