@@ -44,6 +44,7 @@ setup_mist_core:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
+    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/rbac_rule_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
