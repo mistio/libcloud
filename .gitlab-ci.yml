@@ -32,7 +32,7 @@ setup_mist_core:
   script:
     - git status
     - git submodule update --init --recursive
-    - rm -rf /builds/mistio/mist.core
+    - rm -rf /mist.core
     - mkdir -p /builds/mistio/mist.core/parts/chromedriver
     - mkdir -p /builds/mistio/mist.core/var/mail
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
@@ -97,7 +97,7 @@ test_clouds_and_api:
     - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
@@ -121,7 +121,7 @@ test_keys:
     - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys tests/gui/core/pr/features
   except:
     - master
     - staging
@@ -139,7 +139,7 @@ test_scripts:
     - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=scripts tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=scripts tests/gui/core/pr/features
   except:
     - master
     - staging
@@ -157,7 +157,7 @@ test_user_actions:
     - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
@@ -175,7 +175,7 @@ test_machines:
     - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
   except:
     - master
     - staging
