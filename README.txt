@@ -196,4 +196,4 @@ Furthermore, to see the logs of a container:
 For mist.monitor:
     ./kubectl create -f ctl/kubernetes/monitor/
 
-(mist.monitor still needs some love however, as it is not supported by mistctl etc.)
+(mist.monitor still needs some love however, as it is not supported by mistctl etc.) 

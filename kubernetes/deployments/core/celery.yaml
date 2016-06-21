@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: celery-command
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -44,7 +44,7 @@ spec:
     spec:
       containers:
         - name: celery-machines
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -76,7 +76,7 @@ spec:
     spec:
       containers:
         - name: celery-ping
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -108,7 +108,7 @@ spec:
     spec:
       containers:
         - name: celery-probe
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -140,7 +140,7 @@ spec:
     spec:
       containers:
         - name: celery
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -176,7 +176,7 @@ spec:
     spec:
       containers:
         - name: celery-scripts
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -208,7 +208,7 @@ spec:
     spec:
       containers:
         - name: celery-beat
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/mist:REPLACE_ME
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE

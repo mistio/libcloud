@@ -171,9 +171,16 @@ def push_user(user,mp=None):
     team_count = 0
     organizations = []
     teams = []
+    total_machine_count = 0
+
+    #for users before migration to orgs
+    if user.total_machine_count:
+        total_machine_count += user.total_machine_count
 
     for org in orgs:
         team_count += org.teams.count()
+        if org.total_machine_count:
+            total_machine_count += org.total_machine_count
         organizations.append(org.name)
         for team in org.teams:
             teams.append(team.name)
@@ -182,6 +189,7 @@ def push_user(user,mp=None):
         demo = True
     else:
         demo = False
+
 
     mp.people_set(user.id, {
         '$email': user.email,
@@ -195,7 +203,7 @@ def push_user(user,mp=None):
         'Team Count': team_count,
         'Teams': teams,
         'Keypairs': keypairs.count(),
-        'Machines': user.total_machine_count,
+        'Machines': total_machine_count,
         'Monitored': user.count_mon_machines(),
         'Rules': len(user.rules),
         'Registration date': nice_date(user.registration_date),
