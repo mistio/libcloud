@@ -219,13 +219,8 @@ def get_all_user_plan_info(owner):
                 promo = Promo.objects.get(code=curr_plan['promo_code'])
                 curr_plan['promo_code'] = promo_reduced_view(promo)
             except DoesNotExist:
-                if isinstance(owner, User):
-                    log.info("No promo with code %s found for user"
-                             " %s" % (curr_plan['promo_code'], owner.email))
-                else:
-                    log.info("No promo with code %s found for user"
-                             " %s" % (curr_plan['promo_code'],
-                                      owner.get_email()))
+                log.info("No promo with code %s found for user"
+                         " %s", curr_plan['promo_code'], owner)
                 curr_plan['promo_code'] = None
         else:
             curr_plan['promo_code'] = None
