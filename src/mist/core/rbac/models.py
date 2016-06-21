@@ -146,7 +146,7 @@ class Rule(me.EmbeddedDocument):
 
         if self.action != '':
             if self.rtype == '':
-                if self.action not in ['all', 'read', 'edit']:
+                if self.action not in ['read', 'edit']:
                     raise me.ValidationError(
                                     'Allowed actions are: All, Read and Edit')
             elif self.action not in PERMISSIONS[self.rtype]:
