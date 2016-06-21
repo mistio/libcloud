@@ -29,17 +29,20 @@ def print_csv():
             'monitored_machines',
         ])
         for user in users:
-            if user.email:
-                mistwriter.writerow([
-                    user.email,
-                    user.first_name,
-                    user.last_name,
-                    user.status,
-                    nice_date(user.registration_date),
-                    nice_date(user.activation_date),
-                    nice_date(user.last_login),
-                    user.count_mon_machines(),
-                ])
+            try:
+                if user.email:
+                    mistwriter.writerow([
+                        user.email,
+                        user.first_name,
+                        user.last_name,
+                        user.status,
+                        nice_date(user.registration_date),
+                        nice_date(user.activation_date),
+                        nice_date(user.last_login),
+                        user.count_mon_machines(),
+                    ])
+            except:
+                pass
         index += 1
 
 def main():
