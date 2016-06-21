@@ -165,21 +165,13 @@ def validate_rule_rid(rule, owner):
         # this import is here because it might cause a circular dependency
         from mist.core.helpers import get_resource_model
         ResourceModel = get_resource_model(rule.rtype)
-        if rule.rtype == 'script' or rule.rtype == 'key':
-            try:
-                ResourceModel.objects.get(Q(owner=owner) &
-                                          (Q(id=rule.rid) | Q(name=rule.rid)))
-            except DoesNotExist:
-                raise NotFoundError('%s with id %s does not '
-                                    'exist' % (rule.rtype, rule.rid))
-        else:
-            try:
-                obj = ResourceModel.objects.get(id=rule.rid)
-            except DoesNotExist:
-                raise NotFoundError('%s with id %s does not '
-                                    'exist or you are not permitted'
-                                    ' to use it' % (rule.rtype, rule.rid))
-            # this check is used because machine model doesn't have an
-            # owner field
-            if obj.owner != owner:
-                raise UnauthorizedError()
+        try:
+            obj = ResourceModel.objects.get(id=rule.rid)
+        except DoesNotExist:
+            raise NotFoundError('%s with id %s does not '
+                                'exist or you are not permitted'
+                                ' to use it' % (rule.rtype, rule.rid))
+        # this check is used because machine model doesn't have an
+        # owner field
+        if obj.owner != owner:
+            raise UnauthorizedError()
