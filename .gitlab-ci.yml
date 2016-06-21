@@ -28,7 +28,7 @@ test_mist_core_1:
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
     - export INTERACTIVE=0
-    - export DOCKER_IP=localhost:80
+    - export DOCKER_IP=127.0.0.1
     - cd /mist.core
     - apt-get update && apt-get upgrade -y openssl
     - /bin/bash /test_entry.sh
@@ -67,7 +67,7 @@ test_mist_core_2:
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
     - export INTERACTIVE=0
-    - export DOCKER_IP=localhost:80
+    - export DOCKER_IP=127.0.0.1
     - cd /mist.core
     - apt-get update && apt-get upgrade -y openssl
     - /bin/bash /test_entry.sh
