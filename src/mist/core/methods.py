@@ -483,7 +483,7 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
 
         # if owner doesn't exist in stripe, create him first
         if not owner.customerId:
-            log.info("Creating user %s in stripe.", owner.get_email())
+            log.info("Creating user %s in stripe.", owner)
             customer = stripe.Customer.create(
                 description=owner.get_email(),
                 email=owner.get_email()
@@ -528,7 +528,7 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
 
 def add_card(owner, card):
     """Add a credit card to a user's account in stripe."""
-    stripe.api_key = config.STRIPE_SECRET_APIKEY
+    stripe.api_key =  config.STRIPE_SECRET_APIKEY
     if owner.customerId:
         customer = stripe.Customer.retrieve(owner.customerId)
         customer.card = card
