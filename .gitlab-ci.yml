@@ -76,7 +76,8 @@ test_registration:
   stage: test
   script:
     - cd /builds/mistio/mist.core
-
+    - pwd
+    - ls -l
     - git submodule update --init --recursive
     - git status
     # do the pip installs
