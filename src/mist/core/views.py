@@ -417,6 +417,67 @@ def receive_stripe_webhooks(request):
     return OK
 
 
+@view_config(route_name='org_billing', request_method='POST', renderer='json')
+def update_org_billing(request):
+    """
+    org_update plans and cancel
+    :param request:
+    :return:
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+    # SEC check if owner
+    if not (auth_context.org and auth_context.is_owner() and
+            auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    curr_plan, promos = get_all_user_plan_info(auth_context.org)
+
+    plans = copy.deepcopy(config.PLANS)
+    # customize enterprise plan if one is assigned to user
+    if auth_context.org.enterprise_plan:
+        enterprise_plan = plans[-1]
+        for key in ('price', 'machine_limit', 'description'):
+            plans[-1][key] = auth_context.org.enterprise_plan[key]
+
+    # if .is_ibm_user:
+    #     plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
+    action = params.get('action')
+    actions = ['update_details', 'cancel_plan']  # , 'update_password'
+    if action not in actions:
+        log.error("Update_org_settings bad action='%s'", action)
+        raise BadRequestError('action')
+
+    if action == 'cancel_plan':
+        mist.core.methods.cancel_plan(auth_context.org)
+        curr_plan, promos = get_all_user_plan_info(auth_context.org)
+        return {
+            'current_plan': curr_plan,
+            'user_plans': get_subscription_history(auth_context.org),
+            'promo_codes': promos,
+        }
+
+    if action == 'update_details':
+
+        auth_context.org.save()
+        return {}
+
+    return {
+        'current_plan': json.dumps(curr_plan),
+        'user_plans': json.dumps(get_subscription_history(auth_context.org)),
+        'plans': json.dumps(plans),
+        'promo_codes': json.dumps(promos),
+        # 'card': json.dumps(auth_context.org.card),
+        'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
+    }
+
+
+
+
 # SEC
 @view_config(route_name='account', request_method='POST', renderer='json')
 def update_user_settings(request):
