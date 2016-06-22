@@ -52,9 +52,9 @@ setup_mist_core:
   stage: setup_test_env
   script:
     - cd /builds/mistio/mist.core
-    
-    - git status
+
     - git submodule update --init --recursive
+    - git status
 
     - npm install
     - bower install --allow-root
@@ -77,8 +77,8 @@ test_registration:
   script:
     - cd /builds/mistio/mist.core
 
-    - git status
     - git submodule update --init --recursive
+    - git status
     # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
