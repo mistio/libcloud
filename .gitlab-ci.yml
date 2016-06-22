@@ -10,6 +10,7 @@ stages:
   - deploy
 
 before_script:
+  # export all the necessary env variables
   - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
   - export DJANGO_SETTINGS_MODULE=graphite.settings
   - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
@@ -20,6 +21,26 @@ before_script:
   - export MONGO_URI="localhost:27017"
   - export DOCKER_IP=$DOCKER_IP
   - export DOCKER_PORT=$DOCKER_PORT
+  # initialize directories
+  - mkdir -p /builds/mistio/mist.core/parts/chromedriver
+  - mkdir -p /builds/mistio/mist.core/var/mail
+  # initialize settings file
+  - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+  # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
+  - cp /tests/test_settings.py /builds/mistio/mist.core/
+  - cp /tests/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
+  - cp /tests/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
+  # fix permissions for copied files
+  - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
+  - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
+  # delete /mist.core
+  - rm -rf /mist.core
+  # create data subdirectories
+  - mkdir -p /data/mongodb
+  - mkdir -p /data/whisper
+  - touch /data/collectd.passwd
+  # install openssl
+  - apt-get update && apt-get upgrade -y openssl
 
 #####################################
 ###### SETUP AND EXECUTE TESTS ######
@@ -32,20 +53,6 @@ setup_mist_core:
   script:
     - git status
     - git submodule update --init --recursive
-    - rm -rf /mist.core
-    - mkdir -p /builds/mistio/mist.core/parts/chromedriver
-    - mkdir -p /builds/mistio/mist.core/var/mail
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
-    - cp /tests/test_settings.py /builds/mistio/mist.core/
-    - cp /tests/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
-    - cp /tests/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
-    - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
-    - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
-
-    - apt-get update && apt-get upgrade -y openssl
-
-    - mkdir -p /data/mongodb /data/whisper
-    - touch /data/collectd.passwd
 
     - npm install
     - bower install --allow-root
@@ -66,16 +73,19 @@ test_registration:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
-    - cd /builds/mistio/mist.core
     - git status
+    - git submodule update --init --recursive
+    # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
+    # start services
     - service rabbitmq-server start
     - service nginx start
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+    # run tests
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
   except:
     - master
