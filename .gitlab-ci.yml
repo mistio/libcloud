@@ -51,10 +51,6 @@ before_script:
   - git submodule init src/run_script
   - git submodule init tests
   - git submodule update --recursive --init
-  - git status
-  - npm install
-  - bower install --allow-root
-  - grunt all
 
 
 #####################################
@@ -85,6 +81,9 @@ test_registration:
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
+    - npm install
+    - bower install --allow-root
+    - grunt all
     # start services
     - service rabbitmq-server start
     - service nginx start
