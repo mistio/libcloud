@@ -71,8 +71,8 @@ test_registration:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
-    - git status
     - cd /builds/mistio/mist.core
+    - git status
     - django-admin.py syncdb --noinput
     - service rabbitmq-server start
     - service nginx start
