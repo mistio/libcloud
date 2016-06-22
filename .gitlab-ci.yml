@@ -44,13 +44,14 @@ before_script:
   - apt-get update && apt-get upgrade -y openssl
   - git fetch origin
   - ls .git
-  - mkdir -p .git/modules/src
-  - mkdir -p .git/modules/tests
-  - ls .git
-  - ls .git/modules/
-  - ls .git/modules/src
-  - ls .git/modules/tests
+#  - mkdir -p .git/modules/src
+#  - mkdir -p .git/modules/tests
+#  - ls .git
+#  - ls .git/modules/
+#  - ls .git/modules/src
+#  - ls .git/modules/tests
   - git submodule init tests
+  - git submodule update tests
   - git submodule update --init --recursive
   - git status
 
