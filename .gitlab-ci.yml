@@ -81,8 +81,8 @@ test_registration:
   stage: test
   script:
     # do the pip installs
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
-    - /core.env/bin/pip install -r /builds/mistio/mist.core/requirements.txt
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
     # start services
