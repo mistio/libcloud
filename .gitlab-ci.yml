@@ -15,7 +15,7 @@ before_script:
   - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
   - export DJANGO_SETTINGS_MODULE=graphite.settings
   - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
-  - export DOCKER_IP=localhost:80
+  - export DOCKER_IP=127.0.0.1
   - export CORE_URI="http://$DOCKER_IP"
   - export MONITOR_URI="http://$DOCKER_IP/monitor"
   - export GRAPHITE_URI="http://localhost:9000"
@@ -83,6 +83,7 @@ test_registration:
   script:
     # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
