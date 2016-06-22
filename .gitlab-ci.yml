@@ -82,10 +82,8 @@ test_registration:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
-    - cd /builds/mistio/mist.core
     - pwd
     - ls -l
-    - git submodule update --init --recursive
     - git status
     # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core
