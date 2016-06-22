@@ -499,7 +499,8 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
         customer = stripe.Customer.retrieve(owner.customerId)
         customer.update_subscription(**subscription)
         customer = stripe.Customer.retrieve(owner.customerId)
-        owner.card = customer['cards']['data'][0]['last4']
+        # owner.card = customer['cards']['data'][0]['last4']
+        owner.card = customer['sources']['data'][0]['last4']
         owner.save()
 
     # expire previous plan, if it exists
