@@ -53,29 +53,27 @@ before_script:
   - git submodule init tests
   - git submodule update --recursive
   - git status
+  - npm install
+  - bower install --allow-root
+  - grunt
 
 
 #####################################
 ###### SETUP AND EXECUTE TESTS ######
 #####################################
 
-######SETUP MIST.CORE FOR TESTS######
-setup_mist_core:
-  image: gcr.io/mist-ops/fulltest
-  stage: setup_test_env
-  script:
-    - npm install
-    - bower install --allow-root
-    - grunt
-  cache:
-    paths:
-      - node_modules/
-      - bower_components/
-      - dist/
-  except:
-    - master
-    - staging
-    - triggers
+#######SETUP MIST.CORE FOR TESTS######
+#setup_mist_core:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: setup_test_env
+#  script:
+#    - npm install
+#    - bower install --allow-root
+#    - grunt
+#  except:
+#    - master
+#    - staging
+#    - triggers
 
 ######TEST STAGES#####################
 test_registration:
