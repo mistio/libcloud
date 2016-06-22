@@ -80,9 +80,6 @@ test_registration:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
-    - pwd
-    - ls -l
-    - git status
     # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
@@ -93,6 +90,7 @@ test_registration:
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+    - supervisorctl status
     # run tests
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
   except:
