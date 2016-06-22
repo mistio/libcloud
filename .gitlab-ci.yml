@@ -93,9 +93,8 @@ test_registration:
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
-    - cat settings.py
     # run registration tests
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --js-console-log '/var/log/js_console.log' -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
   except:
     - master
     - staging
