@@ -53,10 +53,9 @@ setup_mist_core:
 
   cache:
     paths:
-      - parts/
-      - src/
-      - bower_components/
       - node_modules/
+      - bower_components/
+      - dist/
   except:
     - master
     - staging
