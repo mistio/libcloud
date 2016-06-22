@@ -53,6 +53,7 @@ setup_mist_core:
   stage: setup_test_env
   script:
     - cd /builds/mistio/mist.core
+    - git --version
     - pwd
     - ls -la
     - ls -l .git
