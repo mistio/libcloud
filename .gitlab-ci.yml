@@ -85,100 +85,100 @@ test_registration:
     - staging
     - triggers
 
-test_clouds_and_api:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
-  script:
-    - git status
-    - cd /builds/mistio/mist.core
-    - django-admin.py syncdb --noinput
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-  except:
-    - master
-    - staging
-    - triggers
-
-test_keys:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
-  script:
-    - git status
-    - cd /builds/mistio/mist.core
-    - django-admin.py syncdb --noinput
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
-
-test_scripts:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
-  script:
-    - git status
-    - cd /builds/mistio/mist.core
-    - django-admin.py syncdb --noinput
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=scripts tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
-
-test_user_actions:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
-  script:
-    - git status
-    - cd /builds/mistio/mist.core
-    - django-admin.py syncdb --noinput
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=user-actions tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
-
-test_machines:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
-  script:
-    - git status
-    - cd /builds/mistio/mist.core
-    - django-admin.py syncdb --noinput
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
+#test_clouds_and_api:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: test
+#  script:
+#    - git status
+#    - cd /builds/mistio/mist.core
+#    - django-admin.py syncdb --noinput
+#    - service rabbitmq-server start
+#    - service nginx start
+#    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
+#    - supervisord -c /etc/supervisord.conf
+#    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+#    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
+#    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
+#    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
+#    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
+#    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
+#    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+#  except:
+#    - master
+#    - staging
+#    - triggers
+#
+#test_keys:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: test
+#  script:
+#    - git status
+#    - cd /builds/mistio/mist.core
+#    - django-admin.py syncdb --noinput
+#    - service rabbitmq-server start
+#    - service nginx start
+#    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
+#    - supervisord -c /etc/supervisord.conf
+#    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+#    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys tests/gui/core/pr/features
+#  except:
+#    - master
+#    - staging
+#    - triggers
+#
+#test_scripts:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: test
+#  script:
+#    - git status
+#    - cd /builds/mistio/mist.core
+#    - django-admin.py syncdb --noinput
+#    - service rabbitmq-server start
+#    - service nginx start
+#    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
+#    - supervisord -c /etc/supervisord.conf
+#    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+#    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=scripts tests/gui/core/pr/features
+#  except:
+#    - master
+#    - staging
+#    - triggers
+#
+#test_user_actions:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: test
+#  script:
+#    - git status
+#    - cd /builds/mistio/mist.core
+#    - django-admin.py syncdb --noinput
+#    - service rabbitmq-server start
+#    - service nginx start
+#    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
+#    - supervisord -c /etc/supervisord.conf
+#    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+#    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=user-actions tests/gui/core/pr/features
+#  except:
+#    - master
+#    - staging
+#    - triggers
+#
+#test_machines:
+#  image: gcr.io/mist-ops/fulltest
+#  stage: test
+#  script:
+#    - git status
+#    - cd /builds/mistio/mist.core
+#    - django-admin.py syncdb --noinput
+#    - service rabbitmq-server start
+#    - service nginx start
+#    - cp /builds/mistio/mist.core/containers/fullstack/supervisord.conf.gitlab /etc/supervisord.conf
+#    - supervisord -c /etc/supervisord.conf
+#    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+#    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
+#  except:
+#    - master
+#    - staging
+#    - triggers
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
