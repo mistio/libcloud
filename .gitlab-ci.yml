@@ -76,6 +76,7 @@ test_registration:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
+    - cp containers/gitlab/nginx.conf /etc/nginx/
     # do the pip installs
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
