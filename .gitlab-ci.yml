@@ -105,14 +105,25 @@ test_clouds_and_api:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
-    - git status
-    - cd /builds/mistio/mist.core
+    # copy the slighly different nginx config
+    - cp containers/gitlab/nginx.conf /etc/nginx/
+    # do the pip installs
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/
+    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
+    - npm install
+    - bower install --allow-root
+    - grunt all
+    # start services
     - service rabbitmq-server start
     - service nginx start
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+    - sleep 3
+    - supervisorctl status
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
