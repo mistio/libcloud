@@ -57,6 +57,7 @@ setup_mist_core:
     - ls -la
     - ls -l .git
     - ls -l src
+    - cat .gitmodules
     - ls .git/modules/src/
     - git status
     - git submodule update --init --recursive
