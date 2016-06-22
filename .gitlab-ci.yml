@@ -10,6 +10,7 @@ stages:
   - deploy
 
 before_script:
+  - pwd
   # export all the necessary env variables
   - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
   - export DJANGO_SETTINGS_MODULE=graphite.settings
@@ -53,7 +54,8 @@ setup_mist_core:
   script:
     - cd /builds/mistio/mist.core
     - pwd
-    - ls -l
+    - ls -la
+    - ls -l .git
     - ls -l src
     - ls .git/modules/src/
     - git status
