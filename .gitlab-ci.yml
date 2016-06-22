@@ -52,9 +52,10 @@ setup_mist_core:
   stage: setup_test_env
   script:
     - cd /builds/mistio/mist.core
-
-    - git submodule update --init --recursive
+    - pwd
+    - ls -l
     - git status
+    - git submodule update --init --recursive
 
     - npm install
     - bower install --allow-root
