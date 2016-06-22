@@ -55,6 +55,7 @@ setup_mist_core:
     - pwd
     - ls -l
     - ls -l src
+    - ls .git/modules/src/
     - git status
     - git submodule update --init --recursive
 
