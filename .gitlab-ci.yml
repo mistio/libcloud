@@ -15,6 +15,7 @@ before_script:
   - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
   - export DJANGO_SETTINGS_MODULE=graphite.settings
   - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
+  - export DOCKER_IP=localhost:80
   - export CORE_URI="http://$DOCKER_IP"
   - export MONITOR_URI="http://$DOCKER_IP/monitor"
   - export GRAPHITE_URI="http://localhost:9000"
