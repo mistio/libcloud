@@ -51,7 +51,7 @@ before_script:
   - ls .git/modules/
   - ls .git/modules/src
   - ls .git/modules/tests
-  - git submodule update --init --recursive
+  - git submodule update --init
   - git status
 
 
