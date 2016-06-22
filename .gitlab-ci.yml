@@ -67,12 +67,11 @@ setup_mist_core:
     - npm install
     - bower install --allow-root
     - grunt
-
-#  cache:
-#    paths:
-#      - node_modules/
-#      - bower_components/
-#      - dist/
+  cache:
+    paths:
+      - node_modules/
+      - bower_components/
+      - dist/
   except:
     - master
     - staging
