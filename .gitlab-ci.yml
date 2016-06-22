@@ -42,17 +42,16 @@ before_script:
   - touch /data/collectd.passwd
   # install openssl
   - apt-get update && apt-get upgrade -y openssl
+  # this is a stupid hack to avoid issues with git not initializing submodules
   - git fetch origin
-  - ls .git
-#  - mkdir -p .git/modules/src
-#  - mkdir -p .git/modules/tests
-#  - ls .git
-#  - ls .git/modules/
-#  - ls .git/modules/src
-#  - ls .git/modules/tests
+  - git submodule init src/coreos-kubernetes
+  - git submodule init src/deploy_collectd
+  - git submodule init src/libcloud
+  - git submodule init src/mist.io
+  - git submodule init src/mist.monitor
+  - git submodule init src/run_script
   - git submodule init tests
-  - git submodule update tests
-  - git submodule update --init --recursive
+  - git submodule update --recursive
   - git status
 
 
