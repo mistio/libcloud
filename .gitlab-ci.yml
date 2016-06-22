@@ -53,12 +53,10 @@ setup_mist_core:
   stage: setup_test_env
   script:
     - cd /builds/mistio/mist.core
-    - git --version
-    - pwd
-    - ls -la
-    - ls -l .git
-    - ls -l src
-    - cat .gitmodules
+    - git fetch origin
+    - ls .git
+    - mkdir -p .git/modules/src
+    - mkdir -p .git/modules/tests
     - git submodule init
     - ls .git/modules/
     - ls .git/modules/src
