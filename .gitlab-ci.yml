@@ -47,10 +47,6 @@ setup_mist_core:
     - mkdir -p /data/mongodb /data/whisper
     - touch /data/collectd.passwd
 
-    - /core.env/bin/pip install -r ./requirements.txt
-    - /core.env/bin/pip install -e /builds/mistio/mist.core
-    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
-
     - npm install
     - bower install --allow-root
     - grunt
@@ -73,6 +69,8 @@ test_registration:
   script:
     - cd /builds/mistio/mist.core
     - git status
+    - /core.env/bin/pip install -e /builds/mistio/mist.core
+    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
     - service rabbitmq-server start
     - service nginx start
