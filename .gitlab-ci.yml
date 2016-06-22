@@ -92,8 +92,7 @@ test_registration:
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
-    - ls -l src/mist.io/src
-    - ls -l src/mist.io/src/mist.io.egg-info/
+    - cat settings.py
     # run registration tests
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
   except:
