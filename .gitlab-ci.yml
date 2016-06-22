@@ -90,6 +90,7 @@ test_registration:
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+    - sleep 3
     - supervisorctl status
     # run tests
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
