@@ -83,7 +83,7 @@ test_registration:
     - django-admin.py syncdb --noinput
     - npm install
     - bower install --allow-root
-    - grunt all
+    - grunt
     # start services
     - service rabbitmq-server start
     - service nginx start
@@ -113,7 +113,7 @@ test_clouds_and_api:
     - django-admin.py syncdb --noinput
     - npm install
     - bower install --allow-root
-    - grunt all
+    - grunt
     # start services
     - service rabbitmq-server start
     - service nginx start
