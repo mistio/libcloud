@@ -70,7 +70,7 @@ before_script:
 
 ######TEST STAGES#####################
 test_registration:
-  image: gcr.io/mist-ops/fulltest2:2.1
+  image: gcr.io/mist-ops/fulltest2:2.2
   stage: test
   script:
     # copy the slighly different nginx config
@@ -100,7 +100,7 @@ test_registration:
     - triggers
 
 test_clouds_and_api:
-  image: gcr.io/mist-ops/fulltest2:2.1
+  image: gcr.io/mist-ops/fulltest2:2.2
   stage: test
   script:
     # copy the slighly different nginx config
