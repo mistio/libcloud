@@ -4,7 +4,6 @@
 # AND BY GITLAB
 
 stages:
-  - setup_test_env
   - test
   - build
   - deploy
