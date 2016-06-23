@@ -8,58 +8,55 @@ stages:
   - build
   - deploy
 
-before_script:
-  - openssl version -v
-  # export all the necessary env variables
-  - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
-  - export DJANGO_SETTINGS_MODULE=graphite.settings
-  - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
-  - export DOCKER_IP=localhost
-  - export CORE_URI="http://$DOCKER_IP"
-  - export MONITOR_URI="http://$DOCKER_IP/monitor"
-  - export GRAPHITE_URI="http://localhost:9000"
-  - export AUTH_FILE_PATH="/data/collectd.passwd"
-  - export MONGO_URI="localhost:27017"
-  - export DOCKER_IP=$DOCKER_IP
-  - export DOCKER_PORT=$DOCKER_PORT
-  # initialize directories
-  - mkdir -p /builds/mistio/mist.core/parts/chromedriver
-  - mkdir -p /builds/mistio/mist.core/var/mail
-  # initialize settings file
-  - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
-  # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
-  - cp /tests2/test_settings.py /builds/mistio/mist.core/
-  - cp /tests2/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
-  - cp /tests2/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
-  # fix permissions for copied files
-  - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
-  - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
-  # delete /mist.core
-  - rm -rf /mist.core
-  # create data subdirectories
-  - mkdir -p /data/mongodb
-  - mkdir -p /data/whisper
-  - touch /data/collectd.passwd
-  # this is a stupid hack to avoid issues with git not initializing submodules
-  - git submodule init src/coreos-kubernetes
-  - git submodule init src/deploy_collectd
-  - git submodule init src/libcloud
-  - git submodule init src/mist.io
-  - git submodule init src/mist.monitor
-  - git submodule init src/run_script
-  - git submodule init tests
-  - git submodule update --recursive --init
-
-
 #####################################
 ###### SETUP AND EXECUTE TESTS ######
 #####################################
 
 ######TEST STAGES#####################
-test_registration_and_user_actions:
+.test_job_template: &base_test_job
   image: gcr.io/mist-ops/fulltest2:2.4
   stage: test
-  script:
+  before_script:
+    - openssl version -v
+    # export all the necessary env variables
+    - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
+    - export DJANGO_SETTINGS_MODULE=graphite.settings
+    - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
+    - export DOCKER_IP=localhost
+    - export CORE_URI="http://$DOCKER_IP"
+    - export MONITOR_URI="http://$DOCKER_IP/monitor"
+    - export GRAPHITE_URI="http://localhost:9000"
+    - export AUTH_FILE_PATH="/data/collectd.passwd"
+    - export MONGO_URI="localhost:27017"
+    - export DOCKER_IP=$DOCKER_IP
+    - export DOCKER_PORT=$DOCKER_PORT
+    # initialize directories
+    - mkdir -p /builds/mistio/mist.core/parts/chromedriver
+    - mkdir -p /builds/mistio/mist.core/var/mail
+    # initialize settings file
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+    # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
+    - cp /tests2/test_settings.py /builds/mistio/mist.core/
+    - cp /tests2/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
+    - cp /tests2/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
+    # fix permissions for copied files
+    - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
+    # delete /mist.core
+    - rm -rf /mist.core
+    # create data subdirectories
+    - mkdir -p /data/mongodb
+    - mkdir -p /data/whisper
+    - touch /data/collectd.passwd
+    # this is a stupid hack to avoid issues with git not initializing submodules
+    - git submodule init src/coreos-kubernetes
+    - git submodule init src/deploy_collectd
+    - git submodule init src/libcloud
+    - git submodule init src/mist.io
+    - git submodule init src/mist.monitor
+    - git submodule init src/run_script
+    - git submodule init tests
+    - git submodule update --recursive --init
     # copy the slighly different nginx config
     - cp containers/gitlab/nginx.conf /etc/nginx/
     # do the pip installs
@@ -80,108 +77,41 @@ test_registration_and_user_actions:
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
-    # run registration tests
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
     - triggers
 
-test_clouds_and_api:
-  image: gcr.io/mist-ops/fulltest2:2.4
-  stage: test
+test_registration_and_user_actions:
+  <<: *base_test_job
   script:
-    # copy the slighly different nginx config
-    - cp containers/gitlab/nginx.conf /etc/nginx/
-    # do the pip installs
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/
-    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
-    - django-admin.py syncdb --noinput
-    - npm install
-    - bower install --allow-root
-    - grunt
-    # start services
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - export DISPLAY=:1.0
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - sleep 3
-    - supervisorctl status
+    # run registration tests
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
+
+test_clouds_and_api:
+  <<: *base_test_job
+  script:
+    # run cloud tests
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
+    # run api tests
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-  except:
-    - master
-    - staging
-    - triggers
 
 test_keys_and_scripts:
-  image: gcr.io/mist-ops/fulltest2:2.4
-  stage: test
+  <<: *base_test_job
   script:
-    # copy the slighly different nginx config
-    - cp containers/gitlab/nginx.conf /etc/nginx/
-    # do the pip installs
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/
-    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
-    - django-admin.py syncdb --noinput
-    - npm install
-    - bower install --allow-root
-    - grunt
-    # start services
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - export DISPLAY=:1.0
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - sleep 3
-    - supervisorctl status
+    # run keys and scripts test
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys,scripts tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
 
 test_machines:
-  image: gcr.io/mist-ops/fulltest2:2.4
-  stage: test
+  <<: *base_test_job
   script:
-    # copy the slighly different nginx config
-    - cp containers/gitlab/nginx.conf /etc/nginx/
-    # do the pip installs
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/
-    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
-    - django-admin.py syncdb --noinput
-    - npm install
-    - bower install --allow-root
-    - grunt
-    # start services
-    - service rabbitmq-server start
-    - service nginx start
-    - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
-    - supervisord -c /etc/supervisord.conf
-    - export DISPLAY=:1.0
-    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
-    - sleep 3
-    - supervisorctl status
+    # run machines test
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
