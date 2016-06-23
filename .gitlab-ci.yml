@@ -56,6 +56,7 @@ stages:
     #- git submodule init src/run_script
     #- git submodule init tests
     #- git submodule update --recursive --init
+    - git status
     # copy the slighly different nginx config
     - cp containers/gitlab/nginx.conf /etc/nginx/
     # do the pip installs
