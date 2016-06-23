@@ -529,20 +529,15 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
 
 def add_card(owner, card):
     """Add a credit card to a user's account in stripe."""
-    stripe.api_key =  config.STRIPE_SECRET_APIKEY
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
     if owner.customerId:
         customer = stripe.Customer.retrieve(owner.customerId)
         customer.card = card
         customer.save()
-        card_last4 = customer['cards']['data'][0]['last4']
+        card_last4 = customer['sources']['data'][0]['last4']
         owner.card = card_last4
         owner.save()
-
-        if isinstance(owner, User):
-            log.info("Updated credit card (%s) for %s.", owner.card, owner.email)
-        else:
-            log.info("Updated credit card (%s) for %s.",
-                     owner.card, owner.get_email())
+        log.info("Updated credit card (%s) for %s.", owner.card, owner)
     else:
         raise BadRequestError("User doesn't have a customer id set.")
 
