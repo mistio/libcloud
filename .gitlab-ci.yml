@@ -89,6 +89,7 @@ test_registration:
     - service nginx start
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
+    - export DISPLAY=:1.0
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
@@ -119,6 +120,7 @@ test_clouds_and_api:
     - service nginx start
     - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
+    - export DISPLAY=:1.0
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
