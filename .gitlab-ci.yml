@@ -100,7 +100,7 @@ test_registration:
     - triggers
 
 test_clouds_and_api:
-  image: gcr.io/mist-ops/fulltest
+  image: gcr.io/mist-ops/fulltest2
   stage: test
   script:
     # copy the slighly different nginx config
