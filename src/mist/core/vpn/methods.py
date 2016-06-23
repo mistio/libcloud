@@ -158,7 +158,7 @@ def super_ping(owner, tunnel_id='', host='', pkts=10, system_util=False):
     except UnboundLocalError:
         raise BadRequestError('Host-Tunnel association does not exist')
     if system_util:
-        ping = 0 if (ping.ok and int(json.load(ping.content)['packets_rx']) > 0) else 256
+        ping = 0 if (ping.ok and int(json.loads(ping.content)['packets_rx']) > 0) else 256
     return ping
 
 
