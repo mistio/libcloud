@@ -98,12 +98,6 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
-# this is a sanity check for the user supplied
-# tags indicative_cost_per_month/indicative_cost_per_hour
-# used for VM cost analysis
-MAX_USER_PROVIDER_COST_PER_HOUR = 100
-MAX_USER_PROVIDER_COST_PER_MONTH = 100 * 24 * 31
-
 def enable_monitoring(user, cloud_id, machine_id,
                       name='', dns_name='', public_ips=None,
                       no_ssh=False, dry=False, job_id='', plugins=None,
@@ -1393,7 +1387,7 @@ def get_machine_tags(user, cloud_id, machine_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
-        raise NotFoundError('Cloud does not exist')
+        return []
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
         machine_tags = Tag.objects(owner=user, resource=machine).only(
@@ -2042,40 +2036,6 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
             auth_context.check_perm('machine', perm, uuid)
         except PolicyUnauthorizedError:
             machines.pop(i)
-
-            machines[i]['tags'] = []
-
-            mistio_tags = get_machine_tags(
-                auth_context.owner, cloud_id, machine_id
-            )
-            # optimized for js
-            for tag in mistio_tags:
-                key, value = tag.popitem()
-                tag_dict = {'key': key, 'value': value}
-                machines[i]['tags'].append(tag_dict)
-
-                # indicative_cost_per_hour + indicative_cost_per_month fixed tags for
-                # machine cost analysis
-                if key == 'indicative_cost_per_hour':
-                    cost_per_hour = value
-                    now = datetime.datetime.utcnow()
-                    month_days = calendar.monthrange(now.year, now.month)[1]
-                    try:
-                        cost_per_hour = float(cost_per_hour)
-                        if MAX_USER_PROVIDER_COST_PER_HOUR > cost_per_hour >= 0:
-                            machines[i]['extra']['indicative_cost_per_hour'] = "{0:.2f}".format(cost_per_hour)
-                            cost_per_month = float(cost_per_hour) * 24 * month_days
-                            machine['extra']['indicative_cost_per_month'] = "{0:.2f}".format(cost_per_month)
-                    except:
-                        pass
-                if key == 'indicative_cost_per_month':
-                    cost_per_month = value
-                    try:
-                        cost_per_month = float(cost_per_month)
-                        if MAX_USER_PROVIDER_COST_PER_MONTH > cost_per_month >= 0:
-                            machine['extra']['indicative_cost_per_month'] = "{0:.2f}".format(cost_per_month)
-                    except:
-                        pass
 
     return machines
 
