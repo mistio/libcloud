@@ -52,7 +52,6 @@ def add_vpn_tunnel(owner, name, cidrs, client_addr='', description=''):
 
     activate_tunnel = requests.post(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
     if activate_tunnel.ok:
-        # TODO: the OpenVPN server sends the tunnel dict with `active=True`
         tunnel.active = True
     else:
         log.error('%d: VPN tunnel activation failed: %s',
