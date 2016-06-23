@@ -16,6 +16,7 @@ import uuid
 import json
 import datetime
 import requests
+import calendar
 
 from time import time
 
@@ -97,6 +98,11 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
+# this is a sanity check for the user supplied
+# tags indicative_cost_per_month/indicative_cost_per_hour
+# used for VM cost analysis
+MAX_USER_PROVIDER_COST_PER_HOUR = 100
+MAX_USER_PROVIDER_COST_PER_MONTH = 100 * 24 * 31
 
 def enable_monitoring(user, cloud_id, machine_id,
                       name='', dns_name='', public_ips=None,
@@ -2015,14 +2021,15 @@ def filter_list_keys(auth_context, keys=None, perm='read'):
 
 
 def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
-    if machines is None:
-        assert cloud_id
-        machines = list_machines(auth_context.owner, cloud_id)
-
     try:
         auth_context.check_perm('cloud', 'read', cloud_id)
     except PolicyUnauthorizedError:
         return
+
+    if machines is None:
+        assert cloud_id
+        machines = list_machines(auth_context.owner, cloud_id)
+
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
@@ -2035,6 +2042,41 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
             auth_context.check_perm('machine', perm, uuid)
         except PolicyUnauthorizedError:
             machines.pop(i)
+
+            machines[i]['tags'] = []
+
+            mistio_tags = get_machine_tags(
+                auth_context.owner, cloud_id, machine_id
+            )
+            # optimized for js
+            for tag in mistio_tags:
+                key, value = tag.popitem()
+                tag_dict = {'key': key, 'value': value}
+                machines[i]['tags'].append(tag_dict)
+
+                # indicative_cost_per_hour + indicative_cost_per_month fixed tags for
+                # machine cost analysis
+                if key == 'indicative_cost_per_hour':
+                    cost_per_hour = value
+                    now = datetime.datetime.utcnow()
+                    month_days = calendar.monthrange(now.year, now.month)[1]
+                    try:
+                        cost_per_hour = float(cost_per_hour)
+                        if MAX_USER_PROVIDER_COST_PER_HOUR > cost_per_hour >= 0:
+                            machines[i]['extra']['indicative_cost_per_hour'] = "{0:.2f}".format(cost_per_hour)
+                            cost_per_month = float(cost_per_hour) * 24 * month_days
+                            machine['extra']['indicative_cost_per_month'] = "{0:.2f}".format(cost_per_month)
+                    except:
+                        pass
+                if key == 'indicative_cost_per_month':
+                    cost_per_month = value
+                    try:
+                        cost_per_month = float(cost_per_month)
+                        if MAX_USER_PROVIDER_COST_PER_MONTH > cost_per_month >= 0:
+                            machine['extra']['indicative_cost_per_month'] = "{0:.2f}".format(cost_per_month)
+                    except:
+                        pass
+
     return machines
 
 
