@@ -10,6 +10,7 @@ stages:
   - deploy
 
 before_script:
+  - openssl version -v
   # export all the necessary env variables
   - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
   - export DJANGO_SETTINGS_MODULE=graphite.settings
