@@ -249,15 +249,21 @@ def account(request):
 
     if user.is_ibm_user:
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     sessions = list_sessions(request)
-    tokens = list_tokens(request)
     # FIXME: should call an optimized methods.list_tokens
+    tokens = list_tokens(request)
+
     orgs = [{'id': org.id, 'name': org.name}
+            for org in Organization.objects(members=user)]
+    owner_orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
     data = show_user_organization(request)
     personal = bool(
         Cloud.objects(owner=auth_context_from_request(request).user).count()
     )
+    # org_curr_plan, org_promos = get_all_user_plan_info(
+    #     auth_context_from_request(request).org)
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -286,7 +292,9 @@ def account(request):
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
         'can_create_org': json.dumps(user.can_create_org),
-        'personal': json.dumps(personal)
+        'personal': json.dumps(personal),
+        # 'org_current_plan': json.dumps(org_curr_plan)
+        'owners_orgs': json.dumps(orgs),
     }
 
 
@@ -420,7 +428,7 @@ def receive_stripe_webhooks(request):
 @view_config(route_name='org_billing', request_method='POST', renderer='json')
 def update_org_billing(request):
     """
-    org_update plans and cancel
+    org_update settings, plans and cancel
     :param request:
     :return:
     """
@@ -430,9 +438,10 @@ def update_org_billing(request):
     stripe.api_key = config.STRIPE_SECRET_APIKEY
 
     # SEC check if owner
-    if not (auth_context.org and auth_context.is_owner() and
-            auth_context.org.id == org_id):
-        raise OrganizationAuthorizationFailure()
+    # if not (auth_context.org and auth_context.is_owner() and
+    #         auth_context.org.id == org_id):
+    #     raise OrganizationAuthorizationFailure()
+    # uparxei kai o user einai member tou team owners tou org
 
     curr_plan, promos = get_all_user_plan_info(auth_context.org)
 
@@ -474,6 +483,51 @@ def update_org_billing(request):
         # 'card': json.dumps(auth_context.org.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
     }
+
+
+@view_config(route_name='org_billing', request_method='GET', renderer='json')
+def update_org_billing(request):
+    """
+    Show organization billing
+    :param request:
+    :return:
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+    # org = None
+    # if org_id:
+    #     try:
+    #         org = Organization.objects.get(id=org_id)
+    #     except me.DoesNotExist:
+    #         raise ForbiddenError()
+    #    if not auth_context.is_owner():
+    #         raise ForbiddenError()
+    #     else:
+    curr_plan, promos = get_all_user_plan_info(auth_context.org)
+
+    plans = copy.deepcopy(config.PLANS)
+    # customize enterprise plan if one is assigned to user
+    if auth_context.org.enterprise_plan:
+        enterprise_plan = plans[-1]
+        for key in ('price', 'machine_limit', 'description'):
+            plans[-1][key] = auth_context.org.enterprise_plan[key]
+
+    return {
+        'org_current_plan': json.dumps(curr_plan),
+        'orgs_plans': json.dumps(
+            get_subscription_history(auth_context.org)),
+        'plans': json.dumps(plans),
+        'promo_codes': json.dumps(promos),
+        # 'card': json.dumps(auth_context.org.card),
+        'stripe_public_api_key': json.dumps(
+            config.STRIPE_PUBLIC_APIKEY),
+    }
+
+
+
+
 
 
 
