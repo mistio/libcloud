@@ -48,14 +48,15 @@ stages:
     #- mkdir -p /data/whisper
     #- touch /data/collectd.passwd
     # this is a stupid hack to avoid issues with git not initializing submodules
-    #- git submodule init src/coreos-kubernetes
-    #- git submodule init src/deploy_collectd
-    #- git submodule init src/libcloud
-    #- git submodule init src/mist.io
-    #- git submodule init src/mist.monitor
-    #- git submodule init src/run_script
-    #- git submodule init tests
-    #- git submodule update --recursive --init
+    - git status
+    - git submodule init src/coreos-kubernetes
+    - git submodule init src/deploy_collectd
+    - git submodule init src/libcloud
+    - git submodule init src/mist.io
+    - git submodule init src/mist.monitor
+    - git submodule init src/run_script
+    - git submodule init tests
+    - git submodule update --recursive --init
     - git status
     # copy the slighly different nginx config
     - cp containers/gitlab/nginx.conf /etc/nginx/
