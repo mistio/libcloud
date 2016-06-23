@@ -17,7 +17,6 @@ stages:
   image: gcr.io/mist-ops/fulltest2:2.4
   stage: test
   before_script:
-    - openssl version -v
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     - export DJANGO_SETTINGS_MODULE=graphite.settings
