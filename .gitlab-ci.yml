@@ -82,7 +82,8 @@ test_registration_and_user_actions:
     - sleep 3
     - supervisorctl status
     # run registration tests
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init,user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
