@@ -2149,7 +2149,7 @@ def get_user_data(auth_context):
         'username': user.username,
         'feedback': user.feedback.as_dict(),
         'has_pass': user.password is not None and user.password != '',
-        'currrent_plan': curr_plan,
+        'current_plan': curr_plan,
         'user_plans': get_subscription_history(user),
         'orgs': orgs}
     return ret
