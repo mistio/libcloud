@@ -16,7 +16,6 @@ import uuid
 import json
 import datetime
 import requests
-import calendar
 
 from time import time
 
@@ -97,6 +96,7 @@ logging.basicConfig(level=config.PY_LOG_LEVEL,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
+
 
 def enable_monitoring(user, cloud_id, machine_id,
                       name='', dns_name='', public_ips=None,
@@ -1387,7 +1387,7 @@ def get_machine_tags(user, cloud_id, machine_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
     except Cloud.DoesNotExist:
-        return []
+        raise NotFoundError('Cloud does not exist')
     machine = Machine.objects(cloud=cloud, machine_id=machine_id).first()
     if machine:
         machine_tags = Tag.objects(owner=user, resource=machine).only(
