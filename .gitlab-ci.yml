@@ -14,7 +14,7 @@ stages:
 
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
-  image: gcr.io/mist-ops/fulltest2:2.6
+  image: gcr.io/mist-ops/fulltest2:2.7
   stage: test
   before_script:
     # export all the necessary env variables
