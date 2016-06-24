@@ -276,7 +276,7 @@ def delete_account(request):
         raise MethodNotAllowedError("This method is only for the test user")
 
     try:
-        User.objects.get(email=email)
+        user = User.objects.get(email=email)
     except UserNotFoundError:
         return OK
     if not user.check_password(password=plaintext_password):
@@ -961,9 +961,8 @@ def create_organization(request):
     user = auth_context.user
     # SEC
     if not user.can_create_org:
-        raise OrganizationAuthorizationFailure('Unauthorized to create organization')
-    # /SEC
-
+        raise OrganizationAuthorizationFailure('Unauthorized to '
+                                               'create organization')
     params = params_from_request(request)
 
     name = params.get('name')
@@ -4081,7 +4080,7 @@ def machine_rdp(request):
     return mist.io.views.machine_rdp(request)
 
 
-# SEC FIXME add permission checks
+# SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
 #@view_config(route_name='scripts', request_method='GET', renderer='json')
@@ -4091,14 +4090,9 @@ def list_scripts(request):
     READ permission required on each script.
     ---
     """
-
-    # SEC
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    # /SEC
-
-    return [script for script in scripts_list
-            if not script.get('deleted')]
+    return [script for script in scripts_list if not script.get('deleted')]
 
 
 # SEC
@@ -5093,84 +5087,6 @@ def revoke_session(request):
     return OK
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='api_v1_tags', request_method='GET', renderer='json')
-def list_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    resource_type = params.get("resource_type")
-    if resource_type:
-        resource_type = resource_type.split(",")
-    key = params.get("key")
-    value = params.get("value")
-    resources = params.get("resources")
-    return mist.core.methods.list_tags(user, key, value,
-                                       resource_type,
-                                       resources)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='api_v1_tags', request_method='DELETE', renderer='json')
-def delete_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    resource_type = params.get("resource_type", "").split(",")
-    key = params.get("key")
-    if not key:
-        raise RequiredParameterMissingError("Mass deleting needs "
-                                            "at least a key")
-    value = params.get("value")
-    resources = params.get("resources")
-    return mist.core.methods.delete_tags(user, key, value, resource_type,
-                                         resources)
-
-
-# SEC FIXME add permission checks
-# filter_list_tag_resources, for each resource hasperm read
-@view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
-def list_tag_resources(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict["tag_key"]
-    value = params.get("value")
-    resource_type = params.get("type")
-    resource_property = params.get("property")
-    tags = mist.core.methods.list_tag_resources(user, key, value,
-                                                resource_type,
-                                                resource_property)
-
-    return tags # change to resources
-
-
-# SEC FIXME add permission checks
-# if edit permission a resource, means edit tag at this resource
-@view_config(route_name='tag', request_method='DELETE', renderer='json')
-def untag_resources(request):
-    """
-    Untag a specific resource
-    :param request:
-    :return:
-    """
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict("tag_key")
-    value = params.get("value")
-    resources = params.get("resources")
-    # if not key or not resource_type:
-    if not key or not resources:
-        raise RequiredParameterMissingError("key and resource_type are "
-                                            "required fields")
-    if not resources:
-        raise RequiredParameterMissingError("resources")
-    normalized_resources = []
-    for resource in resources:
-        resource_type, args = transform_resource_properties(resource)
-        args.insert(0, resource_type)
-        normalized_resources.append(args)
-    return mist.core.methods.untag_resources(user, key, value,
-                                             normalized_resources)
-
-
 # SEC
 @view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
@@ -5193,8 +5109,8 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        if not resource_tags:
-            raise RequiredParameterMissingError("tags")
+        # if not resource_tags:
+        #     raise RequiredParameterMissingError("tags")
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
@@ -5399,7 +5315,8 @@ def set_script_tags(request):
     if not mist.core.methods.modify_security_tags(auth_context, tags, script):
         raise auth_context._raise('script', 'edit_security_tags')
 
-    return mist.core.methods.set_script_tags(auth_context.owner, tags, script_id)
+    return mist.core.methods.set_script_tags(auth_context.owner,
+                                             tags, script_id)
 
 
 # SEC

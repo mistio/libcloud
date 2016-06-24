@@ -221,6 +221,9 @@ def main(global_config, **settings):
         '/api/v2/clouds/{cloud_id}/machines/{machine_id}/tags/{tag_key}'
     )
 
+    config.add_route('machine_tag',
+                     '/clouds/{cloud_id}/machines/{machine_id}/tag')
+
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
 
