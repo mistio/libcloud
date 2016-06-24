@@ -63,3 +63,4 @@ mist.config
 data
 fullstack_ssh_key
 fullstack_ssh_key.pub
+run_test_or_commit.sh

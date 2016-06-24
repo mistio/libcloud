@@ -261,7 +261,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         'uuid': machine.id,
         'password': machine.collectd_password,
         'monitor': config.COLLECTD_HOST,
-        'port': config.COLLECTD_PORT if hasattr(config, 'COLLETD_PORT') else 25826,
+        'port': config.COLLECTD_PORT if hasattr(config, 'COLLECTD_PORT') else 25826,
     }
 
 
