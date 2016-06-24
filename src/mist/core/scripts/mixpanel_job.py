@@ -15,61 +15,9 @@ from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
 
-# Events to be pushed.
+# Events to be exluded.
 EVENTS = {
-    'request': (
-        'add_cloud',
-        'delete_cloud',
-        'enable_cloud',
-        'disable_cloud',
-        'generate_keypair',
-        'add_key',
-        'delete_key',
-        'edit_key',
-        'create_machine',
-        'destroy_machine',
-        'reboot_machine',
-        'associate_key',
-        'disassociate_key',
-        'enable_monitoring',
-        'disable_monitoring',
-        'update_rule',
-        'delete_rule',
-        'login',
-        'register',
-        'logout',
-        'purchase_plan',
-        'set_password',
-        'run_script',
-        'add_script',
-        'delete_script',
-        'edit_team',
-        'delete_team',
-        'add_team',
-        'invite_member_to_team',
-        'delete_member_from_team',
-        'create_organization',
-        'edit_team_policy',
-        'revoke_session',
-        'reset_password',
-        'set_machine_tags',
-        'star_image',
-        'create_token',
-        'revoke_token',
-    ),
-    'incident': (
-        'login_rate_limiting',
-        'rule_triggered',
-        'rule_untriggered',
-    ),
-    'session': (
-        'connect',
-        'disconnect',
-    ),
-    'shell': (
-        'open',
-        'close',
-    )
+
 }
 
 #Users to be exluded
@@ -137,11 +85,15 @@ def push_people(mp=None, pushall=False):
                 push_user(user)
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
-                continue
+                pass
             count += 1
         else:
             if user.id in USERS:
-                push_user(user)
+                try:
+                    push_user(user)
+                except Exception as exc:
+                    log.error("Exception while pushing people info: %r", exc)
+                    pass
                 count += 1
     log.info("Pushed info for %d users in %.2f seconds.",
              count, time.time() - started)
@@ -250,7 +202,7 @@ def push_events(start=0, mp=None):
         except:
             email = ''
 
-        if not ((user_id or email) and etype in EVENTS and action in EVENTS[etype]) or email in EXCLUDED:
+        if not ((user_id or email) or (email in EXCLUDED)):
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
