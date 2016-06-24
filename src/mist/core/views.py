@@ -234,6 +234,7 @@ def account(request):
     """
     Account view.
     """
+    # this will change soon, when we complete org context
     user = user_from_request(request, redirect=True)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
@@ -256,14 +257,32 @@ def account(request):
 
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
-    owner_orgs = [{'id': org.id, 'name': org.name}
-            for org in Organization.objects(members=user)]
+    # for user who is in Owners' team
+    owner_orgs = []
+    for org in Organization.objects(members=user):
+        for team in org.teams:
+            if team.name == 'Owners':
+                owner_orgs.append(org)
+
+    owner_orgs_plans = []
+    for org in owner_orgs:
+        curr_plan, promos = get_all_user_plan_info(org)
+
+        plans = copy.deepcopy(config.PLANS)
+        # customize enterprise plan if one is assigned to user
+        if org.enterprise_plan:
+            enterprise_plan = plans[-1]
+            for key in ('price', 'machine_limit', 'description'):
+                plans[-1][key] = org.enterprise_plan[key]
+
+        owner_orgs_plans.append({'id': org.id, 'name': org.name,
+                                 'curr_plan': curr_plan, 'plans': plans})
+
     data = show_user_organization(request)
     personal = bool(
         Cloud.objects(owner=auth_context_from_request(request).user).count()
     )
-    # org_curr_plan, org_promos = get_all_user_plan_info(
-    #     auth_context_from_request(request).org)
+
     return {
         'email': json.dumps(user.email),
         'company_name': json.dumps(user.feedback.company_name),
@@ -293,8 +312,7 @@ def account(request):
         'orgs': json.dumps(orgs),
         'can_create_org': json.dumps(user.can_create_org),
         'personal': json.dumps(personal),
-        # 'org_current_plan': json.dumps(org_curr_plan)
-        'owners_orgs': json.dumps(orgs),
+        'owners_orgs_plans': json.dumps(owner_orgs_plans),
     }
 
 
@@ -342,7 +360,7 @@ def add_card(request):
     if not card:
         raise RequiredParameterMissingError('token')
     mist.core.methods.add_card(auth_context.owner, card)
-    return auth_context.user.card
+    return auth_context.owner.card
 
 
 # from now on only for owner/org
@@ -352,7 +370,7 @@ def purchase_plan(request):
     Subscribe to a plan via stripe.
 
     """
-    # user = user_from_request(request)
+    # only for org context from now on
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
         raise UnauthorizedError()
@@ -428,108 +446,42 @@ def receive_stripe_webhooks(request):
 @view_config(route_name='org_billing', request_method='POST', renderer='json')
 def update_org_billing(request):
     """
-    org_update settings, plans and cancel
-    :param request:
-    :return:
+    Organization related actions
+    Update settings, plans and cancel
     """
     auth_context = auth_context_from_request(request)
     org_id = request.matchdict['org_id']
     params = params_from_request(request)
     stripe.api_key = config.STRIPE_SECRET_APIKEY
 
-    # SEC check if owner
-    # if not (auth_context.org and auth_context.is_owner() and
-    #         auth_context.org.id == org_id):
-    #     raise OrganizationAuthorizationFailure()
-    # uparxei kai o user einai member tou team owners tou org
+    # check if organization exists and user belongs to Owners team
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError()
+        if auth_context.user not in org.teams.get(name='Owners').members:
+            raise ForbiddenError()
 
-    curr_plan, promos = get_all_user_plan_info(auth_context.org)
+            action = params.get('action')
+            actions = ['update_details', 'cancel_plan']
+            if action not in actions:
+                log.error("Update_org_settings bad action='%s'", action)
+                raise BadRequestError('action')
 
-    plans = copy.deepcopy(config.PLANS)
-    # customize enterprise plan if one is assigned to user
-    if auth_context.org.enterprise_plan:
-        enterprise_plan = plans[-1]
-        for key in ('price', 'machine_limit', 'description'):
-            plans[-1][key] = auth_context.org.enterprise_plan[key]
+            if action == 'cancel_plan':
+                mist.core.methods.cancel_plan(auth_context.org)
+                curr_plan, promos = get_all_user_plan_info(auth_context.org)
+                return {
+                    'current_plan': curr_plan,
+                    'org_plans': get_subscription_history(auth_context.org),
+                    'promo_codes': promos,
+                }
+            # for the feedback and other info when added
+            if action == 'update_details':
 
-    # if .is_ibm_user:
-    #     plans = filter(lambda x: x['is_ibm_compatible'], plans)
-
-    action = params.get('action')
-    actions = ['update_details', 'cancel_plan']  # , 'update_password'
-    if action not in actions:
-        log.error("Update_org_settings bad action='%s'", action)
-        raise BadRequestError('action')
-
-    if action == 'cancel_plan':
-        mist.core.methods.cancel_plan(auth_context.org)
-        curr_plan, promos = get_all_user_plan_info(auth_context.org)
-        return {
-            'current_plan': curr_plan,
-            'user_plans': get_subscription_history(auth_context.org),
-            'promo_codes': promos,
-        }
-
-    if action == 'update_details':
-
-        auth_context.org.save()
-        return {}
-
-    return {
-        'current_plan': json.dumps(curr_plan),
-        'user_plans': json.dumps(get_subscription_history(auth_context.org)),
-        'plans': json.dumps(plans),
-        'promo_codes': json.dumps(promos),
-        # 'card': json.dumps(auth_context.org.card),
-        'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
-    }
-
-
-@view_config(route_name='org_billing', request_method='GET', renderer='json')
-def update_org_billing(request):
-    """
-    Show organization billing
-    :param request:
-    :return:
-    """
-    auth_context = auth_context_from_request(request)
-    org_id = request.matchdict['org_id']
-    stripe.api_key = config.STRIPE_SECRET_APIKEY
-
-    # org = None
-    # if org_id:
-    #     try:
-    #         org = Organization.objects.get(id=org_id)
-    #     except me.DoesNotExist:
-    #         raise ForbiddenError()
-    #    if not auth_context.is_owner():
-    #         raise ForbiddenError()
-    #     else:
-    curr_plan, promos = get_all_user_plan_info(auth_context.org)
-
-    plans = copy.deepcopy(config.PLANS)
-    # customize enterprise plan if one is assigned to user
-    if auth_context.org.enterprise_plan:
-        enterprise_plan = plans[-1]
-        for key in ('price', 'machine_limit', 'description'):
-            plans[-1][key] = auth_context.org.enterprise_plan[key]
-
-    return {
-        'org_current_plan': json.dumps(curr_plan),
-        'orgs_plans': json.dumps(
-            get_subscription_history(auth_context.org)),
-        'plans': json.dumps(plans),
-        'promo_codes': json.dumps(promos),
-        # 'card': json.dumps(auth_context.org.card),
-        'stripe_public_api_key': json.dumps(
-            config.STRIPE_PUBLIC_APIKEY),
-    }
-
-
-
-
-
-
+                auth_context.org.save()
+                return {}
 
 
 # SEC
