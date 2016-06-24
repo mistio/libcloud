@@ -857,7 +857,7 @@ def home(request):
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'last_build': config.LAST_BUILD,
-            'build_version': config.BUILD_VERSION
+            'build_tag': config.BUILD_TAG
         }
 
     current_org = show_user_organization(request)

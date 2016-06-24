@@ -22,7 +22,6 @@
     <script tal:condition="pw_set|nothing" tal:content="string: var PW_SET=${pw_set}" />
     <script tal:condition="login|nothing" tal:content="string: var LOGIN=${login}" />
     <script tal:condition="signup|nothing" tal:content="string: var SIGNUP=${signup}" />
-    <script tal:condition="build_version|nothing" tal:content="string: var BUILD_VERSION=${build_version}" />
     <metal:block define-slot="head" />
 
     <!-- Begin CSS Files -->
@@ -96,9 +95,6 @@
             <nav class="white" role="navigation">
                 <div class="nav-wrapper container">
                     <a id="logo-container" href="/" class="brand-logo"><img src="core/images/logo.svg"/></a>
-                    
-                    <span tal:content="build_version|nothing" class="build_version"></span>
-                    
                     <ul id="dropdown1" class="dropdown-content">
                         <li><a href="/about" class="waves-effect waves-light">The team</a></li>
                         <li><a class="waves-effect waves-light" target="_blank" href="http://mistio.workable.com/">Jobs</a></li>
@@ -127,6 +123,8 @@
             </nav>
         </div>
     </header>
+
+    <div tal:content="build_tag|nothing" class="build_version"></div>
 
     <metal:block define-slot="content" />
 

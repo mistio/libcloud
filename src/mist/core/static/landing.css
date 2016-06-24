@@ -29,6 +29,14 @@ p a {
 h5 {
     line-height: 140%;
 }
+.build_version {
+    position: absolute;
+    padding: 3px;
+    text-align: center;
+    z-index: 1;
+    top: 0;
+    left: 0
+}
 .no-margin-bottom {
     margin-bottom: 0;
 }
