@@ -46,6 +46,7 @@ from social.apps.pyramid_app.utils import load_strategy
 
 from mist.core.rbac.models import PERMISSIONS
 
+
 logging.basicConfig(level=config.PY_LOG_LEVEL,
                     format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
@@ -598,6 +599,10 @@ def log_story(event, _mongo_conn=None):
                 if started['action'] == 'run_script':
                     if eaction == 'script_finished':
                         update['$set']['finished_at'] = event['time']
+                elif started['action'] in ['create_stack', 'execute_workflow',
+                                           'workflow_started']:
+                    if eaction == 'workflow_finished':
+                        update['$set']['finished_at'] = event['time']
                 elif started['action'] == 'deploy_collectd_started':
                     if eaction == 'deploy_collectd_finished':
                         update['$set']['finished_at'] = event['time']
@@ -1136,5 +1141,3 @@ def get_resource_model(rtype):
     mod, member = model_path.rsplit('.', 1)
     __import__(mod)
     return getattr(sys.modules[mod], member)
-
-
