@@ -35,7 +35,7 @@ function main() {
         DATADIR=$BASEDIR/data
     fi
 
-    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI!"; exit 1; }
+    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI($DOCKER_HOST)!"; exit 1; }
     DOCKER_IP=$uri_host
     DOCKER_PORT=$uri_port
 
@@ -156,6 +156,7 @@ prepare_docker_linux() {
         docker info
         return 1
     fi
+    DOCKER_HOST="http://$(find_dockerhost)"
 }
 
 
