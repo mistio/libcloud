@@ -8,78 +8,105 @@ stages:
   - build
   - deploy
 
+#####################################
+###### SETUP AND EXECUTE TESTS ######
+#####################################
+
 ######TEST STAGES#####################
-test_mist_core_1:
-  image: gcr.io/mist-ops/fulltest
+.test_job_template: &base_test_job
+  image: gcr.io/mist-ops/fulltest2:2.8
   stage: test
-  script:
+  before_script:
+    # export all the necessary env variables
+    - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
+    - export DJANGO_SETTINGS_MODULE=graphite.settings
+    - export PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp"
+    - export DOCKER_IP=localhost
+    - export CORE_URI="http://$DOCKER_IP"
+    - export MONITOR_URI="http://$DOCKER_IP/monitor"
+    - export GRAPHITE_URI="http://localhost:9000"
+    - export AUTH_FILE_PATH="/data/collectd.passwd"
+    - export MONGO_URI="localhost:27017"
+    - export DOCKER_IP=$DOCKER_IP
+    - export DOCKER_PORT=$DOCKER_PORT
+    # initialize directories
+    - mkdir -p /builds/mistio/mist.core/parts/chromedriver
+    - mkdir -p /builds/mistio/mist.core/var/mail
+    # initialize settings file
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+    # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
+    - cp /tests2/test_settings.py /builds/mistio/mist.core/
+    - cp /tests2/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
+    - cp /tests2/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
+    # fix permissions for copied files
+    - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
+    # this is a stupid hack to avoid issues with git not initializing submodules
+    - git submodule init src/coreos-kubernetes
+    - git submodule init src/deploy_collectd
+    - git submodule init src/libcloud
+    - git submodule init src/mist.io
+    - git submodule init src/mist.monitor
+    - git submodule init src/run_script
+    - git submodule init tests
+    - git submodule update --recursive --init
     - git status
-    - git submodule update --init --recursive
-    - rm -rf /mist.core
-    - cp -R /builds/mistio/mist.core /
-    - mkdir -p /mist.core/parts/chromedriver
-    - mkdir -p /mist.core/var/mail
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /mist.core/settings.py
-    - cp /tests/test_settings.py /mist.core/
-    - cp /tests/run_test_or_commit.sh /mist.core/run_test_or_commit.sh
-    - cp /tests/chromedriver /mist.core/parts/chromedriver/chromedriver
-    - cp /tests/test_entry.sh /
-    - chmod 744 /mist.core/parts/chromedriver/chromedriver
-    - chmod 744 /mist.core/run_test_or_commit.sh
-    - export PATH=/mist.core/parts/chromedriver/:$PATH
-    - export INTERACTIVE=0
-    - export DOCKER_IP=127.0.0.1
-    - cd /mist.core
-    - apt-get update && apt-get upgrade -y openssl
-    - /bin/bash /test_entry.sh
+    # copy the slighly different nginx config
+    - cp containers/gitlab/nginx.conf /etc/nginx/
+    # do the pip installs
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/
+    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
+    - django-admin.py syncdb --noinput
     - npm install
     - bower install --allow-root
     - grunt
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
+    # start services
+    - service rabbitmq-server start
+    - service nginx start
+    - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
+    - supervisord -c /etc/supervisord.conf
+    - export DISPLAY=:1.0
+    - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
+    - sleep 3
+    - supervisorctl status
+  except:
+    - master
+    - staging
+    - triggers
+
+test_registration_and_user_actions:
+  <<: *base_test_job
+  script:
+    # run registration tests
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
+
+test_clouds_and_api:
+  <<: *base_test_job
+  script:
+    # run cloud tests
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds tests/gui/core/pr/features
+    # run api tests
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/rbac_rule_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-  except:
-    - master
-    - staging
-    - triggers
 
-test_mist_core_2:
-  image: gcr.io/mist-ops/fulltest
-  stage: test
+test_keys_and_scripts:
+  <<: *base_test_job
   script:
-    - git status
-    - git submodule update --init --recursive
-    - rm -rf /mist.core
-    - cp -R /builds/mistio/mist.core /
-    - mkdir -p /mist.core/parts/chromedriver
-    - mkdir -p /mist.core/var/mail
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /mist.core/settings.py
-    - cp /tests/test_settings.py /mist.core/
-    - cp /tests/run_test_or_commit.sh /mist.core/run_test_or_commit.sh
-    - cp /tests/chromedriver /mist.core/parts/chromedriver/chromedriver
-    - cp /tests/test_entry.sh /
-    - chmod 744 /mist.core/parts/chromedriver/chromedriver
-    - chmod 744 /mist.core/run_test_or_commit.sh
-    - export PATH=/mist.core/parts/chromedriver/:$PATH
-    - export INTERACTIVE=0
-    - export DOCKER_IP=127.0.0.1
-    - cd /mist.core
-    - apt-get update && apt-get upgrade -y openssl
-    - /bin/bash /test_entry.sh
-    - npm install
-    - bower install --allow-root
-    - grunt
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds,keys,scripts,user-actions tests/gui/core/pr/features
-  except:
-    - master
-    - staging
-    - triggers
+    # run keys and scripts test
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys,scripts tests/gui/core/pr/features
+
+test_machines:
+  <<: *base_test_job
+  script:
+    # run machines test
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
