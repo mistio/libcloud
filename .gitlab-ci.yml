@@ -61,7 +61,7 @@ stages:
     - django-admin.py syncdb --noinput
     - npm install
     - bower install --allow-root
-    - grunt all
+    - grunt
     # start services
     - service rabbitmq-server start
     - service nginx start
