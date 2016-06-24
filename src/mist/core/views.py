@@ -4249,8 +4249,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(Q(owner=auth_context.owner) &
-                                        (Q(id=script_id) | Q(name=script_id)))
+            Script.objects.get(owner=auth_context.owner, id=script_id)
         except DoesNotExist:
             report[script_id] = 'not_found'
             continue
@@ -4299,7 +4298,7 @@ def edit_script(request):
     new_name = params.get('new_name')
     new_description = params.get('new_description')
 
-    edit_script_validate(new_name, script_id)
+    edit_script_validate(script_id, new_name)
 
     auth_context = auth_context_from_request(request)
     # SEC require EDIT permission on script
@@ -5012,6 +5011,7 @@ def create_token(request):
 
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+@view_config(route_name='api_v1_ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
     """
     Check that an api token is correct.
