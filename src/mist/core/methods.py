@@ -1788,7 +1788,10 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 
 def delete_script(user, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.deleted = True
     script.save()
     trigger_session_update(user, ['scripts'])
@@ -1797,7 +1800,10 @@ def delete_script(user, script_id):
 def edit_script(user, script_id, new_name, new_description):
     log.info("Renaming script '%s' to '%s'.", script_id, new_name)
 
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
