@@ -447,7 +447,8 @@ def receive_stripe_webhooks(request):
     return OK
 
 
-@view_config(route_name='org_billing', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_org_billing',
+             request_method='POST', renderer='json')
 def update_org_billing(request):
     """
     Organization related actions
