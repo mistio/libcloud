@@ -411,30 +411,36 @@ def receive_stripe_webhooks(request):
         # we don't treat this hook
         return OK
     try:
-        hook_created = params.get('created')
-        hook_email = params['data']['object'].get('email', '')
-        if hook_email:
-            email = hook_email
-            user = User.objects.get(email=email)
-            if not user:
-                msg = "Couldn't find user with email='%s'" % email
-                log.error(msg)
-                raise NotFoundError(msg)
-        else:
-            hook_customer = params['data']['object']['customer']
-            user = user_from_field('customerId', hook_customer)
-            if not user:
+        # hook_created = params.get('created')
+        # hook_email = params['data']['object'].get('email', '')
+        # if hook_email:
+        #     email = hook_email
+        #     user = User.objects.get(email=email)
+        #     if not user:
+        #         msg = "Couldn't find user with email='%s'" % email
+        #         log.error(msg)
+        #         raise NotFoundError(msg)
+        # else:
+        hook_customer = params['data']['object']['customer']
+        if hook_customer:
+            try:
+                owner = user_from_field('customerId', hook_customer)
+                email = owner.email
+            except:
+                owner = Organization.objects.get(**{'customerId':hook_customer})
+                email = owner.get_email()
+            if not owner:
                 msg = "Couldn't find user with customerId='%s'" % hook_customer
                 log.error(msg)
                 raise NotFoundError(msg)
         if hook_type == "customer.subscription.deleted":
             # stripe has tried 3 times to update subscription and has failed
-            user.plans[-1].expiration = time()
-            user.save()
+            owner.plans[-1].expiration = time()
+            owner.save()
             # Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
-                   (user.email, user.count_mon_machines(), user.plans[-1])
+                   (email, owner.count_mon_machines(), owner.plans[-1])
             send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
             # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
     except Exception as e:
