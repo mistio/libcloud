@@ -345,7 +345,6 @@ def check_monitoring(user):
     return ret
 
 
-
 def disable_monitoring(user, cloud_id, machine_id, no_ssh=False):
     """Disable monitoring for a machine.
 
@@ -427,21 +426,21 @@ def disable_monitoring_all(user, no_ssh=False):
         disable_monitoring_cloud(user, cloud.id, no_ssh=no_ssh)
 
 
-def cancel_plan(user):
-    if not user.plans:
-        raise BadRequestError("user doesn't appear to have any plans.")
-    if not user.customerId:
-        raise BadRequestError("user doesn't appear to have any paid plans.")
+def cancel_plan(owner):
+    if not owner.plans:
+        raise BadRequestError("owner doesn't appear to have any plans.")
+    if not owner.customerId:
+        raise BadRequestError("owner doesn't appear to have any paid plans.")
     try:
-        cu = stripe.Customer.retrieve(user.customerId)
+        cu = stripe.Customer.retrieve(owner.customerId)
         cancel = cu.cancel_subscription(at_period_end=True)
         period_end = cancel.get('current_period_end')
         # plan will be cancelled at end of period
-        user.plans[-1].expiration = period_end
-        user.save()
+        owner.plans[-1].expiration = period_end
+        owner.save()
     except Exception as exc:
         raise ServiceUnavailableError("stripe error: %r" % exc)
-    trigger_session_update(user, ['monitoring'])
+    trigger_session_update(owner, ['monitoring'])
 
 
 # only for org from now on
