@@ -255,28 +255,27 @@ def account(request):
     # FIXME: should call an optimized methods.list_tokens
     tokens = list_tokens(request)
 
-    orgs = [{'id': org.id, 'name': org.name}
-            for org in Organization.objects(members=user)]
-    # for user who is in Owners' team
-    owner_orgs = []
+    # orgs = [{'id': org.id, 'name': org.name}
+    #         for org in Organization.objects(members=user)]
+    # list for user belongs to org members or who is in Owners' team
+    orgs = []
     for org in Organization.objects(members=user):
-        for team in org.teams:
-            if team.name == 'Owners':
-                owner_orgs.append(org)
+        if user in org.teams.get(name='Owners').members:
+            curr_plan, promos = get_all_user_plan_info(org)
 
-    owner_orgs_plans = []
-    for org in owner_orgs:
-        curr_plan, promos = get_all_user_plan_info(org)
-
-        plans = copy.deepcopy(config.PLANS)
-        # customize enterprise plan if one is assigned to user
-        if org.enterprise_plan:
-            enterprise_plan = plans[-1]
-            for key in ('price', 'machine_limit', 'description'):
-                plans[-1][key] = org.enterprise_plan[key]
-
-        owner_orgs_plans.append({'id': org.id, 'name': org.name,
-                                 'curr_plan': curr_plan, 'plans': plans})
+            plans = copy.deepcopy(config.PLANS)
+            # customize enterprise plan if one is assigned to user
+            if org.enterprise_plan:
+                enterprise_plan = plans[-1]
+                for key in ('price', 'machine_limit', 'description'):
+                    plans[-1][key] = org.enterprise_plan[key]
+            org_plans = get_subscription_history(org)
+            orgs.append({'id': org.id, 'name': org.name, 'isOwner': True,
+                        'curr_plan': curr_plan, 'plans': plans,
+                         'org_plans': org_plans, 'card': org.card})
+        else:
+            orgs.append({'id': org.id,
+                        'name': org.name, 'isOwner': False})
 
     data = show_user_organization(request)
     personal = bool(
@@ -312,7 +311,6 @@ def account(request):
         'orgs': json.dumps(orgs),
         'can_create_org': json.dumps(user.can_create_org),
         'personal': json.dumps(personal),
-        'owners_orgs_plans': json.dumps(owner_orgs_plans),
     }
 
 
@@ -469,25 +467,25 @@ def update_org_billing(request):
         if auth_context.user not in org.teams.get(name='Owners').members:
             raise ForbiddenError()
 
-            action = params.get('action')
-            actions = ['update_details', 'cancel_plan']
-            if action not in actions:
-                log.error("Update_org_settings bad action='%s'", action)
-                raise BadRequestError('action')
+        action = params.get('action')
+        actions = ['update_details', 'cancel_plan']
+        if action not in actions:
+            log.error("Update_org_settings bad action='%s'", action)
+            raise BadRequestError('action')
 
-            if action == 'cancel_plan':
-                mist.core.methods.cancel_plan(auth_context.org)
-                curr_plan, promos = get_all_user_plan_info(auth_context.org)
-                return {
-                    'current_plan': curr_plan,
-                    'org_plans': get_subscription_history(auth_context.org),
-                    'promo_codes': promos,
-                }
-            # for the feedback and other info when added
-            if action == 'update_details':
+        if action == 'cancel_plan':
+            mist.core.methods.cancel_plan(auth_context.org)
+            curr_plan, promos = get_all_user_plan_info(auth_context.org)
+            return {
+                'current_plan': curr_plan,
+                'org_plans': get_subscription_history(auth_context.org),
+                'promo_codes': promos,
+            }
+        # for the feedback and other info when added
+        if action == 'update_details':
 
-                auth_context.org.save()
-                return {}
+            auth_context.org.save()
+            return {}
 
 
 # SEC
