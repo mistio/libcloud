@@ -307,7 +307,7 @@
 
 #billing .plan.current {
     background-color: #F2F2F2;
-    display: block !important;
+    display: table-cell;
 }
 
 #billing .plan-title {
