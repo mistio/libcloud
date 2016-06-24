@@ -27,13 +27,13 @@
     "term.js": "https://github.com/chjj/term.js.git#0.0.x",
     "requirejs": "~2.1.19",
     "requirejs-text": "~2.0.14",
-    "polymer": "1.4.0",
-    "iron-elements": "PolymerElements/iron-elements#^1.0.0",
-    "paper-elements": "PolymerElements/paper-elements#^1.0.0",
-    "gold-elements": "PolymerElements/gold-elements#^1.0.0",
+    "polymer": "1.5.0",
+    "iron-elements": "PolymerElements/iron-elements#^1.0.10",
+    "paper-elements": "PolymerElements/paper-elements#^1.0.7",
+    "gold-elements": "PolymerElements/gold-elements#^1.0.1",
     "neon-elements": "PolymerElements/neon-elements#^1.0.0",
-    "platinum-elements": "PolymerElements/platinum-elements#^1.0.0",
-    "google-web-components": "GoogleWebComponents/google-web-components#^1.0.0",
+    "platinum-elements": "PolymerElements/platinum-elements#^2.0.0",
+    "google-web-components": "GoogleWebComponents/google-web-components#^1.1.0",
     "molecules": "PolymerElements/molecules#^1.0.0",
     "pushstate-anchor": "~0.3.0",
     "color": "~2.5.0",
@@ -62,6 +62,7 @@
     "jquery": "~2.1.4",
     "d3": "~3.5.6",
     "webcomponentsjs": "^0.7.20",
-    "polymer": "1.4.0"
+    "polymer": "1.5.0",
+    "firebase": "^3.0"
   }
 }
