@@ -4,11 +4,12 @@
 # AND BY GITLAB
 
 stages:
-  - build
   - test
+  - build
   - deploy
 
-setup_mist_core:
+######TEST STAGES#####################
+test_mist_core_1:
   image: gcr.io/mist-ops/fulltest
   stage: test
   script:
@@ -16,17 +17,18 @@ setup_mist_core:
     - git submodule update --init --recursive
     - rm -rf /mist.core
     - cp -R /builds/mistio/mist.core /
-    - cp /settings.py /mist.core/
-    - cp /test_settings.py /mist.core/
-    - cp /run_test_or_commit.sh /mist.core/run_test_or_commit.sh
     - mkdir -p /mist.core/parts/chromedriver
     - mkdir -p /mist.core/var/mail
-    - cp /chromedriver /mist.core/parts/chromedriver/chromedriver
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /mist.core/settings.py
+    - cp /tests/test_settings.py /mist.core/
+    - cp /tests/run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - cp /tests/chromedriver /mist.core/parts/chromedriver/chromedriver
+    - cp /tests/test_entry.sh /
     - chmod 744 /mist.core/parts/chromedriver/chromedriver
     - chmod 744 /mist.core/run_test_or_commit.sh
     - export PATH=/mist.core/parts/chromedriver/:$PATH
     - export INTERACTIVE=0
-    - export DOCKER_IP=localhost:80
+    - export DOCKER_IP=127.0.0.1
     - cd /mist.core
     - apt-get update && apt-get upgrade -y openssl
     - /bin/bash /test_entry.sh
@@ -34,14 +36,141 @@ setup_mist_core:
     - bower install --allow-root
     - grunt
     - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=user-init tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=machines tests/gui/core/pr/features
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/behave -k --stop --tags=keys,machines,scripts,user-actions tests/gui/core/pr/features
   except:
     - master
     - staging
+    - triggers
+
+test_mist_core_2:
+  image: gcr.io/mist-ops/fulltest
+  stage: test
+  script:
+    - git status
+    - git submodule update --init --recursive
+    - rm -rf /mist.core
+    - cp -R /builds/mistio/mist.core /
+    - mkdir -p /mist.core/parts/chromedriver
+    - mkdir -p /mist.core/var/mail
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /mist.core/settings.py
+    - cp /tests/test_settings.py /mist.core/
+    - cp /tests/run_test_or_commit.sh /mist.core/run_test_or_commit.sh
+    - cp /tests/chromedriver /mist.core/parts/chromedriver/chromedriver
+    - cp /tests/test_entry.sh /
+    - chmod 744 /mist.core/parts/chromedriver/chromedriver
+    - chmod 744 /mist.core/run_test_or_commit.sh
+    - export PATH=/mist.core/parts/chromedriver/:$PATH
+    - export INTERACTIVE=0
+    - export DOCKER_IP=127.0.0.1
+    - cd /mist.core
+    - apt-get update && apt-get upgrade -y openssl
+    - /bin/bash /test_entry.sh
+    - npm install
+    - bower install --allow-root
+    - grunt
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=clouds,keys,scripts,user-actions tests/gui/core/pr/features
+  except:
+    - master
+    - staging
+    - triggers
+
+#####################################
+## STAGING BUILD AND DEPLOY IMAGES ##
+#####################################
+
+######BUILD STAGE####################
+build_staging_images:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
+    # Build nginx image FROM the mist that we build
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+  only:
+    - staging
+  except:
+    - triggers
+  tags:
+    - builder
+
+######DEPLOY STAGE##################
+deploy_staging_images:
+  services:
+  - docker:dind
+  stage: deploy
+  image: gcr.io/mist-ops/docker:git
+  script:
+    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
+    - chmod +x kubectl && mv kubectl /usr/local/bin/
+    - mkdir -p ~/.kube/
+    # KUBE_CONFIG is our kubectl config file passed as base64 encoded var
+    - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
+    - kubectl get pods
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r kubernetes/deployments $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+
+    # Apply rolling-update
+    - kubectl apply -f $TEMP_DIR/deployments/core
+    - kubectl apply -f $TEMP_DIR/deployments/nginx
+    - kubectl get pods
+  only:
+    - staging
+  except:
+    - triggers
+
+
+#####################################
+## TRIGGER BUILD            IMAGES ##
+#####################################
+build_trigger_images:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
+    # Build nginx image FROM the mist that we build
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+  only:
+    - triggers

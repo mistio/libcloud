@@ -1,4 +1,5 @@
 import csv
+import sys
 from time import time
 from datetime import datetime
 
@@ -29,17 +30,29 @@ def print_csv():
             'monitored_machines',
         ])
         for user in users:
-            if user.email:
-                mistwriter.writerow([
-                    user.email,
-                    user.first_name,
-                    user.last_name,
-                    user.status,
-                    nice_date(user.registration_date),
-                    nice_date(user.activation_date),
-                    nice_date(user.last_login),
-                    user.count_mon_machines(),
-                ])
+            try:
+                if user.first_name:
+                    first_name = user.first_name.encode('utf-8')
+                else:
+                    first_name = ''
+                if user.last_name:
+                    last_name = user.first_name.encode('utf-8')
+                else:
+                    last_name = ''
+                if user.email:
+                    mistwriter.writerow([
+                        user.email,
+                        first_name,
+                        last_name,
+                        user.status,
+                        nice_date(user.registration_date),
+                        nice_date(user.activation_date),
+                        nice_date(user.last_login),
+                        user.count_mon_machines(),
+                    ])
+            except:
+                print sys.exc_info()[1]
+                pass
         index += 1
 
 def main():

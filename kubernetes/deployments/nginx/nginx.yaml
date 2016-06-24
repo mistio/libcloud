@@ -12,7 +12,7 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: gcr.io/mist-ops/release:flying_circus
+          image: gcr.io/mist-ops/nginx:REPLACE_ME
           imagePullPolicy: Always
           args: ["nginx", "-g", "daemon off;"]
           ports:

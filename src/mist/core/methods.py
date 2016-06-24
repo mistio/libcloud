@@ -1280,24 +1280,6 @@ def remove_enterprise_plan(user):
     user.save()
 
 
-# def migrate_tags(user):
-#     tags = user.get_tags_for_resource_type(resource_type="machine")
-#     if tags:
-#         for tag in tags:
-#             resource = {
-#                 "resource_type": "machine",
-#                 "primary_id": tag["cloud_id"],
-#                 "secondary_id": tag["machine_id"]
-#             }
-#             if not tag["value"]:
-#                 tag["value"] = None
-#             tag = Tag.objects(user_id=user.get_id(), key=tag["tag_id"],
-#                               value=tag["value"])
-#             tag.modify(upsert=True, new=True,
-#                        add_to_set__resources=resource)
-#         user.remove_tags("machine")
-
-
 def list_tags(user, key=None, resource_type=None):
     """List tags"""
     query = {}
@@ -1613,32 +1595,6 @@ def delete_machine_tag(user, key, cloud_id, machine_id):
     Tag.objects(owner=user, key=key, resource=machine).delete()
 
     return True
-
-
-# def delete_resource_tag(user, key, value, resource_type, primary_id,
-#                          secondary_id=None):
-#     "Delete tag on a resource"
-#     user_id = user.get_id()
-#     resource = {
-#         "resource_type": resource_type,
-#         "primary_id": primary_id,
-#     }
-#     if secondary_id:
-#         resource["secondary_id"] = secondary_id
-#     resource_tags = Tag.objects(user_id=user_id, key=key, value=value,
-#                                 resources__exact=resource)
-#     while resource_tags.modify(pull__resources=resource):
-#         pass
-#     if config.SAVE_TAGS_ON_PROVIDER and resource_type == "machine":
-#         try:
-#             # try to set tag in the providers
-#             tags = get_resource_tags(user, resource_type, primary_id, secondary_id)
-#             mist.io.methods.set_machine_tags(user, primary_id, secondary_id,
-#                                              tags)
-#         except:
-#             pass
-
-#     return {"ok": True}
 
 
 def untag_resources(user, key, value, resources):
