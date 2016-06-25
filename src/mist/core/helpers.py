@@ -15,6 +15,8 @@ import mongoengine as me
 
 from mongoengine import Q
 
+from mongoengine import DoesNotExist
+
 from time import time, sleep, strftime
 from email.utils import formatdate, make_msgid
 
@@ -45,6 +47,7 @@ from social.apps.pyramid_app.utils import load_backend
 from social.apps.pyramid_app.utils import load_strategy
 
 from mist.core.rbac.models import PERMISSIONS
+from mist.core.user.models import Promo
 
 
 logging.basicConfig(level=config.PY_LOG_LEVEL,
@@ -953,6 +956,43 @@ def curr_plan_as_dict(user):
         'isTrial': plan.isTrial,
         'machine_limit': plan.machine_limit,
     }
+
+
+def get_all_user_plan_info(user):
+    """
+    Helper function returns a view of user current plan
+    and available promo codes
+    """
+    def promo_reduced_view(promo):
+        return {
+            'plans': promo.plans,
+            'title': promo.code,
+            'discount': promo.discount,
+            'duration': promo.duration,
+            'expiration': datetime.date.fromtimestamp(promo.expiration).isoformat(),
+            'description': promo.describe(),
+            'stripe_coupon_id': promo.stripe_coupon_id,
+            'send_to_purchase': promo.send_to_purchase
+        }
+    promos = []
+    promo_objects = Promo.objects(code__in=user.promo_codes,
+                                  expiration__gt=time())  # was expiration
+    for promo in promo_objects:
+        promos.append(promo_reduced_view(promo))
+    curr_plan = curr_plan_as_dict(user)
+    if curr_plan:
+        if curr_plan.get('promo_code'):
+            try:
+                promo = Promo.objects.get(code=curr_plan['promo_code'])
+                curr_plan['promo_code'] = promo_reduced_view(promo)
+            except DoesNotExist:
+                log.info("No promo with code %s found for user"
+                         " %s" % (curr_plan['promo_code'], user.email))
+                curr_plan['promo_code'] = None
+        else:
+            curr_plan['promo_code'] = None
+
+    return curr_plan, promos
 
 
 def choose_monitor_server():
