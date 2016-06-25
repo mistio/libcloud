@@ -226,7 +226,7 @@ build_custom_images:
     - cp -r containers/nginx $TEMP_DIR
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
     - cat $TEMP_DIR/nginx/Dockerfile
-    - sed -i -e "s/REPLACE_FQDN/dogfood.ops.mist.io" $TEMP_DIR/nginx/nginx.conf
+    - sed -i -e "s/REPLACE_FQDN/dogfood.ops.mist.io/" $TEMP_DIR/nginx/nginx.conf
     - cat $TEMP_DIR/nginx/nginx.conf
     - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
