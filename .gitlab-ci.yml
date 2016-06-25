@@ -75,6 +75,7 @@ stages:
     - master
     - staging
     - triggers
+    - splash_build_tag
 
 test_registration_and_user_actions:
   <<: *base_test_job
@@ -201,3 +202,35 @@ build_trigger_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
   only:
     - triggers
+
+build_custom_images:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - TEMP_DIR=`mktemp -d`
+    - cp -r /builds/mistio/mist.core/containers/mist $TEMP_DIR
+    - echo "BUILD_TAG = '$CI_BUILD_REF'" >> $TEMP_DIR/mist/settings.prod
+    # Build mist (aka core) image
+    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME $TEMP_DIR/mist
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
+    # Build nginx image FROM the mist that we build
+    - TEMP_DIR=`mktemp -d`
+    - echo $TEMP_DIR
+    - cp -r containers/nginx $TEMP_DIR
+    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
+    - cat $TEMP_DIR/nginx/Dockerfile
+    - sed -i -e "s/REPLACE_FQDN/dogfood.ops.mist.io" $TEMP_DIR/nginx/nginx.conf
+    - cat $TEMP_DIR/nginx/nginx.conf
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
+    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+  only:
+    - splash_build_tag
