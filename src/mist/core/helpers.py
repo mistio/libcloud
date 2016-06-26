@@ -1049,7 +1049,7 @@ def has_beta_access(user):
         return True
     if user.email in config.BETA_ACCESS_USERS:
         return True
-    return False
+    return user.beta_access
 
 
 def ts_to_str(timestamp):
