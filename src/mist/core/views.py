@@ -39,6 +39,7 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
+from mist.core.helpers import get_all_user_plan_info
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -191,6 +192,7 @@ def manage(request):
     }
 
 
+<<<<<<< HEAD
 def get_all_user_plan_info(owner):
     """
     Helper function returns a view of user current plan
@@ -996,10 +998,6 @@ def home(request):
             'email': json.dumps(user.email),
             'first_name': json.dumps(user.first_name),
             'last_name': json.dumps(user.last_name),
-            'company_name': json.dumps(user.feedback.company_name),
-            'country': json.dumps(user.feedback.country),
-            'number_of_servers': json.dumps(user.feedback.number_of_servers),
-            'number_of_people': json.dumps(user.feedback.number_of_people),
             'has_pass': json.dumps(user.password is not None and user.password != ''),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
@@ -1060,7 +1058,7 @@ def list_user_organizations(request):
             for org in Organization.objects(members=user)]
 
 
-# SEC 
+# SEC
 @view_config(route_name='api_v1_org', request_method='POST', renderer='json')
 def create_organization(request):
     """
@@ -4368,8 +4366,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(Q(owner=auth_context.owner) &
-                                        (Q(id=script_id) | Q(name=script_id)))
+            Script.objects.get(owner=auth_context.owner, id=script_id)
         except DoesNotExist:
             report[script_id] = 'not_found'
             continue
@@ -4418,7 +4415,7 @@ def edit_script(request):
     new_name = params.get('new_name')
     new_description = params.get('new_description')
 
-    edit_script_validate(new_name, script_id)
+    edit_script_validate(script_id, new_name)
 
     auth_context = auth_context_from_request(request)
     # SEC require EDIT permission on script
@@ -5131,6 +5128,7 @@ def create_token(request):
 
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+@view_config(route_name='api_v1_ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
     """
     Check that an api token is correct.

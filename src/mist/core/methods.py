@@ -37,6 +37,8 @@ from mist.core import config
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
+from mist.core.helpers import get_subscription_history
+from mist.core.helpers import get_all_user_plan_info
 
 from urlparse import urlparse
 
@@ -1787,7 +1789,10 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 
 def delete_script(user, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.deleted = True
     script.save()
     trigger_session_update(user, ['scripts'])
@@ -1796,7 +1801,10 @@ def delete_script(user, script_id):
 def edit_script(user, script_id, new_name, new_description):
     log.info("Renaming script '%s' to '%s'.", script_id, new_name)
 
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
@@ -2114,7 +2122,13 @@ def filter_list_tags(auth_context, scripts=None, perm='read'):
 
 # SEC
 def get_user_data(auth_context):
+    """
+    This function sends user's data to socket
+    :param auth_context:
+    :return: dict
+    """
     user = auth_context.user
+    curr_plan, promos = get_all_user_plan_info(user)
     orgs = [{
         'id': org.id,
         'name': org.name,
@@ -2127,6 +2141,9 @@ def get_user_data(auth_context):
         'last_name': user.last_name,
         'username': user.username,
         'feedback': user.feedback.as_dict(),
+        'has_pass': user.password is not None and user.password != '',
+        'current_plan': curr_plan,
+        'user_plans': get_subscription_history(user),
         'orgs': orgs}
     return ret
 
