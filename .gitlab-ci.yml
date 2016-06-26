@@ -35,6 +35,9 @@ pre_test_build:
     - npm install
     - bower install --allow-root
     - grunt
+    - ls node_modules/
+    - ls bower_components/
+    - ls dist/
   artifacts:
     paths:
       - node_modules/
@@ -47,6 +50,9 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.8
   stage: test
   before_script:
+    - ls node_modules/
+    - ls bower_components/
+    - ls dist/
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     - export DJANGO_SETTINGS_MODULE=graphite.settings
@@ -101,7 +107,6 @@ pre_test_build:
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
-    - ls
   except:
     - master
     - staging
