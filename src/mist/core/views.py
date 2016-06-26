@@ -192,7 +192,6 @@ def manage(request):
     }
 
 
-<<<<<<< HEAD
 def get_all_user_plan_info(owner):
     """
     Helper function returns a view of user current plan
