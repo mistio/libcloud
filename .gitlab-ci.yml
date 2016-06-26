@@ -4,6 +4,7 @@
 # AND BY GITLAB
 
 stages:
+  - pre_test
   - test
   - build
   - deploy
@@ -11,6 +12,35 @@ stages:
 #####################################
 ###### SETUP AND EXECUTE TESTS ######
 #####################################
+
+######BUILD STUFF FOR TESTS##########
+pre_test_build:
+  image: gcr.io/mist-ops/fulltest2:2.8
+  stage: pre_test
+  script:
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+    - git submodule init src/coreos-kubernetes
+    - git submodule init src/deploy_collectd
+    - git submodule init src/libcloud
+    - git submodule init src/mist.io
+    - git submodule init src/mist.monitor
+    - git submodule init src/run_script
+    - git submodule init tests
+    - git submodule update --recursive --init
+    - git status
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/
+    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
+    - npm install
+    - bower install --allow-root
+    - grunt
+  artifacts:
+    paths:
+      - node_modules/
+      - bower_components/
+      - dist/
+
 
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
@@ -59,9 +89,9 @@ stages:
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
-    - npm install
-    - bower install --allow-root
-    - grunt
+#    - npm install
+#    - bower install --allow-root
+#    - grunt
     # start services
     - service rabbitmq-server start
     - service nginx start
@@ -71,10 +101,13 @@ stages:
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
     - sleep 3
     - supervisorctl status
+    - ls
   except:
     - master
     - staging
     - triggers
+  dependencies:
+    - pre_test_build
 
 test_registration_and_user_actions:
   <<: *base_test_job
