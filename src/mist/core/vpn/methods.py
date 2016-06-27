@@ -6,7 +6,7 @@ from netaddr import IPAddress, IPNetwork
 import subprocess
 
 from mongoengine import Q
-from mongoengine import ValidationError, NotUniqueError
+from mongoengine import ValidationError, NotUniqueError, DoesNotExist
 
 from mist.core.vpn.models import Tunnel
 
@@ -31,9 +31,10 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
 log = logging.getLogger(__name__)
 
 
-def add_vpn_tunnel(owner, name, cidrs, client_addr='', description=''):
+def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
-    tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'client': client_addr})
+    tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'cidrs': cidrs,
+                                                            'excluded': excluded_cidrs})
     if tun.ok:
         tun_data = tun.json()
     else:
@@ -85,7 +86,7 @@ def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
     log.info('Removing VPN Tunnel %s', tunnel_id)
     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
     delete_tunnel = requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tunnel.tunnel_id)
-    if delete_tunnel.ok:
+    if delete_tunnel.ok:  # TODO not found ?
         tunnel.delete()
         log.info('Tunnel %s removed', tunnel_id)
         return
