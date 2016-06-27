@@ -5655,8 +5655,8 @@ def list_vpn_tunnels(request):
 def add_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    client_addr = params.get('client_addr', '')
     cidrs = params.get('cidrs', [])
+    excluded_cidrs = params.get('excluded_cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
 
@@ -5673,7 +5673,7 @@ def add_vpn_tunnel(request):
 
     mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
     tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner, name,
-                                                  cidrs, client_addr,
+                                                  cidrs, excluded_cidrs,
                                                   description)
 
     # if tunnel_tags:
@@ -5768,6 +5768,39 @@ def edit_vpn_tunnel(request):
     tunnel.save()
 
     return tunnel.as_dict()
+
+
+@view_config(route_name='tunnel_script', request_method='GET', renderer='json')
+def vpn_client_script(request):
+    tunnel_id = request.matchdict['tunnel_id']
+
+    try:
+        tunnel = Tunnel.objects.get(id=tunnel_id)
+        return Response(tunnel.script)
+    except DoesNotExist:
+        raise BadRequestError('Tunnel does not exist')
+
+
+@view_config(route_name='tunnel_command', request_method='GET', renderer='json')
+def vpn_client_unix_cmd(request):
+    auth_context = auth_context_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    try:
+        Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    except DoesNotExist:
+        raise BadRequestError('Tunnel does not exist. '
+                              'Can\'t retrieve shell command')
+
+    from mist.io.config import CORE_URI
+    url = '%s/api/v1/tunnel/%s/script' % (CORE_URI, tunnel_id)
+    file_name = 'mist_vpn_%s.sh' % tunnel_id
+    cmd = 'curl -s %s > %s && chmod +x %s && sudo ./%s' % (url, file_name,
+                                                           file_name, file_name)
+    return Response(cmd)
 
 
 @view_config(route_name="swagger")
