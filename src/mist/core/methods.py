@@ -1911,7 +1911,7 @@ def filter_log_event(auth_context, event):
         machines_list = []
         mids = []
         if 'machine_id' in event:
-            machines = Machines.objects(cloud=cloud.get('id'))
+            machines = Machine.objects(cloud=cloud.get('id'))
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
                 mids = [machine.get('id') for machine in
                         filter_list_machines(auth_context,
@@ -1926,7 +1926,7 @@ def filter_log_event(auth_context, event):
         # tags
         elif 'action' in event and event['action'] == 'set_machine_tags':
             machine_id = urlparse(event['request_path']).path[1:].split('/')[-2]
-            machines = Machines.objects(cloud=cloud.get('id'))
+            machines = Machine.objects(cloud=cloud.get('id'))
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
                 mids = [machine.get('id') for machine in
                         filter_list_machines(auth_context,
