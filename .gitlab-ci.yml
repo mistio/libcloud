@@ -101,6 +101,7 @@ pre_test_build:
     - ln -s -r ../../../../dist
     - cd ../../../mist.io/src/mist/io/static
     - ln -s -r ../../../../../../dist/
+    - cd ../../../../../../
 #    - ls node_modules/
 #    - ls bower_components/
     - ls -l dist/
