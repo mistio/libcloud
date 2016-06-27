@@ -141,24 +141,24 @@ def main(global_config, **settings):
     config.add_route('api_v1_org', '/api/v1/org')
     config.add_route('api_v1_org_info', '/api/v1/org/{org_id}')
 
-    config.add_route('api_v1_teams', 'api/v1/org/{org_id}/teams')
-    config.add_route('api_v1_team', 'api/v1/org/{org_id}/teams/{team_id}')
+    config.add_route('api_v1_teams', '/api/v1/org/{org_id}/teams')
+    config.add_route('api_v1_team', '/api/v1/org/{org_id}/teams/{team_id}')
 
-    config.add_route('api_v1_members', 'api/v1/org/{org_name}/members')
-    config.add_route('api_v1_member', 'api/v1/org/{org_name}/members/{user_id}')
+    config.add_route('api_v1_members', '/api/v1/org/{org_name}/members')
+    config.add_route('api_v1_member', '/api/v1/org/{org_name}/members/{user_id}')
 
-    config.add_route('api_v1_team_members', 'api/v1/org/{org_id}/teams/{team_id}/members')
+    config.add_route('api_v1_team_members', '/api/v1/org/{org_id}/teams/{team_id}/members')
 
     config.add_route('api_v1_team_member',
-                     'api/v1/org/{org_id}/teams/{team_id}/members/{user_id}')
+                     '/api/v1/org/{org_id}/teams/{team_id}/members/{user_id}')
 
-    config.add_route('api_v1_team_policy', 'api/v1/org/{org_id}/teams/{team_id}/policy')
+    config.add_route('api_v1_team_policy', '/api/v1/org/{org_id}/teams/{team_id}/policy')
 
     config.add_route('api_v1_policy_rules',
-                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules')
+                     '/api/v1/org/{org_id}/teams/{team_id}/policy/rules')
 
     config.add_route('api_v1_policy_rule',
-                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
+                     '/api/v1/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
     #orchestration endpoints
     config.add_route('api_v1_templates', '/api/v1/templates')
@@ -190,7 +190,7 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
     config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
-    config.add_route('api_v1_tags', 'api/v1/tags')
+    config.add_route('api_v1_tags', '/api/v1/tags')
     config.add_route('tag', '/tags/{tag_key}')
 
     config.add_route('script_tags', '/scripts/{script_id}/tags')
