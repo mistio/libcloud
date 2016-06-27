@@ -4268,7 +4268,7 @@ def edit_script(request):
     new_name = params.get('new_name')
     new_description = params.get('new_description')
 
-    edit_script_validate(new_name, script_id)
+    edit_script_validate(script_id, new_name)
 
     auth_context = auth_context_from_request(request)
     # SEC require EDIT permission on script
