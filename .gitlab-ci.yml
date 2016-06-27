@@ -28,7 +28,6 @@ pre_test_build:
     - git submodule init tests
     - git submodule update --recursive --init
     - git status
-    - ls src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
@@ -102,12 +101,6 @@ pre_test_build:
     - cd ../../../mist.io/src/mist/io/static
     - ln -s -r ../../../../../../dist/
     - cd ../../../../../../
-#    - ls node_modules/
-#    - ls bower_components/
-    - ls -l dist/
-#    - npm install
-#    - bower install --allow-root
-#    - grunt
     # start services
     - service rabbitmq-server start
     - service nginx start
@@ -124,11 +117,14 @@ pre_test_build:
   dependencies:
     - pre_test_build
 
-test_registration_and_user_actions:
+test_registration:
   <<: *base_test_job
   script:
-    # run registration tests
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
+
+test_user_actions:
+  <<: *base_test_job
+  script:
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
 
 test_clouds_and_api:
@@ -143,11 +139,15 @@ test_clouds_and_api:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
 
-test_keys_and_scripts:
+test_keys:
   <<: *base_test_job
   script:
-    # run keys and scripts test
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys,scripts tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys tests/gui/core/pr/features
+
+test_scripts:
+  <<: *base_test_job
+  script:
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=scripts tests/gui/core/pr/features
 
 test_machines:
   <<: *base_test_job
