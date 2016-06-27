@@ -2775,7 +2775,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.first_name + " " + (user.last_name or ""),
+    body = body % ( (user.first_name or "") + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
