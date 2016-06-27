@@ -1882,14 +1882,12 @@ def filter_list_logs(owner_id='', user_id='', event_type='', action='',
                                 event_type=event_type, action=action,
                                 error=error, start=start, stop=stop,
                                 limit=limit, newest=True, **kwargs)
-
         ret_list = list()
         # check permission per resource
         for event in events:
             event = filter_log_event(auth_context, event)
             if event:
                 ret_list.append(event)
-
     return ret_list
 
 
@@ -1902,6 +1900,7 @@ def filter_log_event(auth_context, event):
     :param event:
     :return:
     """
+
     if auth_context.is_owner():
         return event
     else:
@@ -1911,9 +1910,9 @@ def filter_log_event(auth_context, event):
         machines_list = []
         mids = []
         if 'machine_id' in event:
-            machines = Machine.objects(cloud=cloud.get('id'))
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
-                mids = [machine.get('id') for machine in
+                machines = Machine.objects(cloud=cloud.get('id'))
+                mids = [machine.id for machine in
                         filter_list_machines(auth_context,
                                              cloud_id=cloud.get('id'),
                                              machines=machines,
@@ -1926,9 +1925,9 @@ def filter_log_event(auth_context, event):
         # tags
         elif 'action' in event and event['action'] == 'set_machine_tags':
             machine_id = urlparse(event['request_path']).path[1:].split('/')[-2]
-            machines = Machine.objects(cloud=cloud.get('id'))
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
-                mids = [machine.get('id') for machine in
+                machines = Machine.objects(cloud=cloud.get('id'))
+                mids = [machine.id for machine in
                         filter_list_machines(auth_context,
                                              cloud_id=cloud.get('id'),
                                              machines=machines,
