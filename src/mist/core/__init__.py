@@ -57,6 +57,7 @@ def main(global_config, **settings):
     config.add_route('confirm', '/confirm')
     config.add_route('confirm_invitation', '/confirm_invitation')
 
+    config.add_route('api_v1_ping', '/api/v1/ping')
     config.add_route('ping', '/check_token')
     config.add_route('check_auth', '/auth')
     config.add_route('api_v1_tokens', '/api/v1/tokens')

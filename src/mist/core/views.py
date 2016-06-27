@@ -4906,6 +4906,7 @@ def create_token(request):
 
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+@view_config(route_name='api_v1_ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
     """
     Check that an api token is correct.
