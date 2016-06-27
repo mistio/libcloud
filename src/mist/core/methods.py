@@ -2095,12 +2095,10 @@ def filter_list_scripts(auth_context, scripts=None, perm='read'):
 
 
 def list_scripts(user):
-    scripts = Script.objects(owner=user)
+    scripts = Script.objects(owner=user, deleted__ne=True)
     script_objects = []
     for script in scripts:
         script_object = {}
-        if script.deleted:
-            continue
         script_object["id"] = script.id
         script_object["name"] = script.name
         script_object["description"] = script.description
@@ -2108,7 +2106,6 @@ def list_scripts(user):
         script_object["exec_type"] = script.exec_type
         script_object["extra"] = script.extra
         script_object["script"] = script.script
-
         script_object["tags"] = get_script_tags(user, script.id)
         script_objects.append(script_object)
     return script_objects
