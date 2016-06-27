@@ -28,6 +28,7 @@ pre_test_build:
     - git submodule init tests
     - git submodule update --recursive --init
     - git status
+    - ls src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
@@ -41,6 +42,7 @@ pre_test_build:
     - tar -cf node_modules.tar node_modules
     - tar -cf bower_components.tar bower_components
     - tar -cf dist.tar dist
+    - ls src/mist.io
   artifacts:
     paths:
       - node_modules.tar
