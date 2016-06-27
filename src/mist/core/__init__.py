@@ -197,6 +197,8 @@ def main(global_config, **settings):
 
     config.add_route('tunnels', '/api/v1/tunnels')
     config.add_route('tunnel', '/api/v1/tunnel/{tunnel_id}')
+    config.add_route('tunnel_script', '/api/v1/tunnel/{tunnel_id}/script')
+    config.add_route('tunnel_command', '/api/v1/tunnel/{tunnel_id}/command')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
