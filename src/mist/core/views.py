@@ -4219,8 +4219,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(Q(owner=auth_context.owner) &
-                                        (Q(id=script_id) | Q(name=script_id)))
+            Script.objects.get(owner=auth_context.owner, id=script_id)
         except DoesNotExist:
             report[script_id] = 'not_found'
             continue
