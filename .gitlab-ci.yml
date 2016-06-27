@@ -120,12 +120,12 @@ pre_test_build:
 test_registration:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=user-init tests/gui/core/pr/features
 
 test_user_actions:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=user-actions tests/gui/core/pr/features
 
 test_clouds_and_api:
   <<: *base_test_job
