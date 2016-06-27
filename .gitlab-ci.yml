@@ -36,9 +36,6 @@ pre_test_build:
     - npm install
     - bower install --allow-root
     - grunt
-    - ls node_modules/
-    - ls bower_components/
-    - ls dist/
     - tar -cf node_modules.tar node_modules
     - tar -cf bower_components.tar bower_components
     - tar -cf dist.tar dist
