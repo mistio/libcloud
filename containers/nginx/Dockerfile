@@ -10,3 +10,5 @@ COPY nginx.conf /etc/nginx/nginx.conf
 COPY uwsgi_params /etc/nginx/uwsgi_params
 
 RUN openssl dhparam -out /etc/ssl/certs/dhparam.pem 4096
+
+ADD nginx.sh /nginx.sh
