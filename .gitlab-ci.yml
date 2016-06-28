@@ -121,6 +121,8 @@ build_staging_images:
   image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
+    - echo "Building images with tag:"
+    - echo $CI_BUILD_REF
     - echo $KEYFILE_JSON > /keyfile.json
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     - TEMP_DIR=`mktemp -d`
@@ -137,14 +139,15 @@ build_staging_images:
     - cp -r containers/nginx $TEMP_DIR
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
     - cat $TEMP_DIR/nginx/Dockerfile
-    - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/nginx/nginx.conf
-    - cat $TEMP_DIR/nginx/nginx.conf
+    # - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/nginx/nginx.conf
+    # - cat $TEMP_DIR/nginx/nginx.conf
     - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
   only:
     - staging
+    - splash_build_tag
   except:
     - triggers
   tags:
@@ -168,6 +171,7 @@ deploy_staging_images:
     - cp -r kubernetes/deployments $TEMP_DIR
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
     - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+    - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/deployments/nginx/nginx.yaml
 
     # Apply rolling-update
     - kubectl apply -f $TEMP_DIR/deployments/core
@@ -175,6 +179,7 @@ deploy_staging_images:
     - kubectl get pods
   only:
     - staging
+    - splash_build_tag
   except:
     - triggers
 
