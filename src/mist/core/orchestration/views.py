@@ -95,7 +95,7 @@ def list_templates(request):
     # SEC
     auth_context = auth_context_from_request(request)
     # /SEC
-
+    auth_context.check_perm('template', 'read', None)
     return methods.filter_list_templates(auth_context)
 
 
@@ -175,7 +175,7 @@ def create_stack(request):
     if deploy:
         if not inputs:
             raise RequiredParameterMissingError("inputs")
-        job_id = methods.run_workflow(auth_context.owner, stack,
+        job_id = methods.run_workflow(auth_context, stack,
                                       "install", inputs)
     if job_id:
         stack.job_id = ret['job_id'] = job_id
@@ -210,7 +210,7 @@ def run_workflow(request):
         stack.deploy = True
 
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+    ret["job_id"] = methods.run_workflow(auth_context, stack,
                                          workflow, inputs)
     stack.job_id = ret["job_id"]
     stack.save()
@@ -235,7 +235,7 @@ def delete_stack(request):
         raise NotFoundError("Stack not found")
     inputs = params.get("inputs", {})
     ret = {}
-    ret["job_id"] = methods.run_workflow(auth_context.owner, stack,
+    ret["job_id"] = methods.run_workflow(auth_context, stack,
                                          "uninstall", inputs)
     stack.update(set__deleted=True)
     trigger_session_update(auth_context.owner, ['stacks'])
