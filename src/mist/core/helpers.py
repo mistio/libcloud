@@ -1172,7 +1172,9 @@ rtype_to_classpath = {
     'cloud': 'mist.core.cloud.models.Cloud',
     'script': 'mist.core.script.models.Script',
     'key': 'mist.core.keypair.models.Keypair',
-    'keypair': 'mist.core.keypair.models.Keypair'
+    'keypair': 'mist.core.keypair.models.Keypair',
+    'template': 'mist.core.orchestration.models.Template',
+    'stack': 'mist.core.orchestration.models.Stack',
 }
 
 

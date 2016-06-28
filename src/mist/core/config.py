@@ -293,12 +293,13 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 LAST_BUILD = settings_py.get("LAST_BUILD", '')
+BUILD_TAG = settings_py.get("BUILD_TAG", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')
 PY_LOG_FORMAT_DATE = settings.get("PY_LOG_FORMAT_DATE", "%Y-%m-%d %H:%M:%S")
 
-GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "749486070c5790ebe5bc6de87d12ba8f292fc039")
+GITHUB_BOT_TOKEN = settings.get("GITHUB_BOT_TOKEN", "")
 
 CELERY_SETTINGS = {
     'BROKER_URL': BROKER_URL,

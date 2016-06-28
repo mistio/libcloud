@@ -962,6 +962,7 @@ def home(request):
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'last_build': config.LAST_BUILD,
+            'build_tag': config.BUILD_TAG
         }
 
     # TODO: When BETA UI goes live the legacy UI should become the fallback option
@@ -2923,7 +2924,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.first_name + " " + (user.last_name or ""),
+    body = body % ( (user.first_name or "") + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
@@ -4064,10 +4065,6 @@ def list_machines(request):
             log.error('Cannot update machine count for user %s: %r' %
                       (auth_context.owner.id, e))
 
-    for machine in machines:
-        machine['tags'] = mist.core.methods.get_machine_tags(
-            auth_context.owner, cloud_id, machine["id"]
-        )
     return machines
 
 

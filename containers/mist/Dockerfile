@@ -4,6 +4,10 @@ ARG branch=staging
 
 ENV BRANCH=$branch
 
+RUN apk update && apk add openssl==1.0.2h-r0
+
+RUN apk add libssl1.0==1.0.2h-r0
+
 WORKDIR /mist.core
 
 RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git fetch -p && \
@@ -30,3 +34,5 @@ RUN node ./node_modules/grunt-cli/bin/grunt all && ln -fs `pwd`/dist `pwd`/src/m
 RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
     pip install -e /mist.core/
+
+RUN rm -rf /var/cache/apk/*
