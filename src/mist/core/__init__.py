@@ -39,7 +39,44 @@ def main(global_config, **settings):
     # core app routes
     config.add_static_view('core', 'static', cache_max_age=3600)
     config.add_static_view('docs', path='../../mist.io/docs/build/')
+
+    # polymer resources
+    config.add_static_view('bower_components', path='../../../bower_components')
+    config.add_static_view('elements', path='../../mist.io/app/elements')
+    config.add_static_view('assets', path='../../mist.io/app/images')
+    config.add_static_view('styles', path='../../mist.io/app/styles')
+
     config.add_route('home', '/')
+    config.add_route('toggle_ui', '/toggle-ui/{ui}')
+    config.add_route('add-cloud', '/add-cloud')
+    config.add_route('machines', '/machines')
+    config.add_route('machine', '/machines/{machine_id}')
+    config.add_route('machine-tags', '/machines/{machine_id}/tags')
+    config.add_route('create-machine', '/create-machine')
+    config.add_route('images', '/images')
+    config.add_route('image', '/images/{image_id}')
+    config.add_route('keys', '/keys')
+    config.add_route('key', '/keys/{key_id}')
+    config.add_route('add-key', '/add-key')
+    config.add_route('scripts', '/scripts')
+    config.add_route('script', '/scripts/{script_id}')
+    config.add_route('add-script', '/add-script')
+    config.add_route('networks', '/networks')
+    config.add_route('network', '/networks/{network_id}')
+    config.add_route('add-network', '/add-network')
+    config.add_route('job', '/jobs/{job_id}')
+    config.add_route('story', '/stories/{story_id}')
+    config.add_route('templates', '/templates')
+    config.add_route('template', '/templates/{template_id}')
+    config.add_route('add-template', '/add-template')
+    config.add_route('stacks', '/stacks')
+    config.add_route('stack', '/stacks/{stack_id}')
+    config.add_route('create-stack', '/create-stack/{template_id}')
+    config.add_route('teams', '/teams')
+    config.add_route('team', '/teams/{team_id}')
+    config.add_route('add-team', '/add-team')
+    config.add_route('my-account', '/my-account')
+
     config.add_route('about', '/about')
     config.add_route('product', '/product')
     config.add_route('orchestration', '/orchestration')
@@ -58,6 +95,7 @@ def main(global_config, **settings):
     config.add_route('confirm_invitation', '/confirm_invitation')
 
     config.add_route('ping', '/check_token')
+    config.add_route('api_v1_ping', '/api/v1/ping')
     config.add_route('check_auth', '/auth')
     config.add_route('api_v1_tokens', '/api/v1/tokens')
     config.add_route('tokens', '/tokens')
@@ -86,11 +124,8 @@ def main(global_config, **settings):
                      '/clouds/{cloud}/machines/{machine}/plugins/{plugin}')
 
     config.add_route('api_v1_machines', '/api/v1/clouds/{cloud}/machines')
-    config.add_route('machines', '/clouds/{cloud}/machines')
     config.add_route('api_v1_image', '/api/v1/clouds/{cloud}/images/{image}')
-    config.add_route('image', '/clouds/{cloud}/images/{image}')
-    config.add_route('api_v1_machine_rdp',
-                     '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
+    config.add_route('api_v1_machine_rdp', '/api/v1/clouds/{cloud}/machines/{machine}/rdp')
     config.add_route('machine_rdp', '/clouds/{cloud}/machines/{machine}/rdp')
 
     config.add_route('api_v1_rules', '/api/v1/rules')
@@ -102,44 +137,34 @@ def main(global_config, **settings):
     config.add_route('api_v1_logs', '/api/v1/logs')
     config.add_route('logs', '/logs')
 
-    config.add_route('orgs', '/orgs')
-    config.add_route('org', '/org')
-    config.add_route('org_info', '/org/{org_id}')
+    config.add_route('api_v1_orgs', '/api/v1/orgs')
+    config.add_route('api_v1_org', '/api/v1/org')
+    config.add_route('api_v1_org_info', '/api/v1/org/{org_id}')
 
-    config.add_route('teams', '/org/{org_id}/teams')
-    config.add_route('team', '/org/{org_id}/teams/{team_id}')
+    config.add_route('api_v1_teams', 'api/v1/org/{org_id}/teams')
+    config.add_route('api_v1_team', 'api/v1/org/{org_id}/teams/{team_id}')
 
-    config.add_route('members', '/org/{org_name}/members')
-    config.add_route('member', '/org/{org_name}/members/{user_id}')
+    config.add_route('api_v1_members', 'api/v1/org/{org_name}/members')
+    config.add_route('api_v1_member', 'api/v1/org/{org_name}/members/{user_id}')
 
-    config.add_route('team_members', '/org/{org_id}/teams/{team_id}/members')
+    config.add_route('api_v1_team_members', 'api/v1/org/{org_id}/teams/{team_id}/members')
 
-    config.add_route('team_member',
-                     '/org/{org_id}/teams/{team_id}/members/{user_id}')
+    config.add_route('api_v1_team_member',
+                     'api/v1/org/{org_id}/teams/{team_id}/members/{user_id}')
 
-    config.add_route('team_policy', '/org/{org_id}/teams/{team_id}/policy')
+    config.add_route('api_v1_team_policy', 'api/v1/org/{org_id}/teams/{team_id}/policy')
 
-    config.add_route('policy_rules',
-                     '/org/{org_id}/teams/{team_id}/policy/rules')
+    config.add_route('api_v1_policy_rules',
+                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules')
 
-    config.add_route('policy_rule',
-                     '/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
+    config.add_route('api_v1_policy_rule',
+                     'api/v1/org/{org_id}/teams/{team_id}/policy/rules/{index_id}')
 
-    config.add_route('api_v1_scripts', '/api/v1/scripts')
-    config.add_route('scripts', '/scripts')
-    config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
-    config.add_route('script', '/scripts/{script_id}')
-
-    config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
-    config.add_route('cronjobs', '/cronjobs')
-    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
-    config.add_route('cronjob', '/cronjobs/{cronjob_id}')
-
-    config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
-    config.add_route('job', '/jobs/{job_id}')
-
-    config.add_route('api_v1_story', '/api/v1/stories/{story_id}')
-    config.add_route('story', '/stories/{story_id}')
+    #orchestration endpoints
+    config.add_route('api_v1_templates', '/api/v1/templates')
+    config.add_route('api_v1_template', '/api/v1/templates/{template_id}')
+    config.add_route('api_v1_stacks', '/api/v1/stacks')
+    config.add_route('api_v1_stack', '/api/v1/stacks/{stack_id}')
 
     config.add_route('manage', '/manage')
     config.add_route('account', '/account')
@@ -159,6 +184,12 @@ def main(global_config, **settings):
     config.add_route('su', '/su')
     config.add_route('stripe', '/stripe')
 
+    config.add_route('api_v1_scripts', '/api/v1/scripts')
+    config.add_route('api_v1_script', '/api/v1/scripts/{script_id}')
+    config.add_route('api_v1_job', '/api/v1/jobs/{job_id}')
+
+    config.add_route('api_v1_cronjobs', '/api/v1/cronjobs')
+    config.add_route('api_v1_cronjob', '/api/v1/cronjobs/{cronjob_id}')
     config.add_route('api_v1_tags', 'api/v1/tags')
     config.add_route('tag', '/tags/{tag_key}')
 
@@ -174,8 +205,6 @@ def main(global_config, **settings):
     config.add_route('cloud_tags', '/clouds/{cloud_id}/tags')
     config.add_route('api_v1_machine_tags',
                      '/api/v1/clouds/{cloud_id}/machines/{machine_id}/tags')
-    config.add_route('machine_tags',
-                     '/clouds/{cloud_id}/machines/{machine_id}/tags')
 
     config.add_route('script_tag', '/scripts/{script_id}/tag')
     config.add_route('template_tag', '/templates/{template_id}/tag/{tag_key}')
@@ -192,6 +221,7 @@ def main(global_config, **settings):
         'api_v1_machine_tag',
         '/api/v2/clouds/{cloud_id}/machines/{machine_id}/tags/{tag_key}'
     )
+
     config.add_route('machine_tag',
                      '/clouds/{cloud_id}/machines/{machine_id}/tag')
 
