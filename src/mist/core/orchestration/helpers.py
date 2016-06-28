@@ -36,10 +36,10 @@ def unpack(path, dirname='.'):
         if hasattr(tfile, 'extractall'):
             tfile.extractall(dirname)
         else:
-                if tarinfo.isdir():
-                    tarinfo = copy.copy(tarinfo)
-                    tarinfo.mode = 0700
-                tfile.extract(tarinfo, dirname)
+            if tarinfo.isdir():
+                tarinfo = copy.copy(tarinfo)
+                tarinfo.mode = 0700
+            tfile.extract(tarinfo, dirname)
     elif zipfile.is_zipfile(path):
         log.debug("Unpacking '%s' zip archive in directory '%s'.",
                   path, dirname)
