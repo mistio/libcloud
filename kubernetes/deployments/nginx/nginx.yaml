@@ -14,7 +14,10 @@ spec:
         - name: nginx
           image: gcr.io/mist-ops/nginx:REPLACE_ME
           imagePullPolicy: Always
-          args: ["nginx", "-g", "daemon off;"]
+          env:
+            - name: FQDN
+              value: "REPLACE_FQDN"
+          args: ["/nginx.sh"]
           ports:
             - containerPort: 80
             - containerPort: 443
