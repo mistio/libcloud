@@ -1987,10 +1987,11 @@ def filter_log_event(auth_context, event):
                 if event['script_id'] == script['id']:
                     return event
         # add_script
-        elif 'response_body' in event and 'script_id' in event['response_body']:
-            for script in filter_list_scripts(auth_context, perm='read_logs'):
-                if json.loads(event['response_body'])['script_id'] == script['id']:
-                    return event
+        elif 'action' in event and event['action'] == 'add_script':
+            if 'response_body' in event and 'id' in event['response_body']:
+                for script in filter_list_scripts(auth_context, perm='read_logs'):
+                    if json.loads(event['response_body'])['id'] == script['id']:
+                        return event
         # key add
         elif 'action' in event and event['action'] == 'add_key':
             if 'response_body' in event and 'id' in event['response_body']:
