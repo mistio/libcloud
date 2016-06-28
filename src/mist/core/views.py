@@ -3948,10 +3948,6 @@ def list_machines(request):
             log.error('Cannot update machine count for user %s: %r' %
                       (auth_context.owner.id, e))
 
-    for machine in machines:
-        machine['tags'] = mist.core.methods.get_machine_tags(
-            auth_context.owner, cloud_id, machine["id"]
-        )
     return machines
 
 

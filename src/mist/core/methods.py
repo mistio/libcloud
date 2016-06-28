@@ -1913,23 +1913,22 @@ def filter_list_logs(auth_context=None, owner_id='', user_id='', event_type='',
     """
 
     if auth_context.is_owner():
-        return get_log_events(owner_id=owner_id, user_id=user_id,
+        events =  get_log_events(owner_id=owner_id, user_id=user_id,
                               event_type=event_type, action=action,
                               error=error, start=start, stop=stop,
                               limit=limit, newest=True, **kwargs)
+        return events
     else:
         events = get_log_events(owner_id=owner_id, user_id=user_id,
                                 event_type=event_type, action=action,
                                 error=error, start=start, stop=stop,
                                 limit=limit, newest=True, **kwargs)
-
         ret_list = list()
         # check permission per resource
         for event in events:
             event = filter_log_event(auth_context, event)
             if event:
                 ret_list.append(event)
-
     return ret_list
 
 
@@ -1942,6 +1941,7 @@ def filter_log_event(auth_context, event):
     :param event:
     :return:
     """
+
     if auth_context.is_owner():
         return event
     else:
@@ -1952,9 +1952,11 @@ def filter_log_event(auth_context, event):
         mids = []
         if 'machine_id' in event:
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
-                mids = [machine.get('id') for machine in
+                machines = Machine.objects(cloud=cloud.get('id'))
+                mids = [machine.id for machine in
                         filter_list_machines(auth_context,
                                              cloud_id=cloud.get('id'),
+                                             machines=machines,
                                              perm='read_logs')]
             if mids:
                 machines_list.extend(mids)
@@ -1965,9 +1967,11 @@ def filter_log_event(auth_context, event):
         elif 'action' in event and event['action'] == 'set_machine_tags':
             machine_id = urlparse(event['request_path']).path[1:].split('/')[-2]
             for cloud in filter_list_clouds(auth_context, perm='read_logs'):
-                mids = [machine.get('id') for machine in
+                machines = Machine.objects(cloud=cloud.get('id'))
+                mids = [machine.id for machine in
                         filter_list_machines(auth_context,
                                              cloud_id=cloud.get('id'),
+                                             machines=machines,
                                              perm='read_logs')]
             machines_list.extend(mids)
             if machine_id in machines_list:
@@ -1980,13 +1984,14 @@ def filter_log_event(auth_context, event):
         # delete script
         elif 'script_id' in event:
             for script in filter_list_scripts(auth_context, perm='read_logs'):
-                if event['script_id'] == script.id:
+                if event['script_id'] == script['id']:
                     return event
         # add_script
-        elif 'response_body' in event and 'script_id' in event['response_body']:
-            for script in filter_list_scripts(auth_context, perm='read_logs'):
-                if json.loads(event['response_body'])['script_id'] == script.id:
-                    return event
+        elif 'action' in event and event['action'] == 'add_script':
+            if 'response_body' in event and 'id' in event['response_body']:
+                for script in filter_list_scripts(auth_context, perm='read_logs'):
+                    if json.loads(event['response_body'])['id'] == script['id']:
+                        return event
         # key add
         elif 'action' in event and event['action'] == 'add_key':
             if 'response_body' in event and 'id' in event['response_body']:
@@ -2057,14 +2062,16 @@ def filter_list_keys(auth_context, keys=None, perm='read'):
 
 # SEC
 def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
-    if machines is None:
-        assert cloud_id
-        machines = list_machines(auth_context.owner, cloud_id)
-
     try:
         auth_context.check_perm('cloud', 'read', cloud_id)
     except PolicyUnauthorizedError:
         return
+
+    if machines is None:
+        if not cloud_id:
+            return []
+        machines = list_machines(auth_context.owner, cloud_id)
+
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
         try:
@@ -2077,6 +2084,7 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
             auth_context.check_perm('machine', perm, uuid)
         except PolicyUnauthorizedError:
             machines.pop(i)
+
     return machines
 
 
