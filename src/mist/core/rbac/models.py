@@ -64,6 +64,8 @@ PERMISSIONS = {
         'edit',
         'remove',
         'apply'
+        'edit_tags',
+        'read_logs',
     ],
     'stack': [
         'create',
@@ -71,15 +73,16 @@ PERMISSIONS = {
         'edit',
         'remove',
         'run_workflow'
+        'edit_tags',
+        'read_logs',
     ],
     'team': [
         'add',
         'read',
-        'add_member',
-        'list_members',
-        'invite_new_member',
         'edit',
         'remove',
+        'edit_tags',
+        'read_logs',
     ],
 }
 
