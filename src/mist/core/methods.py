@@ -2024,7 +2024,8 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
         return
 
     if machines is None:
-        assert cloud_id
+        if not cloud_id:
+            return []
         machines = list_machines(auth_context.owner, cloud_id)
 
     for i in reversed(range(len(machines))):
