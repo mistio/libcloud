@@ -847,6 +847,7 @@ def home(request):
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'last_build': config.LAST_BUILD,
+            'build_tag': config.BUILD_TAG
         }
 
     # TODO: When BETA UI goes live the legacy UI should become the fallback option
