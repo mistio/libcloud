@@ -33,9 +33,10 @@ h5 {
     position: absolute;
     padding: 3px;
     text-align: center;
-    z-index: 1;
-    top: 0;
-    left: 0
+    z-index: 9000;
+    left: 0;
+    font-size: small;
+    top: 75px;
 }
 .no-margin-bottom {
     margin-bottom: 0;
