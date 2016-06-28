@@ -65,8 +65,6 @@ class Stack(me.Document):
     inputs = me.DictField()
     node_instances = me.ListField()
     machines = me.ListField(me.ReferenceField(Machine))
-    kubernetes = me.BooleanField(default=False)
-    kubernetes_master = me.ReferenceField(Machine)
     workflows = me.ListField(me.StringField)
     template = me.ReferenceField(Template)
     deploy = me.BooleanField(default=False)
