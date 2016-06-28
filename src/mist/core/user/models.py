@@ -287,6 +287,7 @@ class User(Owner):
     username = me.StringField()
 
     can_create_org = me.BooleanField(default=False)
+    beta_access = me.BooleanField(default=False)
 
     def __str__(self):
         return 'User %s' % self.email

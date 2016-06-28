@@ -37,6 +37,8 @@ from mist.core import config
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import choose_monitor_server
 from mist.core.helpers import curr_plan_as_dict
+from mist.core.helpers import get_subscription_history
+from mist.core.helpers import get_all_user_plan_info
 
 from urlparse import urlparse
 
@@ -45,6 +47,7 @@ from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
+from mist.core.orchestration.models import Template, Stack
 from mist.core.tag.models import Tag
 
 from mist.core.auth.models import get_secure_rand_token
@@ -1319,7 +1322,7 @@ def get_cloud_tags(user, _cloud):
         except Cloud.DoesNotExist:
             raise NotFoundError('Cloud does not exist')
     cloud_tags = Tag.objects(owner=user, resource=cloud).only("key", "value")
-    cloud_tags = [{tag.key: tag.value} for tag in cloud_tags]
+    cloud_tags = [{'key':tag.key, 'value':tag.value} for tag in cloud_tags]
     return cloud_tags
 
 
@@ -1333,7 +1336,7 @@ def get_script_tags(user, script_id):
 
 def get_script_tags_no_query(user, script):
     script_tags = Tag.objects(owner=user, resource=script).only("key", "value")
-    script_tags = [{tag.key: tag.value} for tag in script_tags]
+    script_tags = [{'key':tag.key, 'value':tag.value} for tag in script_tags]
     return script_tags
 
 
@@ -1357,7 +1360,7 @@ def get_key_tags(user, key_id):
     except DoesNotExist:
         raise NotFoundError('Key does not exist')
     key_tags = Tag.objects(owner=user, resource=key).only("key", "value")
-    key_tags = [{tag.key: tag.value} for tag in key_tags]
+    key_tags = [{'key':tag.key, 'value':tag.value} for tag in key_tags]
     return key_tags
 
 
@@ -1441,17 +1444,17 @@ def set_machine_tags(user, tags, cloud_id, machine_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=machine, value=value).save()
 
-    if config.SAVE_TAGS_ON_PROVIDER:
-        tags = get_machine_tags(user, cloud.id, machine.machine_id)
-
-        # try to set tag in the providers
-        # change this to io.methods.set
-        # do not break if this fails
-        try:
-            io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-        except:
-            pass
-
+    # TODO check this with Markovitch
+    # if config.SAVE_TAGS_ON_PROVIDER:
+    #     tags = get_machine_tags(user, cloud.id, machine.machine_id)
+    #
+    # try to set tag in the providers
+    # change this to io.methods.set
+    # do not break if this fails
+    #     try:
+    #         io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
+    #     except:
+    #         pass
     return True
 
 
@@ -1466,6 +1469,7 @@ def set_cloud_tags(user, tags, cloud_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=cloud, value=value).save()
 
+    trigger_session_update(user, ['clouds'])
     return True
 
 
@@ -1480,25 +1484,36 @@ def set_script_tags(user, tags, script_id):
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=script, value=value).save()
 
+    trigger_session_update(user, ['scripts'])
     return True
 
 
 def set_template_tags(user, tags, template_id):
-    template = Template.objects.get(owner=user, id=template_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=template)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        template = Template.objects.get(owner=user, id=template_id)
+    except:
+        raise NotFoundError('Template does not exist')
+    Tag.objects(owner=user, resource=template).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=template, value=value).save()
+
+    trigger_session_update(user, ['templates'])
+    return True
 
 
 def set_stack_tags(user, tags, stack_id):
-    stack = Stack.objects.get(owner=user, id=stack_id)
-    for key in tags:
-        value = tags[key]
-        tag = Tag.objects(owner=user, key=key, resource=stack)
-        tag.modify(upsert=True, new=True, value=value)
-    return {"ok": True}
+    try:
+        stack = Stack.objects.get(owner=user, id=stack_id)
+    except:
+        raise NotFoundError('Stack does not exist')
+    Tag.objects(owner=user, resource=stack).delete()
+
+    for key, value in tags.items():
+        Tag(owner=user, key=key, resource=stack, value=value).save()
+
+    trigger_session_update(user, ['stacks'])
+    return True
 
 
 def set_keypair_tags(user, tags, key_id):
@@ -1506,12 +1521,11 @@ def set_keypair_tags(user, tags, key_id):
         keypair = Keypair.objects.get(owner=user, id=key_id)
     except:
         raise NotFoundError('Key does not exist')
-
     Tag.objects(owner=user, resource=keypair).delete()
 
     for key, value in tags.items():
         Tag(owner=user, key=key, resource=keypair, value=value).save()
-
+    trigger_session_update(user, ['keys'])
     return True
 
 
@@ -1615,6 +1629,22 @@ def untag_resources(user, key, value, resources):
     return {"ok": True}
 
 
+def set_tags(user, tags, resource):
+    resource_func = {
+        "cloud": set_cloud_tags,
+        "keypair": set_keypair_tags,
+        "script": set_script_tags,
+        "template": set_template_tags,
+        "stack": set_stack_tags,
+        "machine": set_machine_tags,
+        # "network": set_network_tags,
+        # "image": set_image_tags
+    }
+    resource_type = resource[0]
+    del resource[0]
+    resource_func[resource_type](user, tags, *resource)
+
+
 def tag_resources(user, tags, **resource):
     resource_func = {
         "cloud": set_cloud_tags,
@@ -1670,6 +1700,7 @@ def add_script(user, name, script, location_type,
     # TODO try except for save?
     script_obj.save()
 
+    trigger_session_update(user, ['scripts'])
     return script_obj.id
 
 
@@ -1757,28 +1788,36 @@ def add_collectd_python_plugin_as_script(user, name, read_function,
 
 
 def delete_script(user, script_id):
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.deleted = True
     script.save()
+    trigger_session_update(user, ['scripts'])
 
 
 def edit_script(user, script_id, new_name, new_description):
     log.info("Renaming script '%s' to '%s'.", script_id, new_name)
 
-    script = Script.objects.get(owner=user, id=script_id)
+    try:
+        script = Script.objects.get(owner=user, id=script_id)
+    except DoesNotExist:
+        raise ScriptNotFoundError()
     script.name = new_name
     script.save()
     log.info("Renamed script '%s' to '%s'.", script_id, new_name)
-    # trigger_session_update(user, ['scripts'])
+    trigger_session_update(user, ['scripts'])
 
 
-def run_script(owner, script_id, cloud_id, machine_id, params=None, su=False):
+def run_script(owner, script_id, cloud_id, machine_id, params=None, env=None,
+               su=False):
     Script.objects.get(owner=owner, id=script_id)
     job_id = uuid.uuid4().hex
     mist.core.tasks.run_script.delay(owner.id, script_id,
                                      cloud_id, machine_id,
                                      params=params, su=su,
-                                     job_id=job_id)
+                                     job_id=job_id, env=env)
     return job_id
 
 
@@ -1852,9 +1891,10 @@ def fetch_xml_field(route, xml_fragment):
         return texts
 
 
-def filter_list_logs(owner_id='', user_id='', event_type='', action='',
-                     error=None, start=0, stop=0, limit=0, newest=True,
-                     auth_context=None, **kwargs):
+# SEC
+def filter_list_logs(auth_context=None, owner_id='', user_id='', event_type='',
+                     action='', error=None, start=0, stop=0, limit=0,
+                     newest=True, **kwargs):
     """
     Filter list logs.
     It checks for every resource if the owner has permissions for these logs.
@@ -1973,8 +2013,8 @@ def filter_log_event(auth_context, event):
             return
 
 
+# SEC
 def filter_list_clouds(auth_context, clouds=None, perm='read'):
-
     if clouds is None:
         clouds = list_clouds(auth_context.owner)
     for i in reversed(range(len(clouds))):
@@ -1986,6 +2026,7 @@ def filter_list_clouds(auth_context, clouds=None, perm='read'):
     return clouds
 
 
+# SEC
 def filter_list_keys(auth_context, keys=None, perm='read'):
     """
     This function will make sure to check every key in the list provided
@@ -2017,6 +2058,7 @@ def filter_list_keys(auth_context, keys=None, perm='read'):
     return keys
 
 
+# SEC
 def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
     try:
         auth_context.check_perm('cloud', 'read', cloud_id)
@@ -2044,17 +2086,68 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
     return machines
 
 
+# SEC
 def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
-        scripts = Script.objects(owner=auth_context.owner)
-    scripts_to_see = []
+        scripts = list_scripts(auth_context.owner)
     for script in scripts:
+        script_id = script['id']
+
         try:
-            auth_context.check_perm('script', perm, script.id)
+            auth_context.check_perm('script', perm, script_id)
         except PolicyUnauthorizedError:
-            continue
-        scripts_to_see.append(script)
-    return scripts_to_see
+            scripts.pop(script)
+    return scripts
+
+
+def list_scripts(user):
+    scripts = Script.objects(owner=user, deleted__ne=True)
+    script_objects = []
+    for script in scripts:
+        script_object = {}
+        script_object["id"] = script.id
+        script_object["name"] = script.name
+        script_object["description"] = script.description
+        script_object["entrypoint"] = script.entrypoint
+        script_object["exec_type"] = script.exec_type
+        script_object["extra"] = script.extra
+        script_object["script"] = script.script
+        script_object["tags"] = get_script_tags(user, script.id)
+        script_objects.append(script_object)
+    return script_objects
+
+
+# SEC TODO
+def filter_list_tags(auth_context, scripts=None, perm='read'):
+    return {}
+
+
+# SEC
+def get_user_data(auth_context):
+    """
+    This function sends user's data to socket
+    :param auth_context:
+    :return: dict
+    """
+    user = auth_context.user
+    curr_plan, promos = get_all_user_plan_info(user)
+    orgs = [{
+        'id': org.id,
+        'name': org.name,
+        'members': len(org.members),
+        'isOwner': user in org.get_team('Owners').members,
+        } for org in Organization.objects(members=user)]
+    ret = {
+        'email': user.email,
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'username': user.username,
+        'feedback': user.feedback.as_dict(),
+        'has_pass': user.password is not None and user.password != '',
+        'current_plan': curr_plan,
+        'user_plans': get_subscription_history(user),
+        'orgs': orgs}
+    return ret
 
 
 def validate_cronjob_entry(cronj_entry):
