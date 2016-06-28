@@ -1913,10 +1913,11 @@ def filter_list_logs(auth_context=None, owner_id='', user_id='', event_type='',
     """
 
     if auth_context.is_owner():
-        return get_log_events(owner_id=owner_id, user_id=user_id,
+        events =  get_log_events(owner_id=owner_id, user_id=user_id,
                               event_type=event_type, action=action,
                               error=error, start=start, stop=stop,
                               limit=limit, newest=True, **kwargs)
+        return events
     else:
         events = get_log_events(owner_id=owner_id, user_id=user_id,
                                 event_type=event_type, action=action,
@@ -1983,12 +1984,12 @@ def filter_log_event(auth_context, event):
         # delete script
         elif 'script_id' in event:
             for script in filter_list_scripts(auth_context, perm='read_logs'):
-                if event['script_id'] == script.id:
+                if event['script_id'] == script['id']:
                     return event
         # add_script
         elif 'response_body' in event and 'script_id' in event['response_body']:
             for script in filter_list_scripts(auth_context, perm='read_logs'):
-                if json.loads(event['response_body'])['script_id'] == script.id:
+                if json.loads(event['response_body'])['script_id'] == script['id']:
                     return event
         # key add
         elif 'action' in event and event['action'] == 'add_key':
