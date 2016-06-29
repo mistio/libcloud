@@ -5776,6 +5776,14 @@ def vpn_client_script(request):
 
     try:
         tunnel = Tunnel.objects.get(id=tunnel_id)
+        # this is for authorization purposes, due to the absence of AuthContext.
+        # Allow the configuration script to be retrieved during a certain period
+        # of time since the request of the shell command
+        if not tunnel.allow_request():
+            raise UnauthorizedError('Request timer has expired. Not allowed to '
+                                    'retrieve the configuration script via '
+                                    'cURL. Re-request the shell command '
+                                    'through mist tunnel-command and retry!')
         return Response(tunnel.script)
     except DoesNotExist:
         raise BadRequestError('Tunnel does not exist')
@@ -5790,7 +5798,11 @@ def vpn_client_unix_cmd(request):
         raise OrganizationAuthorizationFailure()
 
     try:
-        Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+        tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+        # insert the current datetime to the Tunnel entry in order to prevent
+        # arbitrary requests to the vpn_client_script() API endpoint
+        tunnel.touch()
+        tunnel.save()
     except DoesNotExist:
         raise BadRequestError('Tunnel does not exist. '
                               'Can\'t retrieve shell command')
@@ -5798,8 +5810,9 @@ def vpn_client_unix_cmd(request):
     from mist.io.config import CORE_URI
     url = '%s/api/v1/tunnel/%s/script' % (CORE_URI, tunnel_id)
     file_name = 'mist_vpn_%s.sh' % tunnel_id
-    cmd = 'curl -s %s > %s && chmod +x %s && sudo ./%s' % (url, file_name,
-                                                           file_name, file_name)
+    cmd = 'curl -s %s > %s && (chmod +x %s && sudo ./%s) ' \
+          % (url, file_name, file_name, file_name)
+    cmd += '|| (echo; echo "***Unauthorized. Check output in file***")'
     return Response(cmd)
 
 
