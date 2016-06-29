@@ -271,7 +271,7 @@ def main():
                         help="Set log level to debug")
     parser.add_argument('-p', '--push_users', action='store_true',
                         help="Push all users")
-    parser.add_argument('-e', '--end', action='store_true',
+    parser.add_argument('-e', '--end', type=float,
                         help="Parse logged events until this timestamp")
     args = parser.parse_args()
 
