@@ -14,7 +14,6 @@ from mist.core.user.models import User
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
-from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
