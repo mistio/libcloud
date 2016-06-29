@@ -124,6 +124,8 @@
         </div>
     </header>
 
+    <div tal:condition="{build_tag}|nothing" tal:content="build_tag" class="build_version"></div>
+
     <metal:block define-slot="content" />
 
     <footer class="page-footer">
