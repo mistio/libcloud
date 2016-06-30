@@ -818,6 +818,8 @@ def list_plans(request):
 @view_config(route_name='create-stack', request_method='GET')
 @view_config(route_name='teams', request_method='GET')
 @view_config(route_name='team', request_method='GET')
+@view_config(route_name='member', request_method='GET')
+@view_config(route_name='add-member-in-teams', request_method='GET')
 @view_config(route_name='add-team', request_method='GET')
 @view_config(route_name='my-account', request_method='GET')
 def home(request):
