@@ -1469,7 +1469,7 @@ def invite_member_to_team(request):
     emails = params.get('emails', '').strip().lower().split('\n')
 
     if not emails:
-        raise RequiredParameterMissingError('email')
+        raise RequiredParameterMissingError('emails')
 
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
