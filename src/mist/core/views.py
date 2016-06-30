@@ -40,6 +40,7 @@ from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
 from mist.core.helpers import get_all_user_plan_info
+from mist.io.helpers import trigger_session_update
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -986,6 +987,9 @@ def create_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
+    trigger_session_update(auth_context.user, ['user'])
+
     return org.as_dict()
 
 
@@ -1112,7 +1116,10 @@ def edit_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
     log.info("Editing org with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return auth_context.org.as_dict()
 
 
@@ -1161,7 +1168,10 @@ def add_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Adding team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
@@ -1277,7 +1287,10 @@ def edit_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Editing team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
@@ -1325,6 +1338,9 @@ def delete_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return OK
 
 
@@ -1395,6 +1411,9 @@ def delete_teams(request):
     if len(filter(lambda team_id: report[team_id] == 'forbidden',
                   report)) == len(team_ids):
         raise TeamForbidden()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return report
 
 
@@ -1567,6 +1586,7 @@ def invite_member_to_team(request):
         tasks.send_email.delay(subject, body, user.email)
         ret.append(return_val)
 
+    trigger_session_update(auth_context.owner, ['org'])
     return ret
 
 
@@ -1635,6 +1655,8 @@ def confirm_invitation(request):
         pass
 
     reissue_cookie_session(request, auth_context.user, org=org)
+
+    trigger_session_update(auth_context.owner, ['org'])
 
     return HTTPFound('/')
 
@@ -1751,6 +1773,8 @@ def delete_member_from_team(request):
 
     if user != auth_context.user:
         tasks.send_email.delay(subject, body, user.email)
+
+    trigger_session_update(auth_context.owner, ['org'])
 
     return OK
 
