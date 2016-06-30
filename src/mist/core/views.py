@@ -1737,6 +1737,7 @@ def delete_member_from_team(request):
                 except OperationError:
                     raise TeamOperationError()
 
+            trigger_session_update(auth_context.owner, ['org'])
             return OK
         except:
             raise MemberNotFound()
