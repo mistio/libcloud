@@ -16,10 +16,10 @@ from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
 
 # Events to be exluded.
-EVENTS = {
+EVENTS = [
     'connect',
     'disconnect',
-}
+]
 
 #Users to be exluded
 EXCLUDED = {
