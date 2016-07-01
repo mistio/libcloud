@@ -39,6 +39,8 @@ from mist.core.helpers import has_beta_access
 from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
+from mist.core.helpers import get_all_user_plan_info
+from mist.io.helpers import trigger_session_update
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -191,43 +193,6 @@ def manage(request):
     }
 
 
-def get_all_user_plan_info(user):
-    """
-    Helper function returns a view of user current plan
-    and available promo codes
-    """
-    def promo_reduced_view(promo):
-        return {
-            'plans': promo.plans,
-            'title': promo.code,
-            'discount': promo.discount,
-            'duration': promo.duration,
-            'expiration': date.fromtimestamp(promo.expiration).isoformat(),
-            'description': promo.describe(),
-            'stripe_coupon_id': promo.stripe_coupon_id,
-            'send_to_purchase': promo.send_to_purchase
-        }
-    promos = []
-    promo_objects = Promo.objects(code__in=user.promo_codes,
-                                  expiration__gt=time())  # was expiration
-    for promo in promo_objects:
-        promos.append(promo_reduced_view(promo))
-    curr_plan = curr_plan_as_dict(user)
-    if curr_plan:
-        if curr_plan.get('promo_code'):
-            try:
-                promo = Promo.objects.get(code=curr_plan['promo_code'])
-                curr_plan['promo_code'] = promo_reduced_view(promo)
-            except DoesNotExist:
-                log.info("No promo with code %s found for user"
-                         " %s" % (curr_plan['promo_code'], user.email))
-                curr_plan['promo_code'] = None
-        else:
-            curr_plan['promo_code'] = None
-
-    return curr_plan, promos
-
-
 @view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
@@ -312,7 +277,7 @@ def delete_account(request):
         raise MethodNotAllowedError("This method is only for the test user")
 
     try:
-        User.objects.get(email=email)
+        user = User.objects.get(email=email)
     except UserNotFoundError:
         return OK
     if not user.check_password(password=plaintext_password):
@@ -830,10 +795,38 @@ def list_plans(request):
 
 
 @view_config(route_name='home', renderer='templates/home.pt')
+@view_config(route_name='add-cloud', request_method='GET')
+@view_config(route_name='machines', request_method='GET')
+@view_config(route_name='machine', request_method='GET')
+@view_config(route_name='machine-tags', request_method='GET')
+@view_config(route_name='create-machine', request_method='GET')
+@view_config(route_name='images', request_method='GET')
+@view_config(route_name='image', request_method='GET')
+@view_config(route_name='keys', request_method='GET')
+@view_config(route_name='key', request_method='GET')
+@view_config(route_name='add-key', request_method='GET')
+@view_config(route_name='scripts', request_method='GET')
+@view_config(route_name='script', request_method='GET')
+@view_config(route_name='add-script', request_method='GET')
+@view_config(route_name='networks', request_method='GET')
+@view_config(route_name='network', request_method='GET')
+@view_config(route_name='add-network', request_method='GET')
+@view_config(route_name='templates', request_method='GET')
+@view_config(route_name='template', request_method='GET')
+@view_config(route_name='add-template', request_method='GET')
+@view_config(route_name='stacks', request_method='GET')
+@view_config(route_name='stack', request_method='GET')
+@view_config(route_name='create-stack', request_method='GET')
+@view_config(route_name='teams', request_method='GET')
+@view_config(route_name='team', request_method='GET')
+@view_config(route_name='member', request_method='GET')
+@view_config(route_name='add-member-in-teams', request_method='GET')
+@view_config(route_name='add-team', request_method='GET')
+@view_config(route_name='my-account', request_method='GET')
 def home(request):
     """
     User visits home page.
-    Redirect to mist app if logged in, splash page otherwise.
+    Redirect to mist app if logged in, landing page otherwise.
     """
     params = params_from_request(request)
     token = params.get('p', '')
@@ -857,7 +850,17 @@ def home(request):
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
             'last_build': config.LAST_BUILD,
+            'build_tag': config.BUILD_TAG
         }
+
+    # TODO: When BETA UI goes live the legacy UI should become the fallback option
+    ui = request.cookies.get('ui', '')
+    if params.get('ember'):
+        template = 'home.pt'
+    elif ui == 'beta' or params.get('poly'):
+        template = 'poly.pt'
+    else:
+        template = 'home.pt'
 
     current_org = show_user_organization(request)
     personal = bool(
@@ -865,13 +868,25 @@ def home(request):
     )
     orgs = [{'id': org.id, 'name': org.name}
             for org in Organization.objects(members=user)]
+    curr_plan, promos = get_all_user_plan_info(user)
+    plans = copy.deepcopy(config.PLANS)
+    # customize enterprise plan if one is assigned to user
+    if user.enterprise_plan:
+        enterprise_plan = plans[-1]
+        for key in ('price', 'machine_limit', 'description'):
+            plans[-1][key] = user.enterprise_plan[key]
+
+    if user.is_ibm_user:
+        plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     return render_to_response(
-        '../../mist.io/src/mist/io/templates/home.pt',
+        '../../mist.io/src/mist/io/templates/%s' % template,
         {
             'project': 'mist.io',
             'email': json.dumps(user.email),
             'first_name': json.dumps(user.first_name),
             'last_name': json.dumps(user.last_name),
+            'has_pass': json.dumps(user.password is not None and user.password != ''),
             'supported_providers': json.dumps(config.SUPPORTED_PROVIDERS_V_2),
             'core_uri': json.dumps(config.CORE_URI),
             'auth': json.dumps(True),
@@ -888,13 +903,36 @@ def home(request):
             'organization': json.dumps(current_org),
             'orgs': json.dumps(orgs),
             'can_create_org': json.dumps(user.can_create_org),
+            'current_plan': json.dumps(curr_plan),
+            'user_plans': json.dumps(get_subscription_history(user)),
+            'plans': json.dumps(plans),
+            'promo_codes': json.dumps(promos),
             'personal': json.dumps(personal)
         },
         request=request
     )
 
 
-@view_config(route_name='orgs', request_method='GET', renderer='json')
+@view_config(route_name='toggle_ui', request_method='GET')
+def toggle_ui(request):
+    """
+    Toggle UI selection.
+    Set a cookie with the selection.
+    Redirect to home route.
+    """
+    ui = request.matchdict.get('ui')
+
+    response = Response()
+
+    if ui == 'beta':
+        response.set_cookie('ui', value='beta', max_age=60*60*24*7*30)
+    else:
+        response.set_cookie('ui', value='legacy', max_age=60*60*24*7*30)
+
+    return HTTPFound('/', headers = response.headers)
+
+
+@view_config(route_name='api_v1_orgs', request_method='GET', renderer='json')
 def list_user_organizations(request):
     """
     List user's organizations
@@ -909,7 +947,7 @@ def list_user_organizations(request):
 
 
 # SEC
-@view_config(route_name='org', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_org', request_method='POST', renderer='json')
 def create_organization(request):
     """
     Create organization.
@@ -925,8 +963,10 @@ def create_organization(request):
     auth_context = auth_context_from_request(request)
 
     user = auth_context.user
+    # SEC
     if not user.can_create_org:
-        raise OrganizationAuthorizationFailure('Unauthorized to create organization')
+        raise OrganizationAuthorizationFailure('Unauthorized to '
+                                               'create organization')
     params = params_from_request(request)
 
     name = params.get('name')
@@ -947,10 +987,13 @@ def create_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
+    trigger_session_update(auth_context.user, ['user'])
+
     return org.as_dict()
 
 
-@view_config(route_name='org', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_org', request_method='GET', renderer='json')
 def show_user_organization(request):
     """
     Show user's organization.
@@ -1010,7 +1053,31 @@ def show_user_pending_invitations(request):
     return invitations
 
 
-@view_config(route_name='org_info', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_org_info', request_method='GET', renderer='json')
+def show_organization(request):
+    """
+    Show organization.
+    Details of org.
+    ---
+    org_id:
+      description: The org id
+      required: true
+      type: string
+    """
+    # TODO NEXT ITERATION
+    raise ForbiddenError("The proper request is /org")
+    auth_context = auth_context_from_request(request)
+
+    org_id = request.matchdict['org_id']
+
+    if not (auth_context.org and auth_context.is_owner()
+            and auth_context.org.id == org_id):
+        raise OrganizationAuthorizationFailure()
+
+    return auth_context.org.as_dict()
+
+
+@view_config(route_name='api_v1_org_info', request_method='PUT', renderer='json')
 def edit_organization(request):
     """
         Edit an organization entry in the db
@@ -1049,36 +1116,15 @@ def edit_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
     log.info("Editing org with name '%s'.", name)
-    return auth_context.org.as_dict()
-
-
-@view_config(route_name='org_info', request_method='GET', renderer='json')
-def show_organization(request):
-    """
-    Show organization.
-    Details of org.
-    ---
-    org_id:
-      description: The org id
-      required: true
-      type: string
-    """
-    # TODO NEXT ITERATION
-    raise ForbiddenError("The proper request is /org")
-    auth_context = auth_context_from_request(request)
-
-    org_id = request.matchdict['org_id']
-
-    if not (auth_context.org and auth_context.is_owner()
-            and auth_context.org.id == org_id):
-        raise OrganizationAuthorizationFailure()
+    trigger_session_update(auth_context.owner, ['org'])
 
     return auth_context.org.as_dict()
 
 
 # SEC
-@view_config(route_name='teams', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='POST', renderer='json')
 def add_team(request):
     """
     Create new team.
@@ -1122,12 +1168,15 @@ def add_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Adding team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
 # SEC
-@view_config(route_name='team', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_team', request_method='GET', renderer='json')
 def show_team(request):
     """
     Show team.
@@ -1161,7 +1210,7 @@ def show_team(request):
 
 
 # SEC
-@view_config(route_name='teams', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='GET', renderer='json')
 def list_teams(request):
     """
     List teams of an org.
@@ -1185,7 +1234,7 @@ def list_teams(request):
 
 
 # SEC
-@view_config(route_name='team', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_team', request_method='PUT', renderer='json')
 def edit_team(request):
     """
     Edit a team entry in the db
@@ -1238,12 +1287,15 @@ def edit_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Editing team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
 # SEC
-@view_config(route_name='team', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_team', request_method='DELETE', renderer='json')
 def delete_team(request):
     """
     Delete a team entry in the db.
@@ -1286,11 +1338,14 @@ def delete_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return OK
 
 
 # SEC
-@view_config(route_name='teams', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_teams', request_method='DELETE', renderer='json')
 def delete_teams(request):
     """
     Delete multiple teams.
@@ -1356,11 +1411,14 @@ def delete_teams(request):
     if len(filter(lambda team_id: report[team_id] == 'forbidden',
                   report)) == len(team_ids):
         raise TeamForbidden()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return report
 
 
 # SEC
-@view_config(route_name='team_members', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_team_members', request_method='POST', renderer='json')
 def invite_member_to_team(request):
     """
     Invite a member to team.
@@ -1386,8 +1444,8 @@ def invite_member_to_team(request):
       description: The team's id
       type: string
       required: true
-    email:
-      description: The user member email
+    emails:
+      description: The emails of the users to invite
       type: string
       required: true
     """
@@ -1408,120 +1466,128 @@ def invite_member_to_team(request):
     except DoesNotExist:
         raise TeamNotFound
 
-    email = params.get('email', '').strip().lower()
+    emails = params.get('emails', '').strip().lower().split('\n')
 
-    if not email or '@' not in email:
-        raise RequiredParameterMissingError('email')
+    if not emails:
+        raise RequiredParameterMissingError('emails')
 
-    # check if user exists
-    try:
-        user = User.objects.get(email=email)
-    except DoesNotExist:
-        # If user doesn't exist then create one.
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
-        user = User()
-        user.email = email
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.save()
-
-    return_val = {
-        'id': user.id,
-        'name': user.get_nice_name(),
-        'email': user.email
-    }
-
-    invitoken = None
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
-    # if user status is pending then send user email with link for
-    # registration/invitation.
-    if user not in org.members:
-        # check if there is a pending invitation for the user for the same team.
-        # if there is no invitation for team create one.
-        # Also create a list of all the teams the user has been invited to.
-        org_invitations = MemberInvitation.objects(org=org, user=user)
-        for invitation in org_invitations:
-            # user has already been invited for this organization, resend
-            # registration/invitation email.
-            if team_id not in invitation.teams:
-                invitation.teams.append(team_id)
-                invitation.save()
-            pending_teams = invitation.teams
-            invitoken = invitation.token
-            break
 
-        if not invitoken:
-            # if there is no invitation create it
-            new_invitation = MemberInvitation()
-            new_invitation.user = user
-            new_invitation.org = org
-            new_invitation.teams.append(team_id)
-            new_invitation.token = invitoken = get_secure_rand_token()
-            try:
-                new_invitation.save()
-            except:
-                TeamOperationError('Could not send invitation')
-            pending_teams = new_invitation.teams
+    ret = []
+    for email in emails:
+        # if '@' not in email:
 
-        # create appropriate email body
-        if len(pending_teams) > 1:
-            team_name = 'following teams: "'
-            pending_team_names = []
-            for pending_team_id in pending_teams:
+        # check if user exists
+        try:
+            user = User.objects.get(email=email)
+        except DoesNotExist:
+            # If user doesn't exist then create one.
+            if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+                raise MethodNotAllowedError("Email provider is banned.")
+            user = User()
+            user.email = email
+            user.registration_date = time()
+            user.status = 'pending'
+            user.activation_key = get_secure_rand_token()
+            user.save()
+
+        return_val = {
+            'id': user.id,
+            'name': user.get_nice_name(),
+            'email': user.email
+        }
+
+        invitoken = None
+
+        # if user status is pending then send user email with link for
+        # registration/invitation.
+        if user not in org.members:
+            # check if there is a pending invitation for the user for the same team.
+            # if there is no invitation for team create one.
+            # Also create a list of all the teams the user has been invited to.
+            org_invitations = MemberInvitation.objects(org=org, user=user)
+            for invitation in org_invitations:
+                # user has already been invited for this organization, resend
+                # registration/invitation email.
+                if team_id not in invitation.teams:
+                    invitation.teams.append(team_id)
+                    invitation.save()
+                pending_teams = invitation.teams
+                invitoken = invitation.token
+                break
+
+            if not invitoken:
+                # if there is no invitation create it
+                new_invitation = MemberInvitation()
+                new_invitation.user = user
+                new_invitation.org = org
+                new_invitation.teams.append(team_id)
+                new_invitation.token = invitoken = get_secure_rand_token()
                 try:
-                    pending_team = org.get_team_by_id(pending_team_id)
-                    pending_team_names.append(pending_team.name)
+                    new_invitation.save()
                 except:
-                    pass
-            team_name += '", "'.join(pending_team_names) + '"'
+                    TeamOperationError('Could not send invitation')
+                pending_teams = new_invitation.teams
+
+            # create appropriate email body
+            if len(pending_teams) > 1:
+                team_name = 'following teams: "'
+                pending_team_names = []
+                for pending_team_id in pending_teams:
+                    try:
+                        pending_team = org.get_team_by_id(pending_team_id)
+                        pending_team_names.append(pending_team.name)
+                    except:
+                        pass
+                team_name += '", "'.join(pending_team_names) + '"'
+            else:
+                team_name = '"' + team.name + '" team'
+            if user.status == 'pending':
+                body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % \
+                (auth_context.user.get_nice_name(),
+                 org.name,
+                 team_name,
+                 config.CORE_URI,
+                 user.activation_key,
+                 invitoken,
+                 's' if len(pending_teams) > 1 else '',
+                 config.CORE_URI)
+            else:
+                body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
+                (auth_context.user.get_nice_name(),
+                 org.name,
+                 team_name,
+                 config.CORE_URI,
+                 invitoken,
+                 's' if len(pending_teams) > 1 else '',
+                 config.CORE_URI)
+            return_val['pending'] = True
+            log.info("Sending invitation to user with email '%s' for team %s of org"
+                     " %s with token %s", user.email, team.name,
+                     auth_context.org.name, invitoken)
+
         else:
-            team_name = '"' + team.name + '" team'
-        if user.status == 'pending':
-            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % \
-            (auth_context.user.get_nice_name(),
-             org.name,
-             team_name,
-             config.CORE_URI,
-             user.activation_key,
-             invitoken,
-             's' if len(pending_teams) > 1 else '',
-             config.CORE_URI)
-        else:
-            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
-            (auth_context.user.get_nice_name(),
-             org.name,
-             team_name,
-             config.CORE_URI,
-             invitoken,
-             's' if len(pending_teams) > 1 else '',
-             config.CORE_URI)
-        return_val['pending'] = True
-        log.info("Sending invitation to user with email '%s' for team %s of org"
-                 " %s with token %s", user.email, team.name,
-                 auth_context.org.name, invitoken)
+            team = org.get_team_by_id(team_id)
+            if user in team.members:
+                raise MemberConflictError('Member already in team')
+            org.add_member_to_team_by_id(team_id, user)
+            org.save()
+            subject = config.ORG_NOTIFICATION_EMAIL_SUBJECT
+            body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
+                                                           org.name,
+                                                           config.CORE_URI)
+            return_val['pending'] = False
 
-    else:
-        team = org.get_team_by_id(team_id)
-        if user in team.members:
-            raise MemberConflictError('Member already in team')
-        org.add_member_to_team_by_id(team_id, user)
-        org.save()
-        subject = config.ORG_NOTIFICATION_EMAIL_SUBJECT
-        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
-                                                       org.name,
-                                                       config.CORE_URI)
-        return_val['pending'] = False
+            # if one of the org owners adds him/herself to a team don't send email
+            if user == auth_context.user:
+                return return_val
 
-        # if one of the org owners adds him/herself to a team don't send email
-        if user == auth_context.user:
-            return return_val
+        tasks.send_email.delay(subject, body, user.email)
+        ret.append(return_val)
 
-    tasks.send_email.delay(subject, body, user.email)
-
-    return return_val
+    trigger_session_update(auth_context.owner, ['org'])
+    return ret
 
 
 @view_config(route_name='confirm_invitation', request_method='GET')
@@ -1590,11 +1656,13 @@ def confirm_invitation(request):
 
     reissue_cookie_session(request, auth_context.user, org=org)
 
+    trigger_session_update(auth_context.owner, ['org'])
+
     return HTTPFound('/')
 
 
 # SEC
-@view_config(route_name='team_member', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_team_member', request_method='DELETE', renderer='json')
 def delete_member_from_team(request):
     """
     Delete a team's member entry from the db.
@@ -1645,7 +1713,7 @@ def delete_member_from_team(request):
             # remove team from user's invitation. if there are no more teams
             # then revoke the invitation.
             if team_id not in invitation.teams:
-                raise NotFoundError
+                raise NotFoundError()
             invitation.teams.remove(team_id)
             if len(invitation.teams) == 0:
                 subject = config.NOTIFY_INVITATION_REVOKED_SUBJECT
@@ -1669,6 +1737,7 @@ def delete_member_from_team(request):
                 except OperationError:
                     raise TeamOperationError()
 
+            trigger_session_update(auth_context.owner, ['org'])
             return OK
         except:
             raise MemberNotFound()
@@ -1706,11 +1775,13 @@ def delete_member_from_team(request):
     if user != auth_context.user:
         tasks.send_email.delay(subject, body, user.email)
 
+    trigger_session_update(auth_context.owner, ['org'])
+
     return OK
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='GET', renderer='json')
 def list_team_policy(request):
     """
     List team's policy.
@@ -1749,7 +1820,7 @@ def list_team_policy(request):
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='POST', renderer='json')
 def edit_team_policy_operator(request):
     """
     Edit team policy operator (aka default rule).
@@ -1805,7 +1876,7 @@ def edit_team_policy_operator(request):
 
 
 # SEC
-@view_config(route_name='policy_rules', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_policy_rules', request_method='POST', renderer='json')
 def append_rule_to_policy(request):
     """
     Add rule to policy rules list
@@ -1893,7 +1964,7 @@ def append_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='POST', renderer='json')
 def insert_rule_to_policy(request):
     """
     Insert rule to policy rules list by index id
@@ -1982,7 +2053,7 @@ def insert_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='PUT', renderer='json')
 def edit_rule_to_policy(request):
     """
     Edit/replace one rule of policy rules list
@@ -2072,7 +2143,7 @@ def edit_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='PATCH', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='PATCH', renderer='json')
 def patch_rule_to_policy(request):
     """
      Patch rule
@@ -2171,7 +2242,7 @@ def patch_rule_to_policy(request):
 
 
 # SEC
-@view_config(route_name='policy_rule', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_policy_rule', request_method='DELETE', renderer='json')
 def delete_rule_from_policy(request):
     """
     Delete rule
@@ -2223,7 +2294,7 @@ def delete_rule_from_policy(request):
 
 
 # SEC
-@view_config(route_name='team_policy', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_team_policy', request_method='PUT', renderer='json')
 def edit_team_policy(request):
     """
     Edit team policy operator (aka default rule)
@@ -2771,7 +2842,7 @@ def forgot_password(request):
 
     subject = config.RESET_PASSWORD_EMAIL_SUBJECT
     body = config.RESET_PASSWORD_EMAIL_BODY
-    body = body % (user.first_name + " " + (user.last_name or ""),
+    body = body % ( (user.first_name or "") + " " + (user.last_name or ""),
                    config.CORE_URI,
                    encrypt("%s:%s" % (token, email), config.SECRET),
                    user.password_reset_token_ip_addr,
@@ -2954,7 +3025,7 @@ def set_password(request):
         raise BadRequestError("Invalid HTTP method")
 
 
-# SEC
+# SEC FIXME check actual permission instead of owner
 @view_config(route_name='api_v1_monitoring',
              request_method='GET', renderer='json')
 @view_config(route_name='monitoring', request_method='GET', renderer='json')
@@ -2962,7 +3033,6 @@ def check_monitoring(request):
     """
     Check monitoring
     Ask the mist.io service if monitoring is enabled for this machine.
-    Permissions checked with is_owner
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -3712,10 +3782,8 @@ def update_rule(request):
 
     log.debug("I'm in update_rule and will save the rules dict: %s",
               auth_context.owner.rules.keys())
-
     ret_dict = auth_context.owner.rules[rule_id].as_dict()
     ret_dict['id'] = rule_id
-
     return ret_dict
 
 
@@ -3881,9 +3949,8 @@ def star_image(request):
 
 # SEC
 @view_config(route_name='api_v1_machines', request_method='GET', renderer='json')
-@view_config(route_name='machines', request_method='GET', renderer='json')
+#@view_config(route_name='machines', request_method='GET', renderer='json')
 def list_machines(request):
-
     """
     List machines on cloud
     Gets machines and their metadata from a cloud
@@ -3916,16 +3983,12 @@ def list_machines(request):
             log.error('Cannot update machine count for user %s: %r' %
                       (auth_context.owner.id, e))
 
-    for machine in machines:
-        machine['tags'] = mist.core.methods.get_machine_tags(
-            auth_context.owner, cloud_id, machine["id"]
-        )
     return machines
 
 
 # SEC TODO add required permissions in docstring
 @view_config(route_name='api_v1_machines', request_method='POST', renderer='json')
-@view_config(route_name='machines', request_method='POST', renderer='json')
+#@view_config(route_name='machines', request_method='POST', renderer='json')
 def create_machine(request):
     """
     Creates a machine on the specified cloud
@@ -4051,24 +4114,22 @@ def machine_rdp(request):
 # SEC
 @view_config(route_name='api_v1_scripts', request_method='GET',
              renderer='json')
-@view_config(route_name='scripts', request_method='GET', renderer='json')
+#@view_config(route_name='scripts', request_method='GET', renderer='json')
 def list_scripts(request):
     """
     List user scripts
-    Check Permissions take place in methods.filter_list_scripts.
-    READ permission required on script.
+    READ permission required on each script.
     ---
     """
     auth_context = auth_context_from_request(request)
     scripts_list = mist.core.methods.filter_list_scripts(auth_context)
-    return [script.as_dict() for script in scripts_list
-            if not script['deleted']]
+    return [script for script in scripts_list if not script.get('deleted')]
 
 
 # SEC
 @view_config(route_name='api_v1_scripts', request_method='POST',
              renderer='json')
-@view_config(route_name='scripts', request_method='POST', renderer='json')
+#@view_config(route_name='scripts', request_method='POST', renderer='json')
 def add_script(request):
     """
     Add script to user scripts
@@ -4076,6 +4137,7 @@ def add_script(request):
     ---
     name:
       type: string
+      required: true
     script:
       type: string
       required: true
@@ -4114,7 +4176,7 @@ def add_script(request):
 
 # SEC
 @view_config(route_name='api_v1_script', request_method='GET', renderer='json')
-@view_config(route_name='script', request_method='GET', renderer='json')
+#@view_config(route_name='script', request_method='GET', renderer='json')
 def show_script(request):
     """
     Show script details and job history.
@@ -4149,7 +4211,7 @@ def show_script(request):
 
 # SEC
 @view_config(route_name='api_v1_script', request_method='DELETE', renderer='json')
-@view_config(route_name='script', request_method='DELETE', renderer='json')
+#@view_config(route_name='script', request_method='DELETE', renderer='json')
 def delete_script(request):
     """
     Delete script
@@ -4175,14 +4237,14 @@ def delete_script(request):
     # SEC require REMOVE permission on script
     auth_context.check_perm('script', 'remove', script_id)
 
-    script.update(set__deleted=True)
+    mist.core.methods.delete_script(auth_context.owner, script_id)
     return OK
 
 
 # SEC
 @view_config(route_name='api_v1_scripts',
              request_method='DELETE', renderer='json')
-@view_config(route_name='scripts', request_method='DELETE', renderer='json')
+#@view_config(route_name='scripts', request_method='DELETE', renderer='json')
 def delete_scripts(request):
     """
     Delete multiple scripts.
@@ -4218,8 +4280,7 @@ def delete_scripts(request):
     report = {}
     for script_id in script_ids:
         try:
-            script = Script.objects.get(Q(owner=auth_context.owner) &
-                                        (Q(id=script_id) | Q(name=script_id)))
+            Script.objects.get(owner=auth_context.owner, id=script_id)
         except DoesNotExist:
             report[script_id] = 'not_found'
             continue
@@ -4247,7 +4308,7 @@ def delete_scripts(request):
 
 # SEC
 @view_config(route_name='api_v1_script', request_method='PUT', renderer='json')
-@view_config(route_name='script', request_method='PUT', renderer='json')
+#@view_config(route_name='script', request_method='PUT', renderer='json')
 def edit_script(request):
     """
     Edit script (rename only as for now)
@@ -4268,7 +4329,7 @@ def edit_script(request):
     new_name = params.get('new_name')
     new_description = params.get('new_description')
 
-    edit_script_validate(new_name, script_id)
+    edit_script_validate(script_id, new_name)
 
     auth_context = auth_context_from_request(request)
     # SEC require EDIT permission on script
@@ -4284,7 +4345,7 @@ def edit_script(request):
 
 # SEC
 @view_config(route_name='api_v1_script', request_method='POST', renderer='json')
-@view_config(route_name='script', request_method='POST', renderer='json')
+#@view_config(route_name='script', request_method='POST', renderer='json')
 def run_script(request):
     """
     Start a script job to run the script.
@@ -4312,6 +4373,11 @@ def run_script(request):
     cloud_id = params['cloud_id']
     machine_id = params['machine_id']
     su = params.get("su", False)
+    script_params = params.get('params', '')
+    su = params.get("su")
+    env = params.get("env")
+    if isinstance(env, dict):
+        env = json.dumps(env)
     for key in ('cloud_id', 'machine_id'):
         if key not in params:
             raise RequiredParameterMissingError(key)
@@ -4329,8 +4395,8 @@ def run_script(request):
     auth_context.check_perm('script', 'run', script_id)
 
     job_id = mist.core.methods.run_script(
-        auth_context.owner, script_id,
-        cloud_id, machine_id, params.get('params', ''), su
+        auth_context.owner, script_id, cloud_id,
+        machine_id, params=script_params, env=env, su=su
     )
     return {'job_id': job_id}
 
@@ -4338,7 +4404,7 @@ def run_script(request):
 # SEC TODO add permission checks
 @view_config(route_name='api_v1_cronjobs', request_method='POST',
              renderer='json')
-@view_config(route_name='cronjobs', request_method='POST', renderer='json')
+#@view_config(route_name='cronjobs', request_method='POST', renderer='json')
 def add_cronjob_entry(request):
     """
     Add an entry to user cronjobs
@@ -4389,7 +4455,7 @@ def add_cronjob_entry(request):
 # SEC TODO add permission checks
 @view_config(route_name='api_v1_cronjobs', request_method='GET',
              renderer='json')
-@view_config(route_name='cronjobs', request_method='GET', renderer='json')
+#@view_config(route_name='cronjobs', request_method='GET', renderer='json')
 def list_cronjobs_entries(request):
     """
     List user cronjobs entries, order by _id
@@ -4407,7 +4473,7 @@ def list_cronjobs_entries(request):
 
 # SEC TODO add permission checks
 @view_config(route_name='api_v1_cronjob', request_method='GET', renderer='json')
-@view_config(route_name='cronjob', request_method='GET', renderer='json')
+#@view_config(route_name='cronjob', request_method='GET', renderer='json')
 def show_cronjob_entry(request):
     """
     Show a cronjob details of a user
@@ -4431,7 +4497,7 @@ def show_cronjob_entry(request):
 
 @view_config(route_name='api_v1_cronjob', request_method='DELETE',
              renderer='json')
-@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
+#@view_config(route_name='cronjob', request_method='DELETE', renderer='json')
 def delete_cronjob(request):
     """Delete a cronjob entry of a user
     ---
@@ -4462,7 +4528,7 @@ def delete_cronjob(request):
 
 # SEC FIXME add permission checks
 @view_config(route_name='api_v1_cronjob', request_method='PUT', renderer='json')
-@view_config(route_name='cronjob', request_method='PUT', renderer='json')
+#@view_config(route_name='cronjob', request_method='PUT', renderer='json')
 def edit_cronjob_entry(request):
     """Edit a cronjob entry
     ---
@@ -4517,7 +4583,7 @@ def edit_cronjob_entry(request):
 # SEC FIXME add permission checks
 # TODO make this work for orgs
 @view_config(route_name='api_v1_job', request_method='GET', renderer='json')
-@view_config(route_name='job', request_method='GET', renderer='json')
+#@view_config(route_name='job', request_method='GET', renderer='json')
 def show_job(request):
     """
     Show job status
@@ -4535,6 +4601,46 @@ def show_job(request):
     return job
 
 
+@view_config(route_name='api_v1_job', request_method='DELETE', renderer='json')
+def end_job(request):
+    """
+    End running job
+    ---
+    job_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+
+    job_id = request.matchdict['job_id']
+    job = mist.core.helpers.get_story(job_id)
+
+    # SEC
+    if job['owner_id'] != auth_context.owner.id:
+        return NotFoundError(job_id)
+
+    try:
+        stack_id = job['logs'][0]['stack_id']
+        workflow = job['logs'][0].get('workflow', 'install')
+        from mist.core.orchestration.models import Stack
+        stack = Stack.objects.get(id=stack_id)
+        # SEC
+        if stack.owner.id != auth_context.owner.id:
+            return ForbiddenError()
+        from mist.core.orchestration.methods import finish_workflow
+        finish_workflow(stack, job_id, workflow, params.get('exit_code'),
+                        params.get('output'), params.get('error'),
+                        params.get('node_instances'))
+    except Exception as e:
+        log.error('failed to finish_workflow %s' % str(e))
+
+    # TODO: what if it's not a workflow job ?
+
+    return {}
+
+
 @view_config(route_name='story', request_method='DELETE', renderer='json')
 def close_story(request):
     """Close story"""
@@ -4548,7 +4654,7 @@ def close_story(request):
 
 # SEC FIXME add permission checks
 @view_config(route_name='api_v1_logs', request_method='GET', renderer='json')
-@view_config(route_name='logs', request_method='GET', renderer='json')
+#@view_config(route_name='logs', request_method='GET', renderer='json')
 def get_logs(request):
     """
     Get latest logs
@@ -4589,7 +4695,35 @@ def get_logs(request):
             kwargs['owner_id'] = params['owner_id']
     else:
         kwargs['owner_id'] = auth_context.owner.id
+
     return list(filter_list_logs(auth_context, **kwargs))
+
+
+# SEC FIXME implement proper perms
+# @view_config(route_name='api_v1_logs', request_method='POST', renderer='json')
+# def post_logs(request):
+#     """
+#     Post logs
+#     ---
+#     entries:
+#       type: array
+#       description: log entries to be added
+#     ---
+#
+#     """
+#     auth_context = auth_context_from_request(request)
+#     params = params_from_request(request)
+#     if not auth_context.is_owner():
+#         raise ForbiddenError()
+#
+#     entries = params.get('entries', [])
+#
+#     for entry in entries:
+#         if entry.get('owner_id') != auth_context.owner.id:
+#             raise ForbiddenError()
+#         log_event(**entry)
+#
+#     return OK
 
 
 @view_config(route_name='ibm_subscr', request_method='GET')
@@ -4908,6 +5042,7 @@ def create_token(request):
 
 
 @view_config(route_name='ping', request_method=('GET', 'POST'), renderer='json')
+@view_config(route_name='api_v1_ping', request_method=('GET', 'POST'), renderer='json')
 def ping(request):
     """
     Check that an api token is correct.
@@ -4983,84 +5118,6 @@ def revoke_session(request):
     return OK
 
 
-# SEC FIXME add permission checks
-@view_config(route_name='api_v1_tags', request_method='GET', renderer='json')
-def list_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    resource_type = params.get("resource_type")
-    if resource_type:
-        resource_type = resource_type.split(",")
-    key = params.get("key")
-    value = params.get("value")
-    resources = params.get("resources")
-    return mist.core.methods.list_tags(user, key, value,
-                                       resource_type,
-                                       resources)
-
-
-# SEC FIXME add permission checks
-@view_config(route_name='api_v1_tags', request_method='DELETE', renderer='json')
-def delete_tags(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    resource_type = params.get("resource_type", "").split(",")
-    key = params.get("key")
-    if not key:
-        raise RequiredParameterMissingError("Mass deleting needs "
-                                            "at least a key")
-    value = params.get("value")
-    resources = params.get("resources")
-    return mist.core.methods.delete_tags(user, key, value, resource_type,
-                                         resources)
-
-
-# SEC FIXME add permission checks
-# filter_list_tag_resources, for each resource hasperm read
-@view_config(route_name='tag', request_method=('GET', 'POST'), renderer='json')
-def list_tag_resources(request):
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict["tag_key"]
-    value = params.get("value")
-    resource_type = params.get("type")
-    resource_property = params.get("property")
-    tags = mist.core.methods.list_tag_resources(user, key, value,
-                                                resource_type,
-                                                resource_property)
-
-    return tags # change to resources
-
-
-# SEC FIXME add permission checks
-# if edit permission a resource, means edit tag at this resource
-@view_config(route_name='tag', request_method='DELETE', renderer='json')
-def untag_resources(request):
-    """
-    Untag a specific resource
-    :param request:
-    :return:
-    """
-    user = user_from_request(request)
-    params = params_from_request(request)
-    key = request.matchdict("tag_key")
-    value = params.get("value")
-    resources = params.get("resources")
-    # if not key or not resource_type:
-    if not key or not resources:
-        raise RequiredParameterMissingError("key and resource_type are "
-                                            "required fields")
-    if not resources:
-        raise RequiredParameterMissingError("resources")
-    normalized_resources = []
-    for resource in resources:
-        resource_type, args = transform_resource_properties(resource)
-        args.insert(0, resource_type)
-        normalized_resources.append(args)
-    return mist.core.methods.untag_resources(user, key, value,
-                                             normalized_resources)
-
-
 # SEC
 @view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
@@ -5083,8 +5140,8 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        if not resource_tags:
-            raise RequiredParameterMissingError("tags")
+        # if not resource_tags:
+        #     raise RequiredParameterMissingError("tags")
         if not resource_data:
             raise RequiredParameterMissingError("resources")
 
@@ -5224,7 +5281,7 @@ def get_key_tags(request):
 
 # SEC
 @view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
-@view_config(route_name='machine_tags', request_method='GET', renderer='json')
+#@view_config(route_name='machine_tags', request_method='GET', renderer='json')
 def get_machine_tags(request):
     """
     List tags of a machine
@@ -5289,7 +5346,8 @@ def set_script_tags(request):
     if not mist.core.methods.modify_security_tags(auth_context, tags, script):
         raise auth_context._raise('script', 'edit_security_tags')
 
-    return mist.core.methods.set_script_tags(auth_context.owner, tags, script_id)
+    return mist.core.methods.set_script_tags(auth_context.owner,
+                                             tags, script_id)
 
 
 # SEC
@@ -5477,7 +5535,7 @@ def set_keypair_tags(request):
 # SEC
 @view_config(route_name='api_v1_machine_tags', request_method='POST',
              renderer='json')
-@view_config(route_name='machine_tags', request_method='POST', renderer='json')
+#@view_config(route_name='machine_tags', request_method='POST', renderer='json')
 def set_machine_tags(request):
     """
     Set tags on a machine
@@ -5658,8 +5716,8 @@ def delete_keypair_tag(request):
 # SEC
 @view_config(route_name='api_v1_machine_tag', request_method='DELETE',
              renderer='json')
-@view_config(route_name='machine_tag', request_method='DELETE',
-             renderer='json')
+#@view_config(route_name='machine_tag', request_method='DELETE',
+#             renderer='json')
 def delete_machine_tag(request):
     """
     Delete a tag
