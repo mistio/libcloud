@@ -2092,13 +2092,13 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
 def filter_list_scripts(auth_context, scripts=None, perm='read'):
     if scripts is None:
         scripts = list_scripts(auth_context.owner)
-    for script in scripts:
-        script_id = script['id']
+    for i in reversed(range(len(scripts))):
+        script_id = scripts[i]['id']
 
         try:
             auth_context.check_perm('script', perm, script_id)
         except PolicyUnauthorizedError:
-            scripts.pop(script)
+            scripts.pop(i)
     return scripts
 
 
