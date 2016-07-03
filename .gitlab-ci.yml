@@ -19,13 +19,6 @@ pre_test_build:
   stage: pre_test
   script:
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
-    - git submodule init src/coreos-kubernetes
-    - git submodule init src/deploy_collectd
-    - git submodule init src/libcloud
-    - git submodule init src/mist.io
-    - git submodule init src/mist.monitor
-    - git submodule init src/run_script
-    - git submodule init tests
     - git submodule update --recursive --init
     - git status
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
@@ -79,13 +72,6 @@ pre_test_build:
     - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
     - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
     # this is a stupid hack to avoid issues with git not initializing submodules
-    - git submodule init src/coreos-kubernetes
-    - git submodule init src/deploy_collectd
-    - git submodule init src/libcloud
-    - git submodule init src/mist.io
-    - git submodule init src/mist.monitor
-    - git submodule init src/run_script
-    - git submodule init tests
     - git submodule update --recursive --init
     - git status
     # copy the slighly different nginx config
