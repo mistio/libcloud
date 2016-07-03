@@ -52,6 +52,8 @@ pre_test_build:
   before_script:
     # ensure that openssl is on the latest version
     - openssl version -v
+    - ls /etc/ssl/certs | grep packet.net
+    - ls /etc/ssl/certs | grep thawte
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     - export DJANGO_SETTINGS_MODULE=graphite.settings
