@@ -15,7 +15,7 @@ stages:
 
 ######BUILD STUFF FOR TESTS##########
 pre_test_build:
-  image: gcr.io/mist-ops/fulltest2:2.9
+  image: gcr.io/mist-ops/fulltest2:2.10
   stage: pre_test
   script:
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
@@ -47,7 +47,7 @@ pre_test_build:
 
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
-  image: gcr.io/mist-ops/fulltest2:2.9
+  image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
     # ensure that openssl is on the latest version
