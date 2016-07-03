@@ -152,7 +152,6 @@ test_scripts:
 test_machines:
   <<: *base_test_job
   script:
-    # run machines test
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
 
 #####################################
