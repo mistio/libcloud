@@ -175,6 +175,23 @@ build_staging_images:
   tags:
     - builder
 
+build_fullstack_image:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker push gcr.io/mist-ops/fullstack
+  only:
+    - staging
+  tags:
+    - builder
+
 ######DEPLOY STAGE##################
 deploy_staging_images:
   services:
