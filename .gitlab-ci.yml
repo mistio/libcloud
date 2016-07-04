@@ -18,7 +18,7 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: pre_test
   script:
-    - echo $DJANGO_SETTINGS_MODULE
+    - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - git submodule update --recursive --init
     - git status
