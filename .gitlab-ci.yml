@@ -4,6 +4,7 @@
 # AND BY GITLAB
 
 stages:
+  - pre_test
   - test
   - build
   - deploy
@@ -12,11 +13,43 @@ stages:
 ###### SETUP AND EXECUTE TESTS ######
 #####################################
 
+######BUILD STUFF FOR TESTS##########
+pre_test_build:
+  image: gcr.io/mist-ops/fulltest2:2.10
+  stage: pre_test
+  script:
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+    - git submodule update --recursive --init
+    - git status
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
+    - /core.env/bin/pip install -e /builds/mistio/mist.core/
+    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
+    - npm install
+    - bower install --allow-root
+    - grunt
+    - tar -cf node_modules.tar node_modules
+    - tar -cf bower_components.tar bower_components
+    - tar -cf dist.tar dist
+  artifacts:
+    paths:
+      - node_modules.tar
+      - bower_components.tar
+      - dist.tar
+  except:
+    - master
+    - staging
+
+
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
-  image: gcr.io/mist-ops/fulltest2:2.8
+  image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
+    # ensure that openssl is on the latest version
+    - openssl version -v
+    - ls /etc/ssl/certs | grep packet.net
+    - ls /etc/ssl/certs | grep thawte
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     - export DJANGO_SETTINGS_MODULE=graphite.settings
@@ -42,13 +75,6 @@ stages:
     - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
     - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
     # this is a stupid hack to avoid issues with git not initializing submodules
-    - git submodule init src/coreos-kubernetes
-    - git submodule init src/deploy_collectd
-    - git submodule init src/libcloud
-    - git submodule init src/mist.io
-    - git submodule init src/mist.monitor
-    - git submodule init src/run_script
-    - git submodule init tests
     - git submodule update --recursive --init
     - git status
     # copy the slighly different nginx config
@@ -59,9 +85,15 @@ stages:
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
     - django-admin.py syncdb --noinput
-    - npm install
-    - bower install --allow-root
-    - grunt
+    - tar -xf node_modules.tar
+    - tar -xf bower_components.tar
+    - tar -xf dist.tar
+    # create links to dist in mist/core/static and mist/io/static
+    - cd src/mist/core/static
+    - ln -s -r ../../../../dist
+    - cd ../../../mist.io/src/mist/io/static
+    - ln -s -r ../../../../../../dist/
+    - cd ../../../../../../
     # start services
     - service rabbitmq-server start
     - service nginx start
@@ -75,14 +107,18 @@ stages:
     - master
     - staging
     - triggers
+  dependencies:
+    - pre_test_build
 
-
-test_registration_and_user_actions:
+test_registration:
   <<: *base_test_job
   script:
-    # run registration tests
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-init tests/gui/core/pr/features
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --mist-url 'http://127.0.0.1' -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=user-init tests/gui/core/pr/features
+
+test_user_actions:
+  <<: *base_test_job
+  script:
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=user-actions tests/gui/core/pr/features
 
 test_clouds_and_api:
   <<: *base_test_job
@@ -96,16 +132,19 @@ test_clouds_and_api:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
 
-test_keys_and_scripts:
+test_keys:
   <<: *base_test_job
   script:
-    # run keys and scripts test
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys,scripts tests/gui/core/pr/features
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=keys tests/gui/core/pr/features
+
+test_scripts:
+  <<: *base_test_job
+  script:
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=scripts tests/gui/core/pr/features
 
 test_machines:
   <<: *base_test_job
   script:
-    # run machines test
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature true -k --stop --tags=machines tests/gui/core/pr/features
 
 #####################################
@@ -148,6 +187,23 @@ build_staging_images:
     - staging
   except:
     - triggers
+  tags:
+    - builder
+
+build_fullstack_image:
+  services:
+  - docker:dind
+  stage: build
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --no-cache=true --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker push gcr.io/mist-ops/fullstack
+  only:
+    - staging
   tags:
     - builder
 

@@ -36,7 +36,6 @@ from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
-from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
 from mist.core.helpers import get_all_user_plan_info
@@ -52,7 +51,6 @@ from mist.core.script.models import Script
 from mist.core.rbac.models import Rule
 from mist.core.user.models import User
 from mist.core.user.models import Promo
-from mist.core.user.models import Plan
 from mist.core.user.models import Organization
 from mist.core.user.models import Team
 from mist.core.user.models import MemberInvitation
