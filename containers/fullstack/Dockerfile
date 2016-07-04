@@ -41,7 +41,7 @@ RUN apt-get update && \
         zip \
         chromium \
         xvfb && \
-    apt-get upgrade openssl && \
+    apt-get upgrade -y openssl && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Get chromedriver and unzip it
