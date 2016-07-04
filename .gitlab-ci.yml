@@ -18,7 +18,6 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: pre_test
   script:
-    - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - git submodule update --recursive --init
     - git status
@@ -44,8 +43,6 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
-    - echo $DJANGO_SETTINGS_MODULE
-    - echo $PYTHONPATH
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     # initialize directories
@@ -69,7 +66,7 @@ pre_test_build:
     - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
     - /core.env/bin/pip install -e /builds/mistio/mist.core/
     - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
-    - django-admin.py syncdb --noinput
+    - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
     - tar -xf node_modules.tar
     - tar -xf bower_components.tar
     - tar -xf dist.tar
