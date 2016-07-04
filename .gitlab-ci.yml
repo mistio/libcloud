@@ -55,7 +55,6 @@ pre_test_build:
     # initialize settings file
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
-    - cp /tests2/test_settings.py /builds/mistio/mist.core/
     - cp /tests2/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
     - cp /tests2/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
     # fix permissions for copied files
