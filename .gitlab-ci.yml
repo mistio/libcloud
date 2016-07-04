@@ -44,6 +44,7 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
+    - echo $DJANGO_SETTINGS_MODULE
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     # initialize directories
