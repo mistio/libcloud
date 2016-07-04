@@ -16,9 +16,10 @@ from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
 
 # Events to be exluded.
-EVENTS = {
-
-}
+EVENTS = [
+    'connect',
+    'disconnect',
+]
 
 #Users to be exluded
 EXCLUDED = {
@@ -202,7 +203,8 @@ def push_events(start=0, mp=None):
         except:
             email = ''
 
-        if not ((user_id or email) or (email in EXCLUDED)):
+
+        if not (user_id or email) or (email in EXCLUDED) or (action in EVENTS):
             log.warning("Will not push event with (email, type, action) -> "
                         "(%s, %s, %s)", email, etype, action)
             skipped += 1
