@@ -128,8 +128,8 @@ test_clouds_and_api:
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
     - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/tunnels.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/nat.py
+    # - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/tunnels.py
+    # - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/nat.py
 
 test_keys:
   <<: *base_test_job
