@@ -200,7 +200,7 @@ build_fullstack_image:
     - echo $KEYFILE_JSON > /keyfile.json
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
     # Build mist (aka core) image
-    - docker build --no-cache=true --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
   only:
     - staging
