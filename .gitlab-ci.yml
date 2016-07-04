@@ -36,6 +36,9 @@ pre_test_build:
       - node_modules.tar
       - bower_components.tar
       - dist.tar
+  except:
+    - master
+    - staging
 
 
 ######TEST STAGES#####################
