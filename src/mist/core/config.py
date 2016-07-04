@@ -241,14 +241,8 @@ else:
         'INTRALOT_OAUTH2_EXTRA_USER_DATA_API_CALL', INTRALOT_OAUTH2_SERVER_URL + 'api/user')
 
 if NO_VERIFY_HOSTS:
-    def _new_verify_hostname(self, hostname, cert,
-                             no_verify_hosts=NO_VERIFY_HOSTS):
-        if hostname in no_verify_hosts:
-            return True
-        return self._real_verify_hostname(hostname, cert)
-    from libcloud import httplib_ssl
-    httplib_ssl.LibcloudHTTPSConnection._real_verify_hostname = httplib_ssl.LibcloudHTTPSConnection._verify_hostname
-    httplib_ssl.LibcloudHTTPSConnection._verify_hostname = _new_verify_hostname
+    import libcloud.security
+    libcloud.security.NO_VERIFY_MATCH_HOSTNAMES = NO_VERIFY_HOSTS
 
 # number of api tokens user can have
 ACTIVE_APITOKEN_NUM = settings.get('ACTIVE_APITOKEN_NUM', 20)
@@ -293,6 +287,7 @@ except Exception as exc:
     log.error("Error parsing settings py: %r", exc)
 
 LAST_BUILD = settings_py.get("LAST_BUILD", '')
+BUILD_TAG = settings_py.get("BUILD_TAG", '')
 
 PY_LOG_LEVEL = settings.get("PY_LOG_LEVEL", logging.INFO)
 PY_LOG_FORMAT = settings.get("PY_LOG_FORMAT", '%(asctime)s %(levelname)s %(threadName)s %(module)s - %(funcName)s: %(message)s')

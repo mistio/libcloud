@@ -58,6 +58,32 @@ PERMISSIONS = {
         'edit_tags',
         'read_logs',
     ],
+    'template': [
+        'add',
+        'read',
+        'edit',
+        'remove',
+        'apply'
+        'edit_tags',
+        'read_logs',
+    ],
+    'stack': [
+        'create',
+        'read',
+        'edit',
+        'remove',
+        'run_workflow'
+        'edit_tags',
+        'read_logs',
+    ],
+    'team': [
+        'add',
+        'read',
+        'edit',
+        'remove',
+        'edit_tags',
+        'read_logs',
+    ],
 }
 
 ALL_ACTIONS = set()
