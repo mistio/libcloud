@@ -45,6 +45,7 @@ pre_test_build:
   stage: test
   before_script:
     - echo $DJANGO_SETTINGS_MODULE
+    - echo $PYTHONPATH
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     # initialize directories
