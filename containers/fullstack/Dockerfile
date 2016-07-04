@@ -41,10 +41,11 @@ RUN apt-get update && \
         zip \
         chromium \
         xvfb && \
+    apt-get upgrade -y openssl && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Get chromedriver and unzip it
-RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
+RUN wget http://chromedriver.storage.googleapis.com/2.22/chromedriver_linux64.zip
 RUN unzip chromedriver_linux64.zip
 
 RUN chmod +x chromedriver
