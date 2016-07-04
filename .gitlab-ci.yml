@@ -18,6 +18,7 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: pre_test
   script:
+    - echo $DJANGO_SETTINGS_MODULE
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - git submodule update --recursive --init
     - git status
@@ -43,10 +44,6 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
-    # ensure that openssl is on the latest version
-    - openssl version -v
-    - ls /etc/ssl/certs | grep packet.net
-    - ls /etc/ssl/certs | grep thawte
     # export all the necessary env variables
     - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
     # initialize directories
