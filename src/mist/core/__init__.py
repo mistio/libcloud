@@ -78,8 +78,8 @@ def main(global_config, **settings):
     config.add_route('add-member-in-teams', '/members/{member_id}/add-in-teams')
     config.add_route('add-team', '/add-team')
     config.add_route('my-account', '/my-account')
-    configurator.add_route('private_network', '/private-networks/{private_network}')
-    configurator.add_route('private_networks', '/private-networks')
+    config.add_route('private_network', '/private-networks/{private_network}')
+    config.add_route('private_networks', '/private-networks')
 
     config.add_route('about', '/about')
     config.add_route('product', '/product')
