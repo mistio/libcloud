@@ -36,8 +36,18 @@ function main() {
     fi
 
     uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI($DOCKER_HOST)!"; exit 1; }
-    DOCKER_IP=$uri_host
-    DOCKER_PORT=$uri_port
+
+    if [ $uri_host ]; then
+        DOCKER_IP=$uri_host;
+    else
+        DOCKER_IP="$(find_dockerhost)"
+    fi
+
+    if [ $uri_port ]; then
+        DOCKER_PORT=$uri_port
+    else
+        DOCKER_PORT=2375
+    fi
 
     if [ $MASTER -eq 1 ]; then
         MOUNTOPS=""
@@ -156,7 +166,6 @@ prepare_docker_linux() {
         docker info
         return 1
     fi
-    DOCKER_HOST="http://$(find_dockerhost)"
 }
 
 
