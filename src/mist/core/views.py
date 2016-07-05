@@ -821,8 +821,8 @@ def list_plans(request):
 @view_config(route_name='add-member-in-teams', request_method='GET')
 @view_config(route_name='add-team', request_method='GET')
 @view_config(route_name='my-account', request_method='GET')
-@view_config(route_name='private_networks', request_method='GET')
-@view_config(route_name='private_network', request_method='GET')
+@view_config(route_name='tunnels', request_method='GET')
+@view_config(route_name='tunnel', request_method='GET')
 def home(request):
     """
     User visits home page.
