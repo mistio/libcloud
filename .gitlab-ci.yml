@@ -7,7 +7,10 @@ stages:
   - pre_test
   - test
   - build
+  - build_staging
   - deploy
+  - deploy_staging
+  - build_fullstack
 
 #####################################
 ###### SETUP AND EXECUTE TESTS ######
@@ -135,7 +138,7 @@ test_machines:
 build_staging_images:
   services:
   - docker:dind
-  stage: build
+  stage: build_staging
   image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
@@ -170,28 +173,11 @@ build_staging_images:
   tags:
     - builder
 
-build_fullstack_image:
-  services:
-  - docker:dind
-  stage: build
-  image: gcr.io/mist-ops/docker:git
-  script:
-    # Login with gcr.io
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
-    # Build mist (aka core) image
-    - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
-    - docker push gcr.io/mist-ops/fullstack
-  only:
-    - staging
-  tags:
-    - builder
-
 ######DEPLOY STAGE##################
 deploy_staging_images:
   services:
   - docker:dind
-  stage: deploy
+  stage: deploy_staging
   image: gcr.io/mist-ops/docker:git
   script:
     - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
@@ -215,6 +201,23 @@ deploy_staging_images:
     - staging
   except:
     - triggers
+
+build_fullstack_image:
+  services:
+  - docker:dind
+  stage: build_fullstack
+  image: gcr.io/mist-ops/docker:git
+  script:
+    # Login with gcr.io
+    - echo $KEYFILE_JSON > /keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    # Build mist (aka core) image
+    - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker push gcr.io/mist-ops/fullstack
+  only:
+    - staging
+  tags:
+    - builder
 
 
 #####################################
