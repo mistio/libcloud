@@ -4,10 +4,15 @@ MAINTAINER mist.io <support@mist.io>
 ENV DEBIAN_FRONTEND noninteractive
 
 # Install all apt dependencies
-RUN apt-get update && \
+RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&action=raw'| apt-key add - && \
+    echo 'deb http://apt.wikimedia.org/wikimedia jessie-wikimedia main experimental backports' >> /etc/apt/sources.list && \
+    curl -sL https://deb.nodesource.com/setup_5.x | bash && \
+    apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y \
         python-dev \
         build-essential \
+        nodejs \
         erlang \
         erlang-nox \
         libvirt-bin \
@@ -41,18 +46,14 @@ RUN apt-get update && \
         zip \
         chromium \
         xvfb && \
+    apt-get upgrade -y openssl && \
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Get chromedriver and unzip it
-RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip
+RUN wget http://chromedriver.storage.googleapis.com/2.22/chromedriver_linux64.zip
 RUN unzip chromedriver_linux64.zip
 
 RUN chmod +x chromedriver
-
-# Install nodejs
-RUN curl -sL https://deb.nodesource.com/setup_5.x | bash && \
-    apt-get install -y nodejs && \
-    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Install npm modules
 RUN npm install -g bower grunt-cli gulp
