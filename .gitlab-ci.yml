@@ -37,6 +37,8 @@ pre_test_build:
   except:
     - master
     - staging
+  tags:
+    - core
 
 
 ######TEST STAGES#####################
