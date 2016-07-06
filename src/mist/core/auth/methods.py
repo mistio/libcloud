@@ -250,14 +250,11 @@ def get_random_name_for_token(user):
 
 
 def reissue_cookie_user_to_org(request, user):
-    org = None
     old_session = SessionToken.objects(user_id=user.id).first()
     if old_session is not None:
         org = old_session.org
-    # if in personal context but with no clouds, switch to org context
-    if not org and not Cloud.objects(owner=user):
-        try:
-            org = Organization.objects(members=user).first()
-        except Organization.DoesNotExist:
-            pass
+    else:
+        # this should be allowed to raise Exception because it means that a user
+        # has no org which is now forbidden
+        org = Organization.objects(members=user).first()
     reissue_cookie_session(request, user, org=org)
