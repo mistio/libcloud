@@ -90,6 +90,8 @@ pre_test_build:
     - triggers
   dependencies:
     - pre_test_build
+  tags:
+    - core
 
 test_registration:
   <<: *base_test_job
