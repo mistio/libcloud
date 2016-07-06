@@ -128,60 +128,43 @@ class Rule(me.EmbeddedDocument):
             be owned by the user.
         9) If a rule has a resource tag it must be a dict.
         10)If an rid is given then an rtype must also be given.
-        11)If an action is given but no resource type, allowed values other than
-            all are read and edit.
+        11)If an action is given but no resource type, allowed values then any
+            valid action will be find.
         12)The resource of a rule can be an empty string or none, meaning that
             the action will be applied to all types of resources.
         """
 
-        def normalize_string(s, field):
-            if s is None:
-                s = ''
-            elif isinstance(s, unicode):
-                s = s.encode('ascii', 'ignore')
-            elif not isinstance(s, basestring):
-                raise me.ValidationError('%s must be unicode or string' % field)
-            return s
+        def normalize(s, msg):
+            if not isinstance(self.operator, basestring):
+                raise me.ValidationError('%s must be unicode or string' % msg)
+            return s if s else ''
 
-        self.operator = normalize_string(self.operator,
-                                         'Rule operator').upper()
+        self.operator = normalize(self.operator, 'Rule operator').upper()
+        self.rtype = normalize(self.rtype, 'Rtype').lower()
+        self.action = normalize(self.action, 'Action').lower()
 
-        self.rtype = normalize_string(self.rtype,
-                                      'Rtype').lower()
-        self.rtype = '' if self.rtype == 'all' or self.rtype == '*' else self.rtype
-
-        self.rid = normalize_string(self.rid, 'Resource id')
-
-        self.action = normalize_string(self.action,
-                                       'Action').lower()
-        self.action = '' if self.action == 'all' or self.action == '*' else self.action
-
-        if self.action and self.action not in ALL_ACTIONS:
-            raise me.ValidationError('Unknown action: %s' % self.action)
-
-        if self.rtags is None:
-            self.rtags = {}
-        elif self.rtags == '' or self.rtags == u'':
+        if not self.rtags:
             self.rtags = {}
         elif not isinstance(self.rtags, dict):
             raise me.ValidationError('Resource tags must be a dictionary')
 
-        if self.rtype != '' and self.rtype not in PERMISSIONS.keys():
-            raise me.ValidationError('Resource type must be one off '
-                                     '%s' % PERMISSIONS.keys())
+        if self.rtype and self.rtype not in PERMISSIONS.keys():
+            raise me.ValidationError("Resource type must be either an empty "
+                                     "string(all rtypes) or one of these: %s"
+                                     % PERMISSIONS.keys())
 
-        if self.action != '':
-            if self.rtype == '':
-                if self.action not in ['read', 'edit']:
-                    raise me.ValidationError(
-                                    'Allowed actions are: All, Read and Edit')
-            elif self.action not in PERMISSIONS[self.rtype]:
-                raise me.ValidationError('This action is not allowed for this'
-                                         ' resource type')
+        if self.action and self.action not in ALL_ACTIONS:
+            raise me.ValidationError("Action must be either an empty string or"
+                                     " one of these %s" % ALL_ACTIONS)
 
-        if self.rid != '' and not self.rtype:
+        if self.action and self.rtype and self.action not in PERMISSIONS[self.rtype]:
+            raise me.ValidationError('This action(%s) is not allowed for this'
+                                     ' resource type(%s)' % (self.action,
+                                                             self.rtype))
+
+        if self.rid and not self.rtype:
             raise me.ValidationError('If you provide the id of the resource you'
-                                     'must also provide the type of the resource')
+                                     'must also provide the resource type')
 
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
