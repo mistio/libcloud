@@ -9,98 +9,44 @@ from mist.core.tag.models import Tag
 
 def migrate_personal_users():
     for user in User.objects():
-        if not Organization.objects(members=user):
-            if not Cloud.objects(owner=user):
-                # create an org for user and set him as member in owners' team
-                org = Organization(name='')
-                org.add_member_to_team('Owners', user)
-                org.save()
-            else:
-                # for user with clouds
-                org = Organization(name='')
-                org.add_member_to_team('Owners', user)
-                org.save()
 
-                # migrate keypairs
-                for keypair in Keypair.objects(owner=user):
-                    keypair_dict = keypair.as_dict()
-                    keypair_dict['id'] = keypair.id
-                    del keypair_dict['_id']
-                    tr_keypair = Keypair(**keypair_dict)
-                    tr_keypair.owner = org
-                    tr_keypair.save()
+        if not Cloud.objects(owner=user) and Organization.objects(members=user):
+            continue
 
-                # migrate scripts
-                for script in Script.objects(owner=user):
-                    script_dict = script.as_dict()
-                    # script_dict['id'] = script.id
-                    # del script_dict['_id']
-                    tr_script = Script(**script_dict)
-                    tr_script.owner = org
-                    tr_script.save()
+        # create an org for user and set him as member in owners' team
+        org = Organization(name='')
+        org.add_member_to_team('Owners', user)
+        org.save()
+        if not Cloud.objects(owner=user):
+            continue
 
-                # migrate metrics
-                for metric in Metric.objects(owner=user):
-                    metric_dict = metric.as_dict()
-                    tr_metric = Metric(**metric_dict)
-                    tr_metric.owner = org
-                    tr_metric.save()
+        for model in (Keypair, Script, Metric, Cloud, Tag):
+            for document in model.objects(owner=user):
+                document.owner = org
+                document.save()
 
-                for cloud in Cloud.objects(owner=user):
-                    # migrate clouds
-                    cloud_dict = cloud.as_dict()
-                    cloud_dict['id'] = cloud.id
-                    del cloud_dict['_id']
-                    tr_cloud = Cloud(**cloud_dict)
-                    tr_cloud.owner = org
-                    tr_cloud.save()
+        # migrate user details to new org
+        # rule_counter, rules, total_machine_count
+        # billing related fields customerId, card, plans
+        #
+        # selected_plan, enterprise_plan, promo_codes
 
-                    # # migrate machines
-                    # for machine in Machine.objects(cloud=cloud):
-                    #     machine_dict = machine.as_dict()
-                    #     machine_dict['id'] = machine.id
-                    #     del machine_dict['_id']
-                    #     tr_machine = Machine(**machine_dict)
-                    #     tr_machine.save()
-                    #     print tr_machine
-                    #     print 'xxx'
+        for attr in ('plans', 'rule_counter', 'rules', 'total_machine_count',
+                     'card', 'customerId', 'selected_plan', 'enterprise_plan',
+                     'promo_codes'):
+            val = getattr(user, attr)
+            setattr(org, attr, val)
+            delattr(user, attr)
+        user.save()
+        org.save()
 
-                # migrate tags
-                for tag in Tag.objects(owner=user):
-                    new_tag = Tag()
-                    new_tag = tag
-                    new_tag.owner = org
-                    new_tag.save()
+        # change api token from user to org
+        for apitoken in ApiToken.objects(user_id=user.id, org=None):
+            apitoken.org = org
+            apitoken.save()
 
-                # migrate user details to new org
-                # rule_counter, rules, total_machine_count
-                # billing related fields customerId, card, plans
-                #
-                # selected_plan, enterprise_plan, promo_codes
-
-                org.plans = user.plans
-                org.rule_counter = user.rule_counter
-                org.rules = user.rules
-                org.total_machine_count = user.total_machine_count
-
-                org.card = user.card
-                org.customerId = user.customerId
-
-                org.selected_plan = user.selected_plan
-                org.enterprise_plan = user.enterprise_plan
-                org.promo_codes = user.promo_codes
-
-                org.save()
-
-            # change api token from user to org
-            for apitoken in ApiToken.objects(user_id=user.id, org=None):
-                apitoken.org = org
-                apitoken.save()
-
-            # delete all user sessions
-            SessionToken.objects(user_id=user.id).delete()
-
-    # no shell capture migration
+        # delete all user sessions
+        SessionToken.objects(user_id=user.id).delete()
 
 if __name__ == '__main__':
     migrate_personal_users()
