@@ -37,6 +37,7 @@ pre_test_build:
   except:
     - master
     - staging
+    - triggers
   tags:
     - core
 
