@@ -14,7 +14,6 @@ from mist.core.user.models import User
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
 from mist.core.helpers import get_log_events
-from mist.core.helpers import user_from_email
 
 # Events to be pushed.
 EVENTS = {
@@ -272,7 +271,7 @@ def main():
                         help="Set log level to debug")
     parser.add_argument('-p', '--push_users', action='store_true',
                         help="Push all users")
-    parser.add_argument('-e', '--end', action='store_true',
+    parser.add_argument('-e', '--end', type=float,
                         help="Parse logged events until this timestamp")
     args = parser.parse_args()
 

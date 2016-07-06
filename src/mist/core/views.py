@@ -36,10 +36,10 @@ from mist.core.helpers import params_from_request, ip_from_request
 from mist.core.helpers import send_email, curr_plan_as_dict
 from mist.core.helpers import get_subscription_history
 from mist.core.helpers import has_beta_access
-from mist.core.helpers import transform_resource_properties
 from mist.core.helpers import initiate_social_auth_request
 from mist.core.helpers import get_resource_model
 from mist.core.helpers import get_all_user_plan_info
+from mist.io.helpers import trigger_session_update
 
 from mist.core.auth.models import get_secure_rand_token
 
@@ -51,7 +51,6 @@ from mist.core.script.models import Script
 from mist.core.rbac.models import Rule
 from mist.core.user.models import User
 from mist.core.user.models import Promo
-from mist.core.user.models import Plan
 from mist.core.user.models import Organization
 from mist.core.user.models import Team
 from mist.core.user.models import MemberInvitation
@@ -933,6 +932,8 @@ def list_plans(request):
 @view_config(route_name='create-stack', request_method='GET')
 @view_config(route_name='teams', request_method='GET')
 @view_config(route_name='team', request_method='GET')
+@view_config(route_name='member', request_method='GET')
+@view_config(route_name='add-member-in-teams', request_method='GET')
 @view_config(route_name='add-team', request_method='GET')
 @view_config(route_name='my-account', request_method='GET')
 def home(request):
@@ -1099,6 +1100,9 @@ def create_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
+    trigger_session_update(auth_context.user, ['user'])
+
     return org.as_dict()
 
 
@@ -1225,7 +1229,10 @@ def edit_organization(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise OrganizationOperationError()
+
     log.info("Editing org with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return auth_context.org.as_dict()
 
 
@@ -1274,7 +1281,10 @@ def add_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Adding team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
@@ -1390,7 +1400,10 @@ def edit_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
     log.info("Editing team with name '%s'.", name)
+    trigger_session_update(auth_context.owner, ['org'])
+
     return team.as_dict()
 
 
@@ -1438,6 +1451,9 @@ def delete_team(request):
         raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
     except OperationError:
         raise TeamOperationError()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return OK
 
 
@@ -1508,6 +1524,9 @@ def delete_teams(request):
     if len(filter(lambda team_id: report[team_id] == 'forbidden',
                   report)) == len(team_ids):
         raise TeamForbidden()
+
+    trigger_session_update(auth_context.owner, ['org'])
+
     return report
 
 
@@ -1538,8 +1557,8 @@ def invite_member_to_team(request):
       description: The team's id
       type: string
       required: true
-    email:
-      description: The user member email
+    emails:
+      description: The emails of the users to invite
       type: string
       required: true
     """
@@ -1560,120 +1579,128 @@ def invite_member_to_team(request):
     except DoesNotExist:
         raise TeamNotFound
 
-    email = params.get('email', '').strip().lower()
+    emails = params.get('emails', '').strip().lower().split('\n')
 
-    if not email or '@' not in email:
-        raise RequiredParameterMissingError('email')
+    if not emails:
+        raise RequiredParameterMissingError('emails')
 
-    # check if user exists
-    try:
-        user = User.objects.get(email=email)
-    except DoesNotExist:
-        # If user doesn't exist then create one.
-        if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-            raise MethodNotAllowedError("Email provider is banned.")
-        user = User()
-        user.email = email
-        user.registration_date = time()
-        user.status = 'pending'
-        user.activation_key = get_secure_rand_token()
-        user.save()
-
-    return_val = {
-        'id': user.id,
-        'name': user.get_nice_name(),
-        'email': user.email
-    }
-
-    invitoken = None
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
-    # if user status is pending then send user email with link for
-    # registration/invitation.
-    if user not in org.members:
-        # check if there is a pending invitation for the user for the same team.
-        # if there is no invitation for team create one.
-        # Also create a list of all the teams the user has been invited to.
-        org_invitations = MemberInvitation.objects(org=org, user=user)
-        for invitation in org_invitations:
-            # user has already been invited for this organization, resend
-            # registration/invitation email.
-            if team_id not in invitation.teams:
-                invitation.teams.append(team_id)
-                invitation.save()
-            pending_teams = invitation.teams
-            invitoken = invitation.token
-            break
 
-        if not invitoken:
-            # if there is no invitation create it
-            new_invitation = MemberInvitation()
-            new_invitation.user = user
-            new_invitation.org = org
-            new_invitation.teams.append(team_id)
-            new_invitation.token = invitoken = get_secure_rand_token()
-            try:
-                new_invitation.save()
-            except:
-                TeamOperationError('Could not send invitation')
-            pending_teams = new_invitation.teams
+    ret = []
+    for email in emails:
+        # if '@' not in email:
 
-        # create appropriate email body
-        if len(pending_teams) > 1:
-            team_name = 'following teams: "'
-            pending_team_names = []
-            for pending_team_id in pending_teams:
+        # check if user exists
+        try:
+            user = User.objects.get(email=email)
+        except DoesNotExist:
+            # If user doesn't exist then create one.
+            if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
+                raise MethodNotAllowedError("Email provider is banned.")
+            user = User()
+            user.email = email
+            user.registration_date = time()
+            user.status = 'pending'
+            user.activation_key = get_secure_rand_token()
+            user.save()
+
+        return_val = {
+            'id': user.id,
+            'name': user.get_nice_name(),
+            'email': user.email
+        }
+
+        invitoken = None
+
+        # if user status is pending then send user email with link for
+        # registration/invitation.
+        if user not in org.members:
+            # check if there is a pending invitation for the user for the same team.
+            # if there is no invitation for team create one.
+            # Also create a list of all the teams the user has been invited to.
+            org_invitations = MemberInvitation.objects(org=org, user=user)
+            for invitation in org_invitations:
+                # user has already been invited for this organization, resend
+                # registration/invitation email.
+                if team_id not in invitation.teams:
+                    invitation.teams.append(team_id)
+                    invitation.save()
+                pending_teams = invitation.teams
+                invitoken = invitation.token
+                break
+
+            if not invitoken:
+                # if there is no invitation create it
+                new_invitation = MemberInvitation()
+                new_invitation.user = user
+                new_invitation.org = org
+                new_invitation.teams.append(team_id)
+                new_invitation.token = invitoken = get_secure_rand_token()
                 try:
-                    pending_team = org.get_team_by_id(pending_team_id)
-                    pending_team_names.append(pending_team.name)
+                    new_invitation.save()
                 except:
-                    pass
-            team_name += '", "'.join(pending_team_names) + '"'
+                    TeamOperationError('Could not send invitation')
+                pending_teams = new_invitation.teams
+
+            # create appropriate email body
+            if len(pending_teams) > 1:
+                team_name = 'following teams: "'
+                pending_team_names = []
+                for pending_team_id in pending_teams:
+                    try:
+                        pending_team = org.get_team_by_id(pending_team_id)
+                        pending_team_names.append(pending_team.name)
+                    except:
+                        pass
+                team_name += '", "'.join(pending_team_names) + '"'
+            else:
+                team_name = '"' + team.name + '" team'
+            if user.status == 'pending':
+                body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % \
+                (auth_context.user.get_nice_name(),
+                 org.name,
+                 team_name,
+                 config.CORE_URI,
+                 user.activation_key,
+                 invitoken,
+                 's' if len(pending_teams) > 1 else '',
+                 config.CORE_URI)
+            else:
+                body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
+                (auth_context.user.get_nice_name(),
+                 org.name,
+                 team_name,
+                 config.CORE_URI,
+                 invitoken,
+                 's' if len(pending_teams) > 1 else '',
+                 config.CORE_URI)
+            return_val['pending'] = True
+            log.info("Sending invitation to user with email '%s' for team %s of org"
+                     " %s with token %s", user.email, team.name,
+                     auth_context.org.name, invitoken)
+
         else:
-            team_name = '"' + team.name + '" team'
-        if user.status == 'pending':
-            body = config.REGISTRATION_AND_ORG_INVITATION_EMAIL_BODY % \
-            (auth_context.user.get_nice_name(),
-             org.name,
-             team_name,
-             config.CORE_URI,
-             user.activation_key,
-             invitoken,
-             's' if len(pending_teams) > 1 else '',
-             config.CORE_URI)
-        else:
-            body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
-            (auth_context.user.get_nice_name(),
-             org.name,
-             team_name,
-             config.CORE_URI,
-             invitoken,
-             's' if len(pending_teams) > 1 else '',
-             config.CORE_URI)
-        return_val['pending'] = True
-        log.info("Sending invitation to user with email '%s' for team %s of org"
-                 " %s with token %s", user.email, team.name,
-                 auth_context.org.name, invitoken)
+            team = org.get_team_by_id(team_id)
+            if user in team.members:
+                raise MemberConflictError('Member already in team')
+            org.add_member_to_team_by_id(team_id, user)
+            org.save()
+            subject = config.ORG_NOTIFICATION_EMAIL_SUBJECT
+            body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
+                                                           org.name,
+                                                           config.CORE_URI)
+            return_val['pending'] = False
 
-    else:
-        team = org.get_team_by_id(team_id)
-        if user in team.members:
-            raise MemberConflictError('Member already in team')
-        org.add_member_to_team_by_id(team_id, user)
-        org.save()
-        subject = config.ORG_NOTIFICATION_EMAIL_SUBJECT
-        body = config.USER_NOTIFY_ORG_TEAM_ADDITION % (team.name,
-                                                       org.name,
-                                                       config.CORE_URI)
-        return_val['pending'] = False
+            # if one of the org owners adds him/herself to a team don't send email
+            if user == auth_context.user:
+                return return_val
 
-        # if one of the org owners adds him/herself to a team don't send email
-        if user == auth_context.user:
-            return return_val
+        tasks.send_email.delay(subject, body, user.email)
+        ret.append(return_val)
 
-    tasks.send_email.delay(subject, body, user.email)
-
-    return return_val
+    trigger_session_update(auth_context.owner, ['org'])
+    return ret
 
 
 @view_config(route_name='confirm_invitation', request_method='GET')
@@ -1741,6 +1768,8 @@ def confirm_invitation(request):
         pass
 
     reissue_cookie_session(request, auth_context.user, org=org)
+
+    trigger_session_update(auth_context.owner, ['org'])
 
     return HTTPFound('/')
 
@@ -1821,6 +1850,7 @@ def delete_member_from_team(request):
                 except OperationError:
                     raise TeamOperationError()
 
+            trigger_session_update(auth_context.owner, ['org'])
             return OK
         except:
             raise MemberNotFound()
@@ -1857,6 +1887,8 @@ def delete_member_from_team(request):
 
     if user != auth_context.user:
         tasks.send_email.delay(subject, body, user.email)
+
+    trigger_session_update(auth_context.owner, ['org'])
 
     return OK
 

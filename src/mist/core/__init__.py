@@ -74,6 +74,8 @@ def main(global_config, **settings):
     config.add_route('create-stack', '/create-stack/{template_id}')
     config.add_route('teams', '/teams')
     config.add_route('team', '/teams/{team_id}')
+    config.add_route('member', '/members/{member_id}')
+    config.add_route('add-member-in-teams', '/members/{member_id}/add-in-teams')
     config.add_route('add-team', '/add-team')
     config.add_route('my-account', '/my-account')
 
