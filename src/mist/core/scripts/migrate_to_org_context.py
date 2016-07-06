@@ -5,6 +5,7 @@ from mist.core.script.models import Script
 from mist.core.auth.models import ApiToken, SessionToken
 
 from mist.core.tag.models import Tag
+from mist.core.user.migrate_user import MUser
 
 
 def migrate_personal_users():
@@ -23,7 +24,10 @@ def migrate_personal_users():
         for model in (Keypair, Script, Metric, Cloud, Tag):
             for document in model.objects(owner=user):
                 document.owner = org
-                document.save()
+                try:
+                    document.save()
+                except:
+                    print document.as_dict()
 
         # migrate user details to new org
         # rule_counter, rules, total_machine_count
@@ -37,7 +41,11 @@ def migrate_personal_users():
             val = getattr(user, attr)
             setattr(org, attr, val)
             delattr(user, attr)
+
         user.save()
+        MUser.user = user
+        MUser.enabled = True
+        MUser.save()
         org.save()
 
         # change api token from user to org
