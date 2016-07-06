@@ -34,6 +34,7 @@ pre_test_build:
       - node_modules.tar
       - bower_components.tar
       - dist.tar
+    expire_in: 1 day
   except:
     - master
     - staging
