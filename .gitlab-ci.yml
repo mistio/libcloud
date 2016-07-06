@@ -104,14 +104,13 @@ test_user_actions:
 test_clouds_and_api:
   <<: *base_test_job
   script:
-    # run cloud tests
     - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
     # run api tests
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_migration_test.py
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_test.py
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
+    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
 
 test_keys:
   <<: *base_test_job
