@@ -483,12 +483,17 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
     if not no_stripe:
         stripe.api_key = config.STRIPE_SECRET_APIKEY
 
+        try:
+            email = owner.get_email()
+        except:
+            email = owner.email
+
         # if owner doesn't exist in stripe, create him first
         if not owner.customerId:
             log.info("Creating user %s in stripe.", owner)
             customer = stripe.Customer.create(
-                description=owner.get_email(),
-                email=owner.get_email()
+                description=email,
+                email=email
             )
             owner.customerId = customer.id
             owner.save()
