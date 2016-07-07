@@ -236,17 +236,18 @@ def account(request):
     """
     # this will change soon, when we complete org context
     user = user_from_request(request, redirect=True)
+    auth_context = auth_context_from_request(request)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
 
-    curr_plan, promos = get_all_user_plan_info(user)
+    curr_plan, promos = get_all_user_plan_info(auth_context.owner)
 
     plans = copy.deepcopy(config.PLANS)
     # customize enterprise plan if one is assigned to user
-    if user.enterprise_plan:
+    if auth_context.owner.enterprise_plan:
         enterprise_plan = plans[-1]
         for key in ('price', 'machine_limit', 'description'):
-            plans[-1][key] = user.enterprise_plan[key]
+            plans[-1][key] = auth_context.owner.enterprise_plan[key]
 
     if user.is_ibm_user:
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
@@ -284,19 +285,15 @@ def account(request):
 
     return {
         'email': json.dumps(user.email),
-        'company_name': json.dumps(user.feedback.company_name),
         'first_name': json.dumps(user.first_name),
         'last_name': json.dumps(user.last_name),
-        'country': json.dumps(user.feedback.country),
-        'number_of_servers': json.dumps(user.feedback.number_of_servers),
-        'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
-        'user_plans': json.dumps(get_subscription_history(user)),
+        'user_plans': json.dumps(get_subscription_history(auth_context.owner)),
         'sessions': json.dumps(sessions),
         'tokens': json.dumps(tokens),
         'plans': json.dumps(plans),
         'promo_codes': json.dumps(promos),
-        'card': json.dumps(user.card),
+        'card': json.dumps(auth_context.owner.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
@@ -309,7 +306,6 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(user.can_create_org),
         'personal': json.dumps(personal),
     }
 
@@ -2625,6 +2621,8 @@ def switch_org(request):
     """
     org_id = request.matchdict.get('org_id')
     user = user_from_request(request)
+    params = params_from_request(request)
+    return_to = params.get('return_to', '')
     org = None
     if org_id:
         try:
@@ -2634,7 +2632,8 @@ def switch_org(request):
         if user not in org.members:
             raise ForbiddenError()
     reissue_cookie_session(request, user, org=org, after=1)
-    raise RedirectError('/')
+
+    raise RedirectError(urllib.unquote(return_to) or '/')
 
 
 @view_config(route_name='login', request_method='GET',

@@ -1,4 +1,4 @@
-define('app/views/home', ['app/views/templated'],
+define('app/views/home', ['app/views/templated','app/views/organization_item'],
     /**
      *  Home View
      *

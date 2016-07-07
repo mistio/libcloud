@@ -310,9 +310,7 @@
     display: table-cell;
 }
 
-#billing .plan-title {
-    border-bottom: 1px solid #CACACA;
-    border-top: 1px solid #CACACA;
+#billing .plan-title, #billing  .plan-date {
     height: 30px;
     padding-top: 10px;
     font-weight: bold;
