@@ -11,7 +11,11 @@
                 </div>
 
                 <div class="ui-block-b">
-                    <h1 class="ui-title">My Account</h1>
+                    <h1 class="ui-title">My Account
+                        {{#if ORGANIZATION.name}}
+                        - {{ORGANIZATION.name}}
+                        {{/if}}
+                    </h1>
                 </div>
 
                 <div class="ui-block-c">
@@ -44,47 +48,6 @@
                     <div data-role="fieldcontain">
                         <label for="details-last-name">What's your last name?</label>
                         {{input value=Mist.detailsController.detailsLastName id="details-last-name"}}
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="details-company-name">What's your company's name?</label>
-                        {{input value=Mist.detailsController.detailsCompanyName id="details-company-name"}}
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="details-country">Where is your business located?</label>
-                        <select id="details-country" {{action 'changeCountry' on='change' target=view}}>
-                            <option selected= {{is-equal '' Mist.detailsController.detailsBusinessLocation}}>-- Select --</option>
-                            {{#each view.countries key="@index" as |item|}}
-                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsBusinessLocation}}>
-                                    {{item}}
-                                </option>
-                            {{/each}}
-                        </select>
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="details-num-of-people">How many people work there?</label>
-                        <select id="details-num-of-people" {{action 'changeNumOfPeople' on='change' target=view}}>
-                            <option selected= {{is-equal '' Mist.detailsController.detailsNumOfPeople}}>-- Select --</option>
-                            {{#each view.number_of_people key="@index" as |item|}}
-                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfPeople}}>
-                                    {{item}}
-                                </option>
-                            {{/each}}
-                        </select>
-                    </div>
-
-                    <div data-role="fieldcontain">
-                        <label for="details-num-of-servers">How many servers do you have?</label>
-                        <select id="details-num-of-servers" {{action 'changeNumOfServers' on='change' target=view}}>
-                            <option selected= {{is-equal '' Mist.detailsController.detailsNumOfServers}}>-- Select --</option>
-                            {{#each view.number_of_servers key="@index" as |item|}}
-                                <option value="{{item}}" selected= {{is-equal item Mist.detailsController.detailsNumOfServers}}>
-                                    {{item}}
-                                </option>
-                            {{/each}}
-                        </select>
                     </div>
 
                     <div data-role="fieldcontain">
@@ -150,9 +113,8 @@
             BILLING
 
         -->
-
         <div id="billing" class="ui-shadow" data-role="collapsible" data-collapsed="false">
-            <h3>Billing</h3>
+            <h3>{{#if ORGANIZATION.name}}Billing: {{ORGANIZATION.name}}{{else}}Personal Billing{{/if}}</h3>
             <div class="plans">
                 {{#each Mist.plansController.model as |plan|}}
                     {{#if plan.price}}
@@ -170,7 +132,7 @@
 
         {{#if Mist.detailsController.detailsCreditCard}}
             <div id="invoice" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-                <h3>Invoice and Payments</h3>
+                <h3>Invoice and Payments{{#if ORGANIZATION.name}}: {{ORGANIZATION.name}}{{/if}}</h3>
                 <div class="details-container">
                     <div data-role="fieldcontain">
                         <label for="current-card">Your credit card:</label>
@@ -194,7 +156,7 @@
 
         {{# if Mist.plan_records}}
             <div id="subscription-history" class="ui-shadow" data-role="collapsible" data-collapsed="true">
-                <h3>Subscription History</h3>
+                <h3>Subscription History{{#if ORGANIZATION.name}}: {{ORGANIZATION.name}}{{/if}}</h3>
                 <div class="plan-records">
                     <div class="plan-record plan-end head">
                         <span class="plan-date">Date</span>
