@@ -47,6 +47,9 @@ define('app/views/home', ['app/views/templated','app/views/organization_item'],
             hasPass: Ember.computed(function() {
                 return HAS_PASS;
             }),
+            isOwner: Ember.computed(function() {
+                return ORGANIZATION.is_owner || !ORGANIZATION.name;
+            }),
 
             //
             //  Initialization

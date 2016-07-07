@@ -64,6 +64,7 @@
 -----------------------------------------------------------------------------------------------------------*/
 .ui-field-contain {
     margin: 0 auto;
+    border-bottom-width: 0px;
 }
 
 .ui-field-contain label {

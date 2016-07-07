@@ -1124,7 +1124,7 @@ def show_user_organization(request):
                     # user is a member of the team. remove the other members
                     org_dict['teams'][i]['members'] = [auth_context.user.id]
                     i += 1
-
+        org_dict['is_owner'] = auth_context.is_owner()
     return org_dict
 
 
