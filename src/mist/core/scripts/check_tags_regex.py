@@ -4,6 +4,7 @@ from mist.core.tag.models import Tag
 
 pattern_k = re.compile('^[a-z0-9_-]+$')
 pattern_v = re.compile('^$|^[a-z0-9_-]+$')
+
 r_tags = []
 nr_tags = []
 for org in Organization.objects():
