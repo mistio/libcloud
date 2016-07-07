@@ -1,3 +1,6 @@
+from pymongo import MongoClient
+from mist.core import config
+
 from mist.core.user.models import User, Organization, Metric
 from mist.core.cloud.models import Cloud, Machine
 from mist.core.keypair.models import Keypair
@@ -43,10 +46,19 @@ def migrate_personal_users():
             delattr(user, attr)
 
         user.save()
+
         MUser.user = user
         MUser.enabled = True
         MUser.save()
         org.save()
+
+        # migrate logs
+        conn = MongoClient(config.MONGO_URI)
+        coll = conn['mist'].logging
+        coll.update_many(
+            {'owner_id': user.id},
+            {'$set': {'owner_id': org.id}}
+        )
 
         # change api token from user to org
         for apitoken in ApiToken.objects(user_id=user.id, org=None):
@@ -55,6 +67,8 @@ def migrate_personal_users():
 
         # delete all user sessions
         SessionToken.objects(user_id=user.id).delete()
+
+    conn.close()
 
 if __name__ == '__main__':
     migrate_personal_users()
