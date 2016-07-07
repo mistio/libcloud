@@ -12,32 +12,45 @@ from mist.core.user.migrate_user import MUser
 
 
 def migrate_personal_users():
+
+    conn = MongoClient(config.MONGO_URI)
+
     for user in User.objects():
 
-        if not Cloud.objects(owner=user) and Organization.objects(members=user):
-            continue
+        # check if user already migrated
+        try:
+            muser = MUser.objects.get(user=user)
+        except MUser.DoesNotExist:
+            # user not migrated
+            if not Cloud.objects(owner=user):
+                # user doesn't need migration
+                continue
+            # create an org for user and set him as owner
+            org = Organization(name='')
+            org.add_member_to_team('Owners', user)
+            org.save()
+            muser = MUser(user=user, org=org)
+            muser.save()
+        else:
+            if muser.migrated:
+                # user fully migrated, continue to next user
+                continue
+            # user partially migrated, organization previously created
+            org = muser.org
 
-        # create an org for user and set him as member in owners' team
-        org = Organization(name='')
-        org.add_member_to_team('Owners', user)
-        org.save()
-        if not Cloud.objects(owner=user):
-            continue
-
+        # Migrate resources from user to org
         for model in (Keypair, Script, Metric, Cloud, Tag):
             for document in model.objects(owner=user):
                 document.owner = org
                 try:
                     document.save()
-                except:
-                    print document.as_dict()
+                except Exception as exc:
+                    print repr(exc)
+                    if hasattr(document, 'as_dict'):
+                        print document.as_dict()
+                    raise
 
-        # migrate user details to new org
-        # rule_counter, rules, total_machine_count
-        # billing related fields customerId, card, plans
-        #
-        # selected_plan, enterprise_plan, promo_codes
-
+        # Migrate attributes from user model to org
         for attr in ('plans', 'rule_counter', 'rules', 'total_machine_count',
                      'card', 'customerId', 'selected_plan', 'enterprise_plan',
                      'promo_codes'):
@@ -45,20 +58,13 @@ def migrate_personal_users():
             setattr(org, attr, val)
             delattr(user, attr)
 
+        # Save user and org
         user.save()
-
-        MUser.user = user
-        MUser.enabled = True
-        MUser.save()
         org.save()
 
-        # migrate logs
-        conn = MongoClient(config.MONGO_URI)
-        coll = conn['mist'].logging
-        coll.update_many(
-            {'owner_id': user.id},
-            {'$set': {'owner_id': org.id}}
-        )
+        # Migrate logs
+        conn.mist.logging.update_many({'owner_id': user.id},
+                                      {'$set': {'owner_id': org.id}})
 
         # change api token from user to org
         for apitoken in ApiToken.objects(user_id=user.id, org=None):
@@ -68,7 +74,12 @@ def migrate_personal_users():
         # delete all user sessions
         SessionToken.objects(user_id=user.id).delete()
 
+        # mark user as migrated
+        muser.migrated = True
+        muser.save()
+
     conn.close()
+
 
 if __name__ == '__main__':
     migrate_personal_users()
