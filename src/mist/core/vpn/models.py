@@ -25,7 +25,6 @@ except:
 
 class Tunnel(me.Document):
     id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
-    accessed_at = me.DateTimeField(default=datetime.utcnow())
     # ID held by the OpenVPN server
     tunnel_id = me.IntField(unique=True, required=True)
     name = me.StringField(unique_with='owner', required=True)
@@ -44,16 +43,6 @@ class Tunnel(me.Document):
             if IPNetwork(cidr).version != 4:
                 raise me.ValidationError('CIDR must belong to the '
                                          'IPv4 address family')
-
-    def touch(self):
-        self.accessed_at = datetime.utcnow()
-
-    def allow_request(self):
-        return (self.accessed_at + self.ttl) > datetime.utcnow()
-
-    @property
-    def ttl(self):
-        return timedelta(seconds=(60 * 60 * 48))
 
     def __str__(self):
         return "Tunnel '%s' (%s) to %s" % (self.name, self.id, self.cidrs)

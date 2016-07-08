@@ -28,6 +28,7 @@ from mist.core import tasks
 
 from mist.core.exceptions import *
 
+from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import view_config
@@ -5905,20 +5906,16 @@ def edit_vpn_tunnel(request):
 @view_config(route_name='tunnel_script', request_method='GET', renderer='json')
 def vpn_client_script(request):
     tunnel_id = request.matchdict['tunnel_id']
+    params = params_from_request(request)
+    _hmac = params.get('HMAC', '')
 
     try:
         tunnel = Tunnel.objects.get(id=tunnel_id)
-        # this is for authorization purposes, due to the absence of AuthContext.
-        # Allow the configuration script to be retrieved during a certain period
-        # of time since the request of the shell command
-        if not tunnel.allow_request():
-            raise UnauthorizedError('Request timer has expired. Not allowed to '
-                                    'retrieve the configuration script via '
-                                    'cURL. Re-request the shell command '
-                                    'through mist tunnel-command and retry!')
-        return Response(tunnel.script)
     except DoesNotExist:
         raise BadRequestError('Tunnel does not exist')
+    else:
+        mac_verify(_hmac)
+        return Response(tunnel.script)
 
 
 @view_config(route_name='tunnel_command', request_method='GET', renderer='json')
@@ -5930,21 +5927,19 @@ def vpn_client_unix_cmd(request):
         raise OrganizationAuthorizationFailure()
 
     try:
-        tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
-        # insert the current datetime to the Tunnel entry in order to prevent
-        # arbitrary requests to the vpn_client_script() API endpoint
-        tunnel.touch()
-        tunnel.save()
+        Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     except DoesNotExist:
         raise BadRequestError('Tunnel does not exist. '
                               'Can\'t retrieve shell command')
 
+    # build HMAC and inject into the `curl` command
+    hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
+    expires_in = 60 * 15
+    mac_sign(hmac_params, expires_in)
+
     from mist.io.config import CORE_URI
-    url = '%s/api/v1/tunnel/%s/script' % (CORE_URI, tunnel_id)
-    file_name = 'mist_vpn_%s.sh' % tunnel_id
-    cmd = 'curl -s %s > %s && (chmod +x %s && sudo ./%s) ' \
-          % (url, file_name, file_name, file_name)
-    cmd += '|| (echo; echo "***Unauthorized. Check output in file***")'
+    url = "%s/api/v1/tunnel/%s/script" % (CORE_URI, tunnel_id)
+    cmd = "curl -fsSL %s -d HMAC=%s | sh" % (url, hmac_params)
     return Response(cmd)
 
 
