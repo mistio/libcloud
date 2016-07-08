@@ -218,6 +218,10 @@ class Owner(me.Document):
 
     rules = me.MapField(field=me.ReferenceField(Rule))
 
+    # billing related fields
+    customerId = me.StringField()
+    card = me.StringField()
+
     plans = me.EmbeddedDocumentListField(
         Plan
     )
@@ -255,7 +259,6 @@ class User(Owner):
     feedback = me.EmbeddedDocumentField(Feedback, default=Feedback())
 
     activation_key = me.StringField()
-    customerId = me.StringField()
     first_name = HtmlSafeStrField()
     invitation_accepted = me.FloatField()
     invitation_date = me.FloatField()
@@ -269,10 +272,13 @@ class User(Owner):
     demo_request_date = me.FloatField()
     role = me.StringField()
     status = me.StringField()
-    card = me.StringField()
-    selected_plan = me.StringField()
+
+    # these fields will exists only for org
+    # when migration from user to org completes
     promo_codes = me.ListField()
+    selected_plan = me.StringField()
     enterprise_plan = me.DictField()
+
     is_ibm_user = me.BooleanField()
 
     open_id_url = HtmlSafeStrField()
@@ -382,6 +388,7 @@ class Promo(me.Document):
     code = me.StringField()
     url_token = me.StringField()
     plans = me.ListField()
+    # these must be renamed, eventually to orgs
     users = me.ListField()
     max_users = me.IntField()
     discount = me.IntField()
@@ -453,7 +460,10 @@ class Organization(Owner):
         Team,
         default=lambda: [Team(name='Owners', policy=Policy(operator='ALLOW'))]
     )
-    #email = me.StringField(default="beta@mist.io")
+    # These are assigned only to organization from now on
+    promo_codes = me.ListField()
+    selected_plan = me.StringField()
+    enterprise_plan = me.DictField()
 
     def __str__(self):
         return 'Org %s (%d teams - %d members)' % (self.name, len(self.teams),
