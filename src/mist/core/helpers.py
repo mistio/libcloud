@@ -937,16 +937,16 @@ def ip_from_request(request):
             '0.0.0.0')
 
 
-def curr_plan_as_dict(user):
+def curr_plan_as_dict(owner):
     """Returns the current user plan as a dict to be sent to javascript.
 
     If no plan exists, it returns an empty dict.
     If a plan is expired, the has_expired flag is set.
 
     """
-    if not user.plans:
+    if not owner.plans:
         return {}
-    plan = user.plans[-1]
+    plan = owner.plans[-1]
     return {
         'title': plan.title,
         'started': plan.started,
@@ -1013,7 +1013,7 @@ def choose_monitor_server():
     return {'uri': config.MONITOR_URI}
 
 
-def get_subscription_history(user):
+def get_subscription_history(owner):
     """Return the subscription history of the user.
 
     Returns a list of the subscription events for a user. The list contains
@@ -1022,7 +1022,7 @@ def get_subscription_history(user):
 
     """
     history = []
-    for plan in user.plans:
+    for plan in owner.plans:
         if plan.started:
             history.append({
                 'title': plan.title,

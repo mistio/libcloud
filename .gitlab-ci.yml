@@ -21,8 +21,8 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: pre_test
   script:
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - git submodule update --recursive --init
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - npm install
     - bower install --allow-root
     - grunt
@@ -34,9 +34,13 @@ pre_test_build:
       - node_modules.tar
       - bower_components.tar
       - dist.tar
+    expire_in: 1 day
   except:
     - master
     - staging
+    - triggers
+  tags:
+    - core
 
 
 ######TEST STAGES#####################
@@ -44,29 +48,29 @@ pre_test_build:
   image: gcr.io/mist-ops/fulltest2:2.10
   stage: test
   before_script:
-    - echo $JS_CONSOLE_LOG
-    # export all the necessary env variables
-    - export PATH=/builds/mistio/mist.core/parts/chromedriver/:$PATH
-    # initialize directories
-    - mkdir -p /builds/mistio/mist.core/parts/chromedriver
-    - mkdir -p /builds/mistio/mist.core/var/mail
-    # initialize settings file
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
-    # cp test_settings.py,chromedriver and run_test_or_commit.sh in the mist.core directory
-    - cp /tests2/run_test_or_commit.sh /builds/mistio/mist.core/run_test_or_commit.sh
-    - cp /tests2/chromedriver /builds/mistio/mist.core/parts/chromedriver/chromedriver
-    # fix permissions for copied files
-    - chmod 744 /builds/mistio/mist.core/parts/chromedriver/chromedriver
-    - chmod 744 /builds/mistio/mist.core/run_test_or_commit.sh
-    # this is a stupid hack to avoid issues with git not initializing submodules
+    # fix submodules
     - git submodule update --recursive --init
-    # copy the slighly different nginx config
-    - cp containers/gitlab/nginx.conf /etc/nginx/
+    # get the gitlab ssh key from the env
+    - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
+    # initialize directories
+    - mkdir -p var/mail
+    - mkdir -p parts/chromedriver
+    # add chromedriver to the PATH
+    - cp tests/gitlab/chromedriver parts/chromedriver/chromedriver
+    - export PATH="$(pwd)/parts/chromedriver:$PATH"
+    # export var with path for uploading logs of failed builds
+    - export MIST_TEST_LOG_DIR="mist.core/$CI_BUILD_ID"
+    # make chromdriver and scripts executable
+    - chmod 744 parts/chromedriver/chromedriver
+    - chmod 744 tests/gitlab/run_test_or_commit.sh
+    # copy the slightly different nginx config
+    - cp tests/gitlab/nginx.conf /etc/nginx/
     # do the pip installs
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/mist.io
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/src/libcloud
-    - /core.env/bin/pip install -e /builds/mistio/mist.core/
-    - /monitor.env/bin/pip install -e /builds/mistio/mist.core/src/mist.monitor
+    - /core.env/bin/pip install -e src/mist.io
+    - /core.env/bin/pip install -e src/libcloud
+    - /core.env/bin/pip install -e .
+    - /monitor.env/bin/pip install -e src/mist.monitor
     - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
     - tar -xf node_modules.tar
     - tar -xf bower_components.tar
@@ -80,7 +84,7 @@ pre_test_build:
     # start services
     - service rabbitmq-server start
     - service nginx start
-    - cp /builds/mistio/mist.core/containers/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
+    - cp tests/gitlab/supervisord.conf.gitlab /etc/supervisord.conf
     - supervisord -c /etc/supervisord.conf
     - export DISPLAY=:1.0
     - Xvfb :1 -screen 0 1024x768x24 > /dev/null 2>&1 &
@@ -92,43 +96,44 @@ pre_test_build:
     - triggers
   dependencies:
     - pre_test_build
+  tags:
+    - core
 
 test_registration:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register_user_before_feature false -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register-user-before-feature false -k --stop --tags=user-init tests/gui/core/pr/features
 
 test_user_actions:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --gui -k --stop --tags=user-actions tests/gui/core/pr/features
 
 test_clouds_and_api:
   <<: *base_test_job
   script:
-    # run cloud tests
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
     # run api tests
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_migration_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/api_token_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/key_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/script_test.py
-    - ./run_test_or_commit.sh /core.env/bin/py.test -s tests/api/core/open_id_store_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_migration_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
 
 test_keys:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=keys tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=keys tests/gui/core/pr/features
 
 test_scripts:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=scripts tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=scripts tests/gui/core/pr/features
 
 test_machines:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=machines tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=machines tests/gui/core/pr/features
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##

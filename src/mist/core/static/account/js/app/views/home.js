@@ -1,4 +1,4 @@
-define('app/views/home', ['app/views/templated'],
+define('app/views/home', ['app/views/templated','app/views/organization_item'],
     /**
      *  Home View
      *
@@ -46,6 +46,9 @@ define('app/views/home', ['app/views/templated'],
             }),
             hasPass: Ember.computed(function() {
                 return HAS_PASS;
+            }),
+            isOwner: Ember.computed(function() {
+                return ORGANIZATION.is_owner || !ORGANIZATION.name;
             }),
 
             //

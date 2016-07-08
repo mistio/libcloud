@@ -96,7 +96,7 @@ from social.exceptions import AuthAlreadyAssociated
 
 from social.backends.google import GoogleOAuth2
 
-from mist.core.rbac.methods import normalize_and_validate_policy_rules
+from mist.core.rbac.methods import validate_rule_rid
 
 from mist.core.auth.social.methods import monadic_login_user
 
@@ -191,52 +191,109 @@ def manage(request):
     }
 
 
+def get_all_user_plan_info(owner):
+    """
+    Helper function returns a view of user current plan
+    and available promo codes
+    """
+    def promo_reduced_view(promo):
+        return {
+            'plans': promo.plans,
+            'title': promo.code,
+            'discount': promo.discount,
+            'duration': promo.duration,
+            'expiration': date.fromtimestamp(promo.expiration).isoformat(),
+            'description': promo.describe(),
+            'stripe_coupon_id': promo.stripe_coupon_id,
+            'send_to_purchase': promo.send_to_purchase
+        }
+    promos = []
+    promo_objects = Promo.objects(code__in=owner.promo_codes,
+                                  expiration__gt=time())  # was expiration
+    for promo in promo_objects:
+        promos.append(promo_reduced_view(promo))
+    curr_plan = curr_plan_as_dict(owner)
+    if curr_plan:
+        if curr_plan.get('promo_code'):
+            try:
+                promo = Promo.objects.get(code=curr_plan['promo_code'])
+                curr_plan['promo_code'] = promo_reduced_view(promo)
+            except DoesNotExist:
+                log.info("No promo with code %s found for user"
+                         " %s", curr_plan['promo_code'], owner)
+                curr_plan['promo_code'] = None
+        else:
+            curr_plan['promo_code'] = None
+
+    return curr_plan, promos
+
+
 @view_config(route_name='feedback', renderer='templates/account.pt')
 @view_config(route_name='account', renderer='templates/account.pt')
 def account(request):
     """
     Account view.
     """
-
+    # this will change soon, when we complete org context
     user = user_from_request(request, redirect=True)
+    auth_context = auth_context_from_request(request)
     if request.path.split('/')[-1] == 'feedback':
         return HTTPFound('/account#/feedback')
 
-    curr_plan, promos = get_all_user_plan_info(user)
+    curr_plan, promos = get_all_user_plan_info(auth_context.owner)
 
     plans = copy.deepcopy(config.PLANS)
     # customize enterprise plan if one is assigned to user
-    if user.enterprise_plan:
+    if auth_context.owner.enterprise_plan:
         enterprise_plan = plans[-1]
         for key in ('price', 'machine_limit', 'description'):
-            plans[-1][key] = user.enterprise_plan[key]
+            plans[-1][key] = auth_context.owner.enterprise_plan[key]
 
     if user.is_ibm_user:
         plans = filter(lambda x: x['is_ibm_compatible'], plans)
+
     sessions = list_sessions(request)
-    tokens = list_tokens(request)
     # FIXME: should call an optimized methods.list_tokens
-    orgs = [{'id': org.id, 'name': org.name}
-            for org in Organization.objects(members=user)]
+    tokens = list_tokens(request)
+
+    # orgs = [{'id': org.id, 'name': org.name}
+    #         for org in Organization.objects(members=user)]
+    # list for user belongs to org members or who is in Owners' team
+    orgs = []
+    for org in Organization.objects(members=user):
+        if user in org.teams.get(name='Owners').members:
+            curr_plan, promos = get_all_user_plan_info(org)
+
+            plans = copy.deepcopy(config.PLANS)
+            # customize enterprise plan if one is assigned to user
+            if org.enterprise_plan:
+                enterprise_plan = plans[-1]
+                for key in ('price', 'machine_limit', 'description'):
+                    plans[-1][key] = org.enterprise_plan[key]
+            org_plans = get_subscription_history(org)
+            orgs.append({'id': org.id, 'name': org.name, 'isOwner': True,
+                        'curr_plan': curr_plan, 'plans': plans,
+                         'org_plans': org_plans, 'card': org.card})
+        else:
+            orgs.append({'id': org.id,
+                        'name': org.name, 'isOwner': False})
+
     data = show_user_organization(request)
     personal = bool(
         Cloud.objects(owner=auth_context_from_request(request).user).count()
     )
+
     return {
         'email': json.dumps(user.email),
-        'company_name': json.dumps(user.feedback.company_name),
         'first_name': json.dumps(user.first_name),
         'last_name': json.dumps(user.last_name),
-        'country': json.dumps(user.feedback.country),
-        'number_of_servers': json.dumps(user.feedback.number_of_servers),
-        'number_of_people': json.dumps(user.feedback.number_of_people),
         'current_plan': json.dumps(curr_plan),
-        'user_plans': json.dumps(get_subscription_history(user)),
+        'user_plans': json.dumps(get_subscription_history(auth_context.owner)),
         'sessions': json.dumps(sessions),
         'tokens': json.dumps(tokens),
         'plans': json.dumps(plans),
         'promo_codes': json.dumps(promos),
-        'card': json.dumps(user.card),
+        'card': json.dumps(auth_context.owner.card),
         'stripe_public_api_key': json.dumps(config.STRIPE_PUBLIC_APIKEY),
         'css_build': config.CSS_BUILD,
         'js_build': json.dumps(config.JS_BUILD),
@@ -249,8 +306,7 @@ def account(request):
         'has_pass': json.dumps(user.password is not None and user.password != ''),
         'organization': json.dumps(data),
         'orgs': json.dumps(orgs),
-        'can_create_org': json.dumps(user.can_create_org),
-        'personal': json.dumps(personal)
+        'personal': json.dumps(personal),
     }
 
 
@@ -290,21 +346,28 @@ def add_card(request):
     """
     Add a credit card to a user's account in stripe.
     """
-    user = user_from_request(request)
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
     params = params_from_request(request)
     card = params.get('token')
     if not card:
         raise RequiredParameterMissingError('token')
-    mist.core.methods.add_card(user, card)
-    return user.card
+    mist.core.methods.add_card(auth_context.owner, card)
+    return auth_context.owner.card
 
 
+# from now on only for owner/org
 @view_config(route_name='purchase', request_method='POST', renderer='json')
 def purchase_plan(request):
     """
     Subscribe to a plan via stripe.
+
     """
-    user = user_from_request(request)
+    # only for org context from now on
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
     params = params_from_request(request)
     plan_title = params.get('plan')
     card = params.get('token')
@@ -313,18 +376,19 @@ def purchase_plan(request):
         raise RequiredParameterMissingError('plan')
     if promo_code:
         # if promo not already assigned, assign it if allowed
-        if promo_code not in user.promo_codes:
-            if user.plans:
-                for plan in user.plans:
+        if promo_code not in auth_context.owner.promo_codes:
+            if auth_context.owner.plans:
+                for plan in auth_context.owner.plans:
                     if not plan.isTrial:
                         raise ForbiddenError("Cannot use a promo you have not "
                                              "previously been assigned.")
-            mist.core.methods.assign_promo(user, promo_code)
-    price = mist.core.methods.purchase_plan(user, plan_title, promo_code, card)
-    curr_plan, promos = get_all_user_plan_info(user)
+            mist.core.methods.assign_promo(auth_context.owner, promo_code)
+    price = mist.core.methods.purchase_plan(auth_context.owner,
+                                            plan_title, promo_code, card)
+    curr_plan, promos = get_all_user_plan_info(auth_context.owner)
     return {
         'current_plan': curr_plan,
-        'user_plans': get_subscription_history(user),
+        'user_plans': get_subscription_history(auth_context.owner),
         'promo_codes': promos,
         'initial_price': price,
     }
@@ -342,36 +406,84 @@ def receive_stripe_webhooks(request):
         # we don't treat this hook
         return OK
     try:
-        hook_created = params.get('created')
-        hook_email = params['data']['object'].get('email', '')
-        if hook_email:
-            email = hook_email
-            user = User.objects.get(email=email)
-            if not user:
-                msg = "Couldn't find user with email='%s'" % email
-                log.error(msg)
-                raise NotFoundError(msg)
-        else:
-            hook_customer = params['data']['object']['customer']
-            user = user_from_field('customerId', hook_customer)
-            if not user:
+        # hook_created = params.get('created')
+        # hook_email = params['data']['object'].get('email', '')
+        # if hook_email:
+        #     email = hook_email
+        #     user = User.objects.get(email=email)
+        #     if not user:
+        #         msg = "Couldn't find user with email='%s'" % email
+        #         log.error(msg)
+        #         raise NotFoundError(msg)
+        # else:
+        hook_customer = params['data']['object']['customer']
+        if hook_customer:
+            try:
+                owner = user_from_field('customerId', hook_customer)
+                email = owner.email
+            except:
+                owner = Organization.objects.get(**{'customerId':hook_customer})
+                email = owner.get_email()
+            if not owner:
                 msg = "Couldn't find user with customerId='%s'" % hook_customer
                 log.error(msg)
                 raise NotFoundError(msg)
         if hook_type == "customer.subscription.deleted":
             # stripe has tried 3 times to update subscription and has failed
-            user.plans[-1].expiration = time()
-            user.save()
+            owner.plans[-1].expiration = time()
+            owner.save()
             # Currently we don't disable monitoring, we simply notify admins
             subject = "Plan subscription expired (stripe webhook)"
             body = "User: %s\nMonitored machines: %d\nPlan:\n%s" % \
-                   (user.email, user.count_mon_machines(), user.plans[-1])
+                   (email, owner.count_mon_machines(), owner.plans[-1])
             send_email(subject, body, config.NOTIFICATION_EMAIL['all'])
             # mist.core.methods.disable_monitoring_all(user, no_ssh=True)
     except Exception as e:
         action = 'stripeFailed%s' % hook_type
         log.error('Stripe -webhook exception: %s', e)
     return OK
+
+
+@view_config(route_name='api_v1_org_billing',
+             request_method='POST', renderer='json')
+def update_org_billing(request):
+    """
+    Organization related actions
+    Update settings, plans and cancel
+    """
+    auth_context = auth_context_from_request(request)
+    org_id = request.matchdict['org_id']
+    params = params_from_request(request)
+    stripe.api_key = config.STRIPE_SECRET_APIKEY
+
+    # check if organization exists and user belongs to Owners team
+    if org_id:
+        try:
+            org = Organization.objects.get(id=org_id)
+        except me.DoesNotExist:
+            raise ForbiddenError()
+        if auth_context.user not in org.teams.get(name='Owners').members:
+            raise ForbiddenError()
+
+        action = params.get('action')
+        actions = ['update_details', 'cancel_plan']
+        if action not in actions:
+            log.error("Update_org_settings bad action='%s'", action)
+            raise BadRequestError('action')
+
+        if action == 'cancel_plan':
+            mist.core.methods.cancel_plan(auth_context.org)
+            curr_plan, promos = get_all_user_plan_info(auth_context.org)
+            return {
+                'current_plan': curr_plan,
+                'org_plans': get_subscription_history(auth_context.org),
+                'promo_codes': promos,
+            }
+        # for the feedback and other info when added
+        if action == 'update_details':
+
+            auth_context.org.save()
+            return {}
 
 
 # SEC
@@ -1013,7 +1125,7 @@ def show_user_organization(request):
                     # user is a member of the team. remove the other members
                     org_dict['teams'][i]['members'] = [auth_context.user.id]
                     i += 1
-
+        org_dict['is_owner'] = auth_context.is_owner()
     return org_dict
 
 
@@ -1930,24 +2042,15 @@ def append_rule_to_policy(request):
         except:
             raise BadRequestError('Rtags are not in an acceptable form')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-            auth_context.owner,
-            params.get('operator'),
-            params.get('rtype'),
-            params.get('action'),
-            params.get('rid'),
-            rtags
-        )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
     rule.rtags = rtags
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules.append(rule)
     team_dict = team.as_dict()
@@ -2019,24 +2122,15 @@ def insert_rule_to_policy(request):
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules.insert(index_id, rule)
     team_dict = team.as_dict()
@@ -2109,24 +2203,15 @@ def edit_rule_to_policy(request):
     if index_id < 0 or index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules[index_id] = rule
     team_dict = team.as_dict()
@@ -2205,24 +2290,15 @@ def patch_rule_to_policy(request):
     elif index_id > len(team.policy.rules):
         raise PolicyError('Index id must be minor than rules length!')
 
-    # Normalize, validate attributes of policy rule
-    operator, rtype, action, rid, rtags = normalize_and_validate_policy_rules(
-        auth_context.owner,
-        params.get('operator'),
-        params.get('rtype'),
-        params.get('action'),
-        params.get('rid'),
-        params.get('rtags')
-    )
-
-    # If everything is fine then create and append the new rule to the
-    # temporary list
     rule = Rule()
-    rule.operator = operator
-    rule.rtype = rtype
-    rule.action = action
-    rule.rid = rid
-    rule.rtags = rtags
+    rule.operator = params.get('operator')
+    rule.rtype = params.get('rtype')
+    rule.action = params.get('action')
+    rule.rid = params.get('rid')
+    rule.rtags = params.get('rtags')
+
+    rule.clean()
+    validate_rule_rid(rule, auth_context.owner)
 
     team.policy.rules[index_id] = rule
 
@@ -2347,23 +2423,16 @@ def edit_team_policy(request):
     for r in rules:
         if type(r) != dict:
             raise PolicyError('Each rule must be a dict')
-        operator, rtype, action, rid, rtags = \
-            normalize_and_validate_policy_rules(
-                                                auth_context.owner,
-                                                r.get('operator'),
-                                                r.get('rtype'),
-                                                r.get('action'),
-                                                r.get('rid'),
-                                                r.get('rtags'))
 
-        # If everything is fine then create and append the new rule to the
-        # temporary list
         rule = Rule()
-        rule.operator = operator
-        rule.rtype = rtype
-        rule.action = action
-        rule.rid = rid
-        rule.rtags = rtags
+        rule.operator = r.get('operator')
+        rule.rtype = r.get('rtype')
+        rule.action = r.get('action')
+        rule.rid = r.get('rid')
+        rule.rtags = r.get('rtags')
+
+        rule.clean()
+        validate_rule_rid(rule, auth_context.owner)
 
         new_rule_list.append(rule)
 
@@ -2510,6 +2579,8 @@ def switch_org(request):
     """
     org_id = request.matchdict.get('org_id')
     user = user_from_request(request)
+    params = params_from_request(request)
+    return_to = params.get('return_to', '')
     org = None
     if org_id:
         try:
@@ -2519,7 +2590,8 @@ def switch_org(request):
         if user not in org.members:
             raise ForbiddenError()
     reissue_cookie_session(request, user, org=org, after=1)
-    raise RedirectError('/')
+
+    raise RedirectError(urllib.unquote(return_to) or '/')
 
 
 @view_config(route_name='login', request_method='GET',
@@ -2652,7 +2724,7 @@ def register(request):
             user.registration_date = time()
             user.status = 'pending'
             user.activation_key = get_secure_rand_token()
-            user.selected_plan = selected_plan
+
             user.can_create_org = True
             user.save()
 
@@ -2661,6 +2733,7 @@ def register(request):
             org = Organization()
             org.add_member_to_team('Owners', user)
             org.name = org_name
+            org.selected_plan = selected_plan
 
             try:
                 org.save()
@@ -2671,7 +2744,7 @@ def register(request):
 
             # assign promo if applicable
             if promo_code or token:
-                mist.core.methods.assign_promo(user, promo_code, token)
+                mist.core.methods.assign_promo(org, promo_code, token)
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
