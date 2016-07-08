@@ -1,3 +1,5 @@
+import time
+
 from pymongo import MongoClient
 from mist.core import config
 
@@ -15,6 +17,22 @@ def migrate_personal_users():
 
     conn = MongoClient(config.MONGO_URI)
 
+    # Remove old logs
+    print 'Removing old logs'
+    age = 60 * 60 * 24 * 30
+    print conn.mist.logging.remove({'time': {'$lt': time.time() - age}})
+    print
+
+    # Remove all tags where resource is None
+    print 'Removing tags where resource is None'
+    i = 0
+    for tag in Tag.objects:
+        if tag.resource is None:
+            tag.delete()
+            i += 1
+    print 'Deleted %d tags.' % i
+    print
+
     for user in User.objects():
 
         # check if user already migrated
@@ -26,7 +44,7 @@ def migrate_personal_users():
                 # user doesn't need migration
                 continue
             # create an org for user and set him as owner
-            print "Creating org for user '%s'..." % user.email
+            print "Creating org for user '%s'..." % user.email,
             org = Organization(name='')
             org.add_member_to_team('Owners', user)
             org.save()
@@ -38,7 +56,7 @@ def migrate_personal_users():
                 continue
             # user partially migrated, organization previously created
             org = muser.org
-            print "User '%s' partially migrated..." % user.email
+            print "User '%s' partially migrated..." % user.email,
 
         # Migrate resources from user to org
         for model in (Keypair, Script, Metric, Cloud, Tag):
@@ -47,10 +65,16 @@ def migrate_personal_users():
                 try:
                     document.save()
                 except Exception as exc:
+                    print
                     print repr(exc)
                     if hasattr(document, 'as_dict'):
                         print document.as_dict()
-                    raise
+                    while True:
+                        resp = raw_input('Continue? [y/n] ')
+                        if resp == 'n':
+                            raise
+                        elif resp == 'y':
+                            break
 
         # Migrate attributes from user model to org
         for attr in ('plans', 'rule_counter', 'rules', 'total_machine_count',
@@ -65,8 +89,8 @@ def migrate_personal_users():
         org.save()
 
         # Migrate logs
-        conn.mist.logging.update_many({'owner_id': user.id},
-                                      {'$set': {'owner_id': org.id}})
+        conn.mist.logging.update({'owner_id': user.id},
+                                  {'$set': {'owner_id': org.id}})
 
         # change api token from user to org
         for apitoken in ApiToken.objects(user_id=user.id, org=None):
