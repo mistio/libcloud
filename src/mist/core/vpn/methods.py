@@ -2,7 +2,7 @@ import os
 import requests
 import json
 import socket
-from netaddr import IPAddress, IPNetwork
+from netaddr import IPAddress, IPNetwork, IPSet
 import subprocess
 
 from mongoengine import Q
@@ -116,15 +116,11 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
     for tunnel in tunnels:
         for ex_cidr in tunnel.cidrs:
             for cidr in cidrs:
-                if IPNetwork(str(cidr)) in IPNetwork(str(ex_cidr)):
-                    raise BadRequestError('Network %s is a subnet of %s, '
-                                          'which is already reachable via %s'
+                if IPSet(IPNetwork(str(cidr))) & IPSet(IPNetwork(str(ex_cidr))):
+                    raise BadRequestError('Network %s and existing network %s '
+                                          'intersect. The common IP addresses '
+                                          'are already reachable via %s'
                                           % (cidr, ex_cidr, tunnel.name))
-                if IPNetwork(str(ex_cidr)) in IPNetwork(str(cidr)):
-                    raise BadRequestError('Part of the address space of %s '
-                                          'overlaps with %s, which is already '
-                                          'accessible via %s' % (cidr, ex_cidr,
-                                                                 tunnel.name))
 
 
 def super_ping(owner, tunnel_id='', host='', pkts=10, system_util=False):
