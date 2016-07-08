@@ -110,7 +110,7 @@ test_user_actions:
 test_clouds_and_api:
   <<: *base_test_job
   script:
-    - ./run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
     # run api tests
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_migration_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_test.py
