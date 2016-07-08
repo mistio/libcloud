@@ -59,6 +59,8 @@ pre_test_build:
     # add chromedriver to the PATH
     - cp tests/gitlab/chromedriver parts/chromedriver/chromedriver
     - export PATH="$(pwd)/parts/chromedriver:$PATH"
+    # export var with path for uploading logs of failed builds
+    - export MIST_TEST_LOG_DIR="mist.core/$CI_BUILD_ID"
     # make chromdriver and scripts executable
     - chmod 744 parts/chromedriver/chromedriver
     - chmod 744 tests/gitlab/run_test_or_commit.sh
