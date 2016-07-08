@@ -20,10 +20,6 @@ define('app/controllers/details', [
             detailsCreditCard: CARD,
             detailsLastName: LAST_NAME,
             detailsFirstName: FIRST_NAME,
-            detailsCompanyName: COMPANY_NAME,
-            detailsBusinessLocation: COUNTRY,
-            detailsNumOfPeople: NUMBER_OF_PEOPLE,
-            detailsNumOfServers: NUMBER_OF_SERVERS,
 
             passwordReady: null,
             passwordCurrent: null,
@@ -38,8 +34,7 @@ define('app/controllers/details', [
             },
 
             allDetailsSubmited: function() {
-                if ( this.detailsSaved || (LAST_NAME && FIRST_NAME && COMPANY_NAME &&
-                                           COUNTRY && NUMBER_OF_PEOPLE && NUMBER_OF_SERVERS)) {
+                if ( this.detailsSaved || (LAST_NAME && FIRST_NAME)) {
                     return true;
                 }
                 return false;
@@ -54,11 +49,7 @@ define('app/controllers/details', [
                     Mist.ajax.POST('/account', {
                         'action'           : 'update_details',
                         'first_name'       : that.detailsFirstName,
-                        'last_name'        : that.detailsLastName,
-                        'company_name'     : that.detailsCompanyName,
-                        'country'          : that.detailsBusinessLocation,
-                        'number_of_servers': that.detailsNumOfServers,
-                        'number_of_people' : that.detailsNumOfPeople
+                        'last_name'        : that.detailsLastName
                     }).success(function() {
                         that.set('detailsSaved', true);
                         Mist.notificationController.notify('Account details saved!');
@@ -129,8 +120,7 @@ define('app/controllers/details', [
 
             detailsReadyObserver: function() {
                 var ready = false;
-                if (this.detailsLastName && this.detailsFirstName && this.detailsCompanyName &&
-                    this.detailsNumOfPeople && this.detailsNumOfServers && this.detailsBusinessLocation) {
+                if (this.detailsLastName && this.detailsFirstName) {
                         ready = true;
 
                     if (ready && this.savingDetails) {
@@ -140,10 +130,6 @@ define('app/controllers/details', [
                 this.set('detailsReady', ready);
             }.observes('detailsLastName',
                        'detailsFirstName',
-                       'detailsCompanyName',
-                       'detailsNumOfPeople',
-                       'detailsNumOfServers',
-                       'detailsBusinessLocation',
                        'savingDetails'),
 
             passwordReadyObserver: function() {

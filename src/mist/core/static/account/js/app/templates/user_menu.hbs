@@ -11,6 +11,16 @@
 <div id="user-menu-popup" class="ui-mini" data-role="popup" data-position-to="#me-btn img" data-theme="a" data-overlay-theme="b" data-transition="flip">
 
     <div class="ui-header user-email">{{view.gravatarName}}</div>
+
+    <ul class="ui-listview orgs-list">
+        {{#if ORGS.length}}
+            {{#each organization in ORGS}}
+                {{component "organization-item" organization=organization}}
+            {{/each}}
+        {{/if}}
+    </ul>
+
+
     <ul class="ui-listview">
         <li><a href="http://docs.mist.io/contact" target="_blank" class="ui-btn ui-btn-icon-left ui-mini icon-support">
            Support</a></li>
