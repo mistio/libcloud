@@ -26,6 +26,7 @@ def migrate_personal_users():
                 # user doesn't need migration
                 continue
             # create an org for user and set him as owner
+            print "Creating org for user '%s'..." % user.email
             org = Organization(name='')
             org.add_member_to_team('Owners', user)
             org.save()
@@ -37,6 +38,7 @@ def migrate_personal_users():
                 continue
             # user partially migrated, organization previously created
             org = muser.org
+            print "User '%s' partially migrated..." % user.email
 
         # Migrate resources from user to org
         for model in (Keypair, Script, Metric, Cloud, Tag):
@@ -77,6 +79,8 @@ def migrate_personal_users():
         # mark user as migrated
         muser.migrated = True
         muser.save()
+
+        print "User '%s' migrated." % user.email
 
     conn.close()
 
