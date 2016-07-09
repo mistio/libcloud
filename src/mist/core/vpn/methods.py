@@ -29,6 +29,18 @@ log = logging.getLogger(__name__)
 
 
 def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
+    """
+    Requests the establishment of a new VPN Tunnel by communicating with the
+    OpenVPN server
+    :param owner: the user that generated the request
+    :param name: the name of the new VPN Tunnel (this is just for UX purposes)
+    :param cidrs: a list of IP networks in CIDR notation routable over the
+    particular VPN Tunnel
+    :param excluded_cidrs: an optional list of CIDRs to be excluded from VPN
+    endpoints' address allocation process. This helps minimize routing conflicts
+    :param description: an optional description to be added to the VPN Tunnel
+    :return: the newly established Tunnel
+    """
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'cidrs': cidrs,
                                                             'excluded': excluded_cidrs})
@@ -80,6 +92,14 @@ def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
 
 
 def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
+    """
+    Requests the removal of an established VPN Tunnel
+    :param owner: the user that generated the request
+    :param tunnel_id: the locally stored object ID
+    :param skip_exc: if True, do not raise a VPNTunnelError, but rather
+    return the request's status_code
+    :return: the request's status_code if skip_exc=True, otherwise None
+    """
     log.info('Removing VPN Tunnel %s', tunnel_id)
     tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
     delete_tunnel = requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tunnel.tunnel_id)
@@ -109,6 +129,19 @@ def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
 
 
 def cidr_conflict(owner, cidrs, exclude_id=None):
+    """
+    Checks for CIDR conflicts. At the moment, CIDR conflicts cannot be
+    resolved, meaning that data cannot be routed to distinct private networks
+    of the same CIDR (e.g. two 192.168.2.0/24 networks ). Users are only
+    allowed to establish a VPN Tunnel given that the CIDRs specified are not
+    already routable over an already established connection
+    :param owner: the user that generated the request
+    :param cidrs: a list of IP networks in CIDR notation routable over the
+    requested VPN Tunnel
+    :param exclude_id: the ID of a VPN Tunnel, whose routable CIDRs are to be
+    excluded from the comparison
+    :return: raise a BadRequestError in case of a conflict, otherwise None
+    """
     tunnels = Tunnel.objects(owner=owner, id__ne=exclude_id).only('name', 'cidrs')
     for tunnel in tunnels:
         for ex_cidr in tunnel.cidrs:
@@ -121,6 +154,19 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
 
 
 def super_ping(owner, tunnel_id='', host='', pkts=10):
+    """
+    Groups together different ping implementation. In case of normal (public
+    host) ping, only the host parameter needs to be supplied. In case of a
+    private host, the tunnel_id will be auto-discovered. If no host-tunnel
+    association exists, a VPNTunnelError will be thrown. If no host is
+    supplied, but a tunnel_id instead, then the VPN client will be probed
+    :param owner: the user that generated the request
+    :param tunnel_id: the ID of the VPN Tunnel via which the specified host
+    is reachable in case of VPN routing
+    :param host: the hostname/IP to be ping
+    :param pkts: the number of ICMP packets to send
+    :return: a parsed ping output
+    """
     if host:
         tunnel_assoc = to_tunnel(owner=owner, host=host)
         if not tunnel_assoc:
@@ -154,6 +200,21 @@ def super_ping(owner, tunnel_id='', host='', pkts=10):
 
 
 def destination_nat(owner, dst_addr, dst_port=''):
+    """
+    A mechanism for NATing connections. If the target host can be reached
+    over the public Internet, then this method will exist immediately
+    returning its input as is. On the other hand, in case of VPN routing,
+    a new port mapping will be requested from the OpenVPN server and the
+    supplied destination address will be transformed by replacing the target
+    IP with the IP of the OpenVPN server alongside an allocated port. In that
+    case, all data will be port-forwarded by the OpenVPN server
+    :param owner: the user that generated the request
+    :param dst_addr: the destination address, either supplied as a hostname/IP
+    (e.g. 192.168.50.10), or as a URL (e.g. http://google.com/some/params)
+    :param dst_port: if not a complete url has been supplied in the dst_addr
+    param, dst_port completes the (host, port) tuple
+    :return: the resulting (host, port) tuple or URL in the same exact format
+    """
     tunnel_assoc = to_tunnel(owner=owner, host=dst_addr)
     if not tunnel_assoc:
         return (dst_addr, dst_port) if dst_port else dst_addr
@@ -172,6 +233,19 @@ def destination_nat(owner, dst_addr, dst_port=''):
 
 
 def to_tunnel(owner, host):
+    """
+    Checks whether the specified host is routable over VPN. If the supplied
+    host is a private address, then this method will seek the corresponding
+    VPN Tunnel. If no host-tunnel association exists, a VPNTunnelError will
+    be raised. In case of a public IP, if a VPN Tunnel exists for the
+    corresponding CIDR, then data will be routed over VPN, otherwise legacy
+    IP routing will take place
+    :param owner: the user that generated the request
+    :param host: the host address to be cross-referenced with all the
+    established VPN Tunnels (in the context of the current user) in order to
+    decide whether a host-tunnel association exists
+    :return: (host, tunnel) in case an association exists, otherwise False
+    """
     host = socket.gethostbyname(sanitize_host(host))
     # this is mainly for dev purposes. Include the docker-dev IP address
     # (172.17.0.1) in settings.py in order for the docker cloud to be
@@ -194,6 +268,14 @@ def to_tunnel(owner, host):
 
 
 def get_tunnel(owner, host):
+    """
+    Searches for an established VPN Tunnel corresponding to the specified host
+    :param owner: the user that generated the request
+    :param host: the host address to be cross-referenced with all the
+    established VPN Tunnels (in the context of the current user) in order to
+    decide whether a host-tunnel association exists
+    :return: the VPN Tunnel over which the specified host can be reached
+    """
     tunnels = Tunnel.objects(owner=owner).only('cidrs', 'tunnel_id')
     for tunnel in tunnels:
         for cidr in tunnel.cidrs:

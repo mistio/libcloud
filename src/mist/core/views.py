@@ -5774,6 +5774,11 @@ def delete_machine_tag(request):
 
 @view_config(route_name='tunnels', request_method='GET', renderer='json')
 def list_vpn_tunnels(request):
+    """
+    List VPN Tunnels
+    List VPN data as obtained from the OpenVPN server
+    When in org context, only org owners are allowed to perform this action
+    """
     auth_context = auth_context_from_request(request)
 
     if auth_context.org and not auth_context.is_owner():
@@ -5786,6 +5791,27 @@ def list_vpn_tunnels(request):
 
 @view_config(route_name='tunnels', request_method='POST', renderer='json')
 def add_vpn_tunnel(request):
+    """
+    Requests the establishment of a new VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    name:
+      description: The VPN Tunnel's name
+      type: string
+      required: true
+    cidrs:
+      description: The IPv4 networks in CIDR notation routable over the
+      particular VPN Tunnel
+      type: list
+      required: true
+    excluded_cidrs:
+      description: An optional list of CIDRs to be excluded from the VPN
+      endpoints' IP selection process
+      type: list
+    description:
+      description: Description for the new VPN Tunnel
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cidrs = params.get('cidrs', [])
@@ -5818,6 +5844,15 @@ def add_vpn_tunnel(request):
 
 @view_config(route_name='tunnel', request_method='DELETE', renderer='json')
 def delete_vpn_tunnel(request):
+    """
+    Tear down an existing VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     tunnel_id = request.matchdict['tunnel_id']
 
@@ -5834,6 +5869,15 @@ def delete_vpn_tunnel(request):
 # TODO permission checking
 @view_config(route_name='tunnels', request_method='DELETE', renderer='json')
 def delete_vpn_tunnels(request):
+    """
+    Tear down multiple, existing VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_ids:
+      in: path
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     tunnel_ids = params.get('tunnel_ids', [])
@@ -5870,6 +5914,29 @@ def delete_vpn_tunnels(request):
 
 @view_config(route_name='tunnel', request_method='PUT', renderer='json')
 def edit_vpn_tunnel(request):
+    """
+    Edit a VPN Tunnel
+    Users may re-name an already established VPN Tunnel, alter its
+    description, and modify the list of the accessible CIDRs
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    name:
+      description: The VPN Tunnel's name
+      type: string
+      required: true
+    cidrs:
+      description: The IPv4 networks in CIDR notation routable over the
+      particular VPN Tunnel
+      type: list
+      required: true
+    description:
+      description: VPN Tunnel's description
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     tunnel_id = request.matchdict['tunnel_id']
@@ -5905,6 +5972,22 @@ def edit_vpn_tunnel(request):
 
 @view_config(route_name='tunnel_script', request_method='GET', renderer='json')
 def vpn_client_script(request):
+    """
+    The client-side configuration script
+    The response contains the VPN configuration script to be executed on the
+    client-side of the VPN Tunnel in order to complete the establishment of
+    the connection
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    _hmac:
+      description: An HMAC to verify the validity of the request due to the
+      absence of AuthContext authentication
+      type: dict
+      required: true
+    """
     tunnel_id = request.matchdict['tunnel_id']
     params = params_from_request(request)
     _hmac = params.get('HMAC', '')
@@ -5920,6 +6003,17 @@ def vpn_client_script(request):
 
 @view_config(route_name='tunnel_command', request_method='GET', renderer='json')
 def vpn_client_unix_cmd(request):
+    """
+    A shell command to easily retrieve and execute the VPN client's
+    configuration script
+    The `curl` command is signed with an HMAC due to the absence of
+    authentication in the tunnel_script API endpoint
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     tunnel_id = request.matchdict['tunnel_id']
 
