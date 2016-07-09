@@ -5936,10 +5936,11 @@ def vpn_client_unix_cmd(request):
     hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
     expires_in = 60 * 15
     mac_sign(hmac_params, expires_in)
+    payload = json.dumps({'HMAC': hmac_params})
 
     from mist.io.config import CORE_URI
     url = "%s/api/v1/tunnel/%s/script" % (CORE_URI, tunnel_id)
-    cmd = "curl -fsSL %s -d HMAC=%s | sh" % (url, hmac_params)
+    cmd = "curl -fsSL -X GET %s -d '%s' | sh" % (url, payload)
     return Response(cmd)
 
 
