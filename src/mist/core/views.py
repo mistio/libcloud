@@ -74,7 +74,6 @@ from mongoengine import NotUniqueError
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
 from mist.core.auth.methods import reissue_cookie_session
-from mist.core.auth.methods import reissue_cookie_user_to_org
 from mist.core.auth.methods import token_with_name_not_exists
 from mist.core.auth.methods import get_random_name_for_token
 from mist.core.auth.methods import auth_context_from_request
@@ -2542,7 +2541,7 @@ def login(request):
     else:
         raise RequiredParameterMissingError("'password' or 'token'")
 
-    reissue_cookie_user_to_org(request, user)
+    reissue_cookie_session(request, user)
 
     user.last_login = time()
     user.user_agent = request.user_agent
@@ -3075,7 +3074,7 @@ def set_password(request):
         send_email(subject, body, 'we@mist.io')
 
         # log in user
-        reissue_cookie_user_to_org(request, user)
+        reissue_cookie_session(request, user)
 
         ret = {'selectedPlan': selected_plan}
         if user.promo_codes:
