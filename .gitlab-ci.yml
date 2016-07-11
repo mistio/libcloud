@@ -220,7 +220,7 @@ build_fullstack_image:
     - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
   only:
-    - staging
+    - test_shell_gitlab_runner
   tags:
     - builder
 
