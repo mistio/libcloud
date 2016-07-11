@@ -225,13 +225,13 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
 
         if not org:
             # If no org is provided then get the org from the last session
-            old_session = SessionToken.objects(user_id=user_for_session.id).first()
-            if old_session is not None:
+            old_session = SessionToken.objects(user_id=user_for_session.id).order_by('last_accessed_at').first()
+            if old_session and old_session.org:
                 org = old_session.org
             else:
                 # If there is no previous session just get the first
                 # organization that the user is a member of.
-                # This should be allowed to raise Exception because it means
+                # This should be allowed to raise an Exception because it means
                 # that a user has no org which is now forbidden.
                 org = Organization.objects(members__id=user_for_session.id).first()
 
