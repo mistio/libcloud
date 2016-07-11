@@ -6066,7 +6066,7 @@ def fetch(request):
         tunnel_id = params.get('object_id')
         try:
             tunnel = Tunnel.objects.get(id=tunnel_id)
-            Response(tunnel.script)
+            return Response(tunnel.script)
         except DoesNotExist:
             raise BadRequestError('Tunnel does not exist')
     else:
