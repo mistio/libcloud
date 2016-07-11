@@ -6043,35 +6043,34 @@ def edit_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
-@view_config(route_name='tunnel_script', request_method='GET', renderer='json')
-def vpn_client_script(request):
+@view_config(route_name='fetch', request_method='GET', renderer='json')
+def fetch(request):
     """
-    The client-side configuration script
-    The response contains the VPN configuration script to be executed on the
-    client-side of the VPN Tunnel in order to complete the establishment of
-    the connection
+    A generic API endpoint to perform actions in the absence of AuthContext.
+    The request's params are HMAC-verified and the action performed is based
+    on the context of the params provided
     ---
-    tunnel_id:
+    action:
       in: path
       required: true
       type: string
-    _hmac:
-      description: An HMAC to verify the validity of the request due to the
-      absence of AuthContext authentication
-      type: dict
-      required: true
     """
-    tunnel_id = request.matchdict['tunnel_id']
     params = params_from_request(request)
-    _hmac = params.get('HMAC', '')
+    mac_verify(params)
 
-    try:
-        tunnel = Tunnel.objects.get(id=tunnel_id)
-    except DoesNotExist:
-        raise BadRequestError('Tunnel does not exist')
+    action = params.get('action', '')
+    if not action:
+        raise RequiredParameterMissingError('No action specified')
+
+    if action == 'vpn_script':
+        tunnel_id = params.get('object_id')
+        try:
+            tunnel = Tunnel.objects.get(id=tunnel_id)
+            Response(tunnel.script)
+        except DoesNotExist:
+            raise BadRequestError('Tunnel does not exist')
     else:
-        mac_verify(_hmac)
-        return Response(tunnel.script)
+        raise NotImplementedError()
 
 
 @view_config(route_name='tunnel_command', request_method='GET', renderer='json')
@@ -6079,8 +6078,7 @@ def vpn_client_unix_cmd(request):
     """
     A shell command to easily retrieve and execute the VPN client's
     configuration script
-    The `curl` command is signed with an HMAC due to the absence of
-    authentication in the tunnel_script API endpoint
+    The `curl` command is also signed with an HMAC
     ---
     tunnel_id:
       in: path
@@ -6103,10 +6101,10 @@ def vpn_client_unix_cmd(request):
     hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
     expires_in = 60 * 15
     mac_sign(hmac_params, expires_in)
-    payload = json.dumps({'HMAC': hmac_params})
+    payload = json.dumps(hmac_params)
 
     from mist.io.config import CORE_URI
-    url = "%s/api/v1/tunnel/%s/script" % (CORE_URI, tunnel_id)
+    url = "%s/api/v1/fetch" % CORE_URI
     cmd = "curl -fsSL -X GET %s -d '%s' | sh" % (url, payload)
     return Response(cmd)
 
