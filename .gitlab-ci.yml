@@ -39,7 +39,6 @@ pre_test_build:
     - master
     - staging
     - triggers
-    - test_shell_gitlab_runner
   tags:
     - core
 
@@ -95,7 +94,6 @@ pre_test_build:
     - master
     - staging
     - triggers
-    - test_shell_gitlab_runner
   dependencies:
     - pre_test_build
   tags:
@@ -121,6 +119,7 @@ test_clouds_and_api:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
 
 test_keys:
   <<: *base_test_job
