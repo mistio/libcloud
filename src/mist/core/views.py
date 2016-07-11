@@ -823,6 +823,8 @@ def list_plans(request):
 @view_config(route_name='my-account', request_method='GET')
 @view_config(route_name='tunnels', request_method='GET')
 @view_config(route_name='tunnel', request_method='GET')
+@view_config(route_name='add-tunnel', request_method='GET')
+
 def home(request):
     """
     User visits home page.

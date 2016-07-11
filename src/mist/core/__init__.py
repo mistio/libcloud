@@ -80,6 +80,8 @@ def main(global_config, **settings):
     config.add_route('my-account', '/my-account')
     config.add_route('tunnel', '/tunnels/{tunnel}')
     config.add_route('tunnels', '/tunnels')
+    config.add_route('add-tunnel', '/add-tunnel')
+
 
     config.add_route('about', '/about')
     config.add_route('product', '/product')
