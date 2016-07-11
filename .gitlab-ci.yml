@@ -39,6 +39,7 @@ pre_test_build:
     - master
     - staging
     - triggers
+    - test_shell_gitlab_runner
   tags:
     - core
 
@@ -94,6 +95,7 @@ pre_test_build:
     - master
     - staging
     - triggers
+    - test_shell_gitlab_runner
   dependencies:
     - pre_test_build
   tags:
@@ -214,11 +216,12 @@ build_fullstack_image:
   image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     # Build mist (aka core) image
     - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
+    - rm keyfile.json
   only:
     - test_shell_gitlab_runner
   tags:
