@@ -2986,7 +2986,7 @@ def reset_password(request):
         user.password_reset_token_created = 0
         user.save()
 
-        reissue_cookie_user_to_org(request, user)
+        reissue_cookie_session(request, user)
 
         return OK
     raise BadRequestError("Bad method %s" % request.method)
