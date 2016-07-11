@@ -225,7 +225,7 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
 
         if not org:
             # If no org is provided then get the org from the last session
-            old_session = SessionToken.objects(user_id=user_for_session.id).order_by('last_accessed_at').first()
+            old_session = SessionToken.objects(user_id=user_for_session.id).first()
             if old_session and old_session.org:
                 org = old_session.org
             else:
