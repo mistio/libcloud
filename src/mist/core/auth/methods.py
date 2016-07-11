@@ -21,8 +21,6 @@ from mist.core.rbac.methods import AuthContext
 from mist.core.auth.models import ApiToken
 from mist.core.auth.models import SessionToken
 
-from mist.core.cloud.models import Cloud
-
 
 log = logging.getLogger(__name__)
 
@@ -211,14 +209,39 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
 
     # And then issue the new session
     session = SessionToken()
-    if user_id:
-        session.set_user(user_id, effective=False)
-    if su:
-        session.set_user(su, effective=True)
+
+    if user_id or su:
+        # A user will be set to the session
+        user_for_session = user_id if user_id else su
+        user_is_effective = not user_id
+        if isinstance(user_for_session, basestring):
+            # Get the user object if an id has been provided
+            if '@' in user_for_session:
+                user_for_session = User.objects.get(email=user_for_session)
+            else:
+                user_for_session = User.objects.get(id=user_for_session)
+
+        session.set_user(user_for_session, effective=user_is_effective)
+
+        if not org:
+            # If no org is provided then get the org from the last session
+            old_session = SessionToken.objects(user_id=user_for_session.id).first()
+            if old_session and old_session.org:
+                org = old_session.org
+            else:
+                # If there is no previous session just get the first
+                # organization that the user is a member of.
+                # This should be allowed to raise an Exception because it means
+                # that a user has no org which is now forbidden.
+                org = Organization.objects(members=user_for_session).first()
+
     if kwargs.get('ttl') and kwargs.get('ttl') >= 0:
         session.ttl = kwargs['ttl']
     if kwargs.get('timeout') and kwargs.get('timeout') >= 0:
         session.timeout = kwargs['timeout']
+    if kwargs.get('social_auth_backend'):
+        session.context['social_auth_backend'] = kwargs.get('social_auth_backend')
+        
     session.ip_address = mist.core.helpers.ip_from_request(request)
     session.user_agent = request.user_agent
     session.org = org
@@ -247,14 +270,3 @@ def get_random_name_for_token(user):
             pass
     raise InternalServerError('Could not produce random api token name for '
                               'user %s' % user.email)
-
-
-def reissue_cookie_user_to_org(request, user):
-    old_session = SessionToken.objects(user_id=user.id).first()
-    if old_session is not None:
-        org = old_session.org
-    else:
-        # this should be allowed to raise Exception because it means that a user
-        # has no org which is now forbidden
-        org = Organization.objects(members=user).first()
-    reissue_cookie_session(request, user, org=org)
