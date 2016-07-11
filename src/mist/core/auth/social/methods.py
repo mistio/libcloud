@@ -7,8 +7,10 @@ from mist.core import config
 from mist.core.helpers import log_event
 
 from mist.core.helpers import ip_from_request
+
 from mist.core.auth.methods import user_from_request
 from mist.core.auth.methods import session_from_request
+from mist.core.auth.methods import reissue_cookie_session
 
 from mist.core.exceptions import UserUnauthorizedError
 from mist.core.exceptions import RedirectError
@@ -21,6 +23,7 @@ from social.exceptions import MissingBackend
 
 from social.backends.google import GoogleOAuth2
 from social.backends.github import GithubOAuth2
+
 from mist.core.auth.social.backends.intralot import IntralotOAuth2
 
 from mist.core.user.models import Team, User, Organization
@@ -165,17 +168,21 @@ def monadic_login_user(request):
                  "%s" % (request, user.email))
         if user is None or social_user is None:
             raise ValueError
-        session = request.environ['session']
-        session.set_user(user)
-        session.context['social_auth_backend'] = backend.name
 
+        session_args = {
+            'request': request,
+            'user_id': user if user else social_user.user,
+            'social_auth_backend': backend.name
+        }
         if backend.name == IntralotOAuth2.name:
-            session.timeout = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
+            session_args['timeout'] = config.INTRALOT_OAUTH2_MAX_SESSION_DURATION
             try:
-                session.org = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
+                session_args['org'] = Organization.objects.get(name=config.INTRALOT_ORG_NAME)
             except DoesNotExist:
-                raise NotFoundError('No organization with name %s in db' % config.INTRALOT_ORG_NAME)
-        session.save()
+                raise NotFoundError('No organization with name %s in db'
+                                    % config.INTRALOT_ORG_NAME)
+
+        reissue_cookie_session(**session_args)
 
         user.last_login = time()
         user.user_agent = request.user_agent

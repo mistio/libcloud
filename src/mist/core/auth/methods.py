@@ -241,6 +241,9 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
         session.ttl = kwargs['ttl']
     if kwargs.get('timeout') and kwargs.get('timeout') >= 0:
         session.timeout = kwargs['timeout']
+    if kwargs.get('social_auth_backend'):
+        session.context['social_auth_backend'] = kwargs.get('social_auth_backend')
+        
     session.ip_address = mist.core.helpers.ip_from_request(request)
     session.user_agent = request.user_agent
     session.org = org
