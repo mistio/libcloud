@@ -151,10 +151,10 @@ build_staging_images:
     # Login with gcr.io
     - echo "Building images with tag:"
     - echo $CI_BUILD_REF
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     - TEMP_DIR=`mktemp -d`
-    - cp -r /builds/mistio/mist.core/containers/mist $TEMP_DIR
+    - cp -r containers/mist $TEMP_DIR
     - echo "BUILD_TAG = '$CI_BUILD_REF'" >> $TEMP_DIR/mist/settings.prod
     # Build mist (aka core) image
     - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME $TEMP_DIR/mist
@@ -173,6 +173,7 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - rm keyfile.json
   only:
     - staging
   except:
@@ -208,6 +209,8 @@ deploy_staging_images:
     - staging
   except:
     - triggers
+  tags:
+    - builder
 
 build_fullstack_image:
   services:
@@ -223,7 +226,7 @@ build_fullstack_image:
     - docker push gcr.io/mist-ops/fullstack
     - rm keyfile.json
   only:
-    - test_shell_gitlab_runner
+    - staging
   tags:
     - builder
 
