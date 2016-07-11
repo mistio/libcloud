@@ -21,8 +21,6 @@ from mist.core.rbac.methods import AuthContext
 from mist.core.auth.models import ApiToken
 from mist.core.auth.models import SessionToken
 
-from mist.core.cloud.models import Cloud
-
 
 log = logging.getLogger(__name__)
 
