@@ -119,6 +119,7 @@ test_clouds_and_api:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
 
 test_keys:
   <<: *base_test_job
@@ -149,10 +150,10 @@ build_staging_images:
     # Login with gcr.io
     - echo "Building images with tag:"
     - echo $CI_BUILD_REF
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     - TEMP_DIR=`mktemp -d`
-    - cp -r /builds/mistio/mist.core/containers/mist $TEMP_DIR
+    - cp -r containers/mist $TEMP_DIR
     - echo "BUILD_TAG = '$CI_BUILD_REF'" >> $TEMP_DIR/mist/settings.prod
     # Build mist (aka core) image
     - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME $TEMP_DIR/mist
@@ -171,6 +172,7 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - rm keyfile.json
   only:
     - staging
   except:
@@ -206,6 +208,8 @@ deploy_staging_images:
     - staging
   except:
     - triggers
+  tags:
+    - builder
 
 build_fullstack_image:
   services:
@@ -214,11 +218,12 @@ build_fullstack_image:
   image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     # Build mist (aka core) image
-    - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
+    - rm keyfile.json
   only:
     - staging
   tags:
