@@ -78,8 +78,8 @@ def main(global_config, **settings):
     config.add_route('add-member-in-teams', '/members/{member_id}/add-in-teams')
     config.add_route('add-team', '/add-team')
     config.add_route('my-account', '/my-account')
-    config.add_route('tunnel', '/tunnels/{tunnel}')
-    config.add_route('tunnels', '/tunnels')
+    config.add_route('mist-tunnel', '/tunnels/{tunnel}')
+    config.add_route('mist-tunnels', '/tunnels')
     config.add_route('add-tunnel', '/add-tunnel')
 
 
