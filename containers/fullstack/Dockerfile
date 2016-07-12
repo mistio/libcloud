@@ -84,7 +84,7 @@ ADD carbon.conf /srv/graphite/conf/carbon.conf
 ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
 ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
 
-RUN mkdir -p /data/whisper /data/mongodb /mist.core/conf /mist.core/var/mail
+RUN mkdir -p /data/whisper /data/mongodb /mist.core/var/mail
 
 RUN DJANGO_SETTINGS_MODULE=graphite.settings \
     PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
