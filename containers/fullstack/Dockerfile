@@ -95,11 +95,8 @@ RUN chmod 700 /root/.ssh/id_rsa && \
     chown -R root:root /root/.ssh && \
     ssh-keyscan -H github.com > /root/.ssh/known_hosts
 
-# Download the source code
-RUN git clone --recursive --depth 1 \
-        git@github.com:mistio/mist.core.git /mist.core && \
-    cd /mist.core && \
-    git submodule update --depth 1
+# Get the current directory and put it inside the container
+ADD . /mist.core
 
 # Build ui
 RUN cd /mist.core && \
