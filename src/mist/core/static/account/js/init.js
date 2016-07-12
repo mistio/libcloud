@@ -35,17 +35,12 @@ var loadApp = function(
     App.set('email', EMAIL);
     App.set('firstName', FIRST_NAME);
     App.set('lastName', LAST_NAME);
-    App.set('country', COUNTRY);
-    App.set('number_of_servers', NUMBER_OF_SERVERS);
-    App.set('number_of_people', NUMBER_OF_PEOPLE);
-    App.set('company_name', COMPANY_NAME);
     App.set('current_plan', CURRENT_PLAN);
     App.set('plan_records', USER_PLANS || []);
     App.set('sessions', SESSIONS || []);
     App.set('tokens', TOKENS || []);
     App.set('promo_codes', PROMO_CODES);
     App.set('organization', ORGANIZATION);
-    App.set('can_create_org', CAN_CREATE_ORG);
     App.set('orgs', ORGS);
     App.set('personal', PERSONAL);
     App.set('isClientMobile',

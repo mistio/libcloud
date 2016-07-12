@@ -35,11 +35,22 @@ function main() {
         DATADIR=$BASEDIR/data
     fi
 
-    uri_parser $DOCKER_HOST  || { echo "Malformed DOCKER_HOST URI($DOCKER_HOST)!"; exit 1; }
-    DOCKER_IP=$uri_host
-    DOCKER_PORT=$uri_port
+    if [ -z "$DOCKER_HOST" ]; then
+        DOCKER_IP=`find_dockerhost`
+    else
+        if ! uri_parser $DOCKER_HOST; then
+            echo "Malformed DOCKER_HOST URI($DOCKER_HOST)!"
+            exit 1
+        fi
+        DOCKER_IP=$uri_host;
+        DOCKER_PORT=$uri_port
+    fi
 
-    if [ $MASTER -eq 1 ]; then
+    if [ -z "$DOCKER_PORT" ]; then
+        DOCKER_PORT=2375
+    fi
+
+    if [ "$MASTER" -eq 1 ]; then
         MOUNTOPS=""
     else
         MOUNTOPTS="-v $BASEDIR:/mist.core -v $DATADIR:/data"
@@ -156,7 +167,6 @@ prepare_docker_linux() {
         docker info
         return 1
     fi
-    DOCKER_HOST="http://$(find_dockerhost)"
 }
 
 

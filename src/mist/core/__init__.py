@@ -146,6 +146,7 @@ def main(global_config, **settings):
     config.add_route('api_v1_orgs', '/api/v1/orgs')
     config.add_route('api_v1_org', '/api/v1/org')
     config.add_route('api_v1_org_info', '/api/v1/org/{org_id}')
+    config.add_route('api_v1_org_billing', '/api/v1/org/{org_id}/billing')
 
     config.add_route('api_v1_teams', '/api/v1/org/{org_id}/teams')
     config.add_route('api_v1_team', '/api/v1/org/{org_id}/teams/{team_id}')

@@ -112,22 +112,64 @@ class Rule(me.EmbeddedDocument):
         super(Rule, self).validate(clean=True)
 
     def clean(self):
-        """Basic sanitization of fields"""
-        # need to store empty dict for the comfort of the frontend developer
-        # if self.rtags == {}:
-        #     self.rtags = None  # no reason to store empty dict
+        """
+        Sanitize and validate values of fields
+        How the validity of a rule is established in no particular order:
+        1) A rule can have just an operator and nothing else.
+        2) The operator must be uppercase.
+        3) The operator must be either ALLOW or DENY.
+        4) If a rule has a resource type it must be one of:
+            [cloud, machine, script, key].
+        5) The action of a rule must be one of the actions in the PERMISSIONS.
+        6) A rule may have either a resource id or a resource tag, none of
+            them but not both of them.
+        7) If a rule has a resource id then a resource type must also be provided.
+        8) If a rule has a resource id the object with that id must exist and must
+            be owned by the user.
+        9) If a rule has a resource tag it must be a dict.
+        10)If an rid is given then an rtype must also be given.
+        11)If an action is given but no resource type, allowed values then any
+            valid action will be find.
+        12)The resource of a rule can be an empty string or none, meaning that
+            the action will be applied to all types of resources.
+        """
+
+        def normalize(s, msg):
+            if not isinstance(self.operator, basestring):
+                raise me.ValidationError('%s must be unicode or string' % msg)
+            return s if s else ''
+
+        self.operator = normalize(self.operator, 'Rule operator').upper()
+        self.rtype = normalize(self.rtype, 'Rtype').lower()
+        self.action = normalize(self.action, 'Action').lower()
+
+        if not self.rtags:
+            self.rtags = {}
+        elif not isinstance(self.rtags, dict):
+            raise me.ValidationError('Resource tags must be a dictionary')
+
+        if self.rtype and self.rtype not in PERMISSIONS.keys():
+            raise me.ValidationError("Resource type must be either an empty "
+                                     "string(all rtypes) or one of these: %s"
+                                     % PERMISSIONS.keys())
+
+        if self.action and self.action not in ALL_ACTIONS:
+            raise me.ValidationError("Action must be either an empty string or"
+                                     " one of these %s" % ALL_ACTIONS)
+
+        if self.action and self.rtype and self.action not in PERMISSIONS[self.rtype]:
+            raise me.ValidationError('This action(%s) is not allowed for this'
+                                     ' resource type(%s)' % (self.action,
+                                                             self.rtype))
+
+        if self.rid and not self.rtype:
+            raise me.ValidationError('If you provide the id of the resource you'
+                                     'must also provide the resource type')
+
         if self.rid and self.rtags:
             raise me.ValidationError("Resource id and tags can't be "
                                      "configured at the same time."
                                      "rid=%s,rtags=%s" % (self.rid, self.rtags))
-        if self.rtype:
-            if self.rtype not in PERMISSIONS:
-                raise me.ValidationError("Unknown rtype '%s'." % self.rtype)
-            if self.action and self.action not in PERMISSIONS[self.rtype]:
-                raise me.ValidationError("Unknown action '%s' for rtype '%s'."
-                                         % (self.action, self.rtype))
-        elif self.action and self.action not in ALL_ACTIONS:
-            raise me.ValidationError("Unknown action '%s'." % self.action)
 
     def match_partial(self, rtype, action):
         if self.rtype and self.rtype != rtype:
