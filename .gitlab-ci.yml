@@ -57,7 +57,7 @@ pre_test_build:
     - mkdir -p var/mail
     - mkdir -p parts/chromedriver
     # add chromedriver to the PATH
-    - cp tests/gitlab/chromedriver parts/chromedriver/chromedriver
+    - cp /chromedriver parts/chromedriver/chromedriver
     - export PATH="$(pwd)/parts/chromedriver:$PATH"
     # export var with path for uploading logs of failed builds
     - export MIST_TEST_LOG_DIR="mist.core/$CI_BUILD_ID"
