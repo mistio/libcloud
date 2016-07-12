@@ -56,6 +56,7 @@ pre_test_build:
     # initialize directories
     - mkdir -p var/mail
     - mkdir -p parts/chromedriver
+    - mkdir -p /data/mongodb
     # add chromedriver to the PATH
     - cp /chromedriver parts/chromedriver/chromedriver
     - export PATH="$(pwd)/parts/chromedriver:$PATH"
