@@ -101,10 +101,9 @@ log = logging.getLogger(__name__)
 stripe.api_key = config.STRIPE_SECRET_APIKEY
 
 
-def enable_monitoring(user, cloud_id, machine_id,
-                      name='', dns_name='', public_ips=None,
-                      no_ssh=False, dry=False, job_id='', plugins=None,
-                      deploy_async=True):
+def enable_monitoring(user, cloud_id, machine_id,name='', dns_name='',
+                      public_ips=None, private_ips=None, no_ssh=False,
+                      dry=False, job_id='', plugins=None, deploy_async=True):
     """Enable monitoring for a machine.
 
     * Notifies monitor server to enable monitoring for machine.
@@ -123,7 +122,8 @@ def enable_monitoring(user, cloud_id, machine_id,
         machine_id=machine_id,
         name=name,
         dns_name=dns_name,
-        public_ips=public_ips
+        public_ips=public_ips,
+        private_ips=private_ips
     )
 
     unix_command = get_deploy_collectd_command_unix(
@@ -198,7 +198,7 @@ def enable_monitoring(user, cloud_id, machine_id,
 
 
 def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
-                               dns_name='', public_ips=None):
+                               dns_name='', public_ips=None, private_ips=None):
     """Make all necessary checks and populate all fields in order to proceed
     to enabling monitoring for a machine. Saves the machine in the user object
     with hasMonitoring = False
@@ -242,21 +242,25 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
     if not machine.collectd_password:
         machine.collectd_password = get_secure_rand_token(16)
     if dns_name:
-        machine.dns_name = dns_name
+        machine.dns_name = dns_name  # no DNS name in case of private host
     if name:
         machine.name = name
     if public_ips:
         machine.public_ips = public_ips
-    if not machine.dns_name and machine.public_ips:
+    if private_ips:
+        machine.private_ips = private_ips
+    if not machine.dns_name:
         # filter out IPv6 addresses
         ips = filter(lambda ip: ':' not in ip, machine.public_ips)
-        if ips:
-            machine.dns_name = ips[0]
+        if not ips:
+            ips = filter(lambda ip: ':' not in ip, machine.private_ips)
+            if not ips:
+                raise RequiredParameterMissingError(
+                    'Trying to enable monitor, but neither public nor private '
+                    'IPv4 address specified.'
+                )
         else:
-            raise RequiredParameterMissingError(
-                "Trying to enable monitor but no DNS name or IPv4 "
-                "address specified."
-            )
+            machine.dns_name = ips[0]
     machine.hasMonitoring = False
     machine.save()
     log.debug("Updating user %s monitor information in mongo.", user.id)
@@ -791,7 +795,7 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
         if rule.reminder_offset:
             # rules are always checked for the last minute and the first
             # notification is sent reminder_offset secs after the rule is
-            # triggered. This createsthe false impression that the rule is
+            # triggered. This creates the false impression that the rule is
             # being checked for the last 1 + reminder_offset / 60 minutes
             period = int(1 + rule.reminder_offset / 60)
             condition += ' within %s mins' % period
@@ -799,8 +803,8 @@ def _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
 
     state = "WARNING" if triggered else "OK"
     # calculate nice host label
-    ips = ", ".join(machine.public_ips)
-    hostname = machine.dns_name if machine.dns_name != 'n/a' else ''
+    ips = ", ".join(machine.public_ips) if machine.public_ips else ", ".join(machine.private_ips)
+    hostname = machine.dns_name if (machine.dns_name and machine.dns_name != 'n/a') else ''
     if not hostname:
         host = ips
     else:
@@ -986,8 +990,9 @@ def rule_triggered(owner, cloud_id, machine_id, rule_id,
         if triggered:
             if notification_level == 0:
                 try:
+                    hostname = machine.public_ips[0] if machine.public_ips else machine.private_ips[0]
                     output = ssh_command(owner, cloud_id, machine_id,
-                                         machine.public_ips[0], rule.command)
+                                         hostname, rule.command)
                 except:
                     _log_alert(owner, rule_id, value, triggered, timestamp,
                                action=action, error="Couldn't execute command.",

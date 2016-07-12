@@ -7,11 +7,8 @@ from celerybeatmongo.models import PeriodicTask
 from mist.core import config
 from mist.core.user.models import Owner
 
-try:
-    me.connect(db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB'),
-               host=config.MONGO_URI)
-except:
-    pass
+# FIXME: Define db to use in model definition?
+# db=config.CELERY_SETTINGS.get('CELERY_MONGODB_SCHEDULER_DB')
 
 
 class UserPeriodicTask(PeriodicTask):

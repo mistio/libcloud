@@ -50,10 +50,10 @@ RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&ac
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Get chromedriver and unzip it
-RUN wget http://chromedriver.storage.googleapis.com/2.22/chromedriver_linux64.zip
-RUN unzip chromedriver_linux64.zip
-
-RUN chmod +x chromedriver
+RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip &&  \
+    unzip chromedriver_linux64.zip && \
+    chmod +x chromedriver && \
+    rm chromedriver_linux64.zip
 
 # Install npm modules
 RUN npm install -g bower grunt-cli gulp
@@ -83,23 +83,15 @@ RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
 ADD carbon.conf /srv/graphite/conf/carbon.conf
 ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
 ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
-RUN mkdir -p /data/whisper
+
+RUN mkdir -p /data/whisper /data/mongodb /mist.core/var/mail
+
 RUN DJANGO_SETTINGS_MODULE=graphite.settings \
     PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
     django-admin.py syncdb --noinput
 
-# Configure Github ssh key
-RUN mkdir /root/.ssh
-ADD id_rsa /root/.ssh/id_rsa
-RUN chmod 700 /root/.ssh/id_rsa && \
-    chown -R root:root /root/.ssh && \
-    ssh-keyscan -H github.com > /root/.ssh/known_hosts
-
-# Download the source code
-RUN git clone --recursive --depth 1 \
-        git@github.com:mistio/mist.core.git /mist.core && \
-    cd /mist.core && \
-    git submodule update --depth 1
+# Get the current directory and put it inside the container
+ADD . /mist.core
 
 # Build ui
 RUN cd /mist.core && \
@@ -117,8 +109,6 @@ RUN virtualenv monitor.env && \
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
-RUN mkdir -p /mist.core/conf
-RUN mkdir -p /mist.core/var/mail
 ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
@@ -141,6 +131,9 @@ ADD entry.sh /entry.sh
 
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
+
+ADD containers/fullstack/packet.net.crt /usr/local/share/ca-certificates/packet.net.crt && \
+    update-ca-certificates
 
 EXPOSE 80
 EXPOSE 22

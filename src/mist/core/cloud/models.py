@@ -11,13 +11,6 @@ from mist.core.user.models import Owner
 from mist.core.keypair.models import Keypair
 
 
-
-try:
-    me.connect(db='mist2', host=MONGO_URI)
-except:
-    pass
-
-
 class HtmlSafeStrField(me.StringField):
     """Escapes < and > when reading field."""
 
@@ -120,6 +113,7 @@ class Machine(me.Document):
                         default=lambda: uuid4().hex)
     dns_name = me.StringField()
     public_ips = me.ListField()
+    private_ips = me.ListField()
     name = me.StringField()
     ssh_port = me.IntField(default=22)
     os_type = me.StringField(default='unix')

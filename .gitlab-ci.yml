@@ -18,7 +18,7 @@ stages:
 
 ######BUILD STUFF FOR TESTS##########
 pre_test_build:
-  image: gcr.io/mist-ops/fulltest2:2.10
+  image: gcr.io/mist-ops/fullstack:latest
   stage: pre_test
   script:
     - git submodule update --recursive --init
@@ -45,7 +45,7 @@ pre_test_build:
 
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
-  image: gcr.io/mist-ops/fulltest2:2.10
+  image: gcr.io/mist-ops/fullstack:latest
   stage: test
   before_script:
     # fix submodules
@@ -53,11 +53,14 @@ pre_test_build:
     # get the gitlab ssh key from the env
     - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
+    - echo "$PACKET_CERT" > /usr/local/share/ca-certificates/packet.net.crt
+    - update-ca-certificates
     # initialize directories
     - mkdir -p var/mail
     - mkdir -p parts/chromedriver
+    - mkdir -p /data/mongodb
     # add chromedriver to the PATH
-    - cp tests/gitlab/chromedriver parts/chromedriver/chromedriver
+    - cp /chromedriver parts/chromedriver/chromedriver
     - export PATH="$(pwd)/parts/chromedriver:$PATH"
     # export var with path for uploading logs of failed builds
     - export MIST_TEST_LOG_DIR="mist.core/$CI_BUILD_ID"
@@ -119,6 +122,9 @@ test_clouds_and_api:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/tunnels.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/nat.py
 
 test_keys:
   <<: *base_test_job
@@ -149,10 +155,10 @@ build_staging_images:
     # Login with gcr.io
     - echo "Building images with tag:"
     - echo $CI_BUILD_REF
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     - TEMP_DIR=`mktemp -d`
-    - cp -r /builds/mistio/mist.core/containers/mist $TEMP_DIR
+    - cp -r containers/mist $TEMP_DIR
     - echo "BUILD_TAG = '$CI_BUILD_REF'" >> $TEMP_DIR/mist/settings.prod
     # Build mist (aka core) image
     - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME $TEMP_DIR/mist
@@ -171,6 +177,7 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+    - rm keyfile.json
   only:
     - staging
   except:
@@ -206,6 +213,8 @@ deploy_staging_images:
     - staging
   except:
     - triggers
+  tags:
+    - core
 
 build_fullstack_image:
   services:
@@ -213,12 +222,14 @@ build_fullstack_image:
   stage: build_fullstack
   image: gcr.io/mist-ops/docker:git
   script:
+    - git submodule update --init --recursive
     # Login with gcr.io
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - echo $KEYFILE_JSON > keyfile.json
+    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
     # Build mist (aka core) image
-    - docker build --rm -t gcr.io/mist-ops/fullstack /builds/mistio/mist.core/containers/fullstack
+    - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
+    - rm keyfile.json
   only:
     - staging
   tags:
