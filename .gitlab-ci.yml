@@ -183,7 +183,7 @@ build_staging_images:
   except:
     - triggers
   tags:
-    - core
+    - builder
 
 ######DEPLOY STAGE##################
 deploy_staging_images:
