@@ -220,6 +220,7 @@ build_fullstack_image:
   stage: build_fullstack
   image: gcr.io/mist-ops/docker:git
   script:
+    - git submodule update --init --recursive
     # Login with gcr.io
     - echo $KEYFILE_JSON > keyfile.json
     - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
