@@ -1062,10 +1062,9 @@ def ts_to_str(timestamp):
 def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
     key = key or config.SIGN_KEY
     if not key:
-        log.error('no key configured for signing!!!')
-        return False
+        raise Exception('No key configured for signing the HMAC')
     if not kwargs:
-        return False
+        raise Exception('No message provided to be signed')
     if expires:
         kwargs['_expires'] = int(time() + expires)
     parts = ["%s=%s" % (key, kwargs[key]) for key in sorted(kwargs.keys())]
@@ -1080,30 +1079,25 @@ def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
     if mac_len:
         tag = tag[:mac_len]
     kwargs['_mac'] = tag
-    return True
 
 
 def mac_verify(kwargs=None, key='', mac_len=0, mac_format='hex'):
+    key = key or config.SIGN_KEY
+    if not key:
+        raise Exception('No key configured for HMAC verification')
     if not kwargs:
-        log.warning("mac_verify: no kwargs")
-        return False
+        raise Exception('No message provided to be verified')
     expiration = kwargs.get('_expires', 0)
     mac = kwargs.pop('_mac', '')
-    if not mac_sign(kwargs=kwargs, key=key,
-                    mac_len=mac_len, mac_format=mac_format):
-        log.warning("mac_verify: error generating mac")
-        return False
+    mac_sign(kwargs=kwargs, key=key, mac_len=mac_len, mac_format=mac_format)
     fresh_mac = kwargs.get('_mac', '')
     if not fresh_mac or fresh_mac != mac:
-        log.warning("mac_verify: bad mac")
-        return False
+        raise Exception('Bad HMAC')
     if expiration and expiration < time():
-        log.warning("mac_verify: expired mac")
-        return False
+        raise Exception('HMAC expired')
     for kw in ('_expires', '_mac'):
         if kw in kwargs:
             del kwargs[kw]
-    return True
 
 
 def tarball_from_files(files):

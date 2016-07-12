@@ -274,8 +274,10 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
         if not host:
             for machine in mist.io.methods.list_machines(owner, cloud_id):
                 if machine['id'] == machine_id:
-                    ips = [ip for ip in machine['public_ips']
-                           if ':' not in ip]
+                    ips = [ip for ip in machine['public_ips'] if ':' not in ip]
+                    # get private IPs if no public IP is available
+                    if not ips:
+                        ips = [ip for ip in machine['private_ips'] if ':' not in ip]
                     if ips:
                         host = ips[0]
                         ret['host'] = host

@@ -206,3 +206,7 @@ class PolicyUnauthorizedError(ForbiddenError):
 # FORBIDDEN (translated as 403 in views)
 class BetaForbiddenError(ForbiddenError):
     msg = "Please try a different email"
+
+
+class VPNTunnelError(ServiceUnavailableError):
+    msg = 'VPN Service Error'

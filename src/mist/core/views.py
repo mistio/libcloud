@@ -28,6 +28,7 @@ from mist.core import tasks
 
 from mist.core.exceptions import *
 
+from mist.core.helpers import mac_sign, mac_verify
 from mist.core.helpers import encrypt, decrypt
 from mist.core.helpers import log_event, get_log_events
 from mist.core.helpers import view_config
@@ -83,6 +84,9 @@ from mist.core.auth.models import AuthToken
 from mist.core.auth.models import SessionToken
 
 from mist.core.cronjobs.models import UserPeriodicTask
+
+import mist.core.vpn.methods
+from mist.core.vpn.models import Tunnel
 
 from social.actions import do_complete
 from social.actions import do_auth
@@ -3213,8 +3217,11 @@ def update_monitoring(request):
         if dns_name == 'n/a':
             dns_name = ''
         public_ips = params.get('public_ips', [])
+        private_ips = params.get('private_ips', [])
         if isinstance(public_ips, basestring):
             public_ips = str(public_ips).split(',')
+        if isinstance(private_ips, basestring):
+            private_ips = str(private_ips).split(',')
         ret_dict = mist.core.methods.enable_monitoring(
             user=auth_context.owner,
             cloud_id=cloud_id,
@@ -3222,6 +3229,7 @@ def update_monitoring(request):
             name=name,
             dns_name=dns_name,
             public_ips=public_ips,
+            private_ips=private_ips,
             no_ssh=no_ssh,
             dry=dry,
         )
@@ -3643,6 +3651,8 @@ def deploy_plugin(request):
         raise NotFoundError('Cloud id %s does not exist' % cloud_id)
     if not host:
         host = machine.dns_name
+    if not host:
+        host = machine.private_ips[0]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
@@ -3724,6 +3734,8 @@ def undeploy_plugin(request):
 
     if not host:
         host = machine.dns_name
+    if not host:
+        host = machine.private_ips[0]
     if not machine.hasMonitoring:
         raise ForbiddenError("Machine doesn't seem to have monitoring enabled")
     if plugin_type == 'python':
@@ -5830,6 +5842,270 @@ def delete_machine_tag(request):
 
     return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
                                                 cloud_id, machine_id)
+
+
+@view_config(route_name='tunnels', request_method='GET', renderer='json')
+def list_vpn_tunnels(request):
+    """
+    List VPN Tunnels
+    List VPN data as obtained from the OpenVPN server
+    When in org context, only org owners are allowed to perform this action
+    """
+    auth_context = auth_context_from_request(request)
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    tunnels = Tunnel.objects(owner=auth_context.owner)
+
+    return [tunnel.as_dict() for tunnel in tunnels]
+
+
+@view_config(route_name='tunnels', request_method='POST', renderer='json')
+def add_vpn_tunnel(request):
+    """
+    Requests the establishment of a new VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    name:
+      description: The VPN Tunnel's name
+      type: string
+      required: true
+    cidrs:
+      description: The IPv4 networks in CIDR notation routable over the
+      particular VPN Tunnel
+      type: list
+      required: true
+    excluded_cidrs:
+      description: An optional list of CIDRs to be excluded from the VPN
+      endpoints' IP selection process
+      type: list
+    description:
+      description: Description for the new VPN Tunnel
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cidrs = params.get('cidrs', [])
+    excluded_cidrs = params.get('excluded_cidrs', [])
+    name = params.get('name', '')
+    description = params.get('description', '')
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    if not cidrs:
+        raise RequiredParameterMissingError('Destination CIDR(s)')
+    if not name:
+        raise RequiredParameterMissingError('Tunnel name')
+
+    # SEC require ADD permission on tunnel
+    # tunnel_tags = auth_context.check_perm('tunnel', 'add', None)
+
+    mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
+    tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner, name,
+                                                  cidrs, excluded_cidrs,
+                                                  description)
+
+    # if tunnel_tags:
+    #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
+    #                                       tunnel.id)
+
+    return tunnel.as_dict()
+
+
+@view_config(route_name='tunnel', request_method='DELETE', renderer='json')
+def delete_vpn_tunnel(request):
+    """
+    Tear down an existing VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    # SEC require REMOVE permission on tunnel
+    # auth_context.check_perm('tunnel', 'remove', tunnel_id)
+
+    mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner, tunnel_id)
+    return OK
+
+
+# TODO permission checking
+@view_config(route_name='tunnels', request_method='DELETE', renderer='json')
+def delete_vpn_tunnels(request):
+    """
+    Tear down multiple, existing VPN Tunnel
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_ids:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    tunnel_ids = params.get('tunnel_ids', [])
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    if not tunnel_ids or type(tunnel_ids) != list:
+        raise RequiredParameterMissingError('No tunnels provided to be deleted')
+
+    report = {}
+    for tunnel_id in tunnel_ids:
+        try:
+            Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+        except DoesNotExist:
+            report[tunnel_id] = 'not_found'
+            continue
+        else:
+            status = mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner,
+                                                          tunnel_id,
+                                                          skip_exc=True)
+            if status:
+                report[tunnel_id] = 'error'  # FIXME improve this
+            else:
+                report[tunnel_id] = 'deleted'
+
+    # raise exception in case no tunnel_id was valid
+    if len(filter(lambda tunnel_id: report[tunnel_id] == 'not_found',
+                  report)) == len(tunnel_ids):
+        raise NotFoundError()
+
+    return report
+
+
+@view_config(route_name='tunnel', request_method='PUT', renderer='json')
+def edit_vpn_tunnel(request):
+    """
+    Edit a VPN Tunnel
+    Users may re-name an already established VPN Tunnel, alter its
+    description, and modify the list of the accessible CIDRs
+    When in org context, only org owners are allowed to perform this action
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    name:
+      description: The VPN Tunnel's name
+      type: string
+      required: true
+    cidrs:
+      description: The IPv4 networks in CIDR notation routable over the
+      particular VPN Tunnel
+      type: list
+      required: true
+    description:
+      description: VPN Tunnel's description
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+    name = params.get('name', '')
+    cidrs = params.get('cidrs', [])
+    description = params.get('description', '')
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    if not name:
+        raise RequiredParameterMissingError('Tunnel name')
+    if not cidrs:
+        raise RequiredParameterMissingError('Destination CIDR(s)')
+
+    # SEC require REMOVE permission on tunnel
+    # auth_context.check_perm('tunnel', 'edit', tunnel_id)
+
+    mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs,
+                                        exclude_id=tunnel_id)
+
+    tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    tunnel.name = name
+    tunnel.description = description
+    while tunnel.cidrs:
+        tunnel.cidrs.pop()
+    for cidr in cidrs:
+        tunnel.cidrs.append(cidr)
+    tunnel.save()
+
+    return tunnel.as_dict()
+
+
+@view_config(route_name='fetch', request_method='GET', renderer='json')
+def fetch(request):
+    """
+    A generic API endpoint to perform actions in the absence of AuthContext.
+    The request's params are HMAC-verified and the action performed is based
+    on the context of the params provided
+    ---
+    action:
+      in: path
+      required: true
+      type: string
+    """
+    params = params_from_request(request)
+    mac_verify(params)
+
+    action = params.get('action', '')
+    if not action:
+        raise RequiredParameterMissingError('No action specified')
+
+    if action == 'vpn_script':
+        tunnel_id = params.get('object_id')
+        try:
+            tunnel = Tunnel.objects.get(id=tunnel_id)
+            return Response(tunnel.script)
+        except DoesNotExist:
+            raise BadRequestError('Tunnel does not exist')
+    else:
+        raise NotImplementedError()
+
+
+@view_config(route_name='tunnel_command', request_method='GET', renderer='json')
+def vpn_client_unix_cmd(request):
+    """
+    A shell command to easily retrieve and execute the VPN client's
+    configuration script
+    The `curl` command is also signed with an HMAC
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    try:
+        Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    except DoesNotExist:
+        raise BadRequestError('Tunnel does not exist. '
+                              'Can\'t retrieve shell command')
+
+    # build HMAC and inject into the `curl` command
+    hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
+    expires_in = 60 * 15
+    mac_sign(hmac_params, expires_in)
+    payload = json.dumps(hmac_params)
+
+    from mist.io.config import CORE_URI
+    url = "%s/api/v1/fetch" % CORE_URI
+    cmd = "curl -fsSL -X GET %s -d '%s' | sh" % (url, payload)
+    return Response(cmd)
 
 
 @view_config(route_name="swagger")
