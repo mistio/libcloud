@@ -90,13 +90,6 @@ RUN DJANGO_SETTINGS_MODULE=graphite.settings \
     PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
     django-admin.py syncdb --noinput
 
-# Configure Github ssh key
-RUN mkdir /root/.ssh
-ADD id_rsa /root/.ssh/id_rsa
-RUN chmod 700 /root/.ssh/id_rsa && \
-    chown -R root:root /root/.ssh && \
-    ssh-keyscan -H github.com > /root/.ssh/known_hosts
-
 # Get the current directory and put it inside the container
 ADD . /mist.core
 
