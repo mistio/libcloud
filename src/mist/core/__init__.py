@@ -1,3 +1,4 @@
+import time
 import logging
 
 from pyramid.config import Configurator
@@ -14,9 +15,19 @@ log = logging.getLogger(__name__)
 
 
 # Connect mongoengine to mongo db. This connection is reused everywhere.
-log.info("Attempting to connect to %s...", config.MONGO_URI)
-connect(db='mist2', host=config.MONGO_URI)
-log.info("Connected...")
+for i in xrange(30):
+    try:
+        log.info("Attempting to connect to %s...", config.MONGO_URI)
+        connect(db='mist2', host=config.MONGO_URI)
+    except Exception as exc:
+        log.warning("Error connecting to mongo, will retry in 1 sec: %r", exc)
+        time.sleep(1)
+    else:
+        log.info("Connected...")
+        break
+else:
+    log.critical("Unable to connect to %s: %r", config.MONGO_URI, exc)
+    raise exc
 
 
 def main(global_config, **settings):
