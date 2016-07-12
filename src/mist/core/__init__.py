@@ -4,10 +4,19 @@ from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.renderers import JSON
 
+from mongoengine import connect
+
 from mist.io import main as iomain
+from mist.core import config
 
 
 log = logging.getLogger(__name__)
+
+
+# Connect mongoengine to mongo db. This connection is reused everywhere.
+log.info("Attempting to connect to %s...", config.MONGO_URI)
+connect(db='mist2', host=config.MONGO_URI)
+log.info("Connected...")
 
 
 def main(global_config, **settings):

@@ -11,12 +11,6 @@ from mist.core.user.models import Owner
 from mist.core.cloud.models import Machine, Cloud
 
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
-
-
 class CloudifyContext(me.EmbeddedDocument):
     inputs = me.DictField()
 

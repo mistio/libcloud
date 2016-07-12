@@ -40,11 +40,6 @@ pwd_context = CryptContext(
     pbkdf2_sha512__min_rounds=20000
 )
 
-try:
-    me.connect(db='mist2', host=mist.core.config.MONGO_URI)
-except:
-    pass
-
 
 class HtmlSafeStrField(me.StringField):
     """Escapes < and > when reading field."""
