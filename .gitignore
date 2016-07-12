@@ -7,7 +7,7 @@ downloads
 eggs
 include
 share
-/lib
+lib
 var
 bower_components
 .mr.developer.cfg
@@ -40,7 +40,6 @@ lib64
 # Erlang crash file
 erl_crash.dump
 # cloudpy script appearing in the top directory
-cloudpy
 kubectl
 .*.sw[op]
 src/mist/core/tests/api/tests_config.yaml
@@ -63,4 +62,3 @@ mist.config
 data
 fullstack_ssh_key
 fullstack_ssh_key.pub
-run_test_or_commit.sh
