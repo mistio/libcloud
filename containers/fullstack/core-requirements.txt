@@ -83,3 +83,4 @@ WebOb==1.4.1
 websocket-client==0.29.0
 zope.deprecation==4.1.2
 zope.interface==4.1.2
+uwsgidecorators
