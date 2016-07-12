@@ -83,7 +83,9 @@ RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
 ADD carbon.conf /srv/graphite/conf/carbon.conf
 ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
 ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
-RUN mkdir -p /data/whisper
+
+RUN mkdir -p /data/whisper /data/mongodb /mist.core/conf /mist.core/var/mail
+
 RUN DJANGO_SETTINGS_MODULE=graphite.settings \
     PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
     django-admin.py syncdb --noinput
@@ -114,8 +116,6 @@ RUN virtualenv monitor.env && \
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
-RUN mkdir -p /mist.core/conf
-RUN mkdir -p /mist.core/var/mail
 ADD bucky_conf.py /mist.core/conf/bucky_conf.py
 ADD carbon.conf /mist.core/conf/carbon.conf
 ADD graphite.wsgi /mist.core/conf/graphite.wsgi
