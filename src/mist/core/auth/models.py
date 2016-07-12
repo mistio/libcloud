@@ -11,11 +11,6 @@ from mist.core.user.models import User, Organization
 from mist.core.rbac.models import Policy
 from mist.core.exceptions import UserNotFoundError
 
-try:
-    me.connect(db='mist2', host=MONGO_URI)
-except:
-    pass
-
 
 def datetime_to_str(dt):
     if isinstance(dt, datetime):

@@ -11,12 +11,6 @@ import mist.core.tag.models
 from mist.core.user.models import Owner
 
 
-try:
-    me.connect(db='mist2', host=MONGO_URI)
-except:
-    pass
-
-
 class Keypair(me.Document):
     """An ssh keypair."""
     id = me.StringField(primary_key=True,
