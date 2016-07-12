@@ -18,7 +18,7 @@ stages:
 
 ######BUILD STUFF FOR TESTS##########
 pre_test_build:
-  image: gcr.io/mist-ops/fulltest2:2.10
+  image: gcr.io/mist-ops/fullstack:latest
   stage: pre_test
   script:
     - git submodule update --recursive --init
@@ -45,7 +45,7 @@ pre_test_build:
 
 ######TEST STAGES#####################
 .test_job_template: &base_test_job
-  image: gcr.io/mist-ops/fulltest2:2.10
+  image: gcr.io/mist-ops/fullstack:latest
   stage: test
   before_script:
     # fix submodules
