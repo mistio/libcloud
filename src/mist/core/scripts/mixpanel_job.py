@@ -104,8 +104,7 @@ def push_user(user,mp=None):
     if mp is None:
         mp = mixpanel.Mixpanel(config.MIXPANEL_TOKEN)
 
-    clouds = Cloud.objects(owner=user)
-    keypairs = Keypair.objects(owner=user)
+
 
 
     if not user.plans:
@@ -124,19 +123,25 @@ def push_user(user,mp=None):
     team_count = 0
     organizations = []
     teams = []
+    clouds = []
+    keypairs = []
     total_machine_count = 0
-
-    #for users before migration to orgs
-    if user.total_machine_count:
-        total_machine_count += user.total_machine_count
+    monitored_machines = 0
 
     for org in orgs:
         team_count += org.teams.count()
         if org.total_machine_count:
             total_machine_count += org.total_machine_count
-        organizations.append(org.name)
+        if org.count_mon_machines():
+            monitored_machines += org.count_mon_machines()
         for team in org.teams:
             teams.append(team.name)
+        for cloud in Cloud.objects(owner=org):
+            clouds.append(cloud)
+        for keypair in Keypair.objects(owner=org):
+            keypairs.append(keypair)
+        organizations.append(org.name)
+
 
     if user.requested_demo:
         demo = True
@@ -150,15 +155,14 @@ def push_user(user,mp=None):
         '$last_name': user.last_name,
         'Requested demo': demo,
         'Status': user.status,
-        'Clouds': clouds.count(),
+        'Clouds': len(clouds),
         'Organizations Count': orgs.count(),
         'Organizations': organizations,
         'Team Count': team_count,
         'Teams': teams,
-        'Keypairs': keypairs.count(),
+        'Keypairs': len(keypairs),
         'Machines': total_machine_count,
-        'Monitored': user.count_mon_machines(),
-        'Rules': len(user.rules),
+        'Monitored': monitored_machines,
         'Registration date': nice_date(user.registration_date),
         'Activation date': nice_date(user.activation_date),
         'Last login': nice_date(user.last_login),
