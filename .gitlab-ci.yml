@@ -205,7 +205,7 @@ deploy_staging_images:
     - core
 
 build_fullstack_image:
-  stage: build_fullstack
+  stage: build_staging
   script:
     - git submodule update --init --recursive
     # Login with gcr.io
