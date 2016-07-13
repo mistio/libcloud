@@ -17,11 +17,6 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
-
 
 class Tunnel(me.Document):
     id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
