@@ -56,8 +56,6 @@ build_test_ui:
     # get the gitlab ssh key from the env
     - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
-    - echo "$PACKET_CERT" > /usr/local/share/ca-certificates/packet.net.crt
-    - update-ca-certificates
     # initialize directories
     - mkdir -p var/mail
     - mkdir -p parts/chromedriver
