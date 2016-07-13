@@ -7,11 +7,6 @@ from mist.core import config
 import mist.core.tag.models
 from mist.core.user.models import Owner
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
-
 
 class Script(me.Document):
     """The basic Script Model."""

@@ -4,10 +4,6 @@ import mongoengine as me
 
 from mist.core import config
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
 
 def types(p):
     if p in ["true", "false"]:
@@ -22,6 +18,8 @@ def types(p):
         int: "integer",
         float: "float"
     }[type(p)]
+
+
 class Parameter(me.EmbeddedDocument):
     name = me.StringField()
     x_in = me.StringField(choices=["body", "header", "path", "query"])
@@ -40,6 +38,7 @@ class Response(me.EmbeddedDocument):
              choices=["string", "integer", "float", "array", "object", "boolean"])
     properties = me.EmbeddedDocumentListField(Parameter)
     example = me.DynamicField()
+
 
 class Operation(me.EmbeddedDocument):
     operationId = me.StringField(required=True, primary_key=True)
@@ -61,6 +60,7 @@ class Operation(me.EmbeddedDocument):
                 response.properties.append(Parameter(name=p, x_type=types(p),
                                                      example=str(data[p])))
         return response
+
     def add_response(self, status_code, body):
         response = Response(status_code=status_code)
         try:
@@ -76,6 +76,7 @@ class Operation(me.EmbeddedDocument):
             response.example = body
         print response
         self.responses.append(response)
+
 
 class Swagger(me.Document):
     version = me.StringField(default="latest")
