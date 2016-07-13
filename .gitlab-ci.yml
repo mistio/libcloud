@@ -10,7 +10,7 @@ stages:
 #####################################
 
 ######BUILD STUFF FOR TESTS##########
-pre_test_build:
+build_test_ui:
   image: gcr.io/mist-ops/fullstack:latest
   stage: build
   script:
@@ -101,7 +101,7 @@ pre_test_build:
     - staging
     - triggers
   dependencies:
-    - pre_test_build
+    - build_test_ui
   tags:
     - core
 
@@ -174,8 +174,8 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
-#  only:
-#    - staging
+  only:
+    - staging
   except:
     - triggers
   tags:
