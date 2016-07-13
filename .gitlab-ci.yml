@@ -1,8 +1,3 @@
-# RUN TESTS ONE BY ONE
-# BASICALLY THE SAME WAY WE DO NOW IN JENKINS
-# ONLY IN A CONTAINER
-# AND BY GITLAB
-
 stages:
   - pre_test
   - test
@@ -149,8 +144,7 @@ test_machines:
 build_staging_images:
   stage: build_staging
   script:
-    - echo "Building images with tag: $CI_BUILD_REF"
-    # Login with gcr.io
+    - echo "Building images with tag $CI_BUILD_REF"
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     - TEMP_DIR=`mktemp -d`
     - cp -r containers/mist $TEMP_DIR
