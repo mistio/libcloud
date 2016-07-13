@@ -40,7 +40,7 @@ def migrate_personal_users():
             muser = MUser.objects.get(user=user)
         except MUser.DoesNotExist:
             # user not migrated
-            if not Cloud.objects(owner=user):
+            if not Cloud.objects(owner=user) and Organization.objects(members=user):
                 # user doesn't need migration
                 continue
             # create an org for user and set him as owner
