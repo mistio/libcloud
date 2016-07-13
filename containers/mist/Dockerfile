@@ -27,6 +27,6 @@ RUN node ./node_modules/grunt-cli/bin/grunt all && ln -fs `pwd`/dist `pwd`/src/m
 
 RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
-    pip install -r /mist.core/requirements.txt
+    pip install -e /mist.core
 
 RUN rm -rf /var/cache/apk/*

@@ -120,7 +120,7 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
-    /core.env/bin/pip install --no-cache-dir -r /mist.core/requirements.txt
+    /core.env/bin/pip install --no-cache-dir -e /mist.core
 
 ADD containers/fullstack/supervisord.conf /etc/supervisord.conf
 ADD containers/fullstack/nginx.conf /etc/nginx/nginx.conf
