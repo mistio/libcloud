@@ -1,9 +1,8 @@
 stages:
   - build
-  - build_staging
   - pre_test
   - test
-  - deploy
+  - build_staging
   - deploy_staging
   - build_fullstack
 
