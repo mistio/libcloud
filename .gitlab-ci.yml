@@ -15,6 +15,10 @@ pre_test_build:
   image: gcr.io/mist-ops/fullstack:latest
   stage: pre_test
   script:
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - git submodule update --init
+    - cd src/mist.monitor
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --recursive --init
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - npm install
@@ -43,6 +47,10 @@ pre_test_build:
   stage: test
   before_script:
     # fix submodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - git submodule update --init
+    - cd src/mist.monitor
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --recursive --init
     # get the gitlab ssh key from the env
     - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
