@@ -147,8 +147,6 @@ test_machines:
 
 ######BUILD STAGE####################
 build_staging_images:
-  services:
-  - docker:dind
   stage: build_staging
   script:
     - echo "Building images with tag: $CI_BUILD_REF"
@@ -213,8 +211,6 @@ deploy_staging_images:
     - core
 
 build_fullstack_image:
-  services:
-  - docker:dind
   stage: build_fullstack
   script:
     - git submodule update --init --recursive
