@@ -207,6 +207,7 @@ deploy_staging_images:
 build_fullstack_image:
   stage: build_staging
   script:
+    - sed -i -e 's/git@github.com:mistio\/deploy_collectd/https:\/\/github.com\/mistio\/deploy_collectd.git/' .gitmodules
     - git submodule update --init --recursive
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     # Build mist (aka core) image
