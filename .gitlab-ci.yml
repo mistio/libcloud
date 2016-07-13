@@ -152,11 +152,9 @@ build_staging_images:
   stage: build_staging
   image: gcr.io/mist-ops/docker:git
   script:
+    - echo "Building images with tag: $CI_BUILD_REF"
     # Login with gcr.io
-    - echo "Building images with tag:"
-    - echo $CI_BUILD_REF
-    - echo $KEYFILE_JSON > keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat keyfile.json)" https://gcr.io
+    - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     - TEMP_DIR=`mktemp -d`
     - cp -r containers/mist $TEMP_DIR
     - echo "BUILD_TAG = '$CI_BUILD_REF'" >> $TEMP_DIR/mist/settings.prod
