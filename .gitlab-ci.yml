@@ -20,7 +20,7 @@ build_test_ui:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
     - cd ../..
-    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
+    - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
     - npm install
     - bower install --allow-root
     - grunt
@@ -239,8 +239,7 @@ build_trigger_images:
   image: gcr.io/mist-ops/docker:git
   script:
     # Login with gcr.io
-    - echo $KEYFILE_JSON > /keyfile.json
-    - docker login -e loukasc@mist.io -u _json_key -p "$(cat /keyfile.json)" https://gcr.io
+    - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     # Build mist (aka core) image
     - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
     - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
