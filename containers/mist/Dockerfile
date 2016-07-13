@@ -13,15 +13,13 @@ RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git fetch -p && \
 RUN git submodule init && \
     git submodule update
 
-RUN pip install -r /mist.core/requirements.txt
-
 ADD uwsgi.ini /uwsgi.ini
 
 ADD settings.prod /mist.core/settings.py
 
 WORKDIR /mist.core
 
-RUN npm install .
+RUN npm install
 
 RUN node ./node_modules/bower/bin/bower install --config.interactive=false --allow-root
 
@@ -29,6 +27,6 @@ RUN node ./node_modules/grunt-cli/bin/grunt all && ln -fs `pwd`/dist `pwd`/src/m
 
 RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
-    pip install -e /mist.core/
+    pip install -e /mist.core
 
 RUN rm -rf /var/cache/apk/*
