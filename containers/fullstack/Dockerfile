@@ -130,8 +130,8 @@ ADD entry.sh /entry.sh
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
 
-ADD containers/fullstack/packet.net.crt /usr/local/share/ca-certificates/packet.net.crt && \
-    update-ca-certificates
+ADD containers/fullstack/packet.net.crt /usr/local/share/ca-certificates/packet.net.crt
+RUN update-ca-certificates
 
 EXPOSE 80
 EXPOSE 22
