@@ -209,6 +209,9 @@ build_fullstack_image:
   script:
     - sed -i -e 's/git@github.com:mistio/https:\/\/github.com\/mistio/' .gitmodules
     - git submodule update --init
+    - cd src/mist.monitor
+    - sed -i -e 's/git@github.com:mistio/https:\/\/github.com\/mistio/' .gitmodules
+    - git submodule update --init
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     # Build mist (aka core) image
     - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
