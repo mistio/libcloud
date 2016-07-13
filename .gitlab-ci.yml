@@ -205,7 +205,7 @@ deploy_staging_images:
     - core
 
 build_fullstack_image:
-  stage: build_staging
+  stage: build_fullstack
   script:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
@@ -217,8 +217,8 @@ build_fullstack_image:
     # Build fullstack image
     - docker build --rm -t gcr.io/mist-ops/fullstack -f containers/fullstack/Dockerfile .
     - docker push gcr.io/mist-ops/fullstack
-#  only:
-#    - staging
+  only:
+    - staging
   tags:
     - builder
 
