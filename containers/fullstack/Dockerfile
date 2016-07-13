@@ -67,7 +67,7 @@ RUN pip install --upgrade --no-cache-dir \
         uwsgi
 
 # Install Graphite
-ADD graphite-requirements.txt /graphite-requirements.txt
+ADD containers/fullstack/graphite-requirements.txt /graphite-requirements.txt
 RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
     pip install \
         --no-cache-dir \
@@ -80,9 +80,9 @@ RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
         --install-option="--install-lib=/srv/graphite/webapp" \
         graphite-web && \
     pip --no-cache-dir install whisper
-ADD carbon.conf /srv/graphite/conf/carbon.conf
-ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
-ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
+ADD containers/fullstack/carbon.conf /srv/graphite/conf/carbon.conf
+ADD containers/fullstack/storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
+ADD containers/fullstack/local_settings.py /srv/graphite/webapp/graphite/local_settings.py
 
 RUN mkdir -p /data/whisper /data/mongodb /mist.core/var/mail
 
@@ -109,11 +109,11 @@ RUN virtualenv monitor.env && \
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
-ADD bucky_conf.py /mist.core/conf/bucky_conf.py
-ADD carbon.conf /mist.core/conf/carbon.conf
-ADD graphite.wsgi /mist.core/conf/graphite.wsgi
-ADD uwsgi-monitor.ini /mist.core/conf/uwsgi-monitor.ini
-ADD core-requirements.txt /mist.core/requirements.txt
+ADD containers/fullstack/bucky_conf.py /mist.core/conf/bucky_conf.py
+ADD containers/fullstack/carbon.conf /mist.core/conf/carbon.conf
+ADD containers/fullstack/graphite.wsgi /mist.core/conf/graphite.wsgi
+ADD containers/fullstack/uwsgi-monitor.ini /mist.core/conf/uwsgi-monitor.ini
+ADD containers/fullstack/core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv
 RUN virtualenv core.env && \
@@ -122,10 +122,10 @@ RUN virtualenv core.env && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
     /core.env/bin/pip install --no-cache-dir -r /mist.core/requirements.txt
 
-ADD supervisord.conf /etc/supervisord.conf
-ADD nginx.conf /etc/nginx/nginx.conf
-ADD uwsgi-debug.sh /uwsgi-debug.sh
-ADD entry.sh /entry.sh
+ADD containers/fullstack/supervisord.conf /etc/supervisord.conf
+ADD containers/fullstack/nginx.conf /etc/nginx/nginx.conf
+ADD containers/fullstack/uwsgi-debug.sh /uwsgi-debug.sh
+ADD containers/fullstack/entry.sh /entry.sh
 
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
