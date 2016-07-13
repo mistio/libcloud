@@ -172,8 +172,8 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
-  only:
-    - staging
+#  only:
+#    - staging
   except:
     - triggers
   tags:
@@ -221,8 +221,8 @@ build_fullstack_image:
     - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
     - rm keyfile.json
-  only:
-    - staging
+#  only:
+#    - staging
   tags:
     - builder
 
