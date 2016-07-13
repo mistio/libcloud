@@ -122,6 +122,7 @@ RUN virtualenv core.env && \
         -r /mist.core/requirements.txt && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
+    /core.env/bin/pip install --no-cache-dir -e /mist.core/tests && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core
 
 ADD supervisord.conf /etc/supervisord.conf
