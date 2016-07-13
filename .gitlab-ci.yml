@@ -5,7 +5,7 @@ stages:
   - deploy_staging
   - build_fullstack
 
-.update_submodules_job:
+.update_submodules_job: &basic_submodule_update
   before_script:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
@@ -21,7 +21,7 @@ stages:
 
 ######BUILD STUFF FOR TESTS##########
 build_test_ui:
-  <<: *update_submodules_job
+  <<: *basic_submodule_update
   image: gcr.io/mist-ops/fullstack:latest
   stage: build
   script:
@@ -151,7 +151,7 @@ test_machines:
 #####################################
 
 ######BUILD STAGE####################
-.build_staging_images_template:
+.build_staging_images_template: &base_build_staging_images
   script:
     - echo "Building images with tag $CI_BUILD_REF"
     # Login with gcr.io
@@ -179,7 +179,7 @@ test_machines:
 
 # Job that builds images for every commit in staging branch
 build_staging_images:
-  <<: *build_staging_images_template
+  <<: *base_build_staging_images
   stage: build_staging
   only:
     - staging
@@ -190,14 +190,14 @@ build_staging_images:
 
 # Job that builds staging images from any branch with trigger
 build_trigger_images:
-  <<: *build_staging_images_template
+  <<: *base_build_staging_images
   stage: build
   only:
     - triggers
 
 
 build_fullstack_image:
-  <<: *update_submodules_job
+  <<: *basic_submodule_update
   stage: build_fullstack
   script:
     # Login with gcr.io
