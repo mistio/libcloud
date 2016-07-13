@@ -214,7 +214,7 @@ build_fullstack_image:
     - git submodule update --init
     - cd ../..
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
-    # Build mist (aka core) image
+    # Build fullstack image
     - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
 #  only:
