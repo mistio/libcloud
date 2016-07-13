@@ -18,6 +18,7 @@ pre_test_build:
     - git submodule update --init
     - cd src/mist.monitor
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - cd ..
     - git submodule update --recursive --init
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - npm install
@@ -50,6 +51,7 @@ pre_test_build:
     - git submodule update --init
     - cd src/mist.monitor
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - cd ..
     - git submodule update --recursive --init
     # get the gitlab ssh key from the env
     - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
