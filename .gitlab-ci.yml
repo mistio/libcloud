@@ -18,8 +18,8 @@ pre_test_build:
     - git submodule update --init
     - cd src/mist.monitor
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
-    - cd ..
-    - git submodule update --recursive --init
+    - git submodule update --init
+    - cd ../..
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > /builds/mistio/mist.core/settings.py
     - npm install
     - bower install --allow-root
@@ -51,8 +51,8 @@ pre_test_build:
     - git submodule update --init
     - cd src/mist.monitor
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
-    - cd ..
-    - git submodule update --recursive --init
+    - git submodule update --init
+    - cd ../..
     # get the gitlab ssh key from the env
     - echo "$GITLAB_ID_RSA" > /gitlab_id_rsa
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
