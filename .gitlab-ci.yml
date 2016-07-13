@@ -150,7 +150,6 @@ build_staging_images:
   services:
   - docker:dind
   stage: build_staging
-  image: gcr.io/mist-ops/docker:git
   script:
     - echo "Building images with tag: $CI_BUILD_REF"
     # Login with gcr.io
@@ -175,13 +174,12 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
-    - rm keyfile.json
   only:
     - staging
   except:
     - triggers
   tags:
-    - core
+    - builder
 
 ######DEPLOY STAGE##################
 deploy_staging_images:
@@ -218,7 +216,6 @@ build_fullstack_image:
   services:
   - docker:dind
   stage: build_fullstack
-  image: gcr.io/mist-ops/docker:git
   script:
     - git submodule update --init --recursive
     # Login with gcr.io
