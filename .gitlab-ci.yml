@@ -1,6 +1,5 @@
 stages:
   - build
-  - pre_test
   - test
   - build_staging
   - deploy_staging
@@ -13,7 +12,7 @@ stages:
 ######BUILD STUFF FOR TESTS##########
 pre_test_build:
   image: gcr.io/mist-ops/fullstack:latest
-  stage: pre_test
+  stage: build
   script:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
