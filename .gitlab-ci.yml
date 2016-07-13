@@ -5,15 +5,8 @@ stages:
   - deploy_staging
   - build_fullstack
 
-#####################################
-###### SETUP AND EXECUTE TESTS ######
-#####################################
-
-######BUILD STUFF FOR TESTS##########
-build_test_ui:
-  image: gcr.io/mist-ops/fullstack:latest
-  stage: build
-  script:
+.update_submodules_job:
+  before_script:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
@@ -21,6 +14,17 @@ build_test_ui:
     - git submodule update --init
     - cd ../..
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
+
+#####################################
+###### SETUP AND EXECUTE TESTS ######
+#####################################
+
+######BUILD STUFF FOR TESTS##########
+build_test_ui:
+  <<: *update_submodules_job
+  image: gcr.io/mist-ops/fullstack:latest
+  stage: build
+  script:
     - npm install
     - bower install --allow-root
     - grunt
@@ -147,10 +151,10 @@ test_machines:
 #####################################
 
 ######BUILD STAGE####################
-build_staging_images:
-  stage: build_staging
+.build_staging_images_template:
   script:
     - echo "Building images with tag $CI_BUILD_REF"
+    # Login with gcr.io
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     - TEMP_DIR=`mktemp -d`
     - cp -r containers/mist $TEMP_DIR
@@ -172,10 +176,37 @@ build_staging_images:
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
     - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
     - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
+
+# Job that builds images for every commit in staging branch
+build_staging_images:
+  <<: *build_staging_images_template
+  stage: build_staging
   only:
     - staging
   except:
     - triggers
+  tags:
+    - builder
+
+# Job that builds staging images from any branch with trigger
+build_trigger_images:
+  <<: *build_staging_images_template
+  stage: build
+  only:
+    - triggers
+
+
+build_fullstack_image:
+  <<: *update_submodules_job
+  stage: build_fullstack
+  script:
+    # Login with gcr.io
+    - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
+    # Build fullstack image
+    - docker build --rm -t gcr.io/mist-ops/fullstack -f containers/fullstack/Dockerfile .
+    - docker push gcr.io/mist-ops/fullstack
+  only:
+    - staging
   tags:
     - builder
 
@@ -209,51 +240,3 @@ deploy_staging_images:
     - triggers
   tags:
     - core
-
-build_fullstack_image:
-  stage: build_fullstack
-  script:
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
-    - git submodule update --init
-    - cd src/mist.monitor
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
-    - git submodule update --init
-    - cd ../..
-    - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
-    # Build fullstack image
-    - docker build --rm -t gcr.io/mist-ops/fullstack -f containers/fullstack/Dockerfile .
-    - docker push gcr.io/mist-ops/fullstack
-  only:
-    - staging
-  tags:
-    - builder
-
-
-#####################################
-## TRIGGER BUILD            IMAGES ##
-#####################################
-build_trigger_images:
-  services:
-  - docker:dind
-  stage: build
-  image: gcr.io/mist-ops/docker:git
-  script:
-    # Login with gcr.io
-    - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
-    # Build mist (aka core) image
-    - docker build --no-cache=true --build-arg branch=$CI_BUILD_REF_NAME --rm -t gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME /builds/mistio/mist.core/containers/mist
-    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME
-    - docker tag gcr.io/mist-ops/mist:$CI_BUILD_REF_NAME gcr.io/mist-ops/mist:$CI_BUILD_REF
-    - docker push gcr.io/mist-ops/mist:$CI_BUILD_REF
-    # Build nginx image FROM the mist that we build
-    - TEMP_DIR=`mktemp -d`
-    - echo $TEMP_DIR
-    - cp -r containers/nginx $TEMP_DIR
-    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/nginx/Dockerfile
-    - cat $TEMP_DIR/nginx/Dockerfile
-    - docker build --no-cache=true --rm -t gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME $TEMP_DIR/nginx
-    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME
-    - docker tag gcr.io/mist-ops/nginx:$CI_BUILD_REF_NAME gcr.io/mist-ops/nginx:$CI_BUILD_REF
-    - docker push gcr.io/mist-ops/nginx:$CI_BUILD_REF
-  only:
-    - triggers
