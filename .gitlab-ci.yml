@@ -207,10 +207,10 @@ deploy_staging_images:
 build_fullstack_image:
   stage: build_staging
   script:
-    - sed -i -e 's/git@github.com:mistio/https:\/\/github.com\/mistio/' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
-    - sed -i -e 's/git@github.com:mistio/https:\/\/github.com\/mistio/' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     # Build mist (aka core) image
