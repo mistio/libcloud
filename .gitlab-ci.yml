@@ -215,7 +215,7 @@ build_fullstack_image:
     - cd ../..
     - docker login --username "$DOCKER_USERNAME" -u _json_key -p "$KEYFILE_JSON" https://gcr.io
     # Build fullstack image
-    - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
+    - docker build --rm -t gcr.io/mist-ops/fullstack -f containers/fullstack/Dockerfile .
     - docker push gcr.io/mist-ops/fullstack
 #  only:
 #    - staging
