@@ -217,7 +217,6 @@ build_fullstack_image:
     # Build mist (aka core) image
     - docker build --rm -t gcr.io/mist-ops/fullstack containers/fullstack
     - docker push gcr.io/mist-ops/fullstack
-    - rm keyfile.json
 #  only:
 #    - staging
   tags:
