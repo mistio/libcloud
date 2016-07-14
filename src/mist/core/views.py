@@ -1587,6 +1587,10 @@ def invite_member_to_team(request):
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
 
+    for email in emails:
+        if not email or '@' not in email:
+            raise BadRequestError('Email %s is not valid' % email)
+
     ret = []
     for email in emails:
         # if '@' not in email:
