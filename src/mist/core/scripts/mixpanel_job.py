@@ -24,7 +24,6 @@ EVENTS = [
 #Users to be exluded
 EXCLUDED = {
     'muzurakis@gmail.com',
-    'clopy@mist.io',
     'tester.mist.io@gmail.com',
     'clopy@unweb.me',
     'mgogoulos@gmail.com',

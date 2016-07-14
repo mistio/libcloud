@@ -75,7 +75,7 @@ class AuthContext(object):
             rtags = {tag.key: tag.value
                      for tag in mist.core.tag.models.Tag.objects(
                                             owner=self.owner,
-                                            resource_type=rtype,
+                                            #resource_type=rtype,
                                             resource=resource)}
         else:
             rtags = self._get_matching_tags(rtype, action)
