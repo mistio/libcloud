@@ -212,7 +212,7 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
 
     if user_id or su:
         # A user will be set to the session
-        user_for_session = user_id if user_id else su
+        user_for_session = su if su else user_id
         user_is_effective = not user_id
         if isinstance(user_for_session, basestring):
             # Get the user object if an id has been provided
@@ -241,7 +241,7 @@ def reissue_cookie_session(request, user_id='', su='', org=None, after=0,
         session.timeout = kwargs['timeout']
     if kwargs.get('social_auth_backend'):
         session.context['social_auth_backend'] = kwargs.get('social_auth_backend')
-        
+
     session.ip_address = mist.core.helpers.ip_from_request(request)
     session.user_agent = request.user_agent
     session.org = org

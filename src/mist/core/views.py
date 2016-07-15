@@ -1587,6 +1587,10 @@ def invite_member_to_team(request):
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
 
+    for email in emails:
+        if not email or '@' not in email:
+            raise BadRequestError('Email %s is not valid' % email)
+
     ret = []
     for email in emails:
         # if '@' not in email:
@@ -3956,8 +3960,14 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
+    try:
+        owner = machine.cloud.owner
+    except AttributeError:
+        # dbref error: user no longer exists
+        raise UserNotFoundError()
+
     mist.core.methods.rule_triggered(
-        machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
+        owner, machine.cloud.id, machine.machine_id, rule_id,
         value, triggered, timestamp, notification_level,
         incident_id=incident_id,
     )
