@@ -4996,7 +4996,9 @@ def psa_complete(request):
             AuthAlreadyAssociated, ValueError) as e:
         log.error("There has been an exception while authenticating %s, %s, "
                   "%s", e, e.message, e.args)
-
+    params = params_from_request(request)
+    if 'invitoken' in params:
+        confirm_invitation(request)
     raise RedirectError('/')
 
 
