@@ -1137,7 +1137,7 @@ def transform_resource_properties(params):
     return resource_type, args
 
 
-def initiate_social_auth_request(request, backend=None):
+def initiate_social_auth_request(request, route_name, backend=None):
     if not backend:
         backend = request.matchdict.get('backend')
         if not backend:
@@ -1145,7 +1145,7 @@ def initiate_social_auth_request(request, backend=None):
                      '%s', request.__dict__)
             raise HTTPNotFound('Missing backend')
 
-    uri = request.route_url('social.auth.complete', backend=backend)
+    uri = request.route_url(route_name, backend=backend)
 
     request.strategy = load_strategy(request)
     try:
