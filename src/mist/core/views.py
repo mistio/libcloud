@@ -1620,8 +1620,8 @@ def invite_member_to_team(request):
         # if user status is pending then send user email with link for
         # registration/invitation.
         if user not in org.members:
-            # check if there is a pending invitation for the user for the same team.
-            # if there is no invitation for team create one.
+            # check if there is a pending invitation for the user for the same
+            # team. if there is no invitation for team create one.
             # Also create a list of all the teams the user has been invited to.
             org_invitations = MemberInvitation.objects(org=org, user=user)
             for invitation in org_invitations:
@@ -1672,16 +1672,16 @@ def invite_member_to_team(request):
                  config.CORE_URI)
             else:
                 body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
-                (auth_context.user.get_nice_name(),
-                 org.name,
-                 team_name,
-                 config.CORE_URI,
-                 invitoken,
-                 's' if len(pending_teams) > 1 else '',
-                 config.CORE_URI)
+                                (auth_context.user.get_nice_name(),
+                                 org.name,
+                                 team_name,
+                                 config.CORE_URI,
+                                 invitoken,
+                                 's' if len(pending_teams) > 1 else '',
+                                 config.CORE_URI)
             return_val['pending'] = True
-            log.info("Sending invitation to user with email '%s' for team %s of org"
-                     " %s with token %s", user.email, team.name,
+            log.info("Sending invitation to user with email '%s' for team %s "
+                     "of org %s with token %s", user.email, team.name,
                      auth_context.org.name, invitoken)
 
         else:
@@ -1696,7 +1696,7 @@ def invite_member_to_team(request):
                                                            config.CORE_URI)
             return_val['pending'] = False
 
-            # if one of the org owners adds him/herself to a team don't send email
+            # if one of the org owners adds him/herself to team don't send email
             if user == auth_context.user:
                 return return_val
 
@@ -4939,6 +4939,9 @@ def open_id_login_success(request):
 
 @view_config(route_name='social.auth.login', request_method='GET')
 def psa_login(request):
+    import ipdb
+    ipdb.set_trace()
+    # 'invitoken'
     try:
         user_from_request(request)
         raise RedirectError('/')
