@@ -4939,21 +4939,41 @@ def open_id_login_success(request):
 
 @view_config(route_name='social.auth.login', request_method='GET')
 def psa_login(request):
-    import ipdb
-    ipdb.set_trace()
-    # 'invitoken'
+    """
+    Initiate SSO authentication procedure
+    ---
+    """
+    params_to_redirect = ['invitoken']
     try:
+        # if user is already authenticated get out
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    initiate_social_auth_request(request)
+    # load backend clas that will handle the authentication process
+    initiate_social_auth_request(request, route_name='social.auth.complete')
+    # if there are any parameters that should be sent back when when redirection
+    # happens add them to the redirect_uri
+    request_params = params_from_request(request)
+    query = ''
+    for param in params_to_redirect:
+        if param in request_params:
+            query += '{0}={1}'.format(param, request_params.get(param))
+    if query:
+        request.backend.redirect_uri = '{0}?{1}'.format(request.backend.redirect_uri,
+                                                        query)
+    # start authentication
     return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 def psa_complete(request):
+    """
+    Complete SSO authentication procedure
+    ---
+    """
     try:
+        # if user is already authenticated get out
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
@@ -4967,7 +4987,7 @@ def psa_complete(request):
         _, _, query = request['REQUEST_URI'].partition('&')
         raise RedirectError(google_redir_path + '?' + query)
 
-    initiate_social_auth_request(request)
+    initiate_social_auth_request(request, route_name='social.auth.complete')
     do_login = monadic_login_user(request)
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
