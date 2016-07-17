@@ -1,0 +1,42 @@
+# Pytest stuff
+.cache/
+
+# IntelliJ stuff
+.idea/
+
+# gedit temp files
+**/*~
+
+# Git stuff
+.git/
+**/.git/
+
+# Vim swap files
+**/.*.swp
+
+# Python stuff
+__pycache__/
+**/__pycache__/
+
+**/*.pyc
+
+bin/
+build/
+data/
+develop-eggs/
+dist/
+downloads/
+env/
+eggs/
+lib/
+lib64/
+local/
+parts/
+var/
+.installed.cfg
+.mr.developer.cfg
+
+*.png
+
+# Vagrant
+.vagrant/

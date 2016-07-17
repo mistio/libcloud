@@ -50,10 +50,10 @@ RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&ac
     apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # Get chromedriver and unzip it
-RUN wget http://chromedriver.storage.googleapis.com/2.22/chromedriver_linux64.zip
-RUN unzip chromedriver_linux64.zip
-
-RUN chmod +x chromedriver
+RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip &&  \
+    unzip chromedriver_linux64.zip && \
+    chmod +x chromedriver && \
+    rm chromedriver_linux64.zip
 
 # Install npm modules
 RUN npm install -g bower grunt-cli gulp
@@ -67,7 +67,7 @@ RUN pip install --upgrade --no-cache-dir \
         uwsgi
 
 # Install Graphite
-ADD graphite-requirements.txt /graphite-requirements.txt
+ADD containers/fullstack/graphite-requirements.txt /graphite-requirements.txt
 RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
     pip install \
         --no-cache-dir \
@@ -80,26 +80,18 @@ RUN pip install --no-cache-dir -r /graphite-requirements.txt && \
         --install-option="--install-lib=/srv/graphite/webapp" \
         graphite-web && \
     pip --no-cache-dir install whisper
-ADD carbon.conf /srv/graphite/conf/carbon.conf
-ADD storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
-ADD local_settings.py /srv/graphite/webapp/graphite/local_settings.py
-RUN mkdir -p /data/whisper
+ADD containers/fullstack/carbon.conf /srv/graphite/conf/carbon.conf
+ADD containers/fullstack/storage-schemas.conf /srv/graphite/conf/storage-schemas.conf
+ADD containers/fullstack/local_settings.py /srv/graphite/webapp/graphite/local_settings.py
+
+RUN mkdir -p /data/whisper /data/mongodb /mist.core/var/mail
+
 RUN DJANGO_SETTINGS_MODULE=graphite.settings \
     PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" \
     django-admin.py syncdb --noinput
 
-# Configure Github ssh key
-RUN mkdir /root/.ssh
-ADD id_rsa /root/.ssh/id_rsa
-RUN chmod 700 /root/.ssh/id_rsa && \
-    chown -R root:root /root/.ssh && \
-    ssh-keyscan -H github.com > /root/.ssh/known_hosts
-
-# Download the source code
-RUN git clone --recursive --depth 1 \
-        git@github.com:mistio/mist.core.git /mist.core && \
-    cd /mist.core && \
-    git submodule update --depth 1
+# Get the current directory and put it inside the container
+ADD . /mist.core
 
 # Build ui
 RUN cd /mist.core && \
@@ -117,30 +109,30 @@ RUN virtualenv monitor.env && \
 RUN touch /mist.core/src/mist.monitor/conf/collectd.passwd
 
 # Initialize data dir & move conf files
-RUN mkdir -p /mist.core/conf
-RUN mkdir -p /mist.core/var/mail
-ADD bucky_conf.py /mist.core/conf/bucky_conf.py
-ADD carbon.conf /mist.core/conf/carbon.conf
-ADD graphite.wsgi /mist.core/conf/graphite.wsgi
-ADD uwsgi-monitor.ini /mist.core/conf/uwsgi-monitor.ini
-ADD core-requirements.txt /mist.core/requirements.txt
+ADD containers/fullstack/bucky_conf.py /mist.core/conf/bucky_conf.py
+ADD containers/fullstack/carbon.conf /mist.core/conf/carbon.conf
+ADD containers/fullstack/graphite.wsgi /mist.core/conf/graphite.wsgi
+ADD containers/fullstack/uwsgi-monitor.ini /mist.core/conf/uwsgi-monitor.ini
+ADD containers/fullstack/core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv
 RUN virtualenv core.env && \
     /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 && \
-    /core.env/bin/pip install --no-cache-dir \
-        -r /mist.core/requirements.txt && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
+    /core.env/bin/pip install --no-cache-dir -r /mist.core/tests/requirements.txt && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core
 
-ADD supervisord.conf /etc/supervisord.conf
-ADD nginx.conf /etc/nginx/nginx.conf
-ADD uwsgi-debug.sh /uwsgi-debug.sh
-ADD entry.sh /entry.sh
+ADD containers/fullstack/supervisord.conf /etc/supervisord.conf
+ADD containers/fullstack/nginx.conf /etc/nginx/nginx.conf
+ADD containers/fullstack/uwsgi-debug.sh /uwsgi-debug.sh
+ADD containers/fullstack/entry.sh /entry.sh
 
 ENV PATH=/mist.core/parts/chromedriver/:$PATH
 ENV DISPLAY=:1.0
+
+ADD containers/fullstack/packet.net.crt /usr/local/share/ca-certificates/packet.net.crt
+RUN update-ca-certificates
 
 EXPOSE 80
 EXPOSE 22

@@ -5,12 +5,6 @@ import mongoengine as me
 from mist.core.config import MONGO_URI
 
 
-try:
-    me.connect(db='mist2', host=MONGO_URI)
-except:
-    pass
-
-
 PERMISSIONS = {
     'cloud': [
         'add',

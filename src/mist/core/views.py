@@ -1591,6 +1591,10 @@ def invite_member_to_team(request):
     org = auth_context.org
     subject = config.ORG_INVITATION_EMAIL_SUBJECT
 
+    for email in emails:
+        if not email or '@' not in email:
+            raise BadRequestError('Email %s is not valid' % email)
+
     ret = []
     for email in emails:
         # if '@' not in email:
@@ -1620,8 +1624,8 @@ def invite_member_to_team(request):
         # if user status is pending then send user email with link for
         # registration/invitation.
         if user not in org.members:
-            # check if there is a pending invitation for the user for the same team.
-            # if there is no invitation for team create one.
+            # check if there is a pending invitation for the user for the same
+            # team. if there is no invitation for team create one.
             # Also create a list of all the teams the user has been invited to.
             org_invitations = MemberInvitation.objects(org=org, user=user)
             for invitation in org_invitations:
@@ -1672,16 +1676,16 @@ def invite_member_to_team(request):
                  config.CORE_URI)
             else:
                 body = config.USER_CONFIRM_ORG_INVITATION_EMAIL_BODY % \
-                (auth_context.user.get_nice_name(),
-                 org.name,
-                 team_name,
-                 config.CORE_URI,
-                 invitoken,
-                 's' if len(pending_teams) > 1 else '',
-                 config.CORE_URI)
+                                (auth_context.user.get_nice_name(),
+                                 org.name,
+                                 team_name,
+                                 config.CORE_URI,
+                                 invitoken,
+                                 's' if len(pending_teams) > 1 else '',
+                                 config.CORE_URI)
             return_val['pending'] = True
-            log.info("Sending invitation to user with email '%s' for team %s of org"
-                     " %s with token %s", user.email, team.name,
+            log.info("Sending invitation to user with email '%s' for team %s "
+                     "of org %s with token %s", user.email, team.name,
                      auth_context.org.name, invitoken)
 
         else:
@@ -1696,7 +1700,7 @@ def invite_member_to_team(request):
                                                            config.CORE_URI)
             return_val['pending'] = False
 
-            # if one of the org owners adds him/herself to a team don't send email
+            # if one of the org owners adds him/herself to team don't send email
             if user == auth_context.user:
                 return return_val
 
@@ -1771,7 +1775,16 @@ def confirm_invitation(request):
     except:
         pass
 
-    reissue_cookie_session(request, auth_context.user, org=org)
+    args = {
+        'request': request,
+        'user_id': auth_context.user,
+        'org': org
+    }
+    if session_from_request(request).context.get('social_auth_backend'):
+        args.update({
+            'social_auth_backend': session_from_request(request).context.get('social_auth_backend')
+        })
+    reissue_cookie_session(**args)
 
     trigger_session_update(auth_context.owner, ['org'])
 
@@ -2665,9 +2678,9 @@ def logout(request):
     real_user = session.get_user(effective=False)
 
     # this will revoke all the tokens sent by the provider
-    if session.context.get('social_auth_backend'):
-        initiate_social_auth_request(request,
-                                     session.context['social_auth_backend'])
+    sso_backend = session.context.get('social_auth_backend')
+    if sso_backend:
+        initiate_social_auth_request(request, backend=sso_backend)
         try:
             request.backend.disconnect(user=user,
                                        association_id=None,
@@ -3960,8 +3973,14 @@ def rule_triggered(request):
     if machine_password != machine.collectd_password:
         raise UnauthorizedError()
 
+    try:
+        owner = machine.cloud.owner
+    except AttributeError:
+        # dbref error: user no longer exists
+        raise UserNotFoundError()
+
     mist.core.methods.rule_triggered(
-        machine.cloud.owner, machine.cloud.id, machine.machine_id, rule_id,
+        owner, machine.cloud.id, machine.machine_id, rule_id,
         value, triggered, timestamp, notification_level,
         incident_id=incident_id,
     )
@@ -4933,18 +4952,37 @@ def open_id_login_success(request):
 
 @view_config(route_name='social.auth.login', request_method='GET')
 def psa_login(request):
+    """
+    Initiate SSO authentication procedure
+    ---
+    """
+    sso_params_to_save = ['invitoken']
     try:
+        # if user is already authenticated get out
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
         pass
-    initiate_social_auth_request(request)
+    # load backend clas that will handle the authentication process
+    initiate_social_auth_request(request, route_name='social.auth.complete')
+    # if there are any parameters that should be sent back when when redirection
+    # happens add them to the redirect_uri
+    request_params = params_from_request(request)
+    for param in sso_params_to_save:
+        if param in request_params:
+            request.backend.strategy.session_set(param, request_params[param])
+    # start authentication
     return do_auth(backend=request.backend, redirect_name=None)
 
 
 @view_config(route_name='social.auth.complete', request_method=('GET', 'POST'))
 def psa_complete(request):
+    """
+    Complete SSO authentication procedure
+    ---
+    """
     try:
+        # if user is already authenticated get out
         user_from_request(request)
         raise RedirectError('/')
     except UserUnauthorizedError:
@@ -4958,11 +4996,21 @@ def psa_complete(request):
         _, _, query = request['REQUEST_URI'].partition('&')
         raise RedirectError(google_redir_path + '?' + query)
 
-    initiate_social_auth_request(request)
+    initiate_social_auth_request(request, route_name='social.auth.complete')
     do_login = monadic_login_user(request)
+
+    redirect_name = None
+
+    if request.backend.strategy.session_get('invitoken', ''):
+        invitoken = request.backend.strategy.session_get('invitoken', '')
+        uri = request.route_url('confirm_invitation',
+                                _query=[('invitoken',invitoken)])
+        request.backend.strategy.session_set('invitation', uri)
+        redirect_name = 'invitation'
+
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
-                    redirect_name=None, request=request)
+                    redirect_name=redirect_name, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed,
             AuthAlreadyAssociated, ValueError) as e:
         log.error("There has been an exception while authenticating %s, %s, "

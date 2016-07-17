@@ -8,11 +8,6 @@ from openid.store import nonce
 from openid.association import Association
 from openid.store.interface import OpenIDStore
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
-
 
 class MistAssociation(me.Document):
 

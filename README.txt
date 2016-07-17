@@ -137,7 +137,7 @@ manually stop paster with CTRL+C and then restart it.
 To visit the service, point your browser and to http://127.0.0.1:6543 were you
 should see the landing page. Login with the credentials mentiond above.
 
-To completely shutdown everything do:
+To completely shutdown everything run the command:
 
     ./bin/supervisorctl shutdown
 
@@ -168,7 +168,7 @@ the image is downloaded:
 
     ./mistctl vagrant ssh
     docker images
-    <we should se the mist/core_base image, otherwise we wait :) )
+    <we should see the mist/core_base image, otherwise we wait :) )
 
 When the mist/core_base image is downloaded, we can then proceed with deploying our kubernetes pods. This can be done in 2 steps.
 For the core application we do:

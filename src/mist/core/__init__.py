@@ -1,13 +1,46 @@
+import time
 import logging
 
 from pyramid.config import Configurator
 from pyramid.request import Request
 from pyramid.renderers import JSON
 
+from mongoengine import connect
+
 from mist.io import main as iomain
+from mist.core import config
 
 
 log = logging.getLogger(__name__)
+
+
+def mongo_connect():
+    """Connect mongoengine to mongo db. This connection is reused everywhere"""
+    for i in xrange(30):
+        try:
+            log.info("Attempting to connect to %s...", config.MONGO_URI)
+            connect(db='mist2', host=config.MONGO_URI)
+        except Exception as exc:
+            log.warning("Error connecting to mongo, will retry in 1 sec: %r",
+                        exc)
+            time.sleep(1)
+        else:
+            log.info("Connected...")
+            break
+    else:
+        log.critical("Unable to connect to %s: %r", config.MONGO_URI, exc)
+        raise exc
+
+
+try:
+    import uwsgi
+except ImportError:
+    log.info('Not in uwsgi context')
+    mongo_connect()
+else:
+    log.info('Uwsgi context')
+    from uwsgidecorators import postfork
+    mongo_connect = postfork(mongo_connect)
 
 
 def main(global_config, **settings):
