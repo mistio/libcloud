@@ -50,6 +50,7 @@ build_test_ui:
   image: gcr.io/mist-ops/fullstack:latest
   stage: test
   before_script:
+    - /core.env/bin/pip install -r /mist.core/tests/requirements.txt
     # fix submodules
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
