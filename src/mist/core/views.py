@@ -4990,7 +4990,8 @@ def psa_complete(request):
 
     if request.backend.strategy.session_get('invitoken', ''):
         invitoken = request.backend.strategy.session_get('invitoken', '')
-        uri = request.route_url('confirm_invitation', invitoken=invitoken)
+        uri = request.route_url('confirm_invitation',
+                                _query=[('invitoken',invitoken)])
         request.backend.strategy.session_set('invitation', uri)
         redirect_name = 'invitation'
 
