@@ -6094,6 +6094,7 @@ def edit_vpn_tunnel(request):
     for cidr in cidrs:
         tunnel.cidrs.append(cidr)
     tunnel.save()
+    trigger_session_update(auth_context.owner, 'tunnels')
 
     return tunnel.as_dict()
 
