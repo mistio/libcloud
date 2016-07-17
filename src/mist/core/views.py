@@ -4985,18 +4985,23 @@ def psa_complete(request):
 
     initiate_social_auth_request(request, route_name='social.auth.complete')
     do_login = monadic_login_user(request)
+
+    redirect_name = None
+
+    if request.backend.strategy.session_get('invitoken', ''):
+        invitoken = request.backend.strategy.session_get('invitoken', '')
+        uri = request.route_url('confirm_invitation', invitoken=invitoken)
+        request.backend.strategy.session_set('invitation', uri)
+        redirect_name = 'invitation'
+
     try:
         do_complete(backend=request.backend, login=do_login, user=None,
-                    redirect_name=None, request=request)
+                    redirect_name=redirect_name, request=request)
     except (AuthException, AuthForbidden, AuthCanceled, AuthFailed,
             AuthAlreadyAssociated, ValueError) as e:
         log.error("There has been an exception while authenticating %s, %s, "
                   "%s", e, e.message, e.args)
 
-    if request.backend.strategy.session_get('invitoken', ''):
-        invitoken = request.backend.strategy.session_get('invitoken', '')
-        uri = request.route_url('confirm_invitation', invitoken=invitoken)
-        raise RedirectError(uri)
     raise RedirectError('/')
 
 
