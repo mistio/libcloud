@@ -4943,7 +4943,7 @@ def psa_login(request):
     Initiate SSO authentication procedure
     ---
     """
-    params_to_redirect = ['invitoken']
+    sso_params_to_save = ['invitoken']
     try:
         # if user is already authenticated get out
         user_from_request(request)
@@ -4955,13 +4955,9 @@ def psa_login(request):
     # if there are any parameters that should be sent back when when redirection
     # happens add them to the redirect_uri
     request_params = params_from_request(request)
-    query = ''
-    for param in params_to_redirect:
+    for param in sso_params_to_save:
         if param in request_params:
-            query += '{0}={1}'.format(param, request_params.get(param))
-    if query:
-        request.backend.redirect_uri = '{0}?{1}'.format(request.backend.redirect_uri,
-                                                        query)
+            request.backend.strategy.session_set(param, request_params[param])
     # start authentication
     return do_auth(backend=request.backend, redirect_name=None)
 
@@ -4996,9 +4992,11 @@ def psa_complete(request):
             AuthAlreadyAssociated, ValueError) as e:
         log.error("There has been an exception while authenticating %s, %s, "
                   "%s", e, e.message, e.args)
-    params = params_from_request(request)
-    if 'invitoken' in params:
-        confirm_invitation(request)
+
+    if request.backend.strategy.session_get('invitoken', ''):
+        invitoken = request.backend.strategy.session_get('invitoken', '')
+        uri = request.route_url('confirm_invitation', invitoken=invitoken)
+        raise RedirectError(uri)
     raise RedirectError('/')
 
 
