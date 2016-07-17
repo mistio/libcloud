@@ -5939,6 +5939,8 @@ def add_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cidrs = params.get('cidrs', [])
+    if isinstance(cidrs, basestring):
+        cidrs = cidrs.splitlines()
     excluded_cidrs = params.get('excluded_cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
@@ -6066,6 +6068,8 @@ def edit_vpn_tunnel(request):
     tunnel_id = request.matchdict['tunnel_id']
     name = params.get('name', '')
     cidrs = params.get('cidrs', [])
+    if isinstance(cidrs, basestring):
+        cidrs = cidrs.splitlines()
     description = params.get('description', '')
 
     if auth_context.org and not auth_context.is_owner():
@@ -6090,6 +6094,7 @@ def edit_vpn_tunnel(request):
     for cidr in cidrs:
         tunnel.cidrs.append(cidr)
     tunnel.save()
+    trigger_session_update(auth_context.owner, 'tunnels')
 
     return tunnel.as_dict()
 
