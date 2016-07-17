@@ -2665,9 +2665,10 @@ def logout(request):
     real_user = session.get_user(effective=False)
 
     # this will revoke all the tokens sent by the provider
-    if session.context.get('social_auth_backend'):
-        initiate_social_auth_request(request,
-                                     session.context['social_auth_backend'])
+    sso_backend = session.context.get('social_auth_backend')
+    if sso_backend:
+        initiate_social_auth_request(request, route_name='home',
+                                     backend=sso_backend)
         try:
             request.backend.disconnect(user=user,
                                        association_id=None,
