@@ -1771,7 +1771,16 @@ def confirm_invitation(request):
     except:
         pass
 
-    reissue_cookie_session(request, auth_context.user, org=org)
+    args = {
+        'request': request,
+        'user_id': auth_context.user,
+        'org': org
+    }
+    if session_from_request(request).context.get('social_auth_backend'):
+        args.update({
+            'social_auth_backend': session_from_request(request).context.get('social_auth_backend')
+        })
+    reissue_cookie_session(**args)
 
     trigger_session_update(auth_context.owner, ['org'])
 
