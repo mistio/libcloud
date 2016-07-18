@@ -5,6 +5,8 @@
 # eg linux, mswin, rhel
 # This can be updated through the crontab, on a monthly base
 
+# https://gitlab.ops.mist.io/mistio/mist.core/wikis/cost-estimation-procedure
+
 import json, time
 from mist.core.cloud.models import CloudSize, Cloud, CloudImage
 from libcloud.compute.providers import get_driver
@@ -19,9 +21,6 @@ EC2_APISECRET = ''
 RACKSPACE_USER = ''
 RACKSPACE_SECRET = ''
 
-LINODE_API = ''
-PACKET_API = ''
-
 def main():
     for ec2_provider in EC2_PROVIDERS:
         try:
@@ -31,6 +30,8 @@ def main():
             conn.type = ec2_provider
             print 'getting images for %s' % conn.type
             images = conn.list_images()
+            #
+            images.extend(c.list_images(ex_owner='amazon'))
             print 'got %s images' % len(images)
             save_images(images, conn.type)
             print 'saved %s images on %s' % (len(images), conn.type)
@@ -69,33 +70,14 @@ def main():
         except Exception as e:
             print 'EXCEPTION', e
 
-    try:
-        print 'sizes for linode'
-        driver = get_driver(Provider.LINODE)
-        conn = driver(LINODE_API)
-        sizes = conn.list_sizes()
-        save_sizes(sizes, conn.type)
-    except Exception as e:
-            print 'EXCEPTION', e
-
-    try:
-        print 'sizes for packet'
-        driver = get_driver(Provider.PACKET)
-        conn = driver(PACKET_API)
-        sizes = conn.list_sizes()
-        save_sizes(sizes, conn.type)
-    except Exception as e:
-            print 'EXCEPTION', e
 
 def save_images(images, provider, region=''):
     "Save cloud images on the db"
-
     if images and provider:
         # set all images for this provider as deprecated, before re-adding the new images list
         existing = CloudImage.objects.filter(cloud_provider=provider, cloud_region=region)
         print 'setting as deprecated %s images' % existing.count()
         existing.update(set__deprecated=True)
-
     for image in images:
         os_type = 'linux'
         if provider.startswith('rackspace'):

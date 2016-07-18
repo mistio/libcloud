@@ -36,7 +36,7 @@ build_test_ui:
       - node_modules.tar
       - bower_components.tar
       - dist.tar
-    expire_in: 1 day
+    expire_in: 3 days
   except:
     - master
     - staging
@@ -50,7 +50,6 @@ build_test_ui:
   image: gcr.io/mist-ops/fullstack:latest
   stage: test
   before_script:
-    - /core.env/bin/pip install -r /mist.core/tests/requirements.txt
     # fix submodules
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
     - git submodule update --init
@@ -78,6 +77,7 @@ build_test_ui:
     # do the pip installs
     - /core.env/bin/pip install -e src/mist.io
     - /core.env/bin/pip install -e src/libcloud
+    - /core.env/bin/pip install -e tests
     - /core.env/bin/pip install -e .
     - /monitor.env/bin/pip install -e src/mist.monitor
     - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput

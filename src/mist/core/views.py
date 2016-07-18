@@ -5132,7 +5132,7 @@ def create_token(request):
     org = None
     if org_id:
         try:
-            org = Organization.objects.get(id=org_id)
+            org = Organization.objects.get(Q(id=org_id) | Q(name=org_id))
         except DoesNotExist:
             raise BadRequestError("Invalid org id '%s'" % org_id)
         if concerned_user not in org.members:
