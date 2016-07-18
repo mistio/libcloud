@@ -265,10 +265,10 @@ def main(global_config, **settings):
     config.add_route('machine_tag',
                      '/clouds/{cloud_id}/machines/{machine_id}/tag')
 
-    config.add_route('tunnels', '/api/v1/tunnels')
-    config.add_route('tunnel', '/api/v1/tunnels/{tunnel_id}')
-    config.add_route('tunnel_command', '/api/v1/tunnels/{tunnel_id}/command')
-    config.add_route('fetch', '/api/v1/fetch')
+    config.add_route('api_v1_tunnels', '/api/v1/tunnels')
+    config.add_route('api_v1_tunnel', '/api/v1/tunnels/{tunnel_id}')
+    config.add_route('api_v1_tunnel_command', '/api/v1/tunnels/{tunnel_id}/command')
+    config.add_route('api_v1_fetch', '/api/v1/fetch')
 
     config.add_route('social.auth.login', '/social_auth/login/{backend}')
     config.add_route('social.auth.complete', '/social_auth/complete/{backend}')
