@@ -43,4 +43,14 @@ class Tunnel(me.Document):
         return "Tunnel '%s' (%s) to %s" % (self.name, self.id, self.cidrs)
 
     def as_dict(self):
-        return json.loads(self.to_json())
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'cidrs': self.cidrs,
+            'script': self.script,
+            'tunnel_id': self.tunnel_id,
+            'server': self.server,
+            'client': self.client,
+            'active': self.active,
+        }

@@ -936,6 +936,9 @@ def list_plans(request):
 @view_config(route_name='add-member-in-teams', request_method='GET')
 @view_config(route_name='add-team', request_method='GET')
 @view_config(route_name='my-account', request_method='GET')
+@view_config(route_name='tunnels', request_method='GET')
+@view_config(route_name='tunnel', request_method='GET')
+@view_config(route_name='add-tunnel', request_method='GET')
 def home(request):
     """
     User visits home page.
@@ -5892,7 +5895,7 @@ def delete_machine_tag(request):
                                                 cloud_id, machine_id)
 
 
-@view_config(route_name='tunnels', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='GET', renderer='json')
 def list_vpn_tunnels(request):
     """
     List VPN Tunnels
@@ -5909,7 +5912,7 @@ def list_vpn_tunnels(request):
     return [tunnel.as_dict() for tunnel in tunnels]
 
 
-@view_config(route_name='tunnels', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='POST', renderer='json')
 def add_vpn_tunnel(request):
     """
     Requests the establishment of a new VPN Tunnel
@@ -5935,6 +5938,8 @@ def add_vpn_tunnel(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cidrs = params.get('cidrs', [])
+    if isinstance(cidrs, basestring):
+        cidrs = cidrs.splitlines()
     excluded_cidrs = params.get('excluded_cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
@@ -5962,7 +5967,7 @@ def add_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
-@view_config(route_name='tunnel', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_tunnel', request_method='DELETE', renderer='json')
 def delete_vpn_tunnel(request):
     """
     Tear down an existing VPN Tunnel
@@ -5987,7 +5992,7 @@ def delete_vpn_tunnel(request):
 
 
 # TODO permission checking
-@view_config(route_name='tunnels', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='DELETE', renderer='json')
 def delete_vpn_tunnels(request):
     """
     Tear down multiple, existing VPN Tunnel
@@ -6032,7 +6037,7 @@ def delete_vpn_tunnels(request):
     return report
 
 
-@view_config(route_name='tunnel', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_tunnel', request_method='PUT', renderer='json')
 def edit_vpn_tunnel(request):
     """
     Edit a VPN Tunnel
@@ -6062,6 +6067,8 @@ def edit_vpn_tunnel(request):
     tunnel_id = request.matchdict['tunnel_id']
     name = params.get('name', '')
     cidrs = params.get('cidrs', [])
+    if isinstance(cidrs, basestring):
+        cidrs = cidrs.splitlines()
     description = params.get('description', '')
 
     if auth_context.org and not auth_context.is_owner():
@@ -6086,11 +6093,12 @@ def edit_vpn_tunnel(request):
     for cidr in cidrs:
         tunnel.cidrs.append(cidr)
     tunnel.save()
+    trigger_session_update(auth_context.owner, 'tunnels')
 
     return tunnel.as_dict()
 
 
-@view_config(route_name='fetch', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_fetch', request_method='GET', renderer='json')
 def fetch(request):
     """
     A generic API endpoint to perform actions in the absence of AuthContext.
@@ -6120,7 +6128,7 @@ def fetch(request):
         raise NotImplementedError()
 
 
-@view_config(route_name='tunnel_command', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_tunnel_command', request_method='GET', renderer='json')
 def vpn_client_unix_cmd(request):
     """
     A shell command to easily retrieve and execute the VPN client's
