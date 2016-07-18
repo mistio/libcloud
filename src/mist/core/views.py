@@ -5896,7 +5896,7 @@ def delete_machine_tag(request):
                                                 cloud_id, machine_id)
 
 
-@view_config(route_name='tunnels', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='GET', renderer='json')
 def list_vpn_tunnels(request):
     """
     List VPN Tunnels
@@ -5913,7 +5913,7 @@ def list_vpn_tunnels(request):
     return [tunnel.as_dict() for tunnel in tunnels]
 
 
-@view_config(route_name='tunnels', request_method='POST', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='POST', renderer='json')
 def add_vpn_tunnel(request):
     """
     Requests the establishment of a new VPN Tunnel
@@ -5968,7 +5968,7 @@ def add_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
-@view_config(route_name='tunnel', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_tunnel', request_method='DELETE', renderer='json')
 def delete_vpn_tunnel(request):
     """
     Tear down an existing VPN Tunnel
@@ -5993,7 +5993,7 @@ def delete_vpn_tunnel(request):
 
 
 # TODO permission checking
-@view_config(route_name='tunnels', request_method='DELETE', renderer='json')
+@view_config(route_name='api_v1_tunnels', request_method='DELETE', renderer='json')
 def delete_vpn_tunnels(request):
     """
     Tear down multiple, existing VPN Tunnel
@@ -6038,7 +6038,7 @@ def delete_vpn_tunnels(request):
     return report
 
 
-@view_config(route_name='tunnel', request_method='PUT', renderer='json')
+@view_config(route_name='api_v1_tunnel', request_method='PUT', renderer='json')
 def edit_vpn_tunnel(request):
     """
     Edit a VPN Tunnel
@@ -6099,7 +6099,7 @@ def edit_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
-@view_config(route_name='fetch', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_fetch', request_method='GET', renderer='json')
 def fetch(request):
     """
     A generic API endpoint to perform actions in the absence of AuthContext.
@@ -6129,7 +6129,7 @@ def fetch(request):
         raise NotImplementedError()
 
 
-@view_config(route_name='tunnel_command', request_method='GET', renderer='json')
+@view_config(route_name='api_v1_tunnel_command', request_method='GET', renderer='json')
 def vpn_client_unix_cmd(request):
     """
     A shell command to easily retrieve and execute the VPN client's
