@@ -281,12 +281,16 @@ var Mist = {
         /* Signup with Google */
         $('.signup-gl').click(function() {
             var url = "./social_auth/login/google-oauth2";
+            if (Mist.invitoken)
+                url += '?invitoken=' + Mist.invitoken
             $(location).attr('href', url);
         });
 
         /* Signup with GitHub */
         $('.signup-gt').click(function() {
             var url = "./social_auth/login/github";
+            if (Mist.invitoken)
+                url += '?invitoken=' + Mist.invitoken
             $(location).attr('href', url);
         });
 
@@ -768,12 +772,16 @@ var Mist = {
         /* Signup with Google */
         $('.signin-gl').click(function() {
             var url = "./social_auth/login/google-oauth2";
+            if (Mist.invitoken)
+                url += '?invitoken=' + Mist.invitoken
             $(location).attr('href', url);
         });
 
         /* Signup with GitHub */
         $('.signin-gt').click(function() {
             var url = "./social_auth/login/github";
+            if (Mist.invitoken)
+                url += '?invitoken=' + Mist.invitoken
             $(location).attr('href', url);
         });
 

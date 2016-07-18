@@ -291,11 +291,7 @@ def params_from_request(request):
         params = request.json_body
     except:
         params = request.params
-    if "backend_id" in params:
-        params['cloud_id'] = params.pop('backend_id')
-    if "backend" in params:
-        params['cloud'] = params.pop('backend')
-    return params
+    return params or {}
 
 
 def user_from_field(key, value):
@@ -1141,7 +1137,7 @@ def transform_resource_properties(params):
     return resource_type, args
 
 
-def initiate_social_auth_request(request, backend=None):
+def initiate_social_auth_request(request, route_name=None, backend=None):
     if not backend:
         backend = request.matchdict.get('backend')
         if not backend:
@@ -1149,7 +1145,7 @@ def initiate_social_auth_request(request, backend=None):
                      '%s', request.__dict__)
             raise HTTPNotFound('Missing backend')
 
-    uri = request.route_url('social.auth.complete', backend=backend)
+    uri = request.route_url(route_name, backend=backend) if route_name else ''
 
     request.strategy = load_strategy(request)
     try:
