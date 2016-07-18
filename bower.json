@@ -64,6 +64,6 @@
     "webcomponentsjs": "^0.7.20",
     "polymer": "1.5.0",
     "firebase": "^3.0",
-    "iron-list": "d-mo/iron-list#^1.3.3"
+    "iron-list": "^1.3.3"
   }
 }
