@@ -82,6 +82,7 @@ from mist.io.methods import deploy_python_plugin
 from mist.io.methods import get_deploy_collectd_command_unix
 from mist.io.methods import get_deploy_collectd_command_windows
 from mist.io.methods import get_deploy_collectd_command_coreos
+from mist.io.methods import notify_admin
 
 from mist.io.helpers import trigger_session_update
 
@@ -442,11 +443,16 @@ def cancel_plan(owner):
         cu = stripe.Customer.retrieve(owner.customerId)
         cancel = cu.cancel_subscription(at_period_end=True)
         period_end = cancel.get('current_period_end')
+    except Exception as exc:
+        raise ServiceUnavailableError("stripe error: %r" % exc)
+    try:
         # plan will be cancelled at end of period
         owner.plans[-1].expiration = period_end
         owner.save()
-    except Exception as exc:
-        raise ServiceUnavailableError("stripe error: %r" % exc)
+    except:
+        message = "Cancel plan failed for organization name:" \
+                  "%s with org_id: %s" % (owner.name, owner.id)
+        notify_admin("Cancel plan failed", message, team = 'dev')
     trigger_session_update(owner, ['monitoring'])
 
 
