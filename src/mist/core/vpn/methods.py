@@ -13,6 +13,7 @@ from mist.core.exceptions import VPNTunnelError
 from mist.io.helpers import sanitize_host, extract_port
 from mist.io.helpers import extract_params, extract_prefix
 from mist.io.helpers import parse_ping
+from mist.io.helpers import trigger_session_update
 
 from mist.core import config
 from mist.io.config import VPN_SERVER_API_ADDRESS
@@ -82,6 +83,7 @@ def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
     try:
         tunnel.save()
         log.info('Tunnel %s to %s established successfully', name, cidrs)
+        trigger_session_update(owner, ['tunnels'])
         return tunnel
     except ValidationError as e:
         requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
@@ -106,6 +108,7 @@ def del_vpn_tunnel(owner, tunnel_id, skip_exc=False):
     if delete_tunnel.ok:
         tunnel.delete()
         log.info('Tunnel %s removed', tunnel_id)
+        trigger_session_update(owner, ['tunnels'])
         return
     else:
         log.error('%d: OpenVPN server responded with a bad status code: %s',

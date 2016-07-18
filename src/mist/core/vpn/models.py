@@ -17,11 +17,6 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
                     datefmt=config.PY_LOG_FORMAT_DATE)
 log = logging.getLogger(__name__)
 
-try:
-    me.connect(db='mist2', host=config.MONGO_URI)
-except:
-    pass
-
 
 class Tunnel(me.Document):
     id = me.StringField(primary_key=True, default=lambda: uuid4().hex)
@@ -48,4 +43,14 @@ class Tunnel(me.Document):
         return "Tunnel '%s' (%s) to %s" % (self.name, self.id, self.cidrs)
 
     def as_dict(self):
-        return json.loads(self.to_json())
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'cidrs': self.cidrs,
+            'script': self.script,
+            'tunnel_id': self.tunnel_id,
+            'server': self.server,
+            'client': self.client,
+            'active': self.active,
+        }
