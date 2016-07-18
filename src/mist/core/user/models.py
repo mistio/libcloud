@@ -287,8 +287,8 @@ class User(Owner):
     social_auth_users = me.MapField(field=me.ReferenceField(SocialAuthUser))
     username = me.StringField()
 
-    can_create_org = me.BooleanField(default=False)
-    beta_access = me.BooleanField(default=False)
+    can_create_org = me.BooleanField(default=True)
+    beta_access = me.BooleanField(default=True)
 
     def __str__(self):
         return 'User %s' % self.email
