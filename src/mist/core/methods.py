@@ -250,7 +250,7 @@ def _enable_monitoring_prepare(user, cloud_id, machine_id, name='',
         machine.public_ips = public_ips
     if private_ips:
         machine.private_ips = private_ips
-    if not machine.dns_name:
+    if not machine.dns_name and (machine.public_ips or machine.private_ips):
         # filter out IPv6 addresses
         ips = filter(lambda ip: ':' not in ip, machine.public_ips)
         if not ips:
