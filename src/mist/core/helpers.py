@@ -1050,10 +1050,12 @@ def has_beta_access(user):
 
 def ts_to_str(timestamp):
     """Return a timestamp as a nicely formated datetime string."""
-    date = datetime.datetime.fromtimestamp(timestamp)
-    date_string = date.strftime("%d/%m/%Y %H:%M %Z")
-    return date_string
-
+    try:
+        date = datetime.datetime.fromtimestamp(timestamp)
+        date_string = date.strftime("%d/%m/%Y %H:%M %Z")
+        return date_string
+    except:
+        return None
 
 def mac_sign(kwargs=None, expires=None, key='', mac_len=0, mac_format='hex'):
     key = key or config.SIGN_KEY
