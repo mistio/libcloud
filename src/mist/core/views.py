@@ -501,6 +501,8 @@ def update_user_settings(request):
     # SEC raise exception if not user
     user = user_from_request(request)
 
+    auth_context = auth_context_from_request(request)
+
     params = params_from_request(request)
     stripe.api_key = config.STRIPE_SECRET_APIKEY
 
@@ -511,11 +513,11 @@ def update_user_settings(request):
         raise BadRequestError('action')
 
     if action == 'cancel_plan':
-        mist.core.methods.cancel_plan(user)
-        curr_plan, promos = get_all_user_plan_info(user)
+        mist.core.methods.cancel_plan(auth_context.owner)
+        curr_plan, promos = get_all_user_plan_info(auth_context.owner)
         return {
             'current_plan': curr_plan,
-            'user_plans': get_subscription_history(user),
+            'user_plans': get_subscription_history(auth_context.owner),
             'promo_codes': promos,
         }
 
