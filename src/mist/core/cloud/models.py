@@ -130,6 +130,7 @@ class Machine(me.Document):
 
     last_seen = me.DateTimeField()
     missing_since = me.DateTimeField()
+    created = me.StringField()
 
     @property
     def owner(self):
