@@ -133,10 +133,10 @@ def push_people(pushall=False):
                 if not user.email in EXCLUDED:
                     push_user(user,pushall)
                 else:
-                    continue
+                    pass
             except Exception as exc:
                 log.error("Exception while pushing people info: %r", exc)
-                continue
+                pass
             count += 1
         else:
             if user.id in USERS:
@@ -177,15 +177,21 @@ def push_people(pushall=False):
 
 def push_user(user,pushall=False):
 
-    if not user.first_name:
+    if user.first_name:
+        first_name = user.first_name.encode('utf-8')
+        first_name = first_name.decode('unicode_escape').encode('ascii','ignore')
+    else:
         first_name = '.'
-    else:
-        first_name = clear_str(user.first_name)
 
-    if not user.last_name:
-        last_name = '.'
+    if user.last_name:
+        last_name = user.last_name.encode('utf-8')
+        last_name = last_name.decode('unicode_escape').encode('ascii','ignore')
     else:
-        last_name = clear_str(user.last_name)
+        last_name = '.'
+
+    name = first_name + ' ' + last_name
+    if name == '. .':
+        name = user.email
 
     try:
         plan = user.plans.get_curr_plan().title
@@ -211,8 +217,8 @@ def push_user(user,pushall=False):
     }
 
     account = {
-        u"Account Name" : first_name + ' ' + last_name,
-        u"Account Site" : user.email 
+            u"Account Name" : name,
+            u"Account Site" : user.email
     }
 
     NEW_CONTACTS.append(contact)
