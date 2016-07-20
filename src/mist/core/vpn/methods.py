@@ -206,7 +206,7 @@ def super_ping(owner, tunnel_id='', host='', pkts=10):
 def destination_nat(owner, dst_addr, dst_port=''):
     """
     A mechanism for NATing connections. If the target host can be reached
-    over the public Internet, then this method will exist immediately
+    over the public Internet, then this method will exit immediately
     returning its input as is. On the other hand, in case of VPN routing,
     a new port mapping will be requested from the OpenVPN server and the
     supplied destination address will be transformed by replacing the target
