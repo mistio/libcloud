@@ -59,6 +59,7 @@ from mist.core.user.models import MemberInvitation
 from mist.core.user.methods import get_all_users
 from mist.core.user.methods import get_users_count
 from mist.core.user.methods import get_all_promos
+from mist.core.user.methods import register_user
 
 from mist.core.ibm_subscription import SubscriptionManager
 from mist.core.oid import OpenIdAuthentication
@@ -2733,39 +2734,10 @@ def register(request):
                 raise ConflictError("User already registered "
                                     "and confirmed email.")
         except me.DoesNotExist:
-            # User does not exist so we have to add him/her to the database
-            # First make sure that email is not banned
-            if email.split('@')[1] in config.BANNED_EMAIL_PROVIDERS:
-                raise MethodNotAllowedError("Email provider is banned.")
-
-            user = User()
-            user.email = email
-            user.first_name = name[0]
-            user.last_name = name[1] if len(name) > 1 else ""
-            user.registration_date = time()
-            user.status = 'pending'
-            user.activation_key = get_secure_rand_token()
-
-            user.can_create_org = True
-            user.save()
-
-            org_name = ''
-
-            org = Organization()
-            org.add_member_to_team('Owners', user)
-            org.name = org_name
-            org.selected_plan = selected_plan
-
-            try:
-                org.save()
-            except ValidationError as e:
-                raise BadRequestError({"msg": e.message, "errors": e.to_dict()})
-            except OperationError:
-                raise OrganizationOperationError()
-
-            # assign promo if applicable
-            if promo_code or token:
-                mist.core.methods.assign_promo(org, promo_code, token)
+            first_name = name[0]
+            last_name = name[1] if len(name) > 1 else ""
+            user, org = register_user(email, first_name, last_name, 'email',
+                                      selected_plan, promo_code, token)
 
         if user.status == 'pending':
             # if user is not confirmed yet resend the email
@@ -5005,7 +4977,7 @@ def psa_complete(request):
     if request.backend.strategy.session_get('invitoken', ''):
         invitoken = request.backend.strategy.session_get('invitoken', '')
         uri = request.route_url('confirm_invitation',
-                                _query=[('invitoken',invitoken)])
+                                _query=[('invitoken', invitoken)])
         request.backend.strategy.session_set('invitation', uri)
         redirect_name = 'invitation'
 
