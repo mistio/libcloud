@@ -261,6 +261,8 @@ def to_tunnel(owner, host):
                     return host, tunnel
         else:
             if ALLOW_CONNECT_PRIVATE:
+                log.warning('No host-tunnel association exists for host %s '
+                            '(User: %s). Attempting legacy IP routing..', host, owner.id)
                 return False
             else:
                 raise VPNTunnelError('No VPN tunnel associated with the target host')
