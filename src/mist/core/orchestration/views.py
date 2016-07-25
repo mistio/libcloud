@@ -57,17 +57,17 @@ def add_template(request):
         if params.get(key):
             kwargs[key] = params.get(key)
 
-    if location_type == 'github':
+    if params.get('location_type') == 'github':
         if not params.get('template_github'):
             raise RequiredParameterMissingError('template_github')
         kwargs['template'] = params.get('template_github')
 
-    if location_type == 'url':
+    if params.get('location_type') == 'url':
         if not params.get('template_url'):
             raise RequiredParameterMissingError('template_url')
         kwargs['template'] = params.get('template_url')
 
-    if location_type == 'inline':
+    if params.get('location_type') == 'inline':
         if not params.get('template_inline'):
             raise RequiredParameterMissingError('template_inline')
         kwargs['template'] = params.get('template_inline')
