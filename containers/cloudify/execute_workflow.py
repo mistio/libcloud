@@ -68,7 +68,7 @@ def main():
             entrypoint = "template.yaml"
         elif location_type == "github":
             repo = template["template"].replace("https://github.com/", "")
-            repo = repo.split("#")
+            repo = repo.split("tree/")
             if len(repo) > 1:
                 branch = repo[1]
             else:
