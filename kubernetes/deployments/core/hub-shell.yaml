@@ -10,9 +10,12 @@ spec:
         app: hub-shell
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: hub-shell
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE

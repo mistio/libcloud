@@ -3,16 +3,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-command
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-command
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-command
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -35,16 +38,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-machines
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-machines
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-machines
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -67,16 +73,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-ping
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-ping
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-ping
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -99,16 +108,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-probe
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-probe
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-probe
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -131,16 +143,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -167,16 +182,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-scripts
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-scripts
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-scripts
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
@@ -199,16 +217,19 @@ apiVersion: extensions/v1beta1
 metadata:
   name: celery-beat
 spec:
-  replicas: 1
+  replicas: REPLACE_CELERY_REPLICAS
   template:
     metadata:
       labels:
         app: celery-beat
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: celery-beat
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
