@@ -151,7 +151,7 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
 
 
 def finish_workflow(stack, job_id, workflow, exit_code, output, error,
-                    node_instances=[]):
+                    node_instances=[], outputs={}):
     prev_stack_status = stack.status
 
     if error:
@@ -160,6 +160,12 @@ def finish_workflow(stack, job_id, workflow, exit_code, output, error,
         stack.status = 'ok'
 
     stack.node_instances = node_instances
+
+    if outputs:
+        if not stack.outputs:
+            stack.outputs = {}
+        stack.outputs.update(outputs)
+
     stack.save()
 
     io_helpers.trigger_session_update(stack.owner.id, ['stacks'])

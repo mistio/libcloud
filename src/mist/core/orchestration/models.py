@@ -57,6 +57,7 @@ class Stack(me.Document):
     description = me.StringField()
     status = me.StringField()
     inputs = me.DictField()
+    outputs = me.DictField()
     node_instances = me.ListField()
     machines = me.ListField(me.ReferenceField(Machine))
     workflows = me.ListField(me.StringField)
