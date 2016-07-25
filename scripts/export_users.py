@@ -36,7 +36,7 @@ def print_csv():
                 else:
                     first_name = ''
                 if user.last_name:
-                    last_name = user.first_name.encode('utf-8')
+                    last_name = user.last_name.encode('utf-8')
                 else:
                     last_name = ''
                 if user.email:
