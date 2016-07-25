@@ -21,9 +21,15 @@ def add_template(request):
     name:
       type: string
       required: true
-    template:
+    template_url:
       type: string
-      required: true
+      required: false
+    template_github:
+      type: string
+      required: false
+    template_inline:
+      type: string
+      required: false
     location_type:
       type: string
       required: true
@@ -40,7 +46,7 @@ def add_template(request):
     # /SEC
 
     params = request.json_body
-    required_params = ('name', 'template', 'location_type', 'exec_type')
+    required_params = ('name', 'location_type', 'exec_type')
     optional_params = ('entrypoint', 'description')
     kwargs = {}
     for key in required_params:
@@ -50,6 +56,21 @@ def add_template(request):
     for key in optional_params:
         if params.get(key):
             kwargs[key] = params.get(key)
+
+    if location_type == 'github':
+        if not params.get('template_github'):
+            raise RequiredParameterMissingError('template_github')
+        kwargs['template'] = params.get('template_github')
+
+    if location_type == 'url':
+        if not params.get('template_url'):
+            raise RequiredParameterMissingError('template_url')
+        kwargs['template'] = params.get('template_url')
+
+    if location_type == 'inline':
+        if not params.get('template_inline'):
+            raise RequiredParameterMissingError('template_inline')
+        kwargs['template'] = params.get('template_inline')
 
     required_tags = auth_context.check_perm('template', 'add', None)
     template = Template(owner=auth_context.owner, **kwargs)
