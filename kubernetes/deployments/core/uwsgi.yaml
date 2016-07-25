@@ -21,7 +21,7 @@ spec:
             - name: SETTINGS_FILE
               value: "/etc/config/mist.config"
             - name: BUILD_TAG
-              value: " "
+              value: "REPLACE_TAG"
           args: ["uwsgi", "--plugin", "/usr/lib/uwsgi/python_plugin.so", "--http-socket", "0.0.0.0:8000", "--paste-logger", "--ini-paste", "/uwsgi.ini"]
           ports:
             - containerPort: 8000

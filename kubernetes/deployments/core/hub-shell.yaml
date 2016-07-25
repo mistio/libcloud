@@ -20,6 +20,8 @@ spec:
           env:
             - name: SETTINGS_FILE
               value: "/etc/config/mist.config"
+            - name: BUILD_TAG
+              value: "REPLACE_TAG"
           args: ["python", "/mist.core/src/mist/core/shell_hub_worker.py", "server"]
           volumeMounts:
           - name: config-volume

@@ -22,6 +22,8 @@ spec:
               value: "/etc/config/mist.config"
             - name: C_FORCE_ROOT
               value: "True"
+            - name: BUILD_TAG
+              value: "REPLACE_TAG"
           args: ["celery", "worker", "-A", "mist.core.tasks", "-n", "celery_command@localhost", "-Q", "command", "-l", "WARNING", "-Ofair"]
           volumeMounts:
           - name: config-volume

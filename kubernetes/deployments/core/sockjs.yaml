@@ -19,6 +19,8 @@ spec:
           env:
             - name: SETTINGS_FILE
               value: "/etc/config/mist.config"
+            - name: BUILD_TAG
+              value: "REPLACE_TAG"
           args: ["python", "/mist.core/serve.py", "80"]
           ports:
             - containerPort: 80
