@@ -967,8 +967,7 @@ def home(request):
             'signup': (token and 1 or 0),
             'css_build': config.CSS_BUILD,
             'js_build': config.JS_BUILD,
-            'last_build': config.LAST_BUILD,
-            'build_tag': config.BUILD_TAG
+            'last_build': config.LAST_BUILD
         }
 
     # TODO: When BETA UI goes live the legacy UI should become the fallback option
@@ -1029,6 +1028,17 @@ def home(request):
         },
         request=request
     )
+
+
+@view_config(route_name='version', request_method='GET', renderer='json')
+def version(request):
+    """
+    Return running version
+    """
+    version = config.BUILD_TAG or "Undefined"
+    log.error("-----------------------")
+    log.error(version)
+    return { 'version': version }
 
 
 @view_config(route_name='toggle_ui', request_method='GET')
