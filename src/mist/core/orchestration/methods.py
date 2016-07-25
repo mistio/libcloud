@@ -127,7 +127,7 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     log.info("docker run %s %s" % (job_id, " ".join(wparams)))
 
     container = docker_run(name=job_id,
-               image="mistio/cfy_mistplugin",
+               image="mist/cloudify-mist-plugin",
                env=["PARAMS=" + " ".join(wparams)],
                command="/entry.sh")
 
