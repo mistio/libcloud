@@ -77,14 +77,12 @@ def docker_run(name, image, env, command):
             ca_cert_temp_file = tempfile.NamedTemporaryFile(delete=False)
             ca_cert_temp_file.write(config.DOCKER_TLS_CA)
             ca_cert_temp_file.close()
-            import libcloud.security # FIXME
-            libcloud.security.VERIFY_SSL_CERT = True
-            libcloud.security.CA_CERTS_PATH.insert(0,ca_cert_temp_file.name)
         driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP,
                       port=config.DOCKER_PORT,
                       key_file=key_temp_file.name,
-                      cert_file=cert_temp_file.name)
+                      cert_file=cert_temp_file.name,
+                      ca_cert=ca_cert_temp_file.name)
     else:
         driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP, port=config.DOCKER_PORT)
@@ -200,7 +198,7 @@ def analyze_template(template):
     if template.exec_type == 'cloudify':
         if template.location_type == 'github':
             repo = template.template.replace("https://github.com/", "")
-            repo = repo.split("#")
+            repo = repo.split("tree/")
             if len(repo)> 1:
                 branch = repo[1]
             else:
