@@ -6,7 +6,9 @@ from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
 from mist.core.methods import set_tags
 from mist.core.helpers import params_from_request
-from mist.core.exceptions import NotFoundError, UnauthorizedError, RequiredParameterMissingError
+from mist.core.exceptions import NotFoundError, UnauthorizedError
+from mist.core.exceptions import RequiredParameterMissingError
+from mist.core.exceptions import TemplateParseError
 
 from mist.core.orchestration.models import Template, Stack
 
@@ -74,7 +76,10 @@ def add_template(request):
 
     required_tags = auth_context.check_perm('template', 'add', None)
     template = Template(owner=auth_context.owner, **kwargs)
-    template = methods.analyze_template(template)
+    try:
+        template = methods.analyze_template(template)
+    except Exception as e:
+        raise TemplateParseError(e.message.split('}')[-1].strip())
     template.save()
 
     set_tags(auth_context.owner, required_tags, ['template', template.id]);
