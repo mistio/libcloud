@@ -3,27 +3,59 @@ kind: Deployment
 metadata:
   name: uwsgi
 spec:
-  replicas: 2
+  replicas: REPLACE_UWSGI_REPLICAS
   template:
     metadata:
       labels:
         app: uwsgi
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: uwsgi
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
+
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
               value: "/etc/config/mist.config"
-          args: ["uwsgi", "--plugin", "/usr/lib/uwsgi/python_plugin.so", "--http-socket", "0.0.0.0:80", "--paste-logger", "--ini-paste", "/uwsgi.ini"]
+            - name: BUILD_TAG
+              value: "REPLACE_TAG"
+          args: ["uwsgi", "--plugin", "/usr/lib/uwsgi/python_plugin.so", "--http-socket", "0.0.0.0:8000", "--paste-logger", "--ini-paste", "/uwsgi.ini"]
           ports:
-            - containerPort: 80
+            - containerPort: 8000
           volumeMounts:
           - name: config-volume
             mountPath: /etc/config/
+        - name: nginx
+          image: gcr.io/mist-ops/nginx:REPLACE_TAG
+
+          imagePullPolicy: Always
+          command: ["nginx", "-c", "/nginx/nginx.conf"]
+          ports:
+            - containerPort: 80
+            - containerPort: 443
+          env:
+            - name: ALPINE_NO_RESOLVER
+              value: "True"
+          volumeMounts:
+          - name: ssl-keys
+            mountPath: /mist
+          - name: nginx-conf
+            mountPath: /nginx
+          - name: dhparam
+            mountPath: /dhparam
       volumes:
       - name: config-volume
         configMap:
           name: mist-config
+      - name: ssl-keys
+        secret:
+          secretName: ssl-keys
+      - name: nginx-conf
+        configMap:
+          name: nginx-conf
+      - name: dhparam
+        configMap:
+          name: dhparam
