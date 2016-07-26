@@ -155,7 +155,7 @@ test_polymist_clouds:
     - cd ..
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
 
-test_polymist_clouds:
+test_polymist_keys:
   <<: *base_test_job
   script:
     - cd tests
