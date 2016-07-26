@@ -38,6 +38,7 @@ build_test_ui:
       - dist.tar
     expire_in: 3 days
   except:
+    - kubernetes_pre_prod
     - master
     - staging
     - triggers
@@ -100,6 +101,7 @@ build_test_ui:
     - sleep 3
     - supervisorctl status
   except:
+    - kubernetes_pre_prod
     - master
     - staging
     - triggers
@@ -218,25 +220,28 @@ deploy_staging_images:
   stage: deploy_staging
   image: gcr.io/mist-ops/docker:git
   script:
-    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.4/bin/linux/amd64/kubectl
+    - wget https://storage.googleapis.com/kubernetes-release/release/v1.2.5/bin/linux/amd64/kubectl
     - chmod +x kubectl && mv kubectl /usr/local/bin/
     - mkdir -p ~/.kube/
     # KUBE_CONFIG is our kubectl config file passed as base64 encoded var
     - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
     - kubectl get pods
-    - TEMP_DIR=`mktemp -d`
-    - echo $TEMP_DIR
-    - cp -r kubernetes/deployments $TEMP_DIR
-    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
-    - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
-    - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/deployments/nginx/nginx.yaml
+    - pwd
+    - ls
+    # - TEMP_DIR=`mktemp -d`
+    # - echo $TEMP_DIR
+    # - cp -r kubernetes/deployments $TEMP_DIR
+    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
+    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
+    # - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/deployments/nginx/nginx.yaml
 
     # Apply rolling-update
-    - kubectl apply -f $TEMP_DIR/deployments/core
-    - kubectl apply -f $TEMP_DIR/deployments/nginx
-    - kubectl get pods
+    # - kubectl apply -f $TEMP_DIR/deployments/core
+    # - kubectl apply -f $TEMP_DIR/deployments/nginx
+    # - kubectl get pods
   only:
     - staging
+    - kubernetes_pre_prod
   except:
     - triggers
   tags:
