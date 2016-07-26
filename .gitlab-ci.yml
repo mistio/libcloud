@@ -186,6 +186,7 @@ build_staging_images:
   stage: build_staging
   only:
     - staging
+    - kubernetes_pre_prod
   except:
     - triggers
   tags:
@@ -226,8 +227,7 @@ deploy_staging_images:
     # KUBE_CONFIG is our kubectl config file passed as base64 encoded var
     - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
     - kubectl get pods
-    - pwd
-    - ls
+    - python mistctl.py lifeofbrian $CI_BUILD_REF
     # - TEMP_DIR=`mktemp -d`
     # - echo $TEMP_DIR
     # - cp -r kubernetes/deployments $TEMP_DIR
