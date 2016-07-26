@@ -20,6 +20,4 @@ ADD execute_workflow.py /execute_workflow.py
 
 ADD entry.sh /entry.sh
 
-ENV PYTHONPATH $PYTHONPATH:/venv/lib/python/site-packages/plugin/
-
 CMD /entry.sh
