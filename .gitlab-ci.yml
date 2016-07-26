@@ -155,6 +155,14 @@ test_polymist_clouds:
     - cd ..
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
 
+test_polymist_clouds:
+  <<: *base_test_job
+  script:
+    - cd tests
+    - git checkout -b polymist_tests origin/polymist_tests
+    - cd ..
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=keys tests/gui/core/pr/features
+
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
 #####################################
