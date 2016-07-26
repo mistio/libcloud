@@ -249,22 +249,25 @@ def analyze_template(template):
 
 
 def form_inputs(inputs):
-    input_template = {
-        "name": "",
-        "default": "",
-        "value": "",
-        "description": "Some input",
-        "errorMessage": "Please fill in ",
-        "helptext": "",
-        "show": True,
-        "required": True,
-        "type": "text"
-    }
-    anal_inputs = []
-    for inp in inputs:
-        inpu = input_template.copy()
-        inpu["name"] = inp
-        inpu["description"] = inputs[inp].get("description")
-        inpu["default"] = inputs[inp].get("default")
-        anal_inputs.append(inpu)
-    return anal_inputs
+    ret = []
+
+    for i in inputs:
+        ret.append({
+            "name" : i,
+            "description": inputs[i].get("description", ""),
+            "default": inputs[i].get("default", None),
+            "show": True,
+            "required": inputs[i].get("required", False),
+            "type": "text" #inputs[i].get("type", "string")
+        })
+
+    def input_cmp(a, b):
+        if a['name'].startswith('mist'):
+            if b['name'].startswith('mist'):
+                return cmp(a, b)
+            return -1
+        if b['name'].startswith('mist'):
+            return 1
+        return cmp(a, b)
+
+    return sorted(ret, input_cmp)
