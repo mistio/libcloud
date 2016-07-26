@@ -250,13 +250,11 @@ def form_inputs(inputs):
     ret = []
 
     for i in inputs:
-        if i in ['mist_uri', 'mist_username', 'mist_password', 'mist_token']:
-            continue
         ret.append({
             "name" : i,
             "description": inputs[i].get("description", ""),
             "default": inputs[i].get("default", None),
-            "show": True,
+            "show": i not in ['mist_uri', 'mist_username', 'mist_password', 'mist_token'],
             "required": inputs[i].get("required", False),
             "type": "text" #inputs[i].get("type", "string")
         })
