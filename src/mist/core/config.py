@@ -290,7 +290,7 @@ LAST_BUILD = settings_py.get("LAST_BUILD", '')
 
 # For kubernetes purposes, we first try to get if BUILD_TAG is defined as environmental var
 BUILD_TAG = ""
-if BUILD_TAG in os.environ:
+if "BUILD_TAG" in os.environ:
     BUILD_TAG = os.getenv("BUILD_TAG")
 else:
     BUILD_TAG = settings_py.get("BUILD_TAG", '')
