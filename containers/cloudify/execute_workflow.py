@@ -149,7 +149,7 @@ def main():
             outputs = outputs[1]
             outputs = json.loads(outputs)
         except Exception as e:
-            log.warn("Failed to get outputs:", e)
+            log.warn("Failed to get outputs: %s" % e)
             log.warn(outputs)
         cmdret.append(outputs)
         log.info('Got outputs: %s' % outputs)
