@@ -194,7 +194,9 @@ def create_stack(request):
 
     ret = {}
     inputs = params.get("inputs")
-    inputs['mist_uri'] = config.CORE_URI
+    template_inputs = [i.get('name') for i in template.inputs]
+    if 'mist_uri' in template_inputs:
+        inputs['mist_uri'] = config.CORE_URI
     if inputs:
         stack.inputs = {'install': inputs}
         stack.save()
