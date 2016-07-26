@@ -46,6 +46,7 @@ def main():
     cmdret = []
     stack = {}
     node_instances = []
+    outputs = {}
 
     try:
         client = MistClient(api_token=args.apitoken,
@@ -56,8 +57,10 @@ def main():
         template = client.show_template(template_id)
         template_inputs = [ i['name'] for i in template['inputs'] ]
 
-        inputs['install']['mist_uri'] = args.uri
-        inputs['install']['mist_token'] = args.apitoken
+        if 'mist_uri' in inputs['install'][args.workflow]:
+            inputs[args.workflow]['mist_uri'] = args.uri
+        if 'mist_token' in inputs['install'][args.workflow]:
+            inputs[args.workflow]['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
         if location_type == "inline":
@@ -142,6 +145,12 @@ def main():
         error = False
         cmd = 'cfy local outputs'
         outputs = shellcmd(cmd, break_on_error=False)
+        try:
+            outputs = outputs[1]
+            outputs = json.loads(outputs)
+        except Exception as e:
+            log.warn("Failed to get outputs:", e)
+            log.warn(outputs)
         cmdret.append(outputs)
         log.info('Got outputs: %s' % outputs)
     except Exception as exc:

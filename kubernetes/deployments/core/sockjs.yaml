@@ -3,20 +3,24 @@ kind: Deployment
 metadata:
   name: sockjs
 spec:
-  replicas: 2
+  replicas: REPLACE_SOCKJS_REPLICAS
   template:
     metadata:
       labels:
         app: sockjs
         component: core
     spec:
+      imagePullSecrets:
+        - name: mistopskey
       containers:
         - name: sockjs
-          image: gcr.io/mist-ops/mist:REPLACE_ME
+          image: gcr.io/mist-ops/mist:REPLACE_TAG
           imagePullPolicy: Always
           env:
             - name: SETTINGS_FILE
               value: "/etc/config/mist.config"
+            - name: BUILD_TAG
+              value: "REPLACE_TAG"
           args: ["python", "/mist.core/serve.py", "80"]
           ports:
             - containerPort: 80
