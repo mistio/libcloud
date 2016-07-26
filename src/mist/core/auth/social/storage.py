@@ -1,8 +1,6 @@
 import mist.core.config
 import mist.core.user.models
-import mist.core.user.methods
 
-from time import time
 import mongoengine as me
 
 from mist.core.helpers import log_event
@@ -101,25 +99,17 @@ class MistUserMixin(UserMixin):
         log.info('Social auth library wants to create a new User '
                  'with email %s(from %s)' % (email, verified_emails))
 
-        user = mist.core.user.models.User()
-        user.email = email
-        user.first_name = first_name
-        user.last_name = last_name
-        user.feedback.company_name = kwargs.get('company', '')
-        user.username = kwargs.get('username', '')
-        user.registration_date = time()
-        user.activation_date = time()
-        user.status = 'confirmed'
+        from mist.core.user.methods import register_user, get_users_count
 
-        plan = mist.core.user.models.Plan()
-        plan.title = 'Startup'
-        plan.machine_limit = 20
-        plan.started = time()
-        plan.expiration = time() + 60 * 60 * 24 * 15
-        plan.isTrial = True
-        user.plans.append(plan)
-        user.save()
+        if request.backend.strategy.session_get('invitation'):
+            create_organization = False
+        else:
+            create_organization = True
 
+        user, org = register_user(email, first_name, last_name,
+                                  registration_method=backend.name,
+                                  status='confirmed',
+                                  create_organization=create_organization)
         user_url = ''
         if 'g_plus_url' in kwargs:
             user_url = kwargs['g_plus_url']
@@ -127,25 +117,24 @@ class MistUserMixin(UserMixin):
         if 'github_url' in kwargs:
             user_url = kwargs['github_url']
 
-        log_event(
-            owner_id=user.id,
-            user_id=user.id,
-            first_name=user.first_name,
-            last_name=user.last_name,
-            company=user.feedback.company_name,
-            request_method=request.method,
-            request_path=request.path,
-            request_ip=ip_from_request(request),
-            user_agent=request.user_agent,
-            event_type='request',
-            action='register',
-            authentication_provider=fix_unicode_or_none(backend.name),
-            user_url=user_url
-        )
+        # log_event(
+        #     owner_id=org.id,
+        #     user_id=user.id,
+        #     first_name=user.first_name,
+        #     last_name=user.last_name,
+        #     company=user.feedback.company_name,
+        #     request_method=request.method,
+        #     request_path=request.path,
+        #     request_ip=ip_from_request(request),
+        #     user_agent=request.user_agent,
+        #     event_type='request',
+        #     action='register',
+        #     authentication_provider=fix_unicode_or_none(backend.name),
+        #     user_url=user_url
+        # )
 
         body = "one step closer to world domination!\n%s/%s confirmed from %s" \
-               % (mist.core.user.methods.get_users_count(confirmed=True),
-                  mist.core.user.methods.get_users_count(),
+               % (get_users_count(confirmed=True), get_users_count(),
                   fix_unicode_or_none(backend.name))
         subject = '[mist.io] new user: %s' % user.email,
         send_email(subject, body, 'we@mist.io')
