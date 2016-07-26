@@ -1036,8 +1036,6 @@ def version(request):
     Return running version
     """
     version = config.BUILD_TAG or "Undefined"
-    log.error("-----------------------")
-    log.error(version)
     return { 'version': version }
 
 
