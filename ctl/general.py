@@ -18,6 +18,14 @@ DEFAULTS = {
         'sockjs_replicas': 3,
         'celery_replicas': 2,
         'uwsgi_replicas': 3
+    },
+    'tesla': {
+        'fqdn': 'tesla.prod.mist.io',
+        'build_tag': 'staging',
+        'context_name': 'gke_mist-prod_us-central1-a_tesla',
+        'sockjs_replicas': 4,
+        'celery_replicas': 2,
+        'uwsgi_replicas': 4
     }
 }
 

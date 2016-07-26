@@ -38,7 +38,6 @@ build_test_ui:
       - dist.tar
     expire_in: 3 days
   except:
-    - kubernetes_pre_prod
     - master
     - staging
     - triggers
@@ -101,7 +100,6 @@ build_test_ui:
     - sleep 3
     - supervisorctl status
   except:
-    - kubernetes_pre_prod
     - master
     - staging
     - triggers
@@ -186,7 +184,6 @@ build_staging_images:
   stage: build_staging
   only:
     - staging
-    - kubernetes_pre_prod
   except:
     - triggers
   tags:
@@ -229,20 +226,8 @@ deploy_staging_images:
     - kubectl get pods
     - python mistctl.py lifeofbrian $CI_BUILD_REF
     - python mistctl.py dogfood $CI_BUILD_REF
-    # - TEMP_DIR=`mktemp -d`
-    # - echo $TEMP_DIR
-    # - cp -r kubernetes/deployments $TEMP_DIR
-    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/core/*
-    # - sed -i -e "s/REPLACE_ME/$CI_BUILD_REF/" $TEMP_DIR/deployments/nginx/*
-    # - sed -i -e "s/REPLACE_FQDN/lifeofbrian.ops.mist.io/" $TEMP_DIR/deployments/nginx/nginx.yaml
-
-    # Apply rolling-update
-    # - kubectl apply -f $TEMP_DIR/deployments/core
-    # - kubectl apply -f $TEMP_DIR/deployments/nginx
-    # - kubectl get pods
   only:
     - staging
-    - kubernetes_pre_prod
   except:
     - triggers
   tags:
