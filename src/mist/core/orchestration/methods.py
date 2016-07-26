@@ -128,9 +128,9 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     log.info("docker run %s %s" % (job_id, " ".join(wparams)))
 
     container = docker_run(name=job_id,
-               image="mist/cloudify-mist-plugin:latest",
-               env=["PARAMS=" + " ".join(wparams)],
-               command="/entry.sh")
+                           image="mist/cloudify-mist-plugin:latest",
+                           env=["PARAMS=" + " ".join(wparams)],
+                           command="/entry.sh")
 
     log_entry = {
         'job_id': job_id,
@@ -150,7 +150,7 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     return job_id
 
 
-def finish_workflow(stack, job_id, workflow, exit_code, output, error,
+def finish_workflow(stack, job_id, workflow, exit_code, cmdout, error,
                     node_instances=[], outputs={}):
     prev_stack_status = stack.status
 
@@ -176,7 +176,7 @@ def finish_workflow(stack, job_id, workflow, exit_code, output, error,
         'template_id': stack.template.id,
         'workflow': workflow,
         'exit_code': exit_code,
-        'output': output,
+        'cmdout': cmdout,
         'error': error
     }
 
@@ -252,6 +252,8 @@ def form_inputs(inputs):
     ret = []
 
     for i in inputs:
+        if i in ['mist_uri', 'mist_username', 'mist_password', 'mist_token']:
+            continue
         ret.append({
             "name" : i,
             "description": inputs[i].get("description", ""),

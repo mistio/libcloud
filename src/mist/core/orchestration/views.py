@@ -12,6 +12,8 @@ from mist.core.exceptions import TemplateParseError
 
 from mist.core.orchestration.models import Template, Stack
 
+from mist.core import config
+
 
 # SEC TODO add required permissions in docstring
 @view_config(route_name='api_v1_templates', request_method='POST',
@@ -192,6 +194,7 @@ def create_stack(request):
 
     ret = {}
     inputs = params.get("inputs")
+    inputs['mist_uri'] = config.CORE_URI
     if inputs:
         stack.inputs = {'install': inputs}
         stack.save()

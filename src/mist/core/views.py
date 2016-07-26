@@ -4737,7 +4737,7 @@ def end_job(request):
             return ForbiddenError()
         from mist.core.orchestration.methods import finish_workflow
         finish_workflow(stack, job_id, workflow, params.get('exit_code'),
-                        params.get('output'), params.get('error'),
+                        params.get('cmdout'), params.get('error'),
                         params.get('node_instances'), params.get('outputs'))
     except Exception as e:
         log.error('failed to finish_workflow %s' % str(e))

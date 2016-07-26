@@ -56,9 +56,8 @@ def main():
         template = client.show_template(template_id)
         template_inputs = [ i['name'] for i in template['inputs'] ]
 
-        if 'mist_uri' in template_inputs:
-            inputs['install']['mist_uri'] = args.uri
-            inputs['install']['api_token'] = args.apitoken
+        inputs['install']['mist_uri'] = args.uri
+        inputs['install']['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
         if location_type == "inline":
@@ -141,6 +140,10 @@ def main():
                  "User script exited with rc %s." % exit_code)
         print mksep('end')
         error = False
+        cmd = 'cfy local outputs'
+        outputs = shellcmd(cmd, break_on_error=False)
+        cmdret.append(outputs)
+        log.info('Got outputs: %s' % outputs)
     except Exception as exc:
         print mksep('end')
         print mksep('summary')
@@ -151,9 +154,10 @@ def main():
 
     client.end_job(stack['job_id'],
                    exit_code=exit_code,
-                   output=cmdret,
+                   cmdout=cmdret,
                    error=error,
-                   node_instances=node_instances)
+                   node_instances=node_instances,
+                   outputs=outputs)
     return exit_code
 
 
