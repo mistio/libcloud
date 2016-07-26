@@ -12,10 +12,14 @@ RUN /venv/bin/pip install cloudify==3.3 ipdb && \
     cd cloudify-mist-plugin && git pull && git checkout reform_inputs && git pull && cd - && \
     /venv/bin/pip install -e /mist.client /cloudify-mist-plugin
 
+RUN apt-get update && apt-get install -y vim
+
 RUN ln -s /venv/bin/cfy /usr/local/bin/
 
 ADD execute_workflow.py /execute_workflow.py
 
 ADD entry.sh /entry.sh
+
+ENV PYTHONPATH $PYTHONPATH:/venv/lib/python/site-packages/plugin/
 
 CMD /entry.sh
