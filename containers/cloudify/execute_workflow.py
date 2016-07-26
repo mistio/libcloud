@@ -57,9 +57,9 @@ def main():
         template = client.show_template(template_id)
         template_inputs = [ i['name'] for i in template['inputs'] ]
 
-        if 'mist_uri' in inputs['install'][args.workflow]:
+        if 'mist_uri' in inputs[args.workflow]:
             inputs[args.workflow]['mist_uri'] = args.uri
-        if 'mist_token' in inputs['install'][args.workflow]:
+        if 'mist_token' in inputs[args.workflow]:
             inputs[args.workflow]['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
