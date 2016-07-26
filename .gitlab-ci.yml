@@ -228,6 +228,7 @@ deploy_staging_images:
     - echo $KUBE_CONFIG | base64 -d > ~/.kube/config
     - kubectl get pods
     - python mistctl.py lifeofbrian $CI_BUILD_REF
+    - python mistctl.py dogfood $CI_BUILD_REF
     # - TEMP_DIR=`mktemp -d`
     # - echo $TEMP_DIR
     # - cp -r kubernetes/deployments $TEMP_DIR
