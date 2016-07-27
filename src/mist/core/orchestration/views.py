@@ -245,6 +245,7 @@ def run_workflow(request):
                                          workflow, inputs)
     stack.job_id = ret["job_id"]
     stack.save()
+    trigger_session_update(auth_context.owner, ['stacks'])
 
     return ret
 
