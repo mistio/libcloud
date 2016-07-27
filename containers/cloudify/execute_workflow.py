@@ -57,10 +57,10 @@ def main():
         template = client.show_template(template_id)
         template_inputs = [ i['name'] for i in template['inputs'] ]
 
-        if 'mist_uri' in inputs.get(args.workflow, ''):
-            inputs[args.workflow]['mist_uri'] = args.uri
+        if 'mist_uri' in inputs.get('install', ''):
+            inputs['install']['mist_uri'] = args.uri
         if 'mist_token' in inputs.get(args.workflow, ''):
-            inputs[args.workflow]['mist_token'] = args.apitoken
+            inputs['install']['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
         if location_type == "inline":
