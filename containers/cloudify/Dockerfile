@@ -7,12 +7,13 @@ RUN virtualenv /venv
 
 RUN /venv/bin/pip install cloudify==3.3 ipdb && \
     git clone https://github.com/mistio/mist.client && \
-    cd mist.client && git pull && git checkout stack_outputs && git pull && cd - && \
     git clone https://github.com/mistio/cloudify-mist-plugin && \
-    cd cloudify-mist-plugin && git pull && git checkout reform_inputs && git pull && cd - && \
     /venv/bin/pip install -e /mist.client /cloudify-mist-plugin
 
-RUN apt-get update && apt-get install -y vim
+RUN apt-get update && \
+    apt-get install -y vim && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 RUN ln -s /venv/bin/cfy /usr/local/bin/
 
