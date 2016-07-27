@@ -198,8 +198,8 @@ def analyze_template(template):
     if template.exec_type == 'cloudify':
         if template.location_type == 'github':
             repo = template.template.replace("https://github.com/", "")
-            repo = repo.split("tree/")
-            if len(repo)> 1:
+            repo = repo.split('tree/')
+            if len(repo) > 1:
                 branch = repo[1]
             else:
                 branch = "master"
