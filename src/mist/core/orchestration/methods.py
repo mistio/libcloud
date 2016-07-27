@@ -260,12 +260,35 @@ def form_inputs(inputs):
         })
 
     def input_cmp(a, b):
-        if a['name'].startswith('mist'):
-            if b['name'].startswith('mist'):
-                return cmp(a, b)
+        if 'mist_cloud' in a['name']:
             return -1
-        if b['name'].startswith('mist'):
+        if 'mist_cloud' in b['name']:
             return 1
-        return cmp(a, b)
+        if 'mist_location' in a['name']:
+            return -1
+        if 'mist_location' in b['name']:
+            return 1
+        if 'mist_size' in a['name']:
+            return -1
+        if 'mist_size' in b['name']:
+            return 1
+        if 'mist_image' in a['name']:
+            return -1
+        if 'mist_image' in b['name']:
+            return 1
+        if a['name'].startswith('mist') and not b['name'].startswith('mist'):
+            return -1
+        if b['name'].startswith('mist') and not a['name'].startswith('mist'):
+            return 1
+        if b['name'].startswith('mist') and b['name'].startswith('mist'):
+            if 'cloud' in a['name'] and 'cloud' not in b['name']:
+                return -1
+            if 'cloud' in b['name']:
+                return 1
+            if 'location' in a['name'] and 'location' not in b['name']:
+                return -1
+            if 'size' in a['name'] and 'size' not in b['name']:
+                return -1
+        return cmp(a['name'], b['name'])
 
     return sorted(ret, input_cmp)
