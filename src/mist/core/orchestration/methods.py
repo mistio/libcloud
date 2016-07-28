@@ -77,14 +77,12 @@ def docker_run(name, image, env, command):
             ca_cert_temp_file = tempfile.NamedTemporaryFile(delete=False)
             ca_cert_temp_file.write(config.DOCKER_TLS_CA)
             ca_cert_temp_file.close()
-            import libcloud.security # FIXME
-            libcloud.security.VERIFY_SSL_CERT = True
-            libcloud.security.CA_CERTS_PATH.insert(0,ca_cert_temp_file.name)
         driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP,
                       port=config.DOCKER_PORT,
                       key_file=key_temp_file.name,
-                      cert_file=cert_temp_file.name)
+                      cert_file=cert_temp_file.name,
+                      ca_cert=ca_cert_temp_file.name)
     else:
         driver = get_driver(Provider.DOCKER)
         conn = driver(host=config.DOCKER_IP, port=config.DOCKER_PORT)
@@ -99,6 +97,7 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     new_api_token.name = "stack_{0}_{1}".format(stack.name, uuid.uuid4().hex)
     new_api_token.ttl = 7200
     new_api_token.set_user(auth_context.user)
+    new_api_token.org = auth_context.owner
     new_api_token.save()
 
     inputs = inputs or stack.inputs.get(workflow)
@@ -127,9 +126,9 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     log.info("docker run %s %s" % (job_id, " ".join(wparams)))
 
     container = docker_run(name=job_id,
-               image="mistio/cfy_mistplugin",
-               env=["PARAMS=" + " ".join(wparams)],
-               command="/entry.sh")
+                           image="mist/cloudify-mist-plugin:latest",
+                           env=["PARAMS=" + " ".join(wparams)],
+                           command="/entry.sh")
 
     log_entry = {
         'job_id': job_id,
@@ -149,8 +148,8 @@ def run_workflow(auth_context, stack, workflow, inputs=None):
     return job_id
 
 
-def finish_workflow(stack, job_id, workflow, exit_code, output, error,
-                    node_instances=[]):
+def finish_workflow(stack, job_id, workflow, exit_code, cmdout, error,
+                    node_instances=[], outputs={}):
     prev_stack_status = stack.status
 
     if error:
@@ -159,6 +158,12 @@ def finish_workflow(stack, job_id, workflow, exit_code, output, error,
         stack.status = 'ok'
 
     stack.node_instances = node_instances
+
+    if outputs:
+        if not stack.outputs:
+            stack.outputs = {}
+        stack.outputs.update(outputs)
+
     stack.save()
 
     io_helpers.trigger_session_update(stack.owner.id, ['stacks'])
@@ -169,7 +174,7 @@ def finish_workflow(stack, job_id, workflow, exit_code, output, error,
         'template_id': stack.template.id,
         'workflow': workflow,
         'exit_code': exit_code,
-        'output': output,
+        'cmdout': cmdout,
         'error': error
     }
 
@@ -193,8 +198,8 @@ def analyze_template(template):
     if template.exec_type == 'cloudify':
         if template.location_type == 'github':
             repo = template.template.replace("https://github.com/", "")
-            repo = repo.split("#")
-            if len(repo)> 1:
+            repo = repo.split('tree/')
+            if len(repo) > 1:
                 branch = repo[1]
             else:
                 branch = "master"
@@ -242,22 +247,48 @@ def analyze_template(template):
 
 
 def form_inputs(inputs):
-    input_template = {
-        "name": "",
-        "default": "",
-        "value": "",
-        "description": "Some input",
-        "errorMessage": "Please fill in ",
-        "helptext": "",
-        "show": True,
-        "required": True,
-        "type": "text"
-    }
-    anal_inputs = []
-    for inp in inputs:
-        inpu = input_template.copy()
-        inpu["name"] = inp
-        inpu["description"] = inputs[inp].get("description")
-        inpu["default"] = inputs[inp].get("default")
-        anal_inputs.append(inpu)
-    return anal_inputs
+    ret = []
+
+    for i in inputs:
+        ret.append({
+            "name" : i,
+            "description": inputs[i].get("description", ""),
+            "default": inputs[i].get("default", None),
+            "show": i not in ['mist_uri', 'mist_username', 'mist_password', 'mist_token'],
+            "required": inputs[i].get("required", False),
+            "type": "text" #inputs[i].get("type", "string")
+        })
+
+    def input_cmp(a, b):
+        if 'mist_cloud' in a['name']:
+            return -1
+        if 'mist_cloud' in b['name']:
+            return 1
+        if 'mist_location' in a['name']:
+            return -1
+        if 'mist_location' in b['name']:
+            return 1
+        if 'mist_size' in a['name']:
+            return -1
+        if 'mist_size' in b['name']:
+            return 1
+        if 'mist_image' in a['name']:
+            return -1
+        if 'mist_image' in b['name']:
+            return 1
+        if a['name'].startswith('mist') and not b['name'].startswith('mist'):
+            return -1
+        if b['name'].startswith('mist') and not a['name'].startswith('mist'):
+            return 1
+        if b['name'].startswith('mist') and b['name'].startswith('mist'):
+            if 'cloud' in a['name'] and 'cloud' not in b['name']:
+                return -1
+            if 'cloud' in b['name']:
+                return 1
+            if 'location' in a['name'] and 'location' not in b['name']:
+                return -1
+            if 'size' in a['name'] and 'size' not in b['name']:
+                return -1
+        return cmp(a['name'], b['name'])
+
+    return sorted(ret, input_cmp)

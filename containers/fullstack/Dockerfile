@@ -117,7 +117,7 @@ ADD containers/fullstack/core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv
 RUN virtualenv core.env && \
-    /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 && \
+    /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 behaving && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/tests && \
