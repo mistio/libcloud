@@ -1,5 +1,7 @@
 FROM docker:git
 
+RUN apk add --update --no-cache python
+
 RUN mkdir /root/.ssh
 
 ADD id_rsa /root/.ssh/id_rsa

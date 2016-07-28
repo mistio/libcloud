@@ -13,5 +13,5 @@ MAILER_SETTINGS = {
     'mail.tls': True,
     'mail.starttls': False,
     'mail.username': "alert@mist.io",
-    'mail.password': "a527cbd16fd1600"
+    'mail.password': "passwprd"
 }

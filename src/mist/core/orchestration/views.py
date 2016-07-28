@@ -6,9 +6,13 @@ from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
 from mist.core.methods import set_tags
 from mist.core.helpers import params_from_request
-from mist.core.exceptions import NotFoundError, UnauthorizedError, RequiredParameterMissingError
+from mist.core.exceptions import NotFoundError, UnauthorizedError
+from mist.core.exceptions import RequiredParameterMissingError
+from mist.core.exceptions import TemplateParseError
 
 from mist.core.orchestration.models import Template, Stack
+
+from mist.core import config
 
 
 # SEC TODO add required permissions in docstring
@@ -21,9 +25,15 @@ def add_template(request):
     name:
       type: string
       required: true
-    template:
+    template_url:
       type: string
-      required: true
+      required: false
+    template_github:
+      type: string
+      required: false
+    template_inline:
+      type: string
+      required: false
     location_type:
       type: string
       required: true
@@ -40,7 +50,7 @@ def add_template(request):
     # /SEC
 
     params = request.json_body
-    required_params = ('name', 'template', 'location_type', 'exec_type')
+    required_params = ('name', 'location_type', 'exec_type')
     optional_params = ('entrypoint', 'description')
     kwargs = {}
     for key in required_params:
@@ -51,9 +61,27 @@ def add_template(request):
         if params.get(key):
             kwargs[key] = params.get(key)
 
+    if params.get('location_type') == 'github':
+        if not params.get('template_github'):
+            raise RequiredParameterMissingError('template_github')
+        kwargs['template'] = params.get('template_github')
+
+    if params.get('location_type') == 'url':
+        if not params.get('template_url'):
+            raise RequiredParameterMissingError('template_url')
+        kwargs['template'] = params.get('template_url')
+
+    if params.get('location_type') == 'inline':
+        if not params.get('template_inline'):
+            raise RequiredParameterMissingError('template_inline')
+        kwargs['template'] = params.get('template_inline')
+
     required_tags = auth_context.check_perm('template', 'add', None)
     template = Template(owner=auth_context.owner, **kwargs)
-    template = methods.analyze_template(template)
+    try:
+        template = methods.analyze_template(template)
+    except Exception as e:
+        raise TemplateParseError(e.message.split('}')[-1].strip())
     template.save()
 
     set_tags(auth_context.owner, required_tags, ['template', template.id]);
@@ -166,6 +194,9 @@ def create_stack(request):
 
     ret = {}
     inputs = params.get("inputs")
+    template_inputs = [i.get('name') for i in template.inputs]
+    if 'mist_uri' in template_inputs:
+        inputs['mist_uri'] = config.CORE_URI
     if inputs:
         stack.inputs = {'install': inputs}
         stack.save()
@@ -214,6 +245,7 @@ def run_workflow(request):
                                          workflow, inputs)
     stack.job_id = ret["job_id"]
     stack.save()
+    trigger_session_update(auth_context.owner, ['stacks'])
 
     return ret
 
