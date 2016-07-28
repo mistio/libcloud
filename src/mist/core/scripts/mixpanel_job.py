@@ -188,7 +188,7 @@ def push_events(start=0, mp=None):
             user_id = event['user_id']
         except:
             try:
-                user = User.objects(email=event['email'])[0]
+                user = User.objects.get(email=event['email'])[0]
                 user_id = user.id
             except:
                 continue
