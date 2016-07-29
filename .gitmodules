@@ -15,4 +15,4 @@
 	url = git@github.com:mistio/mist.monitor.git
 [submodule "tests"]
 	path = tests
-	url = git@github.com:mistio/mist.tests.git
+	url = git@gitlab.ops.mist.io:mistio/mist.tests.git
