@@ -46,6 +46,7 @@ def main():
     cmdret = []
     stack = {}
     node_instances = []
+    outputs = {}
 
     try:
         client = MistClient(api_token=args.apitoken,
@@ -56,9 +57,10 @@ def main():
         template = client.show_template(template_id)
         template_inputs = [ i['name'] for i in template['inputs'] ]
 
-        if 'mist_uri' in template_inputs:
+        if 'mist_uri' in inputs.get('install', ''):
             inputs['install']['mist_uri'] = args.uri
-            inputs['install']['api_token'] = args.apitoken
+        if 'mist_token' in inputs.get(args.workflow, ''):
+            inputs['install']['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
         if location_type == "inline":
@@ -68,7 +70,7 @@ def main():
             entrypoint = "template.yaml"
         elif location_type == "github":
             repo = template["template"].replace("https://github.com/", "")
-            repo = repo.split("#")
+            repo = repo.split("tree/")
             if len(repo) > 1:
                 branch = repo[1]
             else:
@@ -141,6 +143,11 @@ def main():
                  "User script exited with rc %s." % exit_code)
         print mksep('end')
         error = False
+        cmd = 'cfy local outputs'
+        outputs = shellcmd(cmd, break_on_error=False)
+        cmdret.append(outputs)
+        outputs = json.loads(outputs[1])
+        log.info("Got outputs: %s" % outputs)
     except Exception as exc:
         print mksep('end')
         print mksep('summary')
@@ -151,9 +158,10 @@ def main():
 
     client.end_job(stack['job_id'],
                    exit_code=exit_code,
-                   output=cmdret,
+                   cmdout=cmdret,
                    error=error,
-                   node_instances=node_instances)
+                   node_instances=node_instances,
+                   outputs=outputs)
     return exit_code
 
 

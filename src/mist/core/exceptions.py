@@ -210,3 +210,6 @@ class BetaForbiddenError(ForbiddenError):
 
 class VPNTunnelError(ServiceUnavailableError):
     msg = 'VPN Service Error'
+
+class TemplateParseError(BadRequestError):
+    msg = "Failed to parse template"
