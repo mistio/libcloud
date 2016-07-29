@@ -51,7 +51,7 @@ build_test_ui:
   stage: test
   before_script:
     # fix submodules
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
