@@ -191,16 +191,19 @@ def super_ping(owner, tunnel_id='', host='', pkts=10):
         tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
         ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping//' % tunnel.tunnel_id)
 
-    ping_out = ping.json()
-    log.info('Ping output over VPN:\n'
-             '%s packets transmitted, %s received, %s packet loss\n'
-             'rtt min/avg/max = %s/%s/%s' % (ping_out['packets_tx'],
-                                             ping_out['packets_rx'],
-                                             ping_out['packets_loss'],
-                                             ping_out['rtt_min'],
-                                             ping_out['rtt_avg'],
-                                             ping_out['rtt_max']))
-    return ping_out
+    try:
+        ping_out = ping.json()
+        log.info('Ping output over VPN:\n'
+                 '%s packets transmitted, %s received, %s packet loss\n'
+                 'rtt min/avg/max = %s/%s/%s' % (ping_out['packets_tx'],
+                                                 ping_out['packets_rx'],
+                                                 ping_out['packets_loss'],
+                                                 ping_out['rtt_min'],
+                                                 ping_out['rtt_avg'],
+                                                 ping_out['rtt_max']))
+        return ping_out
+    except ValueError:
+        raise VPNTunnelError('Ping failed! Host returned a bad ping response')
 
 
 def destination_nat(owner, dst_addr, dst_port=''):
