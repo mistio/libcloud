@@ -10,7 +10,7 @@ stages:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd ../..
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
@@ -54,7 +54,7 @@ build_test_ui:
     - sed -i -e 's/git@github.com:/https:\/\/github.com\//' -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd ../..
     # get the gitlab ssh key from the env
