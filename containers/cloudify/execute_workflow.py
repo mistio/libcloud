@@ -59,7 +59,7 @@ def main():
 
         if 'mist_uri' in inputs.get('install', ''):
             inputs['install']['mist_uri'] = args.uri
-        if 'mist_token' in inputs.get(args.workflow, ''):
+        if 'mist_token' in inputs.get('install', ''):
             inputs['install']['mist_token'] = args.apitoken
 
         location_type = template["location_type"]
