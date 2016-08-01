@@ -26,7 +26,7 @@ class Tunnel(me.Document):
     server = me.StringField(required=True)
     client = me.StringField(required=True)
     protocol = me.StringField(default='udp', choices=['udp', 'tcp'])
-    active = me.BooleanField(default=False)
+    active = me.BooleanField(default=True)
     owner = me.ReferenceField(Owner, required=True)
 
     def validate(self, clean=True):
