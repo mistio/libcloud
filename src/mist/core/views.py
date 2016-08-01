@@ -6062,9 +6062,9 @@ def vpn_client_script(request):
         client_script = requests.get(VPN_SERVER_API_ADDRESS +
                                      '/%s/client_script/' % tunnel.tunnel_id)
         if client_script.ok:
-            return client_script
+            return client_script.content
         else:
-            log.error('%d: Could not retrieve client configuration script : %s',
+            log.error('%d: Could not retrieve client configuration script: %s',
                       client_script.status_code, client_script.content)
             raise VPNTunnelError()
 
@@ -6099,9 +6099,9 @@ def fetch(request):
             client_script = requests.get(VPN_SERVER_API_ADDRESS +
                                          '/%s/client_script/' % tunnel.tunnel_id)
             if client_script.ok:
-                return Response(client_script)
+                return Response(client_script.content)
             else:
-                log.error('%d: Could not retrieve client configuration script : %s',
+                log.error('%d: Could not retrieve client configuration script: %s',
                           client_script.status_code, client_script.content)
                 raise VPNTunnelError()
     else:
