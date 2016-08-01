@@ -300,7 +300,9 @@ def run_script(owner, script_id, cloud_id, machine_id, params='', host='',
             sftp = shell.ssh.open_sftp()
             sftp.putfo(StringIO.StringIO(source), path)
         elif script.location_type == 'github':
-            path = 'https://api.github.com/repos/%s/tarball' % script.script
+            # in case the script.script contains https://github.com/
+            clean_url_script = script.script.replace('https://github.com/', '')
+            path = 'https://api.github.com/repos/%s/tarball' % clean_url_script
             token = config.GITHUB_BOT_TOKEN
             if token:
                 headers = {'Authorization': 'token %s' % token}
