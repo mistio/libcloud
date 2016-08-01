@@ -2,8 +2,6 @@
 
 from netaddr import IPAddress, IPNetwork
 from uuid import uuid4
-from datetime import datetime, timedelta
-import json
 
 import mongoengine as me
 
@@ -28,7 +26,6 @@ class Tunnel(me.Document):
     server = me.StringField(required=True)
     client = me.StringField(required=True)
     protocol = me.StringField(default='udp', choices=['udp', 'tcp'])
-    script = me.StringField(required=True)
     active = me.BooleanField(default=False)
     owner = me.ReferenceField(Owner, required=True)
 
@@ -49,7 +46,6 @@ class Tunnel(me.Document):
             'name': self.name,
             'description': self.description,
             'cidrs': self.cidrs,
-            'script': self.script,
             'tunnel_id': self.tunnel_id,
             'server': self.server,
             'client': self.client,

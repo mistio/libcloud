@@ -268,6 +268,7 @@ def main(global_config, **settings):
 
     config.add_route('api_v1_tunnels', '/api/v1/tunnels')
     config.add_route('api_v1_tunnel', '/api/v1/tunnels/{tunnel_id}')
+    config.add_route('api_v1_tunnel_script', '/api/v1/tunnels/{tunnel_id}/script')
     config.add_route('api_v1_tunnel_command', '/api/v1/tunnels/{tunnel_id}/command')
     config.add_route('api_v1_fetch', '/api/v1/fetch')
 

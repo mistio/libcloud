@@ -1,4 +1,5 @@
 import os
+import requests
 import json
 import copy
 import urllib
@@ -5974,6 +5975,7 @@ def delete_vpn_tunnel(request):
     return OK
 
 
+# TODO delete me ?
 # TODO permission checking
 @view_config(route_name='api_v1_tunnels', request_method='DELETE', renderer='json')
 def delete_vpn_tunnels(request):
@@ -6081,6 +6083,39 @@ def edit_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
+@view_config(route_name='api_v1_tunnel_script', request_method='GET', renderer='json')
+def vpn_client_script(request):
+    """
+    VPN client configuration script
+    Request a VPN client's configuration script on the fly
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    try:
+        tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    except DoesNotExist:
+        raise NotFoundError('Tunnel does not exist')
+    else:
+        from mist.io.config import VPN_SERVER_API_ADDRESS
+        client_script = requests.get(VPN_SERVER_API_ADDRESS +
+                                     '/%s/client_script/' % tunnel.tunnel_id)
+        if client_script.ok:
+            return client_script
+        else:
+            log.error('%d: Could not retrieve client configuration script : %s',
+                      client_script.status_code, client_script.content)
+            raise VPNTunnelError()
+
+
 @view_config(route_name='api_v1_fetch', request_method='GET', renderer='json')
 def fetch(request):
     """
@@ -6104,9 +6139,18 @@ def fetch(request):
         tunnel_id = params.get('object_id')
         try:
             tunnel = Tunnel.objects.get(id=tunnel_id)
-            return Response(tunnel.script)
         except DoesNotExist:
-            raise BadRequestError('Tunnel does not exist')
+            raise NotFoundError('Tunnel does not exist')
+        else:
+            from mist.io.config import VPN_SERVER_API_ADDRESS
+            client_script = requests.get(VPN_SERVER_API_ADDRESS +
+                                         '/%s/client_script/' % tunnel.tunnel_id)
+            if client_script.ok:
+                return Response(client_script)
+            else:
+                log.error('%d: Could not retrieve client configuration script : %s',
+                          client_script.status_code, client_script.content)
+                raise VPNTunnelError()
     else:
         raise NotImplementedError()
 
@@ -6132,8 +6176,7 @@ def vpn_client_unix_cmd(request):
     try:
         Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     except DoesNotExist:
-        raise BadRequestError('Tunnel does not exist. '
-                              'Can\'t retrieve shell command')
+        raise NotFoundError('Tunnel does not exist. Can\'t retrieve shell command')
 
     # build HMAC and inject into the `curl` command
     hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
