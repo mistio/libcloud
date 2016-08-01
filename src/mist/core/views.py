@@ -5925,6 +5925,7 @@ def add_vpn_tunnel(request):
     excluded_cidrs = params.get('excluded_cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
+    protocol = params.get('protocol', 'udp')
 
     if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
@@ -5940,7 +5941,7 @@ def add_vpn_tunnel(request):
     mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
     tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner, name,
                                                   cidrs, excluded_cidrs,
-                                                  description)
+                                                  protocol, description)
 
     # if tunnel_tags:
     #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
