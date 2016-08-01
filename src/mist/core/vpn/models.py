@@ -2,8 +2,6 @@
 
 from netaddr import IPAddress, IPNetwork
 from uuid import uuid4
-from datetime import datetime, timedelta
-import json
 
 import mongoengine as me
 
@@ -27,8 +25,7 @@ class Tunnel(me.Document):
     cidrs = me.ListField(required=True)  # unique CIDRs/owner
     server = me.StringField(required=True)
     client = me.StringField(required=True)
-    script = me.StringField(required=True)
-    active = me.BooleanField(default=False)
+    active = me.BooleanField(default=True)
     owner = me.ReferenceField(Owner, required=True)
 
     def validate(self, clean=True):
@@ -48,7 +45,6 @@ class Tunnel(me.Document):
             'name': self.name,
             'description': self.description,
             'cidrs': self.cidrs,
-            'script': self.script,
             'tunnel_id': self.tunnel_id,
             'server': self.server,
             'client': self.client,
