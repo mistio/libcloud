@@ -25,6 +25,7 @@ class Tunnel(me.Document):
     cidrs = me.ListField(required=True)  # unique CIDRs/owner
     server = me.StringField(required=True)
     client = me.StringField(required=True)
+    port = me.IntField(required=True)
     protocol = me.StringField(default='udp', choices=['udp', 'tcp'])
     active = me.BooleanField(default=True)
     owner = me.ReferenceField(Owner, required=True)
@@ -49,6 +50,7 @@ class Tunnel(me.Document):
             'tunnel_id': self.tunnel_id,
             'server': self.server,
             'client': self.client,
+            'port': self.port,
             'protocol': self.protocol,
             'active': self.active,
         }
