@@ -61,6 +61,7 @@ def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], protocol='udp',
         tunnel.cidrs.append(str(cidr))
     tunnel.server = tun_data['server']
     tunnel.client = tun_data['client']
+    tunnel.port = tun_data['port']
     tunnel.protocol = protocol
     tunnel.owner = owner
 
