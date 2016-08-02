@@ -6,6 +6,8 @@ ENV BRANCH=$branch
 
 WORKDIR /mist.core
 
+RUN apk update && apk add iputils
+
 RUN GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git fetch -p && \
     GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git checkout $BRANCH && \
     GIT_SSH_COMMAND='ssh -i /root/.ssh/pdles' git pull

@@ -13,3 +13,5 @@ COPY uwsgi_params /etc/nginx/uwsgi_params
 
 ADD dhparam.pem /etc/ssl/certs/dhparam.pem
 ADD nginx.sh /nginx.sh
+
+RUN chown -R nobody:nobody /var/lib/nginx
