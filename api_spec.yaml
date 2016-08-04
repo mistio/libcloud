@@ -2,7 +2,7 @@ basePath: /
 externalDocs:
   description: Find out more about Mist.io
   url: http://docs.mist.io
-host: localhost:8000
+host: mist.io
 info:
   description: Manage your clouds
   title: Mist.io
