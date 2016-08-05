@@ -3,7 +3,7 @@
 	url = git@gitlab.ops.mist.io:mistio/deploy_collectd.git
 [submodule "src/libcloud"]
 	path = src/libcloud
-	url = git@gitlab.ops.mist.io:mistio/libcloud.git
+	url = git@github.com:mistio/libcloud.git
 [submodule "src/mist.io"]
 	path = src/mist.io
 	url = git@gitlab.ops.mist.io:mistio/mist.io.git
