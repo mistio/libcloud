@@ -94,6 +94,7 @@ def main(global_config, **settings):
     config.add_route('add-key', '/add-key')
     config.add_route('scripts', '/scripts')
     config.add_route('script', '/scripts/{script_id}')
+    config.add_route('run-script', '/run-script/{script_id}')
     config.add_route('add-script', '/add-script')
     config.add_route('networks', '/networks')
     config.add_route('network', '/networks/{network_id}')
