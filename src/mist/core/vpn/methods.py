@@ -17,7 +17,7 @@ from mist.io.helpers import trigger_session_update
 
 from mist.core import config
 from mist.io.config import VPN_SERVER_API_ADDRESS
-from mist.io.config import EXCLUDED_PRIVATE_ADDRESSES, ALLOW_PUBLIC_VPN
+from mist.io.config import ALLOW_CONNECT_PRIVATE, ALLOW_PUBLIC_VPN
 
 from libcloud.utils.networking import is_private_subnet
 
@@ -158,11 +158,12 @@ def cidr_conflict(owner, cidrs, exclude_id=None):
 
 def super_ping(owner, tunnel_id='', host='', pkts=10):
     """
-    Groups together different ping implementation. In case of normal (public
+    Groups together different ping implementations. In case of normal (public
     host) ping, only the host parameter needs to be supplied. In case of a
     private host, the tunnel_id will be auto-discovered. If no host-tunnel
-    association exists, a VPNTunnelError will be thrown. If no host is
-    supplied, but a tunnel_id instead, then the VPN client will be probed
+    association exists and the host is not directly reachable, a VPNTunnelError
+    will be thrown. If no host is supplied, but a tunnel_id instead, then the
+    VPN client will be probed
     :param owner: the user that generated the request
     :param tunnel_id: the ID of the VPN Tunnel via which the specified host
     is reachable in case of VPN routing
@@ -190,22 +191,25 @@ def super_ping(owner, tunnel_id='', host='', pkts=10):
         tunnel = Tunnel.objects.get(owner=owner, id=tunnel_id)
         ping = requests.get(VPN_SERVER_API_ADDRESS + '/%s/ping//' % tunnel.tunnel_id)
 
-    ping_out = ping.json()
-    log.info('Ping output over VPN:\n'
-             '%s packets transmitted, %s received, %s packet loss\n'
-             'rtt min/avg/max = %s/%s/%s' % (ping_out['packets_tx'],
-                                             ping_out['packets_rx'],
-                                             ping_out['packets_loss'],
-                                             ping_out['rtt_min'],
-                                             ping_out['rtt_avg'],
-                                             ping_out['rtt_max']))
-    return ping_out
+    try:
+        ping_out = ping.json()
+        log.info('Ping output over VPN:\n'
+                 '%s packets transmitted, %s received, %s packet loss\n'
+                 'rtt min/avg/max = %s/%s/%s' % (ping_out['packets_tx'],
+                                                 ping_out['packets_rx'],
+                                                 ping_out['packets_loss'],
+                                                 ping_out['rtt_min'],
+                                                 ping_out['rtt_avg'],
+                                                 ping_out['rtt_max']))
+        return ping_out
+    except ValueError:
+        raise VPNTunnelError('Ping failed! Host returned a bad ping response')
 
 
 def destination_nat(owner, dst_addr, dst_port=''):
     """
     A mechanism for NATing connections. If the target host can be reached
-    over the public Internet, then this method will exist immediately
+    over the public Internet, then this method will exit immediately
     returning its input as is. On the other hand, in case of VPN routing,
     a new port mapping will be requested from the OpenVPN server and the
     supplied destination address will be transformed by replacing the target
@@ -239,10 +243,11 @@ def to_tunnel(owner, host):
     """
     Checks whether the specified host is routable over VPN. If the supplied
     host is a private address, then this method will seek the corresponding
-    VPN Tunnel. If no host-tunnel association exists, a VPNTunnelError will
-    be raised. In case of a public IP, if a VPN Tunnel exists for the
-    corresponding CIDR, then data will be routed over VPN, otherwise legacy
-    IP routing will take place
+    VPN Tunnel. If no host-tunnel association exists and ALLOW_CONNECT_PRIVATE
+    is set to True, then legacy IP routing will take place inside the local
+    private network, otherwise a VPNTunnelError will be raised. In case of a
+    public IP, if a VPN Tunnel exists for the corresponding CIDR, then data
+    will be routed over VPN, otherwise legacy IP routing will take place
     :param owner: the user that generated the request
     :param host: the host address to be cross-referenced with all the
     established VPN Tunnels (in the context of the current user) in order to
@@ -250,37 +255,25 @@ def to_tunnel(owner, host):
     :return: (host, tunnel) in case an association exists, otherwise False
     """
     host = socket.gethostbyname(sanitize_host(host))
-    # this is mainly for dev purposes. Include the docker-dev IP address
-    # (172.17.0.1) in settings.py in order for the docker cloud to be
-    # directly reachable by mist.io instead of via a VPN tunnel
-    if EXCLUDED_PRIVATE_ADDRESSES:
-        if host in EXCLUDED_PRIVATE_ADDRESSES:
-            return False
+
     if is_private_subnet(host):
-        tunnel = get_tunnel(owner, host)
-        if tunnel:
-            return host, tunnel
+        tunnels = Tunnel.objects(owner=owner).only('cidrs', 'tunnel_id')
+        for tunnel in tunnels:
+            for cidr in tunnel.cidrs:
+                if IPAddress(str(host)) in IPNetwork(str(cidr)):
+                    return host, tunnel
         else:
-            raise VPNTunnelError('No VPN tunnel associated with the target host')
+            if ALLOW_CONNECT_PRIVATE:
+                log.warning('No host-tunnel association exists for host %s '
+                            '(User: %s). Attempting legacy IP routing..', host, owner.id)
+                return False
+            else:
+                raise VPNTunnelError('No VPN tunnel associated with the target host')
     elif ALLOW_PUBLIC_VPN:
-        tunnel = get_tunnel(owner, host)
-        if tunnel:
-            log.warning('Routing public IP %s over %s', host, tunnel)
-            return host, tunnel
+        tunnels = Tunnel.objects(owner=owner).only('cidrs', 'tunnel_id')
+        for tunnel in tunnels:
+            for cidr in tunnel.cidrs:
+                if IPAddress(str(host)) in IPNetwork(str(cidr)):
+                    log.warning('Routing public IP %s over %s', host, tunnel)
+                    return host, tunnel
         return False
-
-
-def get_tunnel(owner, host):
-    """
-    Searches for an established VPN Tunnel corresponding to the specified host
-    :param owner: the user that generated the request
-    :param host: the host address to be cross-referenced with all the
-    established VPN Tunnels (in the context of the current user) in order to
-    decide whether a host-tunnel association exists
-    :return: the VPN Tunnel over which the specified host can be reached
-    """
-    tunnels = Tunnel.objects(owner=owner).only('cidrs', 'tunnel_id')
-    for tunnel in tunnels:
-        for cidr in tunnel.cidrs:
-            if IPAddress(str(host)) in IPNetwork(str(cidr)):
-                return tunnel
