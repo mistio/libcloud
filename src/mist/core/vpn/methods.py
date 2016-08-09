@@ -29,7 +29,8 @@ logging.basicConfig(level=config.PY_LOG_LEVEL, format=config.PY_LOG_FORMAT,
 log = logging.getLogger(__name__)
 
 
-def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
+def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], protocol='udp',
+                   description=''):
     """
     Requests the establishment of a new VPN Tunnel by communicating with the
     OpenVPN server
@@ -44,7 +45,8 @@ def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
     """
     log.info('Requesting new VPN tunnel for destination CIDR(s): %s', cidrs)
     tun = requests.post(VPN_SERVER_API_ADDRESS + '/', data={'cidrs': cidrs,
-                                                            'excluded': excluded_cidrs})
+                                                            'excluded': excluded_cidrs,
+                                                            'proto': protocol})
     if tun.ok:
         tun_data = tun.json()
     else:
@@ -59,26 +61,9 @@ def add_vpn_tunnel(owner, name, cidrs, excluded_cidrs=[], description=''):
         tunnel.cidrs.append(str(cidr))
     tunnel.server = tun_data['server']
     tunnel.client = tun_data['client']
+    tunnel.port = tun_data['port']
+    tunnel.protocol = protocol
     tunnel.owner = owner
-
-    activate_tunnel = requests.post(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
-    if activate_tunnel.ok:
-        tunnel.active = True
-    else:
-        log.error('%d: VPN tunnel activation failed: %s',
-                  activate_tunnel.status_code, activate_tunnel.content)
-        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
-        raise VPNTunnelError()
-
-    client_script = requests.get(VPN_SERVER_API_ADDRESS + '/%s/client_script/'
-                                 % tun_data['id'])
-    if client_script.ok:
-        tunnel.script = client_script.content
-    else:
-        log.error('%d: Could not retrieve client configuration script : %s',
-                  client_script.status_code, client_script.content)
-        requests.delete(VPN_SERVER_API_ADDRESS + '/%s/' % tun_data['id'])
-        raise VPNTunnelError()
 
     try:
         tunnel.save()
