@@ -897,12 +897,17 @@ def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
 
     info = _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                                  cloud_id, machine_id, action)
-
+    emails = [email]
     if rule_id:
         # not a nodata rule
         rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
+        if rule.emails:
+            for email in rule.emails:
+                if email not in emails:
+                    emails.append(email)
+
     cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
     machine_link = "%s/#/machines/%s" % (config.CORE_URI, machine_id)
@@ -924,7 +929,7 @@ def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
                                       info['since'],
                                       machine_link)
 
-    return mist.core.tasks.send_email.delay(subject, body, email, sender,
+    return mist.core.tasks.send_email.delay(subject, body, emails, sender,
                                             bcc=config.EMAIL_ALERTS_BCC)
 
 
@@ -1083,7 +1088,7 @@ def delete_rule(user, rule_id):
     trigger_session_update(user, ['monitoring'])
 
 
-def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
+def add_rule(user, cloud_id, machine_id, metric_id, operator, emails, value, action,
              command='', aggregate='all', reminder_offset=0):
     """Create a new rule."""
     try:
@@ -1100,6 +1105,7 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
     rule.value = value
     rule.command = command
     rule.action = action
+    rule.emails = emails
     rule.aggregate = aggregate
     rule.reminder_offset = reminder_offset
     rule_id = 'rule%d' % user.rule_counter
@@ -1118,7 +1124,7 @@ def add_rule(user, cloud_id, machine_id, metric_id, operator, value, action,
     return rule_id
 
 
-def update_rule(user, rule_id, metric_id='', operator='', value='',
+def update_rule(user, rule_id, metric_id='', operator='', emails='', value='',
                 action='', command='', aggregate='', reminder_offset=None):
     """Update an existing rule."""
     rule = user.rules[rule_id]
@@ -1129,6 +1135,8 @@ def update_rule(user, rule_id, metric_id='', operator='', value='',
     rule.value = value
     if action:
         rule.action = action
+    if emails:
+        rule.emails = emails
     if command:
         rule.command = command
     if aggregate:
@@ -2089,7 +2097,7 @@ def filter_list_machines(auth_context, cloud_id='', machines=None, perm='read'):
             return []
         machines = list_machines(auth_context.owner, cloud_id)
     if not isinstance(machines, list):
-        machines = list(machines)        
+        machines = list(machines)
 
     for i in reversed(range(len(machines))):
         machine_id = machines[i]['id']
