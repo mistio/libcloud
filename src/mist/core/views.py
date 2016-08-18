@@ -3767,6 +3767,9 @@ def update_rule(request):
       required: true
     action:
       type: string
+    emails:
+      type: string
+      required: false
     command:
       type: string
       required: true
@@ -3787,6 +3790,7 @@ def update_rule(request):
     value = float(params.get('value') or 0)
     action = params.get('action')
     command = params.get('command')
+    emails = params.get('emails')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
     cloud_id = params.get('cloudId')  # why CamelCase?
@@ -3846,6 +3850,7 @@ def update_rule(request):
                                              machine_id=machine_id,
                                              metric_id=metric,
                                              operator=operator,
+                                             emails=emails,
                                              value=value,
                                              action=action,
                                              command=command,
@@ -3856,6 +3861,7 @@ def update_rule(request):
                                       rule_id=rule_id,
                                       metric_id=metric,
                                       operator=operator,
+                                      emails=emails,
                                       value=value,
                                       action=action,
                                       command=command,
