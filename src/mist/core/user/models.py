@@ -2,7 +2,7 @@
 import logging
 import json
 import uuid
-
+import re
 import mongoengine as me
 
 from time import time
@@ -196,6 +196,19 @@ class Rule(me.Document):
     aggregate = me.StringField(default='all')  # must be in ('all','avg','any')
     reminder_offset = me.IntField()  # seconds to wait
     # before sending notifications
+    emails = me.ListField(me.StringField(), default=[])
+    # email to send the alerts. Can be a list of email addresses
+
+    def clean(self):
+        if self.emails:
+            if isinstance(self.emails, basestring):
+                emails = []
+                for email in self.emails.split(','):
+                    if re.match("[^@]+@[^@]+\.[^@]+", email):
+                        emails.append(email.replace(' ', ''))
+                self.emails = emails
+        super(Rule, self).clean()
+
 
     def as_dict(self):
         return json.loads(self.to_json())
