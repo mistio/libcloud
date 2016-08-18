@@ -3114,6 +3114,22 @@ def check_monitoring(request):
     return mist.core.methods.check_monitoring(auth_context.owner)
 
 
+# SEC FIXME check actual permission instead of owner
+@view_config(route_name='api_v1_monitoring',
+             request_method='POST', renderer='json')
+def update_monitoring_options(request):
+    """
+    Update monitoring options
+    Set global email alerts for this organization
+    """
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
+    params = params_from_request(request)
+    alerts_email = params.get('alerts_email')
+    return mist.core.methods.update_monitoring_options(auth_context.owner, alerts_email)
+
+
 # SEC
 @view_config(route_name='api_v1_update_monitoring',
              request_method='POST', renderer='json')

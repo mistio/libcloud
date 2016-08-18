@@ -200,6 +200,7 @@ class Rule(me.Document):
     # email to send the alerts. Can be a list of email addresses
 
     def clean(self):
+        # TODO: check if these are valid email addresses, to avoid possible spam
         if self.emails:
             if isinstance(self.emails, basestring):
                 emails = []
@@ -208,7 +209,6 @@ class Rule(me.Document):
                         emails.append(email.replace(' ', ''))
                 self.emails = emails
         super(Rule, self).clean()
-
 
     def as_dict(self):
         return json.loads(self.to_json())
@@ -225,6 +225,9 @@ class Owner(me.Document):
     total_machine_count = me.IntField()
 
     rules = me.MapField(field=me.ReferenceField(Rule))
+    alerts_email = me.ListField(me.StringField(), default=[])
+
+    # set a global alerts email
 
     # billing related fields
     customerId = me.StringField()
@@ -258,6 +261,17 @@ class Owner(me.Document):
     def as_dict(self):
         # FIXME: Now, this is just silly
         return json.loads(self.to_json())
+
+    def clean(self):
+        # TODO: check if these are valid email addresses, to avoid possible spam
+        if self.alerts_email:
+            if isinstance(self.alerts_email, basestring):
+                emails = []
+                for email in self.alerts_email.split(','):
+                    if re.match("[^@]+@[^@]+\.[^@]+", email):
+                        emails.append(email.replace(' ', ''))
+                self.emails = emails
+        super(Owner, self).clean()
 
 
 class User(Owner):
@@ -479,6 +493,12 @@ class Organization(Owner):
 
     def get_email(self):
         return self.teams.get(name='Owners').members[0].email
+
+    def get_emails(self):
+        emails = []
+        for user in self.teams.get(name='Owners').members:
+            emails.append(user.email)
+        return emails
 
     def get_team(self, team_name):
         return self.teams.get(name=team_name)

@@ -346,10 +346,24 @@ def check_monitoring(user):
         'rules': rules,
         'builtin_metrics': config.BUILTIN_METRICS,
         'custom_metrics': custom_metrics,
+        'alerts_email': user.alerts_email
     }
     for key in ('rules', 'builtin_metrics', 'custom_metrics'):
         for id in ret[key]:
             ret[key][id]['id'] = id
+    return ret
+
+
+def update_monitoring_options(user, alerts_email):
+    """ Set global alerts_email
+    """
+    if alerts_email:
+        user.alerts_email = alerts_email
+        user.save()
+    trigger_session_update(user, ['monitoring'])
+    ret = {
+        'alerts_email': user.alerts_email,
+    }
     return ret
 
 
@@ -890,23 +904,30 @@ def _alert_action(owner, rule_id, value, triggered, timestamp, incident_id,
 
     if isinstance(owner, User):
         email = owner.email
+        emails = [email]
     elif isinstance(owner, Organization):
-        email = owner.get_email()
+        # list with all email belonging on the Owners team
+        emails = owner.get_emails()
     else:
         raise TypeError(repr(owner))
 
     info = _alert_pretty_details(owner, rule_id, value, triggered, timestamp,
                                  cloud_id, machine_id, action)
-    emails = [email]
     if rule_id:
         # not a nodata rule
         rule = owner.rules[rule_id]
         cloud_id = rule.cloud
         machine_id = rule.machine
+        # rule specific email adresses
         if rule.emails:
             for email in rule.emails:
                 if email not in emails:
                     emails.append(email)
+    # global alert email addresses
+    if owner.alerts_email:
+        for email in owner.alerts_email:
+            if email not in emails:
+                emails.append(email)
 
     cloud = Cloud.objects.get(owner=owner, id=cloud_id)
     machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
