@@ -354,13 +354,33 @@ def check_monitoring(user):
     return ret
 
 
-def get_rules_for_machine(user, cloud_id, machine_id):
+def show_monitoring(user, cloud_id, machine_id):
     """ Return a dict with monitoring rules for this machine
+        plus monitoring command
     """
-    machine = Machine.objects(machine_id=machine_id)
+    machine = Machine.objects.get(machine_id=machine_id)
 
-    rules = Rule.objects(cloud=cloud_id, machine=machine_id)
-    return rules
+    rules = {}
+    for rule_id in user.rules:
+        rules[rule_id] = user.rules[rule_id].as_dict()
+
+    monitor_server = machine.monitor_server.split('//')[-1]
+    server = monitor_server.split(':')[0]
+    port = monitor_server.split(':')[1]
+    extra_vars = {
+        'uuid': machine.id,
+        'password': machine.collectd_password,
+        'monitor': server,
+        'port': port
+    }
+
+    ret = {
+        'rules': rules,
+        'unix_command': get_deploy_collectd_command_unix(**extra_vars),
+        'windows_command': get_deploy_collectd_command_windows(**extra_vars),
+        'coreos_command': get_deploy_collectd_command_coreos(**extra_vars),
+    }
+    return ret
 
 
 def update_monitoring_options(user, alerts_email):
