@@ -392,7 +392,8 @@ def update_monitoring_options(user, alerts_email):
             emails = []
             for email in alerts_email.split(','):
                 if re.match("[^@]+@[^@]+\.[^@]+", email):
-                    emails.append(email.replace(' ', ''))
+                    if email.split('@')[1] not in config.BANNED_EMAIL_PROVIDERS:
+                        emails.append(email.replace(' ', ''))
             user.alerts_email = emails
             user.save()
     trigger_session_update(user, ['monitoring'])

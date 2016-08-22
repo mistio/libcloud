@@ -206,7 +206,8 @@ class Rule(me.Document):
                 emails = []
                 for email in self.emails.split(','):
                     if re.match("[^@]+@[^@]+\.[^@]+", email):
-                        emails.append(email.replace(' ', ''))
+                        if email.split('@')[1] not in config.BANNED_EMAIL_PROVIDERS:
+                            emails.append(email.replace(' ', ''))
                 self.emails = emails
         super(Rule, self).clean()
 
