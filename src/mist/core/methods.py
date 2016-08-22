@@ -354,6 +354,15 @@ def check_monitoring(user):
     return ret
 
 
+def get_rules_for_machine(user, cloud_id, machine_id):
+    """ Return a dict with monitoring rules for this machine
+    """
+    machine = Machine.objects(machine_id=machine_id)
+
+    rules = Rule.objects(cloud=cloud_id, machine=machine_id)
+    return rules
+
+
 def update_monitoring_options(user, alerts_email):
     """ Set global alerts_email
     """

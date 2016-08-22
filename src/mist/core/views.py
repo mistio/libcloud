@@ -3106,7 +3106,7 @@ def set_password(request):
 def check_monitoring(request):
     """
     Check monitoring
-    Ask the mist.io service if monitoring is enabled for this machine.
+    Returns servers where monitoring is enabled, also existing rules
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -3259,6 +3259,56 @@ def update_monitoring(request):
         )
         return {}
 
+
+# SEC
+@view_config(route_name='api_v1_update_monitoring',
+             request_method='GET', renderer='json')
+def show_monitoring(request):
+    """
+    Shows monitoring details for a machine
+    Shows the monitoring command plus rules for this
+    machine.
+    READ permission required on cloud.
+    EDIT permission required on machine.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
+
+    params = params_from_request(request)
+    cloud_id = request.matchdict['cloud']
+    machine_id = request.matchdict['machine']
+    auth_context = auth_context_from_request(request)
+
+    # SEC require permission READ on cloud
+    auth_context.check_perm("cloud", "read", cloud_id)
+    # SEC require permission EDIT on machine
+    auth_context.check_perm("machine", "edit", machine_uuid)
+
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
+
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+
+    ret_dict = mist.core.methods.enable_monitoring(
+        user=auth_context.owner,
+        cloud_id=cloud_id,
+        machine_id=machine_id,
+        dry=True
+    )
+    rules = mist.core.methods.get_rules_for_machine(auth_context.owner, cloud_id, machine_id)
+    ret_dict['rules'] = rules
+    return ret_dict
 
 # SEC
 @view_config(route_name='api_v1_stats', request_method='GET', renderer='json')
