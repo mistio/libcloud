@@ -1,4 +1,5 @@
 import os
+import requests
 import json
 import copy
 import urllib
@@ -5926,6 +5927,7 @@ def add_vpn_tunnel(request):
     excluded_cidrs = params.get('excluded_cidrs', [])
     name = params.get('name', '')
     description = params.get('description', '')
+    protocol = params.get('protocol', 'udp')
 
     if auth_context.org and not auth_context.is_owner():
         raise OrganizationAuthorizationFailure()
@@ -5941,7 +5943,7 @@ def add_vpn_tunnel(request):
     mist.core.vpn.methods.cidr_conflict(auth_context.owner, cidrs)
     tunnel = mist.core.vpn.methods.add_vpn_tunnel(auth_context.owner, name,
                                                   cidrs, excluded_cidrs,
-                                                  description)
+                                                  protocol, description)
 
     # if tunnel_tags:
     #     mist.core.methods.set_tunnel_tags(auth_context.owner, tunnel_tags,
@@ -5972,52 +5974,6 @@ def delete_vpn_tunnel(request):
 
     mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner, tunnel_id)
     return OK
-
-
-# TODO permission checking
-@view_config(route_name='api_v1_tunnels', request_method='DELETE', renderer='json')
-def delete_vpn_tunnels(request):
-    """
-    Tear down multiple, existing VPN Tunnel
-    When in org context, only org owners are allowed to perform this action
-    ---
-    tunnel_ids:
-      in: path
-      required: true
-      type: string
-    """
-    auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
-    tunnel_ids = params.get('tunnel_ids', [])
-
-    if auth_context.org and not auth_context.is_owner():
-        raise OrganizationAuthorizationFailure()
-
-    if not tunnel_ids or type(tunnel_ids) != list:
-        raise RequiredParameterMissingError('No tunnels provided to be deleted')
-
-    report = {}
-    for tunnel_id in tunnel_ids:
-        try:
-            Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
-        except DoesNotExist:
-            report[tunnel_id] = 'not_found'
-            continue
-        else:
-            status = mist.core.vpn.methods.del_vpn_tunnel(auth_context.owner,
-                                                          tunnel_id,
-                                                          skip_exc=True)
-            if status:
-                report[tunnel_id] = 'error'  # FIXME improve this
-            else:
-                report[tunnel_id] = 'deleted'
-
-    # raise exception in case no tunnel_id was valid
-    if len(filter(lambda tunnel_id: report[tunnel_id] == 'not_found',
-                  report)) == len(tunnel_ids):
-        raise NotFoundError()
-
-    return report
 
 
 @view_config(route_name='api_v1_tunnel', request_method='PUT', renderer='json')
@@ -6081,6 +6037,39 @@ def edit_vpn_tunnel(request):
     return tunnel.as_dict()
 
 
+@view_config(route_name='api_v1_tunnel_script', request_method='GET', renderer='json')
+def vpn_client_script(request):
+    """
+    VPN client configuration script
+    Request a VPN client's configuration script on the fly
+    ---
+    tunnel_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    tunnel_id = request.matchdict['tunnel_id']
+
+    if auth_context.org and not auth_context.is_owner():
+        raise OrganizationAuthorizationFailure()
+
+    try:
+        tunnel = Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
+    except DoesNotExist:
+        raise NotFoundError('Tunnel does not exist')
+    else:
+        from mist.io.config import VPN_SERVER_API_ADDRESS
+        client_script = requests.get(VPN_SERVER_API_ADDRESS +
+                                     '/%s/client_script/' % tunnel.tunnel_id)
+        if client_script.ok:
+            return client_script.content
+        else:
+            log.error('%d: Could not retrieve client configuration script: %s',
+                      client_script.status_code, client_script.content)
+            raise VPNTunnelError()
+
+
 @view_config(route_name='api_v1_fetch', request_method='GET', renderer='json')
 def fetch(request):
     """
@@ -6104,9 +6093,18 @@ def fetch(request):
         tunnel_id = params.get('object_id')
         try:
             tunnel = Tunnel.objects.get(id=tunnel_id)
-            return Response(tunnel.script)
         except DoesNotExist:
-            raise BadRequestError('Tunnel does not exist')
+            raise NotFoundError('Tunnel does not exist')
+        else:
+            from mist.io.config import VPN_SERVER_API_ADDRESS
+            client_script = requests.get(VPN_SERVER_API_ADDRESS +
+                                         '/%s/client_script/' % tunnel.tunnel_id)
+            if client_script.ok:
+                return Response(client_script.content)
+            else:
+                log.error('%d: Could not retrieve client configuration script: %s',
+                          client_script.status_code, client_script.content)
+                raise VPNTunnelError()
     else:
         raise NotImplementedError()
 
@@ -6132,8 +6130,7 @@ def vpn_client_unix_cmd(request):
     try:
         Tunnel.objects.get(owner=auth_context.owner, id=tunnel_id)
     except DoesNotExist:
-        raise BadRequestError('Tunnel does not exist. '
-                              'Can\'t retrieve shell command')
+        raise NotFoundError('Tunnel does not exist. Can\'t retrieve shell command')
 
     # build HMAC and inject into the `curl` command
     hmac_params = {'action': 'vpn_script', 'object_id': tunnel_id}
