@@ -3121,6 +3121,10 @@ def update_monitoring_options(request):
     """
     Update monitoring options
     Set global email alerts for this organization
+    ---
+    alerts_email:
+      type: string
+      description: 'Can be an email address or more, separated by commas'
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():

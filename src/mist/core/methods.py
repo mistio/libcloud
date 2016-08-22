@@ -387,8 +387,14 @@ def update_monitoring_options(user, alerts_email):
     """ Set global alerts_email
     """
     if alerts_email:
-        user.alerts_email = alerts_email
-        user.save()
+        # TODO: check if these are valid email addresses, to avoid possible spam
+        if isinstance(alerts_email, basestring):
+            emails = []
+            for email in alerts_email.split(','):
+                if re.match("[^@]+@[^@]+\.[^@]+", email):
+                    emails.append(email.replace(' ', ''))
+            user.alerts_email = emails
+            user.save()
     trigger_session_update(user, ['monitoring'])
     ret = {
         'alerts_email': user.alerts_email,
