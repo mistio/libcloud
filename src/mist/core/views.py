@@ -3288,8 +3288,6 @@ def show_monitoring(request):
 
     # SEC require permission READ on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
-    # SEC require permission EDIT on machine
-    auth_context.check_perm("machine", "edit", machine_uuid)
 
     try:
         cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
@@ -3300,14 +3298,10 @@ def show_monitoring(request):
     if not machine.hasMonitoring:
         raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
 
-    ret_dict = mist.core.methods.enable_monitoring(
-        user=auth_context.owner,
-        cloud_id=cloud_id,
-        machine_id=machine_id,
-        dry=True
-    )
-    rules = mist.core.methods.get_rules_for_machine(auth_context.owner, cloud_id, machine_id)
-    ret_dict['rules'] = rules
+    # SEC require permission EDIT on machine
+    auth_context.check_perm("machine", "edit", machine.id)
+
+    ret_dict = mist.core.methods.show_monitoring(auth_context.owner, cloud_id, machine_id)
     return ret_dict
 
 # SEC
