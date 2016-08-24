@@ -3135,9 +3135,9 @@ def update_monitoring_options(request):
 
 
 # SEC
-@view_config(route_name='api_v1_update_monitoring',
+@view_config(route_name='api_v1_machine_monitoring',
              request_method='POST', renderer='json')
-@view_config(route_name='update_monitoring',
+@view_config(route_name='machine_monitoring',
              request_method='POST', renderer='json')
 def update_monitoring(request):
     """
@@ -3265,9 +3265,9 @@ def update_monitoring(request):
 
 
 # SEC
-@view_config(route_name='api_v1_update_monitoring',
+@view_config(route_name='api_v1_machine_monitoring',
              request_method='GET', renderer='json')
-def show_monitoring(request):
+def show_monitoring_details(request):
     """
     Shows monitoring details for a machine
     Shows the monitoring command plus rules for this
@@ -3305,7 +3305,7 @@ def show_monitoring(request):
     # SEC require permission EDIT on machine
     auth_context.check_perm("machine", "edit", machine.id)
 
-    ret_dict = mist.core.methods.show_monitoring(auth_context.owner, cloud_id, machine_id)
+    ret_dict = mist.core.methods.show_monitoring_details(auth_context.owner, cloud_id, machine_id)
     return ret_dict
 
 # SEC

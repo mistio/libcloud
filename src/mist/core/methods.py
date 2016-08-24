@@ -354,7 +354,7 @@ def check_monitoring(user):
     return ret
 
 
-def show_monitoring(user, cloud_id, machine_id):
+def show_monitoring_details(user, cloud_id, machine_id):
     """ Return a dict with monitoring rules for this machine
         plus monitoring command
     """
