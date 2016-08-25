@@ -142,9 +142,9 @@ def main(global_config, **settings):
     config.add_route('tokens', '/tokens')
     config.add_route('api_v1_sessions', '/api/v1/sessions')
     config.add_route('sessions', '/sessions')
-    config.add_route('api_v1_update_monitoring',
+    config.add_route('api_v1_machine_monitoring',
                      '/api/v1/clouds/{cloud}/machines/{machine}/monitoring')
-    config.add_route('update_monitoring',
+    config.add_route('machine_monitoring',
                      '/clouds/{cloud}/machines/{machine}/monitoring')
     config.add_route('api_v1_stats',
                      '/api/v1/clouds/{cloud}/machines/{machine}/stats')

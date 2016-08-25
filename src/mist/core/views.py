@@ -3106,7 +3106,7 @@ def set_password(request):
 def check_monitoring(request):
     """
     Check monitoring
-    Ask the mist.io service if monitoring is enabled for this machine.
+    Returns servers where monitoring is enabled, also existing rules
     """
     auth_context = auth_context_from_request(request)
     if not auth_context.is_owner():
@@ -3114,10 +3114,30 @@ def check_monitoring(request):
     return mist.core.methods.check_monitoring(auth_context.owner)
 
 
-# SEC
-@view_config(route_name='api_v1_update_monitoring',
+# SEC FIXME check actual permission instead of owner
+@view_config(route_name='api_v1_monitoring',
              request_method='POST', renderer='json')
-@view_config(route_name='update_monitoring',
+def update_monitoring_options(request):
+    """
+    Update monitoring options
+    Set global email alerts for this organization
+    ---
+    alerts_email:
+      type: string
+      description: 'Can be an email address or more, separated by commas'
+    """
+    auth_context = auth_context_from_request(request)
+    if not auth_context.is_owner():
+        raise UnauthorizedError()
+    params = params_from_request(request)
+    alerts_email = params.get('alerts_email')
+    return mist.core.methods.update_monitoring_options(auth_context.owner, alerts_email)
+
+
+# SEC
+@view_config(route_name='api_v1_machine_monitoring',
+             request_method='POST', renderer='json')
+@view_config(route_name='machine_monitoring',
              request_method='POST', renderer='json')
 def update_monitoring(request):
     """
@@ -3243,6 +3263,50 @@ def update_monitoring(request):
         )
         return {}
 
+
+# SEC
+@view_config(route_name='api_v1_machine_monitoring',
+             request_method='GET', renderer='json')
+def show_monitoring_details(request):
+    """
+    Shows monitoring details for a machine
+    Shows the monitoring command plus rules for this
+    machine.
+    READ permission required on cloud.
+    EDIT permission required on machine.
+    ---
+    cloud:
+      in: path
+      required: true
+      type: string
+    machine:
+      in: path
+      required: true
+      type: string
+    """
+
+    params = params_from_request(request)
+    cloud_id = request.matchdict['cloud']
+    machine_id = request.matchdict['machine']
+    auth_context = auth_context_from_request(request)
+
+    # SEC require permission READ on cloud
+    auth_context.check_perm("cloud", "read", cloud_id)
+
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
+    except DoesNotExist:
+        raise NotFoundError("Machine has no monitoring enabled")
+
+    if not machine.hasMonitoring:
+        raise MethodNotAllowedError("Machine doesn't have monitoring enabled.")
+
+    # SEC require permission EDIT on machine
+    auth_context.check_perm("machine", "edit", machine.id)
+
+    ret_dict = mist.core.methods.show_monitoring_details(auth_context.owner, cloud_id, machine_id)
+    return ret_dict
 
 # SEC
 @view_config(route_name='api_v1_stats', request_method='GET', renderer='json')
@@ -3767,6 +3831,9 @@ def update_rule(request):
       required: true
     action:
       type: string
+    emails:
+      type: string
+      required: false
     command:
       type: string
       required: true
@@ -3787,6 +3854,7 @@ def update_rule(request):
     value = float(params.get('value') or 0)
     action = params.get('action')
     command = params.get('command')
+    emails = params.get('emails')
     aggregate = params.get('aggregate')
     reminder_offset = params.get('reminder_offset')
     cloud_id = params.get('cloudId')  # why CamelCase?
@@ -3846,6 +3914,7 @@ def update_rule(request):
                                              machine_id=machine_id,
                                              metric_id=metric,
                                              operator=operator,
+                                             emails=emails,
                                              value=value,
                                              action=action,
                                              command=command,
@@ -3856,6 +3925,7 @@ def update_rule(request):
                                       rule_id=rule_id,
                                       metric_id=metric,
                                       operator=operator,
+                                      emails=emails,
                                       value=value,
                                       action=action,
                                       command=command,
