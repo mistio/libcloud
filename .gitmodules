@@ -1,18 +1,18 @@
 [submodule "src/deploy_collectd"]
 	path = src/deploy_collectd
-	url = git@github.com:mistio/deploy_collectd.git
+	url = git@gitlab.ops.mist.io:mistio/deploy_collectd.git
 [submodule "src/libcloud"]
 	path = src/libcloud
 	url = git@github.com:mistio/libcloud.git
 [submodule "src/mist.io"]
 	path = src/mist.io
-	url = git@github.com:mistio/mist.io.git
+	url = git@gitlab.ops.mist.io:mistio/mist.io.git
 [submodule "src/run_script"]
 	path = src/run_script
-	url = git@github.com:mistio/run_script.git
+	url = git@gitlab.ops.mist.io:mistio/run_script.git
 [submodule "src/mist.monitor"]
 	path = src/mist.monitor
-	url = git@github.com:mistio/mist.monitor.git
+	url = git@gitlab.ops.mist.io:mistio/mist.monitor.git
 [submodule "tests"]
 	path = tests
 	url = git@gitlab.ops.mist.io:mistio/mist.tests.git
