@@ -52,4 +52,7 @@ RUN pip install -e /mist.core/src/libcloud && \
     pip install -e /mist.core/src/mist.io && \
     pip install -e /mist.core/
 
-RUN rm -rf /var/cache/apk/*
+ADD packet.net.crt /usr/local/share/ca-certificates/packet.net.crt
+
+RUN mkdir -p /etc/ssl/certs/ && update-ca-certificates --fresh && \
+    rm -rf /var/cache/apk/*
