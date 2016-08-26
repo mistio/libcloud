@@ -122,15 +122,6 @@ test_legacy_clouds_and_api:
   <<: *base_test_job
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
-    # run api tests
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_migration_test.py
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_test.py
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
-    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/tunnels.py
-    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/nat.py
 
 test_legacy_keys:
   <<: *base_test_job
@@ -151,6 +142,16 @@ test_polymist_clouds:
   <<: *base_test_job
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
+    # run api tests
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_migration_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/api_token_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/key_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/validate_tags.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/tunnels.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/nat.py
 
 test_polymist_keys:
   <<: *base_test_job
