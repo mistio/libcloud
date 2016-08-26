@@ -162,6 +162,11 @@ test_polymist_scripts:
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=scripts tests/gui/core/pr/features
 
+test_polymist_rbac:
+  <<: *base_test_job
+  script:
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=rbac tests/gui/core/pr/features
+
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
 #####################################
