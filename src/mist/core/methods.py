@@ -43,7 +43,7 @@ from mist.core.helpers import get_all_user_plan_info
 from urlparse import urlparse
 
 # from mist.core.model import Machine, Rule, Plan, Promo, Metric
-from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization
+from mist.core.user.models import Rule, Plan, Promo, Metric, User, Organization, MemberInvitation
 from mist.core.cloud.models import Machine, Cloud, InstallationStatus
 from mist.core.script.models import Script
 from mist.core.keypair.models import Keypair
@@ -83,6 +83,7 @@ from mist.io.methods import get_deploy_collectd_command_unix
 from mist.io.methods import get_deploy_collectd_command_windows
 from mist.io.methods import get_deploy_collectd_command_coreos
 from mist.io.methods import notify_admin
+from mist.io.methods import delete_cloud
 
 from mist.io.helpers import trigger_session_update
 
@@ -592,6 +593,72 @@ def purchase_plan(owner, plan_title, promo_code='', card=''):
     if promo:
         price *= promo.discount / 100.0
     return price
+
+
+def delete_user(user):
+    """Delete a user, organization and resources"""
+    deleted_orgs, deleted_clouds, deleted_scripts = ([], [], [])
+
+    # delete pending invitations
+    MemberInvitation.objects(user=user).delete()
+    orgs = Organization.objects(members=user)
+
+    for org in orgs:
+        # will delete org if user is the only user there
+        # or if he is the only owner of that organization
+        delete = False
+
+        if len(org.members) == 1:
+            delete = True
+        else:
+            for team in org.teams:
+                if team.name == 'Owners':
+                    if user in team.members and len(team.members) == 1:
+                        delete = True
+
+                # remove user otherwise a DBRef entry will remain
+                if user in team.members:
+                    try:
+                        team.members.remove(user)
+                        org.save()
+                    except:
+                        pass
+            try:
+                org.members.remove(user)
+                org.save()
+            except:
+                pass
+
+        if delete:
+            # delete clouds, machines and rules
+            clouds = Cloud.objects(owner=org)
+            for cloud in clouds:
+                deleted_clouds.append(cloud.title)
+                delete_cloud(org, cloud.id)
+                m = Machine.objects(cloud=cloud)
+                m.delete()
+                r = Rule.objects(cloud=cloud.id)
+                r.delete()
+            # delete scripts
+            s = Script.objects(owner=org)
+            deleted_scripts.extend([script.name for script in s])
+            s.delete()
+
+            # delete organization
+            deleted_orgs.append(org.name)
+            org.delete()
+
+    # delete user
+    user.delete()
+
+    ret = {
+        'deleted_orgs': deleted_orgs,
+        'deleted_clouds': deleted_clouds,
+        'deleted_scripts': deleted_scripts,
+        'user_status': 'deleted'
+    }
+
+    return ret
 
 
 def add_card(owner, card):

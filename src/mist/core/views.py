@@ -623,16 +623,21 @@ def users(request):
              renderer='json')
 def delete_user(request, renderer='json'):
     """
-    Delete a user, only for admins, accessible from manage app.
+    Delete a user, organization and resources
     """
 
     # SEC raise exception if not admin
     user = user_from_request(request, admin=True)
 
     email = request.matchdict['user']
-    user = User.objects.get(email=email)
-    user.delete()
-    return OK
+    if not email:
+        raise BadRequestError("Please provide user email")
+    try:
+        user = User.objects.get(email=email)
+    except:
+        raise BadRequestError("Could not find user with email %s" % email)
+
+    return mist.core.methods.delete_user(user)
 
 
 # SEC
