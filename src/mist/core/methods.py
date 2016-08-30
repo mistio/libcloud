@@ -644,6 +644,15 @@ def delete_user(user):
             deleted_scripts.extend([script.name for script in s])
             s.delete()
 
+            # delete keys
+            Keypair.objects(owner=org).delete()
+
+            # TODO: delete vpns
+            # TODO: delete cronjobs
+
+            # delete tags
+            Tag.objects(owner=org).delete()
+
             # delete organization
             deleted_orgs.append(org.name)
             org.delete()
