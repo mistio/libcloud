@@ -659,6 +659,7 @@ def delete_user(user):
 
     # delete user
     user.delete()
+    # TODO: remove from newsletter/customer.io???
 
     ret = {
         'deleted_orgs': deleted_orgs,
