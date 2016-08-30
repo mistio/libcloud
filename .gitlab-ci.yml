@@ -118,10 +118,10 @@ test_user_actions:
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --gui -k --stop --tags=user-actions tests/legacy_gui/core/pr/features
 
-test_legacy_clouds_and_api:
+test_legacy_clouds:
   <<: *base_test_job
   script:
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/legacy_gui/core/pr/features
 
 test_legacy_keys:
   <<: *base_test_job
