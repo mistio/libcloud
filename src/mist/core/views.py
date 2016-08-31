@@ -103,6 +103,9 @@ from social.backends.google import GoogleOAuth2
 
 from mist.core.rbac.methods import validate_rule_rid
 
+from mist.core.tag.methods import add_tags_to_resource
+from mist.core.tag.methods import remove_tags_from_resource
+
 from mist.core.auth.social.methods import monadic_login_user
 
 import logging
@@ -5310,9 +5313,11 @@ def revoke_session(request):
 def tag_resources(request):
     """
     Batch operation for adding/removing tags from a list of resources
-    This api call provides the abillity to modify the tags of a large number
-    of resources. For each resource a list of tuples is passed with either a '+'
-    or a '-' and the tag which should be added or removed from the resource.
+    This api call provides the ability to modify the tags of a large number
+    of resources. For each resource a list of dicts is passed with a key, a
+    value and optionally an op field. The op field should be either '+' or '-'
+    and defines whether or not the tag should be added or removed from the
+    resource. If no op value is defined in the dict then '+' is assumed.
     ---
     tags:
       required: true
@@ -5323,8 +5328,6 @@ def tag_resources(request):
     """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    import ipdb
-    ipdb.set_trace()
 
     tags = {}
     for resource in params:
@@ -5354,7 +5357,14 @@ def tag_resources(request):
         query = {}
         rtype = resource_data['type']
         rid = resource_data['item_id']
-        query['id'] = rid
+        if rtype == 'machine':
+            query['machine_id'] = rid  # TODO: networks, locations, images
+        # for cloud, script, keypair
+        else:
+            query['id'] = rid
+
+        if rtype == 'keypair':
+            rtype = 'key'
 
         if cloud_id:
             query['cloud'] = cloud_id
@@ -5363,8 +5373,8 @@ def tag_resources(request):
             resource_obj = get_resource_model(rtype).objects.get(**query)
             resource_uuid = resource_obj.id
         except DoesNotExist:
-            resource_obj = None
-            resource_uuid = ''
+            # if the resource can not be found just go on and process the next
+            continue
 
         # SEC require EDIT_TAGS permission on resource
         auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
@@ -5376,7 +5386,18 @@ def tag_resources(request):
 
         # normalized_resources.append(resource_data)
         query['rtype'] = rtype
-        mist.core.methods.tag_resources(auth_context.owner, tags, **query)
+
+        # split the tags into two lists: those that will be added and those
+        # that will be removed
+        tags_to_add = filter(lambda tag: tag.get('op', '+') == '+', resource_tags)
+        tags_to_remove = filter(lambda tag: tag.get('op', '+') == '-', resource_tags)
+
+        if tags_to_add:
+            add_tags_to_resource(auth_context.owner, resource_obj, rtype, rid,
+                                 tags_to_add)
+        if tags_to_remove:
+            remove_tags_from_resource(auth_context.owner, resource_obj, rtype,
+                                      rid, tags_to_remove)
 
     return OK
 
