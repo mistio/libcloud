@@ -36,8 +36,12 @@ class Keypair(me.Document):
         Random.atfork()
         message = 'Message 1234567890'
         if self.public and 'ssh-rsa' in self.public:
-            public_key_container = RSA.importKey(self.public)
             private_key_container = RSA.importKey(self.private)
+            if self.public.startswith('ssh-rsa-cert-v01@openssh.com'):
+                # ssh signed key
+                # TODO: add validation for signed keys
+                return True
+            public_key_container = RSA.importKey(self.public)
             encr_message = public_key_container.encrypt(message, 0)
             decr_message = private_key_container.decrypt(encr_message)
             if message == decr_message:
