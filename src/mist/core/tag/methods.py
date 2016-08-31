@@ -45,17 +45,20 @@ def remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
     :param resource_obj: the resource object where the tags will be added
     :param rtype: resource type
     :param rid: resource id (currently not used)
-    :param tags: list of tags to be added
+    :param tags: list of tags to be deleted
     """
     from mist.core.tag.models import Tag
     from mist.core.methods import trigger_session_update
 
     from mongoengine import Q
 
-    # merge all the tags in the list into one dict. this will also make sure
-    # that if there are duplicates they will be cleaned up
+    # extract all the keys into a list and ensure there are no duplicates
+    # because mongoengine will raise exception for duplicates in query
+    key_list = list(set(map(lambda tag: tag['key'], tags)))
+
+    # create a query that will return all the tags with
     query = reduce(lambda q1, q2: q1.__or__(q2),
-                   map(lambda tag: Q(key=tag['key']), tags))
+                   map(lambda key: Q(key=key), key_list))
 
     Tag.objects(Q(owner=owner) & Q(resource=resource_obj) & (query)).delete()
 
