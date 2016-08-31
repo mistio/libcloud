@@ -1,3 +1,4 @@
+
 def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs):
     """
     This function get a list of tags in the form
@@ -10,6 +11,8 @@ def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs)
     :param rid: resource id (currently not used)
     :param tags: list of tags to be added
     """
+    from mist.core.tag.models import Tag
+    from mist.core.methods import trigger_session_update
 
     # merge all the tags in the list into one dict. this will also make sure
     # that if there are duplicates they will be cleaned up
@@ -29,5 +32,31 @@ def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs)
     # remaining tags in tag_dict have not been found in the db so add them now
     for key, value in tag_dict.iteritems():
         Tag(owner=owner, resource=resource_obj, key=key, value=value).save()
+
+    trigger_session_update(owner, [rtype + 's'])
+
+
+def remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
+                              *args, **kwargs):
+    """
+    This function get a list of tags in the form [{'key': 'joe'}] or
+    [{'key': 'joe', 'value': 'schmoe'}] and will delete them from the resource
+    :param owner: the resource owner
+    :param resource_obj: the resource object where the tags will be added
+    :param rtype: resource type
+    :param rid: resource id (currently not used)
+    :param tags: list of tags to be added
+    """
+    from mist.core.tag.models import Tag
+    from mist.core.methods import trigger_session_update
+
+    from mongoengine import Q
+
+    # merge all the tags in the list into one dict. this will also make sure
+    # that if there are duplicates they will be cleaned up
+    query = reduce(lambda q1, q2: q1.__or__(q2),
+                   map(lambda tag: Q(key=tag['key']), tags))
+
+    Tag.objects(Q(owner=owner) & Q(resource=resource_obj) & (query)).delete()
 
     trigger_session_update(owner, [rtype + 's'])
