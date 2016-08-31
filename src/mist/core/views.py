@@ -5309,7 +5309,10 @@ def revoke_session(request):
 @view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
     """
-    Add a tag to the specified resource
+    Batch operation for adding/removing tags from a list of resources
+    This api call provides the abillity to modify the tags of a large number
+    of resources. For each resource a list of tuples is passed with either a '+'
+    or a '-' and the tag which should be added or removed from the resource.
     ---
     tags:
       required: true
@@ -5327,15 +5330,17 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        # if not resource_tags:
-        #     raise RequiredParameterMissingError("tags")
+
         if not resource_data:
             raise RequiredParameterMissingError("resources")
-
-        tags = {tag['key']:tag['value'] for tag in resource_tags}
+        if not resource_tags:
+            raise RequiredParameterMissingError("tags")
+        if not resource_data.get('type') or not resource_data.get('item_id'):
+            raise BadRequestError('No type or rid provided for some of the '
+                                  'resources')
 
         # ui send this var only for machine. image, network, location
-        cloud_id = resource_data['cloud_id']
+        cloud_id = resource_data.get('cloud_id')
 
         if cloud_id:
             auth_context.check_perm('cloud', 'read', cloud_id)
