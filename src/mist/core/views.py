@@ -5323,6 +5323,8 @@ def tag_resources(request):
     """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
+    import ipdb
+    ipdb.set_trace()
 
     tags = {}
     for resource in params:
@@ -5352,11 +5354,7 @@ def tag_resources(request):
         query = {}
         rtype = resource_data['type']
         rid = resource_data['item_id']
-        if rtype == 'machine':
-            query['machine_id'] = rid  # TODO: networks, locations, images
-        # for cloud, script, keypair
-        else:
-            query['id'] = rid
+        query['id'] = rid
 
         if cloud_id:
             query['cloud'] = cloud_id
