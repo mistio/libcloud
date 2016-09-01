@@ -46,7 +46,7 @@ def resolve_id_and_get_tags(owner, rtype, rid, *args, **kwargs):
     try:
         resource_obj = get_resource_model(rtype).objects.get(**query)
     except DoesNotExist:
-        raise NotFound('Resource with this id could not be located')
+        raise NotFoundError('Resource with this id could not be located')
 
     return get_tags_for_resource(owner, resource_obj)
 
