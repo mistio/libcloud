@@ -1,4 +1,5 @@
 from mongoengine import Q
+from mongoengine import DoesNotExist
 
 from mist.core.tag.models import Tag
 
@@ -6,6 +7,8 @@ from mist.core.methods import trigger_session_update
 
 from mist.core.exceptions import NotFoundError
 from mist.core.exceptions import RequiredParameterMissingError
+
+from mist.core.helpers import get_resource_model
 
 
 def get_tags_for_resource(owner, resource_obj, *args, **kwargs):
