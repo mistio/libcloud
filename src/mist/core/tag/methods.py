@@ -10,7 +10,7 @@ from mist.core.exceptions import RequiredParameterMissingError
 
 def get_tags_for_resource(owner, resource_obj, *args, **kwargs):
     return [{'key': tag.key, 'value': tag.value} for tag in
-            Tag.objects.get(owner=owner, resource=resource_obj)]
+            Tag.objects(owner=owner, resource=resource_obj)]
 
 
 def resolve_id_and_get_tags(owner, rtype, rid, *args, **kwargs):
