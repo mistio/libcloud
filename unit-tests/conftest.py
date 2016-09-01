@@ -9,10 +9,6 @@ def owner(request):
     :param request:
     :return:
     """
-    import ipdb
-    ipdb.set_trace()
-    from mist.core import config
-    config.MONGO_DB = 'mongoenginetest'
     from mist.core.user.models import Owner, User
     user = User()
     user.email = 'owner@mist.io'
