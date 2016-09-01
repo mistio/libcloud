@@ -34,7 +34,7 @@ def resolve_id_and_get_tags(owner, rtype, rid, *args, **kwargs):
         if 'cloud_id' not in kwargs:
             raise RequiredParameterMissingError('No cloud id provided')
         else:
-            query.update({'cloud_id': kwargs['cloud_id']})
+            query.update({'cloud': kwargs['cloud_id']})
     if rtype == 'machine':
         query.update({'machine_id': rid})
     else:
