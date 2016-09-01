@@ -5,6 +5,10 @@ from mist.core.tag.models import Tag
 from mist.core.methods import trigger_session_update
 
 
+def get_tags_for_resource(owner, resource_obj, *args, **kwargs):
+    pass
+
+
 def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs):
     """
     This function get a list of tags in the form
