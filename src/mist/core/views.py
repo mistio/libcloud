@@ -5647,8 +5647,10 @@ def set_cloud_tags(request):
 
     # SEC require EDIT_TAGS permission on cloud
     auth_context.check_perm("cloud", "edit_tags", cloud_id)
-
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5666,7 +5668,10 @@ def set_template_tags(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     template_id = request.matchdict["template_id"]
-    template = Template.objects.get(owner=auth_context.owner, id=template_id)
+    try:
+        template = Template.objects.get(owner=auth_context.owner, id=template_id)
+    except Template.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     # SEC require EDIT_TAGS permission on template
     auth_context.check_perm("template", "edit_tags", template_id)
@@ -5759,7 +5764,10 @@ def set_network_tags(request):
     network_id = request.matchdict["network_id"]
     auth_context.check_perm('cloud', 'read', cloud_id)
     cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-    network = Network.objects.get(cloud=cloud, id=network_id)
+    try:
+        network = Network.objects.get(cloud=cloud, id=network_id)
+    except Network.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     # SEC require EDIT_TAGS permission on network
     auth_context.check_perm("network", "edit_tags", network_id)
@@ -5796,7 +5804,10 @@ def set_keypair_tags(request):
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm("key", "edit_tags", key_id)
 
-    key = Keypair.objects.get(owner=auth_context.owner, id=key_id)
+    try:
+        key = Keypair.objects.get(owner=auth_context.owner, id=key_id)
+    except Keypair.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5833,7 +5844,10 @@ def set_stack_tags(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     stack_id = request.matchdict["stack_id"]
-    stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
+    try:
+        stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
+    except Stack.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     # SEC require EDIT_TAGS permission on stack
     auth_context.check_perm("stack", "edit_tags", stack_id)
@@ -5880,8 +5894,7 @@ def set_machine_tags(request):
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
         machine_uuid = machine.id
     except me.DoesNotExist:
-        machine = None
-        machine_uuid = ""
+        raise NotFoundError('Resource with that id does not exist')
 
     # SEC require EDIT_TAGS permission on machine
     auth_context.check_perm("machine", "edit_tags", machine_uuid)
