@@ -12,38 +12,84 @@ from mist.core.tag.methods import remove_tags_from_resource
 
 from mist.core.tag.models import Tag
 
+from mist.core.exceptions import RequiredParameterMissingError
+
 
 def test_cloud_tags(owner):
-    import ipdb
-    ipdb.set_trace()
     cloud = Cloud()
     cloud.title = 'AWS'
     cloud.owner = owner
     cloud.save()
-    assert get_tags_for_resource(owner, cloud) == [], 'Tag list should be empty'
-    assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == [], \
-        'Tag list should be empty'
-    add_tags_to_resource(owner, cloud, 'cloud', cloud.id,
-                         [{'key': 'bla', 'value': 'bla'},
-                          {'key': 'bla', 'value': 'blabla'},
-                          {'key': 'ra', 'value': 'tata'}])
-    expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
-                         {'key': 'ra', 'value': 'tata'}]
-    assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
-        'Tag list should be %s' % repr(expected_tag_list)
-    assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
-        'Tag list should be %s' % repr(expected_tag_list)
-    remove_tags_from_resource(owner, cloud, 'cloud', cloud.id,
-                              [{'key': 'ra'}, {'key': 'ara'}])
-    expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-    assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
-        'Tag list should be %s' % repr(expected_tag_list)
-    assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
-        'Tag list should be %s' % repr(expected_tag_list)
+    try:
+        assert get_tags_for_resource(owner, cloud) == [], 'Tag list should be empty'
+        assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == [], \
+            'Tag list should be empty'
+        add_tags_to_resource(owner, cloud, 'cloud', cloud.id,
+                             [{'key': 'bla', 'value': 'bla'},
+                              {'key': 'bla', 'value': 'blabla'},
+                              {'key': 'ra', 'value': 'tata'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
+                             {'key': 'ra', 'value': 'tata'}]
+        assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        remove_tags_from_resource(owner, cloud, 'cloud', cloud.id,
+                                  [{'key': 'ra'}, {'key': 'ara'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
+        assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+    except Exception as e:
+        cloud.delete()
+        raise e
 
 
 def test_machine_tags(owner):
-    pass
+    cloud = Cloud()
+    cloud.title = 'AWS'
+    cloud.owner = owner
+    cloud.save()
+    machine = Machine()
+    machine_id = 'i-ambored'
+    machine.machine_id = machine_id
+    machine.cloud = cloud
+    machine.save()
+    try:
+        assert get_tags_for_resource(owner, machine) == [], 'Tag list should be empty'
+        try:
+            # this should throw an exception because the cloud id must also be
+            # provided
+            resolve_id_and_get_tags(owner, 'machine', machine.machine_id)
+        except RequiredParameterMissingError:
+            pass
+        assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
+                                       cloud_id=cloud.id) == [], \
+            'Tag list should be empty'
+        add_tags_to_resource(owner, machine, 'machine', machine.machine_id,
+                             [{'key': 'bla', 'value': 'bla'},
+                              {'key': 'bla', 'value': 'blabla'},
+                              {'key': 'ra', 'value': 'tata'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
+                             {'key': 'ra', 'value': 'tata'}]
+        assert get_tags_for_resource(owner, machine) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
+                                       cloud_id=cloud.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        remove_tags_from_resource(owner, machine, 'machine', machine.machine_id,
+                                  [{'key': 'ra'}, {'key': 'ara'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
+        assert get_tags_for_resource(owner, machine) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
+                                       cloud_id=cloud.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+    except Exception as e:
+        cloud.delete()
+        machine.delete()
+        raise e
 
 
 def test_key_tags(owner):
