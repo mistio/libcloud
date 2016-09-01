@@ -48,7 +48,7 @@ class Keypair(me.Document):
                 return True
         return False
 
-    def construct_public_from_private(self):
+    def construct_public_from_private(self, return_key=False):
         """Constructs pub key from self.private and assignes to self.public.
         Only works for RSA.
 
@@ -59,6 +59,8 @@ class Keypair(me.Document):
             try:
                 key = RSA.importKey(self.private)
                 public = key.publickey().exportKey('OpenSSH')
+                if return_key:
+                    return public
                 self.public = public
                 return True
             except:
