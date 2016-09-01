@@ -1160,13 +1160,14 @@ def initiate_social_auth_request(request, route_name=None, backend=None):
                            "with %s\n" % backend)
 
 rtype_to_classpath = {
-    'machine': 'mist.core.cloud.models.Machine',
     'cloud': 'mist.core.cloud.models.Cloud',
+    'machine': 'mist.core.cloud.models.Machine',
     'script': 'mist.core.script.models.Script',
     'key': 'mist.core.keypair.models.Keypair',
     'keypair': 'mist.core.keypair.models.Keypair',
     'template': 'mist.core.orchestration.models.Template',
     'stack': 'mist.core.orchestration.models.Stack',
+    'tunnel': 'mist.core.vpn.models.Tunnel',
 }
 
 
