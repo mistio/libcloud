@@ -101,7 +101,7 @@ def resolve_id_and_set_tags(owner, rtype, rid, tags, *args, **kwargs):
     :return: the tags to be added or updated to this resource
     """
     resource_obj = get_object_with_id(owner, rid, rtype, *args, **kwargs)
-    return add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args,
+    return add_tags_to_resource(owner, resource_obj, tags, *args,
                                 **kwargs)
 
 
@@ -114,5 +114,4 @@ def resolve_id_and_delete_tags(owner, rtype, rid, tags, *args, **kwargs):
     :return: the tags to be deleted from this resource
     """
     resource_obj = get_object_with_id(owner, rid, rtype, *args, **kwargs)
-    return remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
-                                     *args, **kwargs)
+    return remove_tags_from_resource(owner, resource_obj, tags, *args, **kwargs)

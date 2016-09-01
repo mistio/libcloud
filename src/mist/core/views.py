@@ -5937,7 +5937,7 @@ def delete_script_tag(request):
         raise auth_context._raise('script', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'script', script_id,
-                                      [tag_key])
+                                      tags=[tag_key])
 
 
 # SEC
@@ -5967,7 +5967,7 @@ def delete_cloud_tag(request):
         raise auth_context._raise('cloud', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'cloud', cloud_id,
-                                      [tag_key])
+                                      tags=[tag_key])
 
 
 # SEC
@@ -5999,7 +5999,7 @@ def delete_template_tag(request):
         raise auth_context._raise('template', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'template', template_id,
-                                      [tag_key])
+                                      tags=[tag_key])
 #
 #
 # # SEC
@@ -6057,7 +6057,7 @@ def delete_network_tag(request):
         raise auth_context._raise('network', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'network', network_id,
-                                      [tag_key], cloud_id=cloud_id)
+                                      tags=[tag_key], cloud_id=cloud_id)
 
 
 # SEC
@@ -6087,7 +6087,7 @@ def delete_keypair_tag(request):
         raise auth_context._raise('keypair', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'key', key_id,
-                                      [tag_key])
+                                      tags=[tag_key])
 
 
 # SEC
@@ -6118,7 +6118,7 @@ def delete_stack_tag(request):
         raise auth_context._raise('stack', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'stack', stack_id,
-                                      [tag_key])
+                                      tags=[tag_key])
 
 
 # SEC TODO: delete_location_tag()
@@ -6161,7 +6161,7 @@ def delete_machine_tag(request):
         raise auth_context._raise('machine', 'edit_security_tags')
 
     return resolve_id_and_delete_tags(auth_context.owner, 'machine', machine_id,
-                                      [tag_key], cloud_id=cloud_id)
+                                      tags=[tag_key], cloud_id=cloud_id)
 
 
 @view_config(route_name='api_v1_tunnels', request_method='GET', renderer='json')
