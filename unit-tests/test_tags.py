@@ -93,15 +93,70 @@ def test_machine_tags(owner):
 
 
 def test_key_tags(owner):
-    pass
+    key = Keypair()
+    key.owner = owner
+    key.name = 'key1'
+    key.public = 'bla'
+    key.private = 'blabla'
+    key.save()
+    try:
+        assert get_tags_for_resource(owner, key) == [], 'Tag list should be empty'
+        assert resolve_id_and_get_tags(owner, 'key', key.id) == [], \
+            'Tag list should be empty'
+        add_tags_to_resource(owner, key, 'key', key.id,
+                             [{'key': 'bla', 'value': 'bla'},
+                              {'key': 'bla', 'value': 'blabla'},
+                              {'key': 'ra', 'value': 'tata'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
+                             {'key': 'ra', 'value': 'tata'}]
+        assert get_tags_for_resource(owner, key) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'key', key.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        remove_tags_from_resource(owner, key, 'key', key.id,
+                                  [{'key': 'ra'}, {'key': 'ara'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
+        assert get_tags_for_resource(owner, key) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'key', key.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+    except Exception as e:
+        key.delete()
+        raise e
 
 
 def test_script_tags(owner):
-    pass
-
-
-def test_image_tags(owner):
-    pass
+    script = Script()
+    script.owner = owner
+    script.name = 'script1'
+    script.exec_type = 'executable'
+    script.location_type = 'inline'
+    script.script = '#!/bin/bash\necho "bla"'
+    script.save()
+    try:
+        assert get_tags_for_resource(owner, script) == [], 'Tag list should be empty'
+        assert resolve_id_and_get_tags(owner, 'script', script.id) == [], \
+            'Tag list should be empty'
+        add_tags_to_resource(owner, script, 'script', script.id,
+                             [{'key': 'bla', 'value': 'bla'},
+                              {'key': 'bla', 'value': 'blabla'},
+                              {'key': 'ra', 'value': 'tata'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
+                             {'key': 'ra', 'value': 'tata'}]
+        assert get_tags_for_resource(owner, script) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'script', script.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        remove_tags_from_resource(owner, script, 'script', script.id,
+                                  [{'key': 'ra'}, {'key': 'ara'}])
+        expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
+        assert get_tags_for_resource(owner, script) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+        assert resolve_id_and_get_tags(owner, 'script', script.id) == expected_tag_list, \
+            'Tag list should be %s' % repr(expected_tag_list)
+    except Exception as e:
+        script.delete()
+        raise e
 
 
 def test_tunnel_tags(owner):
