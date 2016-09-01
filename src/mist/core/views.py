@@ -5763,9 +5763,8 @@ def set_network_tags(request):
     cloud_id = request.matchdict["cloud_id"]
     network_id = request.matchdict["network_id"]
     auth_context.check_perm('cloud', 'read', cloud_id)
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
     try:
-        network = Network.objects.get(cloud=cloud, id=network_id)
+        network = Network.objects.get(cloud=cloud_id, id=network_id)
     except Network.DoesNotExist:
         raise NotFoundError('Resource with that id does not exist')
 
