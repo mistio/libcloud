@@ -7,9 +7,9 @@ from mist.core.vpn.models import Tunnel
 from mist.core.orchestration.models import Stack, Template
 
 from mist.core.tag.methods import get_tags_for_resource
+from mist.core.tag.methods import resolve_id_and_set_tags
 from mist.core.tag.methods import resolve_id_and_get_tags
-from mist.core.tag.methods import add_tags_to_resource
-from mist.core.tag.methods import remove_tags_from_resource
+from mist.core.tag.methods import resolve_id_and_delete_tags
 
 from mist.core.tag.models import Tag
 
@@ -22,25 +22,23 @@ def test_cloud_tags(owner):
     cloud.owner = owner
     cloud.save()
     try:
-        assert get_tags_for_resource(owner, cloud) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     cloud) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, cloud, 'cloud', cloud.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'cloud', cloud.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'cloud',
+                                       cloud.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, cloud, 'cloud', cloud.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'cloud', cloud.id, tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, cloud) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'cloud',
+                                       cloud.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
     except Exception as e:
         cloud.delete()
@@ -58,7 +56,8 @@ def test_machine_tags(owner):
     machine.cloud = cloud
     machine.save()
     try:
-        assert get_tags_for_resource(owner, machine) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     machine) == [], 'Tag list should be empty'
         try:
             # this should throw an exception because the cloud id must also be
             # provided
@@ -68,22 +67,19 @@ def test_machine_tags(owner):
         assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
                                        cloud_id=cloud.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, machine, 'machine', machine.machine_id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'machine', machine.machine_id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}],
+                                cloud_id=cloud.id)
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, machine) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
                                        cloud_id=cloud.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, machine, 'machine', machine.machine_id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'machine', machine.machine_id,
+                                   tags=['ra', 'ara'], cloud_id=cloud.id)
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, machine) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'machine', machine.machine_id,
                                        cloud_id=cloud.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
@@ -101,25 +97,23 @@ def test_key_tags(owner):
     key.private = 'blabla'
     key.save()
     try:
-        assert get_tags_for_resource(owner, key) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     key) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'key', key.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, key, 'key', key.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'key', key.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, key) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'key',
+                                       key.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'key', key.id) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, key, 'key', key.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'key', key.id, tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, key) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'key', key.id) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'key',
+                                       key.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
     except Exception as e:
         key.delete()
@@ -135,25 +129,24 @@ def test_script_tags(owner):
     script.script = '#!/bin/bash\necho "bla"'
     script.save()
     try:
-        assert get_tags_for_resource(owner, script) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     script) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'script', script.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, script, 'script', script.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'script', script.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, script) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'script',
+                                       script.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'script', script.id) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, script, 'script', script.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'script', script.id,
+                                   tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, script) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
-        assert resolve_id_and_get_tags(owner, 'script', script.id) == expected_tag_list, \
+        assert resolve_id_and_get_tags(owner, 'script',
+                                       script.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
     except Exception as e:
         script.delete()
@@ -170,25 +163,22 @@ def test_tunnel_tags(owner):
     tunnel.port = 8080
     tunnel.save()
     try:
-        assert get_tags_for_resource(owner, tunnel) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     tunnel) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'tunnel', tunnel.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, tunnel, 'tunnel', tunnel.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'tunnel', tunnel.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, tunnel) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'tunnel',
                                        tunnel.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, tunnel, 'tunnel', tunnel.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'tunnel', tunnel.id,
+                                   tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, tunnel) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'tunnel',
                                        tunnel.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
@@ -203,25 +193,21 @@ def test_stack_tags(owner):
     stack.name = 'stack1'
     stack.save()
     try:
-        assert get_tags_for_resource(owner, stack) == [], 'Tag list should be empty'
+        assert get_tags_for_resource(owner,
+                                     stack) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'stack', stack.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, stack, 'stack', stack.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'stack', stack.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, stack) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'stack',
                                        stack.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, stack, 'stack', stack.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'stack', stack.id, tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, stack) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'stack',
                                        stack.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
@@ -239,22 +225,18 @@ def test_template_tags(owner):
                                      template) == [], 'Tag list should be empty'
         assert resolve_id_and_get_tags(owner, 'template', template.id) == [], \
             'Tag list should be empty'
-        add_tags_to_resource(owner, template, 'template', template.id,
-                             [{'key': 'bla', 'value': 'bla'},
-                              {'key': 'bla', 'value': 'blabla'},
-                              {'key': 'ra', 'value': 'tata'}])
+        resolve_id_and_set_tags(owner, 'template', template.id,
+                                [{'key': 'bla', 'value': 'bla'},
+                                 {'key': 'bla', 'value': 'blabla'},
+                                 {'key': 'ra', 'value': 'tata'}])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
-        assert get_tags_for_resource(owner, template) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'template',
                                        template.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
-        remove_tags_from_resource(owner, template, 'template', template.id,
-                                  [{'key': 'ra'}, {'key': 'ara'}])
+        resolve_id_and_delete_tags(owner, 'template', template.id,
+                                   tags=['ra', 'ara'])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'}]
-        assert get_tags_for_resource(owner, template) == expected_tag_list, \
-            'Tag list should be %s' % repr(expected_tag_list)
         assert resolve_id_and_get_tags(owner, 'template',
                                        template.id) == expected_tag_list, \
             'Tag list should be %s' % repr(expected_tag_list)
