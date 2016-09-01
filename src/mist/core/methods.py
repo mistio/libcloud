@@ -77,7 +77,6 @@ from mist.io.methods import list_machines
 from mist.io.methods import ssh_command
 from mist.io.methods import reboot_machine
 from mist.io.methods import destroy_machine
-from mist.io.methods import set_machine_tags as io_set_machine_tags
 from mist.io.methods import deploy_python_plugin
 from mist.io.methods import get_deploy_collectd_command_unix
 from mist.io.methods import get_deploy_collectd_command_windows
@@ -1395,135 +1394,6 @@ def list_tag_resources(user, key, value=None, resource_type=None, resource_prope
     return resources
 
 
-# def set_network_tags(user, tags, cloud_id, network_id):
-#     cloud = Cloud.objects(owner=user, id=cloud_id)
-#     network = Network.objects.get(cloud=cloud, network_id=network_id)
-#     network = network.modify(upsert=True, new=True, network_id=network_id)
-#     for key in tags:
-#         value = tags[key]
-#         tag = NetworkTag.objects(owner=user, key=key, resource=network)
-#         tag.modify(upsert=True, new=True, value=value)
-#     return {"ok": True}
-
-# def set_image_tags(user, tags, cloud_id, image_id):
-#     cloud = Cloud.objects(owner=user, id=cloud_id)
-#     image = Image.objects(cloud=cloud, image_id=image_id)
-#     image = image.modify(upsert=True, new=True, image_id=image_id)
-#     for key in tags:
-#         value = tags[key]
-#         tag = ImageTag.objects(owner=user, key=key, resource=image)
-#         tag.modify(upsert=True, new=True, value=value)
-#     return {"ok": True}
-
-
-def set_machine_tags(user, tags, cloud_id, machine_id):
-    try:
-        cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    except Cloud.DoesNotExist:
-        raise NotFoundError('Cloud does not exist')
-
-    try:
-        machine = Machine.objects.get(cloud=cloud, machine_id=machine_id)
-    except Machine.DoesNotExist:
-        machine = Machine(cloud=cloud, machine_id=machine_id)
-        machine.save()
-
-    # FIXME: ui always uses set_machine_tags, never delete
-    # This means that if a tag is deleted or its key is modified, the list of
-    # tags sent from the frontend will be set, but any previous tags won't be
-    # removed. The ui should use delete_machine_tag and perhaps we should also
-    # create an update_machine_tags view, but for now a quick fix is to delete
-    # all machine tags and then save the new set of tags.
-    Tag.objects(owner=user, resource=machine).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=machine, value=value).save()
-
-    # TODO check this with Markovitch
-    # if config.SAVE_TAGS_ON_PROVIDER:
-    #     tags = get_machine_tags(user, cloud.id, machine.machine_id)
-    #
-    # try to set tag in the providers
-    # change this to io.methods.set
-    # do not break if this fails
-    #     try:
-    #         io_set_machine_tags(user, cloud.id, machine.machine_id, tags)
-    #     except:
-    #         pass
-    return True
-
-
-def set_cloud_tags(user, tags, cloud_id):
-    try:
-        cloud = Cloud.objects.get(owner=user, id=cloud_id)
-    except Cloud.DoesNotExist:
-        raise NotFoundError('Cloud does not exist')
-
-    Tag.objects(owner=user, resource=cloud).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=cloud, value=value).save()
-
-    trigger_session_update(user, ['clouds'])
-    return True
-
-
-def set_script_tags(user, tags, script_id):
-    try:
-        script = Script.objects.get(owner=user, id=script_id)
-    except Script.DoesNotExist:
-        raise NotFoundError('Script does not exist')
-
-    Tag.objects(owner=user, resource=script).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=script, value=value).save()
-
-    trigger_session_update(user, ['scripts'])
-    return True
-
-
-def set_template_tags(user, tags, template_id):
-    try:
-        template = Template.objects.get(owner=user, id=template_id)
-    except:
-        raise NotFoundError('Template does not exist')
-    Tag.objects(owner=user, resource=template).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=template, value=value).save()
-
-    trigger_session_update(user, ['templates'])
-    return True
-
-
-def set_stack_tags(user, tags, stack_id):
-    try:
-        stack = Stack.objects.get(owner=user, id=stack_id)
-    except:
-        raise NotFoundError('Stack does not exist')
-    Tag.objects(owner=user, resource=stack).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=stack, value=value).save()
-
-    trigger_session_update(user, ['stacks'])
-    return True
-
-
-def set_keypair_tags(user, tags, key_id):
-    try:
-        keypair = Keypair.objects.get(owner=user, id=key_id)
-    except:
-        raise NotFoundError('Key does not exist')
-    Tag.objects(owner=user, resource=keypair).delete()
-
-    for key, value in tags.items():
-        Tag(owner=user, key=key, resource=keypair, value=value).save()
-    trigger_session_update(user, ['keys'])
-    return True
-
-
 def delete_cloud_tag(user, key, cloud_id):
     try:
         cloud = Cloud.objects.get(owner=user, id=cloud_id)
@@ -1603,22 +1473,6 @@ def delete_machine_tag(user, key, cloud_id, machine_id):
     Tag.objects(owner=user, key=key, resource=machine).delete()
 
     return True
-
-
-def set_tags(user, tags, resource):
-    resource_func = {
-        "cloud": set_cloud_tags,
-        "keypair": set_keypair_tags,
-        "script": set_script_tags,
-        "template": set_template_tags,
-        "stack": set_stack_tags,
-        "machine": set_machine_tags,
-        # "network": set_network_tags,
-        # "image": set_image_tags
-    }
-    resource_type = resource[0]
-    del resource[0]
-    resource_func[resource_type](user, tags, *resource)
 
 
 def add_script(user, name, script, location_type,
