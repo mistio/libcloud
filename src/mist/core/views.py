@@ -5359,8 +5359,7 @@ def tag_resources(request):
         rtype = resource_data['type']
         rid = resource_data['item_id']
         if rtype == 'machine':
-            query['machine_id'] = rid  # TODO: networks, locations, images
-        # for cloud, script, keypair
+            query['machine_id'] = rid
         else:
             query['id'] = rid
 
