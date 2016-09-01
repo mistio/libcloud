@@ -106,6 +106,7 @@ from mist.core.rbac.methods import validate_rule_rid
 from mist.core.tag.methods import get_tags_for_resource
 from mist.core.tag.methods import add_tags_to_resource
 from mist.core.tag.methods import remove_tags_from_resource
+from mist.core.tag.methods import resolve_id_and_get_tags
 
 from mist.core.auth.social.methods import monadic_login_user
 
@@ -5411,7 +5412,7 @@ def get_cloud_tags(request):
     # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
 
-    return mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
+    return resolve_id_and_get_tags(auth_context.owner, 'cloud', cloud_id)
 
 
 # SEC
