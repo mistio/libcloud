@@ -17,7 +17,7 @@ def get_tags_for_resource(owner, resource_obj, *args, **kwargs):
             Tag.objects(owner=owner, resource=resource_obj)]
 
 
-def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs):
+def add_tags_to_resource(owner, resource_obj, tags, *args, **kwargs):
     """
     This function get a list of tags in the form
     [{'key': 'joe', 'value': 'schmoe'}] and will scan the list and update all
@@ -25,8 +25,6 @@ def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs)
     the missing ones
     :param owner: the resource owner
     :param resource_obj: the resource object where the tags will be added
-    :param rtype: resource type
-    :param rid: resource id (currently not used)
     :param tags: list of tags to be added
     """
     # merge all the tags in the list into one dict. this will also make sure
@@ -48,18 +46,18 @@ def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs)
     for key, value in tag_dict.iteritems():
         Tag(owner=owner, resource=resource_obj, key=key, value=value).save()
 
+    rtype = resource_obj._meta["collection"]
+    rtype = 'key' if rtype == 'keypair' else rtype
     trigger_session_update(owner, [rtype + 's'])
 
 
-def remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
-                              *args, **kwargs):
+def remove_tags_from_resource(owner, resource_obj, tags, *args, **kwargs):
     """
     This function get a list of tags in the form [{'key': 'joe'}] or
     [{'key': 'joe', 'value': 'schmoe'}] and will delete them from the resource
     :param owner: the resource owner
     :param resource_obj: the resource object where the tags will be added
     :param rtype: resource type
-    :param rid: resource id (currently not used)
     :param tags: list of tags to be deleted
     """
     # extract all the keys into a list and ensure there are no duplicates
@@ -72,6 +70,8 @@ def remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
 
     Tag.objects(Q(owner=owner) & Q(resource=resource_obj) & (query)).delete()
 
+    rtype = resource_obj._meta["collection"]
+    rtype = 'key' if rtype == 'keypair' else rtype
     trigger_session_update(owner, [rtype + 's'])
 
 
