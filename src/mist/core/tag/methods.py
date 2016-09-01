@@ -9,46 +9,12 @@ from mist.core.exceptions import NotFoundError
 from mist.core.exceptions import RequiredParameterMissingError
 
 from mist.core.helpers import get_resource_model
+from mist.core.helpers import get_object_with_id
 
 
 def get_tags_for_resource(owner, resource_obj, *args, **kwargs):
     return [{'key': tag.key, 'value': tag.value} for tag in
             Tag.objects(owner=owner, resource=resource_obj)]
-
-
-def resolve_id_and_get_tags(owner, rtype, rid, *args, **kwargs):
-    """
-    This call will try to fetch the object of type rtype from the db with id
-    rid. If the object is of type machine, image, network or location the
-    cloud_id must also be provided in the kwargs. If the resource type is
-    machine then the machine_id must be provided and not the object id. Whether
-    or not the owner has the necessary credentials to get the tags of the
-    resource is left to the caller of this function to validate.
-    :param owner: the owner of the resource
-    :param rtype: resource type
-    :param rid: resource id
-    :return: the tags of this resource
-    """
-    query = {}
-    if rtype in ['machine', 'network', 'image', 'location']:
-        if 'cloud_id' not in kwargs:
-            raise RequiredParameterMissingError('No cloud id provided')
-        else:
-            query.update({'cloud': kwargs['cloud_id']})
-    if rtype == 'machine':
-        query.update({'machine_id': rid})
-    else:
-        query.update({'id': rid})
-
-    if rtype not in ['machine', 'image']:
-        query.update({'owner': owner})
-
-    try:
-        resource_obj = get_resource_model(rtype).objects.get(**query)
-    except DoesNotExist:
-        raise NotFoundError('Resource with this id could not be located')
-
-    return get_tags_for_resource(owner, resource_obj)
 
 
 def add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args, **kwargs):
@@ -107,3 +73,46 @@ def remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
     Tag.objects(Q(owner=owner) & Q(resource=resource_obj) & (query)).delete()
 
     trigger_session_update(owner, [rtype + 's'])
+
+
+def resolve_id_and_get_tags(owner, rtype, rid, *args, **kwargs):
+    """
+    This call will try to fetch the object of type rtype from the db with id
+    rid. If the object is of type machine, image, network or location the
+    cloud_id must also be provided in the kwargs. If the resource type is
+    machine then the machine_id must be provided and not the object id. Whether
+    or not the owner has the necessary credentials to get the tags of the
+    resource is left to the caller of this function to validate.
+    :param owner: the owner of the resource
+    :param rtype: resource type
+    :param rid: resource id
+    :return: the tags of this resource
+    """
+    resource_obj = get_object_with_id(owner, rid, rtype, *args, **kwargs)
+    return get_tags_for_resource(owner, resource_obj)
+
+
+def resolve_id_and_set_tags(owner, rtype, rid, tags, *args, **kwargs):
+    """
+    :param owner: the owner of the resource
+    :param rtype: resource type
+    :param rid: resource id
+    :param tags: resource tags to be added or updated
+    :return: the tags to be added or updated to this resource
+    """
+    resource_obj = get_object_with_id(owner, rid, rtype, *args, **kwargs)
+    return add_tags_to_resource(owner, resource_obj, rtype, rid, tags, *args,
+                                **kwargs)
+
+
+def resolve_id_and_delete_tags(owner, rtype, rid, tags, *args, **kwargs):
+    """
+    :param owner: the owner of the resource
+    :param rtype: resource type
+    :param rid: resource id
+    :param tags: resource id
+    :return: the tags to be deleted from this resource
+    """
+    resource_obj = get_object_with_id(owner, rid, rtype, *args, **kwargs)
+    return remove_tags_from_resource(owner, resource_obj, rtype, rid, tags,
+                                     *args, **kwargs)
