@@ -1692,25 +1692,6 @@ def delete_machine_tag(user, key, cloud_id, machine_id):
     return True
 
 
-def untag_resources(user, key, value, resources):
-    resource_func = {
-        "cloud": delete_cloud_tag,
-        "keypair": delete_keypair_tag,
-        "script": delete_script_tag,
-        "template": delete_template_tag,
-        "stack": delete_stack_tag,
-        "machine": delete_machine_tag,
-        "network": delete_network_tag,
-        "image": delete_image_tag
-    }
-    for resource in resources:
-        resource_type = resource[0]
-        del resource[0]
-        resource_func[resource_type](user, key, value, *resource)
-
-    return {"ok": True}
-
-
 def set_tags(user, tags, resource):
     resource_func = {
         "cloud": set_cloud_tags,
@@ -1725,36 +1706,6 @@ def set_tags(user, tags, resource):
     resource_type = resource[0]
     del resource[0]
     resource_func[resource_type](user, tags, *resource)
-
-
-def tag_resources(user, tags, **resource):
-    resource_func = {
-        "cloud": set_cloud_tags,
-        "machine": set_machine_tags,
-        "key": set_keypair_tags,
-        "script": set_script_tags,
-        "template": set_template_tags,
-        "stack": set_stack_tags,
-        # "network": set_network_tags,
-        # "image": set_image_tags
-    }
-
-    resource_type = resource['rtype']
-    del resource['rtype']
-
-    if 'cloud' in resource:
-        resource['cloud_id'] = resource.pop('cloud')
-
-    if resource_type == 'cloud':
-        resource['cloud_id'] = resource.pop('id')
-    elif resource_type == 'script':
-        resource['script_id'] = resource.pop('id')
-    elif resource_type == 'key':
-        resource['key_id'] = resource.pop('id')
-
-    resource_func[resource_type](user, tags, **resource)
-
-    return True
 
 
 def add_script(user, name, script, location_type,
