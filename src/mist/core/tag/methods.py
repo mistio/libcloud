@@ -60,9 +60,9 @@ def remove_tags_from_resource(owner, resource_obj, tags, *args, **kwargs):
     :param rtype: resource type
     :param tags: list of tags to be deleted
     """
-    # extract all the keys into a list and ensure there are no duplicates
-    # because mongoengine will raise exception for duplicates in query
-    key_list = list(set(map(lambda tag: tag['key'], tags)))
+    # ensure there are no duplicate tag keys because mongoengine will
+    # raise exception for duplicates in query
+    key_list = list(set(tags))
 
     # create a query that will return all the tags with
     query = reduce(lambda q1, q2: q1.__or__(q2),

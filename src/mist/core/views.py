@@ -5374,13 +5374,12 @@ def tag_resources(request):
 
         try:
             resource_obj = get_resource_model(rtype).objects.get(**query)
-            resource_uuid = resource_obj.id
         except DoesNotExist:
             # if the resource can not be found just go on and process the next
             continue
 
         # SEC require EDIT_TAGS permission on resource
-        auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
+        auth_context.check_perm(rtype, 'edit_tags', resource_obj.id)
 
         # resource_type
         if not mist.core.methods.modify_security_tags(auth_context, tags,
@@ -5393,7 +5392,10 @@ def tag_resources(request):
         # split the tags into two lists: those that will be added and those
         # that will be removed
         tags_to_add = filter(lambda tag: tag.get('op', '+') == '+', resource_tags)
-        tags_to_remove = filter(lambda tag: tag.get('op', '+') == '-', resource_tags)
+        # also extract the keys from all the tags to be deleted
+        tags_to_remove = map(lambda tag: tag['key'],
+                             filter(lambda tag: tag.get('op', '+') == '-',
+                                    resource_tags))
 
         if tags_to_add:
             add_tags_to_resource(auth_context.owner, resource_obj, tags_to_add)
