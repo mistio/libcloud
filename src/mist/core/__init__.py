@@ -239,9 +239,9 @@ def main(global_config, **settings):
     config.add_route('template_tags', '/templates/{template_id}/tags')
     config.add_route('image_tags', '/clouds/{cloud_id}/images/{image:.*}/tags')
     config.add_route('location_tags',
-                     '/clouds/{cloud}/locations/{location_id}/tags')
+                     '/clouds/{cloud_id}/locations/{location_id}/tags')
     config.add_route('network_tags',
-                     '/clouds/{cloud}/networks/{network_id}/tags')
+                     '/clouds/{cloud_id}/networks/{network_id}/tags')
     config.add_route('keypair_tags', '/keys/{key_id}/tags')
     config.add_route('stack_tags', '/stacks/{stack_id}/tags')
     config.add_route('cloud_tags', '/clouds/{cloud_id}/tags')
