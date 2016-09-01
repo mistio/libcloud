@@ -103,6 +103,7 @@ from social.backends.google import GoogleOAuth2
 
 from mist.core.rbac.methods import validate_rule_rid
 
+from mist.core.tag.methods import get_tags_for_resource
 from mist.core.tag.methods import add_tags_to_resource
 from mist.core.tag.methods import remove_tags_from_resource
 
@@ -5426,26 +5427,28 @@ def get_script_tags(request):
     return mist.core.methods.get_script_tags(auth_context.owner, script_id)
 
 
-# # SEC
-# @view_config(route_name='template_tags', request_method='GET', renderer='json')
-# def get_template_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     template_id = request.matchdict["template_id"]
-#
-#     # SEC require READ permission on template
-#     auth_context.check_perm('template', 'read', template_id)
-#
-#     return mist.core.methods.get_template_tags(auth_context.owner, template_id)
-# # SEC
-# @view_config(route_name='stack_tags', request_method='GET', renderer='json')
-# def get_stack_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     stack_id = request.matchdict["stack_id"]
-#
-#     # SEC require READ permission on stack
-#     auth_context.check_perm('stack', 'read', stack_id)
-#
-#     return mist.core.methods.get_stack_tags(auth_context.owner, stack_id)
+# SEC
+@view_config(route_name='template_tags', request_method='GET', renderer='json')
+def get_template_tags(request):
+    auth_context = auth_context_from_request(request)
+    template_id = request.matchdict["template_id"]
+
+    # SEC require READ permission on template
+    auth_context.check_perm('template', 'read', template_id)
+
+    return mist.core.methods.get_template_tags(auth_context.owner, template_id)
+
+
+# SEC
+@view_config(route_name='stack_tags', request_method='GET', renderer='json')
+def get_stack_tags(request):
+    auth_context = auth_context_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+
+    # SEC require READ permission on stack
+    auth_context.check_perm('stack', 'read', stack_id)
+
+    return mist.core.methods.get_stack_tags(auth_context.owner, stack_id)
 
 
 # SEC
