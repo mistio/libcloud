@@ -5892,12 +5892,11 @@ def set_machine_tags(request):
     auth_context.check_perm("cloud", "read", cloud_id)
     try:
         machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
     except me.DoesNotExist:
         raise NotFoundError('Resource with that id does not exist')
 
     # SEC require EDIT_TAGS permission on machine
-    auth_context.check_perm("machine", "edit_tags", machine_uuid)
+    auth_context.check_perm("machine", "edit_tags", machine.id)
 
     tags = params.get("tags")
     if type(tags) != dict:
