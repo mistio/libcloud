@@ -4330,7 +4330,8 @@ def add_script(request):
     add_script_validate(auth_context.owner, **kwargs)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     if script_tags:
-        resolve_id_and_set_tags(auth_context.owner, 'script', script_id, script_tags.items())
+        resolve_id_and_set_tags(auth_context.owner, 'script', script_id,
+                                script_tags.items())
 
     script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
