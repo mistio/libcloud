@@ -17,6 +17,8 @@ from mist.core import config
 from mist.core import helpers as core_helpers
 from mist.core.auth.models import ApiToken
 
+from mist.core.tag.methods import add_tags_to_resource
+
 from mist.core.orchestration.helpers import download, unpack, find_path
 from mist.core.orchestration.models import Template, Stack
 
