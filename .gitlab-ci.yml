@@ -46,6 +46,34 @@ build_test_ui:
 
 
 ######TEST STAGES#####################
+unit_tests:
+  image: gcr.io/mist-ops/fullstack:latest
+  stage: test
+  script:
+    # fix submodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
+    - git submodule update --init
+    - cd src/mist.monitor
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
+    - git submodule update --init
+    - cd ../..
+    # fix settings.py
+    - printf "LAST_BUILD=1\nJS_BUILD=False\nMONGO_URI = 'mongomock://localhost'\nMONGO_DB = 'mongoenginetest'\n" > settings.py
+    # initialize directories
+    - mkdir -p var/mail
+    - mkdir -p parts/chromedriver
+    - mkdir -p /data/mongodb
+    # do the pip installs
+    - /core.env/bin/pip install -e src/mist.io
+    - /core.env/bin/pip install -e src/libcloud
+    - /core.env/bin/pip install -e tests
+    - /core.env/bin/pip install -e .
+    - /monitor.env/bin/pip install -e src/mist.monitor
+    - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
+    # run unit tests
+    - /core.env/bin/py.test -s unit-tests/test_tags.py
+
+
 .test_job_template: &base_test_job
   image: gcr.io/mist-ops/fullstack:latest
   stage: test
