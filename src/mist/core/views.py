@@ -5390,7 +5390,7 @@ def tag_resources(request):
 
         # split the tags into two lists: those that will be added and those
         # that will be removed
-        tags_to_add = filter(lambda tag: tag.get('op', '+') == '+', resource_tags)
+        tags_to_add = [(tag['key'], tag['value']) for tag in filter(lambda tag: tag.get('op', '+') == '+', resource_tags)]
         # also extract the keys from all the tags to be deleted
         tags_to_remove = map(lambda tag: tag['key'],
                              filter(lambda tag: tag.get('op', '+') == '-',
