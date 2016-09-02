@@ -71,6 +71,14 @@ unit_tests:
     - DJANGO_SETTINGS_MODULE=graphite.settings PYTHONPATH="/srv/graphite/lib:/srv/graphite/webapp" django-admin.py syncdb --noinput
     # run unit tests
     - /core.env/bin/py.test -s unit-tests/test_tags.py
+  except:
+    - master
+    - staging
+    - triggers
+  dependencies:
+    - build_test_ui
+  tags:
+    - core
 
 
 .test_job_template: &base_test_job
