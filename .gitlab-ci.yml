@@ -7,10 +7,10 @@ stages:
 
 .update_submodules_job: &basic_submodule_update
   before_script:
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd src/mist.monitor
-    - sed -i -e 's/git@github.com:/https:\/\/github.com\//' -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
+    - sed -i -e 's/git@github.com:/https:\/\/github.com\//'  -e 's/git@gitlab.ops.mist.io:/https:\/\/gitlab.ops.mist.io\//' .gitmodules
     - git submodule update --init
     - cd ../..
     - printf "LAST_BUILD=1\nJS_BUILD=False\n" > settings.py
@@ -111,14 +111,34 @@ build_test_ui:
 test_registration:
   <<: *base_test_job
   script:
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register-user-before-feature false -k --stop --tags=user-init tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register-user-before-feature false -k --stop --tags=user-init tests/legacy_gui/core/pr/features
 
 test_user_actions:
   <<: *base_test_job
   script:
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --gui -k --stop --tags=user-actions tests/gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --gui -k --stop --tags=user-actions tests/legacy_gui/core/pr/features
 
-test_clouds_and_api:
+test_legacy_clouds:
+  <<: *base_test_job
+  script:
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/legacy_gui/core/pr/features
+
+test_legacy_keys:
+  <<: *base_test_job
+  script:
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=keys tests/legacy_gui/core/pr/features
+
+test_legacy_scripts:
+  <<: *base_test_job
+  script:
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=scripts tests/legacy_gui/core/pr/features
+
+test_legacy_machines:
+  <<: *base_test_job
+  script:
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=machines tests/legacy_gui/core/pr/features
+
+test_polymist_clouds:
   <<: *base_test_job
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=clouds tests/gui/core/pr/features
@@ -129,24 +149,24 @@ test_clouds_and_api:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/script_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/open_id_store_test.py
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/rbac_rule_test.py
+    # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/validate_tags.py
     # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/tunnels.py
     # - .tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --api -s tests/api/core/nat.py
 
-test_keys:
+test_polymist_keys:
   <<: *base_test_job
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=keys tests/gui/core/pr/features
 
-test_scripts:
+test_polymist_scripts:
   <<: *base_test_job
   script:
     - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=scripts tests/gui/core/pr/features
 
-test_machines:
+test_polymist_rbac:
   <<: *base_test_job
   script:
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=machines tests/gui/core/pr/features
-
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- -k --stop --tags=rbac tests/gui/core/pr/features
 
 #####################################
 ## STAGING BUILD AND DEPLOY IMAGES ##
