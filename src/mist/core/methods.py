@@ -1824,6 +1824,7 @@ def filter_list_scripts(auth_context, scripts=None, perm='read'):
 
 
 def list_scripts(user):
+    from mist.core.tag.methods import get_tags_for_resource
     scripts = Script.objects(owner=user, deleted__ne=True)
     script_objects = []
     for script in scripts:
@@ -1835,7 +1836,7 @@ def list_scripts(user):
         script_object["exec_type"] = script.exec_type
         script_object["extra"] = script.extra
         script_object["script"] = script.script
-        script_object["tags"] = get_script_tags(user, script.id)
+        script_object["tags"] = get_tags_for_resource(user, script)
         script_objects.append(script_object)
     return script_objects
 

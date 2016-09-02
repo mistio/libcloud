@@ -106,6 +106,7 @@ from mist.core.rbac.methods import validate_rule_rid
 from mist.core.tag.methods import add_tags_to_resource
 from mist.core.tag.methods import remove_tags_from_resource
 from mist.core.tag.methods import resolve_id_and_get_tags
+from mist.core.tag.methods import resolve_id_and_set_tags
 from mist.core.tag.methods import resolve_id_and_delete_tags
 
 from mist.core.auth.social.methods import monadic_login_user
@@ -4329,8 +4330,7 @@ def add_script(request):
     add_script_validate(auth_context.owner, **kwargs)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     if script_tags:
-        mist.core.methods.set_script_tags(
-            auth_context.owner, script_tags, script_id)
+        resolve_id_and_set_tags(auth_context.owner, 'script', script_id, script_tags.items())
 
     script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
