@@ -61,7 +61,6 @@ unit_tests:
     - printf "LAST_BUILD=1\nJS_BUILD=False\nMONGO_URI = 'mongomock://localhost'\nMONGO_DB = 'mongoenginetest'\n" > settings.py
     # initialize directories
     - mkdir -p var/mail
-    - mkdir -p parts/chromedriver
     - mkdir -p /data/mongodb
     # do the pip installs
     - /core.env/bin/pip install -e src/mist.io
