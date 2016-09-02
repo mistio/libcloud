@@ -27,9 +27,9 @@ def test_cloud_tags(owner):
         assert resolve_id_and_get_tags(owner, 'cloud', cloud.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'cloud', cloud.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'cloud',
@@ -68,9 +68,9 @@ def test_machine_tags(owner):
                                        cloud_id=cloud.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'machine', machine.machine_id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}],
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')],
                                 cloud_id=cloud.id)
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
@@ -102,9 +102,9 @@ def test_key_tags(owner):
         assert resolve_id_and_get_tags(owner, 'key', key.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'key', key.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'key',
@@ -134,9 +134,9 @@ def test_script_tags(owner):
         assert resolve_id_and_get_tags(owner, 'script', script.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'script', script.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'script',
@@ -168,9 +168,9 @@ def test_tunnel_tags(owner):
         assert resolve_id_and_get_tags(owner, 'tunnel', tunnel.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'tunnel', tunnel.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'tunnel',
@@ -198,9 +198,9 @@ def test_stack_tags(owner):
         assert resolve_id_and_get_tags(owner, 'stack', stack.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'stack', stack.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'stack',
@@ -226,9 +226,9 @@ def test_template_tags(owner):
         assert resolve_id_and_get_tags(owner, 'template', template.id) == [], \
             'Tag list should be empty'
         resolve_id_and_set_tags(owner, 'template', template.id,
-                                [{'key': 'bla', 'value': 'bla'},
-                                 {'key': 'bla', 'value': 'blabla'},
-                                 {'key': 'ra', 'value': 'tata'}])
+                                [('bla', 'bla'),
+                                 ('bla', 'blabla'),
+                                 ('ra', 'tata')])
         expected_tag_list = [{'key': 'bla', 'value': 'blabla'},
                              {'key': 'ra', 'value': 'tata'}]
         assert resolve_id_and_get_tags(owner, 'template',
