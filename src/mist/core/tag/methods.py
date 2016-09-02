@@ -29,9 +29,7 @@ def add_tags_to_resource(owner, resource_obj, tags, *args, **kwargs):
     """
     # merge all the tags in the list into one dict. this will also make sure
     # that if there are duplicates they will be cleaned up
-    tag_dict = {}
-    for tag in tags:
-        tag_dict[tag['key']] = tag['value']
+    tag_dict = dict(tags)
 
     for tag_obj in Tag.objects(owner=owner, resource=resource_obj):
         # if any of the tag keys is already present check if it's value should
