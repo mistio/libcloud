@@ -146,7 +146,7 @@ unit_tests:
 test_registration:
   <<: *base_test_job
   script:
-    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register-user-before-feature false -k --stop --tags=user-init tests/legacy_gui/core/pr/features
+    - ./tests/gitlab/run_test_or_commit.sh /core.env/bin/ipython tests/prepare_env.py -- --register-user-before-feature false -k --stop --tags=user-init tests/gui/core/pr/features
 
 test_user_actions:
   <<: *base_test_job
