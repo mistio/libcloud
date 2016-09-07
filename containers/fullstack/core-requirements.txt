@@ -78,5 +78,5 @@ websocket-client==0.29.0
 zope.deprecation==4.1.2
 zope.interface==4.1.2
 uwsgidecorators
--e git+https://github.com/mgogoulos/paramiko.git#egg=paramiko
+-e git+https://github.com/mgogoulos/paramiko.git@master#egg=paramiko
 iso8601
