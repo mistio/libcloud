@@ -103,6 +103,12 @@ from social.backends.google import GoogleOAuth2
 
 from mist.core.rbac.methods import validate_rule_rid
 
+from mist.core.tag.methods import add_tags_to_resource
+from mist.core.tag.methods import remove_tags_from_resource
+from mist.core.tag.methods import resolve_id_and_get_tags
+from mist.core.tag.methods import resolve_id_and_set_tags
+from mist.core.tag.methods import resolve_id_and_delete_tags
+
 from mist.core.auth.social.methods import monadic_login_user
 
 import logging
@@ -4324,8 +4330,8 @@ def add_script(request):
     add_script_validate(auth_context.owner, **kwargs)
     script_id = mist.core.methods.add_script(auth_context.owner, **kwargs)
     if script_tags:
-        mist.core.methods.set_script_tags(
-            auth_context.owner, script_tags, script_id)
+        resolve_id_and_set_tags(auth_context.owner, 'script', script_id,
+                                script_tags.items())
 
     script = Script.objects.get(owner=auth_context.owner, id=script_id)
 
@@ -5309,7 +5315,12 @@ def revoke_session(request):
 @view_config(route_name='api_v1_tags', request_method='POST', renderer='json')
 def tag_resources(request):
     """
-    Add a tag to the specified resource
+    Batch operation for adding/removing tags from a list of resources
+    This api call provides the ability to modify the tags of a large number
+    of resources. For each resource a list of dicts is passed with a key, a
+    value and optionally an op field. The op field should be either '+' or '-'
+    and defines whether or not the tag should be added or removed from the
+    resource. If no op value is defined in the dict then '+' is assumed.
     ---
     tags:
       required: true
@@ -5327,15 +5338,17 @@ def tag_resources(request):
         resource_tags = resource.get('tags', '')
         # dict of resource info
         resource_data = resource.get('resource', '')
-        # if not resource_tags:
-        #     raise RequiredParameterMissingError("tags")
+
         if not resource_data:
             raise RequiredParameterMissingError("resources")
-
-        tags = {tag['key']:tag['value'] for tag in resource_tags}
+        if not resource_tags:
+            raise RequiredParameterMissingError("tags")
+        if not resource_data.get('type') or not resource_data.get('item_id'):
+            raise BadRequestError('No type or rid provided for some of the '
+                                  'resources')
 
         # ui send this var only for machine. image, network, location
-        cloud_id = resource_data['cloud_id']
+        cloud_id = resource_data.get('cloud_id')
 
         if cloud_id:
             auth_context.check_perm('cloud', 'read', cloud_id)
@@ -5348,23 +5361,24 @@ def tag_resources(request):
         rtype = resource_data['type']
         rid = resource_data['item_id']
         if rtype == 'machine':
-            query['machine_id'] = rid  # TODO: networks, locations, images
-        # for cloud, script, keypair
+            query['machine_id'] = rid
         else:
             query['id'] = rid
+
+        if rtype == 'keypair':
+            rtype = 'key'
 
         if cloud_id:
             query['cloud'] = cloud_id
 
         try:
             resource_obj = get_resource_model(rtype).objects.get(**query)
-            resource_uuid = resource_obj.id
         except DoesNotExist:
-            resource_obj = None
-            resource_uuid = ''
+            # if the resource can not be found just go on and process the next
+            continue
 
         # SEC require EDIT_TAGS permission on resource
-        auth_context.check_perm(rtype, 'edit_tags', resource_uuid)
+        auth_context.check_perm(rtype, 'edit_tags', resource_obj.id)
 
         # resource_type
         if not mist.core.methods.modify_security_tags(auth_context, tags,
@@ -5373,7 +5387,20 @@ def tag_resources(request):
 
         # normalized_resources.append(resource_data)
         query['rtype'] = rtype
-        mist.core.methods.tag_resources(auth_context.owner, tags, **query)
+
+        # split the tags into two lists: those that will be added and those
+        # that will be removed
+        tags_to_add = [(tag['key'], tag['value']) for tag in filter(lambda tag: tag.get('op', '+') == '+', resource_tags)]
+        # also extract the keys from all the tags to be deleted
+        tags_to_remove = map(lambda tag: tag['key'],
+                             filter(lambda tag: tag.get('op', '+') == '-',
+                                    resource_tags))
+
+        if tags_to_add:
+            add_tags_to_resource(auth_context.owner, resource_obj, tags_to_add)
+        if tags_to_remove:
+            remove_tags_from_resource(auth_context.owner, resource_obj,
+                                      tags_to_remove)
 
     return OK
 
@@ -5381,102 +5408,33 @@ def tag_resources(request):
 # SEC
 @view_config(route_name='cloud_tags', request_method='GET', renderer='json')
 def get_cloud_tags(request):
+    """
+    List tags of a cloud
+    READ permission required on CLOUD
+    ---
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
 
     # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
 
-    return mist.core.methods.get_cloud_tags(auth_context.owner, cloud_id)
-
-
-# SEC
-@view_config(route_name='script_tags', request_method='GET', renderer='json')
-def get_script_tags(request):
-    auth_context = auth_context_from_request(request)
-    script_id = request.matchdict["script_id"]
-
-    # SEC require READ permission on script
-    auth_context.check_perm("script", "read", script_id)
-
-    return mist.core.methods.get_script_tags(auth_context.owner, script_id)
-
-
-# # SEC
-# @view_config(route_name='template_tags', request_method='GET', renderer='json')
-# def get_template_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     template_id = request.matchdict["template_id"]
-#
-#     # SEC require READ permission on template
-#     auth_context.check_perm('template', 'read', template_id)
-#
-#     return mist.core.methods.get_template_tags(auth_context.owner, template_id)
-# # SEC
-# @view_config(route_name='stack_tags', request_method='GET', renderer='json')
-# def get_stack_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     stack_id = request.matchdict["stack_id"]
-#
-#     # SEC require READ permission on stack
-#     auth_context.check_perm('stack', 'read', stack_id)
-#
-#     return mist.core.methods.get_stack_tags(auth_context.owner, stack_id)
-
-
-# SEC
-@view_config(route_name='keypair_tags', request_method='GET', renderer='json')
-def get_key_tags(request):
-    auth_context = auth_context_from_request(request)
-    key_id = request.matchdict["key_id"]
-
-    # SEC require READ permission on key
-    auth_context.check_perm("key", "read", key_id)
-
-    return mist.core.methods.get_key_tags(auth_context.owner, key_id)
-
-
-# # SEC
-# @view_config(route_name='network_tags', request_method='GET', renderer='json')
-# def get_network_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     network_id = request.matchdict["network_id"]
-#     cloud_id = request.params.get("cloud_id")
-#
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     # SEC require READ permission on network
-#     auth_context.check_perm('network', 'read', network_id)
-#
-#     return mist.core.methods.get_network_tags(auth_context.owner,
-#                                               cloud_id, network_id)
-#
-#
-# # SEC
-# @view_config(route_name='image_tags', request_method='GET', renderer='json')
-# def get_image_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     image_id = request.matchdict["image_id"]
-#     cloud_id = request.params.get("cloud_id")
-#
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     # SEC require READ permission on image
-#     auth_context.check_perm('image', 'read', image_id)
-#
-#     return mist.core.methods.get_image_tags(auth_context.owner,
-#                                             cloud_id, image_id)
+    return resolve_id_and_get_tags(auth_context.owner, 'cloud', cloud_id)
 
 
 # SEC
 @view_config(route_name='api_v1_machine_tags', request_method='GET', renderer='json')
-#@view_config(route_name='machine_tags', request_method='GET', renderer='json')
 def get_machine_tags(request):
     """
     List tags of a machine
-    List tags for specified resource_type
     READ permission required on CLOUD
-
+    READ permission required on MACHINE
     ---
-    cloud:
+    cloud_id:
       in: path
       required: true
       type: string
@@ -5489,17 +5447,204 @@ def get_machine_tags(request):
     machine_id = request.matchdict["machine_id"]
     cloud_id = request.matchdict["cloud_id"]
     auth_context.check_perm("cloud", "read", cloud_id)
-    try:
-        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
-    except me.DoesNotExist:
-        machine_uuid = ""
 
+    auth_context.check_perm('cloud', 'read', cloud_id)
     # SEC
     auth_context.check_perm("machine", "read", machine_id)
 
-    return mist.core.methods.get_machine_tags(auth_context.owner, cloud_id,
-                                              machine_id)
+    return resolve_id_and_get_tags(auth_context.owner, 'machine', machine_id,
+                                   cloud_id=cloud_id)
+
+
+# SEC
+@view_config(route_name='script_tags', request_method='GET', renderer='json')
+def get_script_tags(request):
+    """
+    List tags of a script
+    READ permission required on SCRIPT
+    ---
+    script_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    script_id = request.matchdict["script_id"]
+
+    # SEC require READ permission on script
+    auth_context.check_perm("script", "read", script_id)
+
+    return resolve_id_and_get_tags(auth_context.owner, 'script', script_id)
+
+
+# SEC
+@view_config(route_name='keypair_tags', request_method='GET', renderer='json')
+def get_key_tags(request):
+    """
+    List tags of an ssh keypair
+    READ permission required on KEY
+    ---
+    key_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    key_id = request.matchdict["key_id"]
+
+    # SEC require READ permission on key
+    auth_context.check_perm("key", "read", key_id)
+
+    return resolve_id_and_get_tags(auth_context.owner, 'key', key_id)
+
+
+# SEC
+@view_config(route_name='template_tags', request_method='GET', renderer='json')
+def get_template_tags(request):
+    """
+    List tags of a template
+    READ permission required on TEMPLATE
+    ---
+    template_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    template_id = request.matchdict["template_id"]
+
+    # SEC require READ permission on template
+    auth_context.check_perm('template', 'read', template_id)
+
+    return resolve_id_and_get_tags(auth_context.owner, 'template', template_id)
+
+
+# SEC
+@view_config(route_name='stack_tags', request_method='GET', renderer='json')
+def get_stack_tags(request):
+    """
+    List tags of a stack
+    READ permission required on STACK
+    ---
+    stack_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+
+    # SEC require READ permission on stack
+    auth_context.check_perm('stack', 'read', stack_id)
+
+    return resolve_id_and_get_tags(auth_context.owner, 'stack', stack_id)
+
+
+# SEC
+@view_config(route_name='network_tags', request_method='GET', renderer='json')
+def get_network_tags(request):
+    """
+    List tags of a network
+    READ permission required on CLOUD
+    READ permission required on NETWORK
+    ---
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    network_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    network_id = request.matchdict["network_id"]
+    cloud_id = request.params.get("cloud_id")
+
+    auth_context.check_perm('cloud', 'read', cloud_id)
+    # SEC require READ permission on network
+    auth_context.check_perm('network', 'read', network_id)
+
+    return resolve_id_and_get_tags(auth_context.owner, 'network', network_id,
+                                   cloud_id=cloud_id)
+
+
+# SEC
+@view_config(route_name='cloud_tags', request_method='POST', renderer='json')
+def set_cloud_tags(request):
+    """
+    Set tags to owner's cloud
+    EDIT_TAGS permission required on SCRIPT
+    ---
+    tags:
+      type: dict
+      required: true
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+
+    # SEC require EDIT_TAGS permission on cloud
+    auth_context.check_perm("cloud", "edit_tags", cloud_id)
+    try:
+        cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
+    except Cloud.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
+
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+
+    if not mist.core.methods.modify_security_tags(auth_context, tags, cloud):
+        raise auth_context._raise('cloud', 'edit_security_tags')
+
+    return add_tags_to_resource(auth_context.owner, cloud, tags.items())
+
+
+# SEC
+@view_config(route_name='api_v1_machine_tags', request_method='POST',
+             renderer='json')
+def set_machine_tags(request):
+    """
+    Set tags on a machine
+    Set tags for a machine, given the cloud and machine id.
+    READ permission required on cloud.
+    EDIT_TAGS permission required on machine.
+    ---
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    machine_id:
+      in: path
+      required: true
+      type: string
+    tags:
+      items:
+        type: object
+      type: array
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    machine_id = request.matchdict["machine_id"]
+    auth_context.check_perm("cloud", "read", cloud_id)
+    try:
+        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
+    except me.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
+
+    # SEC require EDIT_TAGS permission on machine
+    auth_context.check_perm("machine", "edit_tags", machine.id)
+
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+
+    if not mist.core.methods.modify_security_tags(auth_context, tags, machine):
+        raise auth_context._raise('machine', 'edit_security_tags')
+
+    return add_tags_to_resource(auth_context.owner, machine, tags.items())
 
 
 # SEC
@@ -5533,136 +5678,8 @@ def set_script_tags(request):
     if not mist.core.methods.modify_security_tags(auth_context, tags, script):
         raise auth_context._raise('script', 'edit_security_tags')
 
-    return mist.core.methods.set_script_tags(auth_context.owner,
-                                             tags, script_id)
+    return add_tags_to_resource(auth_context.owner, script, tags.items())
 
-
-# SEC
-@view_config(route_name='cloud_tags', request_method='POST', renderer='json')
-def set_cloud_tags(request):
-    """
-    Set tags to owner's cloud
-    EDIT_TAGS permission required on SCRIPT
-    ---
-    tags:
-      type: dict
-      required: true
-    """
-    auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
-    cloud_id = request.matchdict["cloud_id"]
-
-    # SEC require EDIT_TAGS permission on cloud
-    auth_context.check_perm("cloud", "edit_tags", cloud_id)
-
-    cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-
-    tags = params.get("tags")
-    if type(tags) != dict:
-        raise BadRequestError('tags should be dictionary of tags')
-
-    if not mist.core.methods.modify_security_tags(auth_context, tags, cloud):
-        raise auth_context._raise('cloud', 'edit_security_tags')
-
-    return mist.core.methods.set_cloud_tags(auth_context.owner, tags, cloud_id)
-
-
-# # SEC
-# @view_config(route_name='template_tags', request_method='POST', renderer='json')
-# def set_template_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     template_id = request.matchdict["template_id"]
-#     template = Template.objects.get(owner=auth_context.owner, id=template_id)
-#
-#     # SEC require EDIT_TAGS permission on template
-#     auth_context.check_perm("template", "edit_tags", template_id)
-#
-#     tags = params.get("tags")
-#     if type(tags) != dict:
-#         raise BadRequestError('tags should be dictionary of tags')
-#
-#     if not mists.core.methods.modify_security_tags(auth_context, tags, template):
-#         raise auth_context._raise('template', 'edit_security_tags')
-#
-#     return mist.core.methods.set_template_tags(auth_context.owner, tags,
-#                                                template_id)
-#
-#
-# # SEC
-# @view_config(route_name='image_tags', request_method='POST', renderer='json')
-# def set_image_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     cloud_id = request.matchdict["cloud_id"]
-#     image_id = request.matchdict["image_id"]
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-#     image = Image.objects.get(cloud=cloud, id=image_id)
-#
-#     # SEC require EDIT_TAGS permission on image
-#     auth_context.check_perm("image", "edit_tags", image_id)
-#
-#     tags = params.get("tags")
-#     if type(tags) != dict:
-#         raise BadRequestError('tags should be dictionary of tags')
-#
-#     if not mist.core.methods.modify_security_tags(auth_context, tags, image):
-#         raise auth_context._raise('image', 'edit_security_tags')
-#
-#     return mist.core.methods.set_image_tags(auth_context.owner, tags, cloud_id,
-#                                             image_id)
-#
-#
-# # SEC
-# @view_config(route_name='location_tags', request_method='POST', renderer='json')
-# def set_location_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     cloud_id = request.matchdict["cloud_id"]
-#     location_id = request.matchdict["location_id"]
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-#     location = Location.objects.get(cloud=cloud, id=location_id)
-#
-#     # SEC required EDIT_TAGS permission on location
-#     auth_context.check_perm('location', 'edit_tags', location_id)
-#
-#     tags = params.get("tags")
-#     if type(tags) != dict:
-#         raise BadRequestError('tags should be dictionary of tags')
-#
-#     if not mist.core.methods.modify_security_tags(auth_context, tags, location):
-#         raise auth_context._raise('location', 'edit_security_tags')
-#
-#     return mist.core.methods.set_location_tags(auth_context.owner, tags,
-#                                                cloud_id, location_id)
-#
-#
-# # SEC
-# @view_config(route_name='network_tags', request_method='POST', renderer='json')
-# def set_network_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     cloud_id = request.matchdict["cloud_id"]
-#     network_id = request.matchdict["network_id"]
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     cloud = Cloud.objects.get(owner=auth_context.owner, id=cloud_id)
-#     network = Network.objects.get(cloud=cloud, id=network_id)
-#
-#     # SEC require EDIT_TAGS permission on network
-#     auth_context.check_perm("network", "edit_tags", network_id)
-#
-#     tags = params.get("tags")
-#     if type(tags) != dict:
-#         raise BadRequestError('tags should be dictionary of tags')
-#
-#     if not mist.core.methods.modify_security_tags(auth_context, tags, network):
-#         raise auth_context._raise('network', 'edit_security_tags')
-#
-#     return mist.core.methods.set_network_tags(auth_context.owner, tags,
-#                                               cloud_id, network_id)
-#
 
 # SEC
 @view_config(route_name='keypair_tags', request_method='POST', renderer='json')
@@ -5686,7 +5703,10 @@ def set_keypair_tags(request):
     # SEC require EDIT_TAGS permission on key
     auth_context.check_perm("key", "edit_tags", key_id)
 
-    key = Keypair.objects.get(owner=auth_context.owner, id=key_id)
+    try:
+        key = Keypair.objects.get(owner=auth_context.owner, id=key_id)
+    except Keypair.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
     tags = params.get("tags")
     if type(tags) != dict:
@@ -5695,35 +5715,36 @@ def set_keypair_tags(request):
     if not mist.core.methods.modify_security_tags(auth_context, tags, key):
         raise auth_context._raise('keypair', 'edit_security_tags')
 
-    return mist.core.methods.set_keypair_tags(auth_context.owner, tags, key_id)
-
-
-# # SEC
-# @view_config(route_name='stack_tags', request_method='POST', renderer='json')
-# def set_stack_tags(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     stack_id = request.matchdict["stack_id"]
-#     stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
-#
-#     # SEC require EDIT_TAGS permission on stack
-#     auth_context.check_perm("stack", "edit_tags", stack_id)
-#
-#     tags = params.get("tags")
-#     if type(tags) != dict:
-#         raise BadRequestError('tags should be dictionary of tags')
-#
-#     if not mist.core.methods.modify_security_tags(auth_context, tags, stack):
-#         raise auth_context._raise('stack', 'edit_security_tags')
-#
-#     return mist.core.methods.set_stack_tags(auth_context.owner, tags, stack_id)
+    return add_tags_to_resource(auth_context.owner, key, tags.items())
 
 
 # SEC
-@view_config(route_name='api_v1_machine_tags', request_method='POST',
-             renderer='json')
-#@view_config(route_name='machine_tags', request_method='POST', renderer='json')
-def set_machine_tags(request):
+@view_config(route_name='template_tags', request_method='POST', renderer='json')
+def set_template_tags(request):
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    template_id = request.matchdict["template_id"]
+    try:
+        template = Template.objects.get(owner=auth_context.owner, id=template_id)
+    except Template.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
+
+    # SEC require EDIT_TAGS permission on template
+    auth_context.check_perm("template", "edit_tags", template_id)
+
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+
+    if not mists.core.methods.modify_security_tags(auth_context, tags, template):
+        raise auth_context._raise('template', 'edit_security_tags')
+
+    return add_tags_to_resource(auth_context.owner, template, tags.items())
+
+
+# SEC
+@view_config(route_name='network_tags', request_method='POST', renderer='json')
+def set_network_tags(request):
     """
     Set tags on a machine
     Set tags for a machine, given the cloud and machine id.
@@ -5746,49 +5767,85 @@ def set_machine_tags(request):
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
-    machine_id = request.matchdict["machine_id"]
-    auth_context.check_perm("cloud", "read", cloud_id)
+    network_id = request.matchdict["network_id"]
+    auth_context.check_perm('cloud', 'read', cloud_id)
     try:
-        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
-    except me.DoesNotExist:
-        machine = None
-        machine_uuid = ""
+        network = Network.objects.get(cloud=cloud_id, id=network_id)
+    except Network.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
-    # SEC require EDIT_TAGS permission on machine
-    auth_context.check_perm("machine", "edit_tags", machine_uuid)
+    # SEC require EDIT_TAGS permission on network
+    auth_context.check_perm("network", "edit_tags", network_id)
 
     tags = params.get("tags")
     if type(tags) != dict:
         raise BadRequestError('tags should be dictionary of tags')
 
-    if not mist.core.methods.modify_security_tags(auth_context, tags, machine):
-        raise auth_context._raise('machine', 'edit_security_tags')
+    if not mist.core.methods.modify_security_tags(auth_context, tags, network):
+        raise auth_context._raise('network', 'edit_security_tags')
 
-    return mist.core.methods.set_machine_tags(auth_context.owner, tags,
-                                              cloud_id, machine_id)
+    return add_tags_to_resource(auth_context.owner, network, tags.items())
 
 
 # SEC
-@view_config(route_name='script_tag', request_method='DELETE', renderer='json')
-def delete_script_tag(request):
+@view_config(route_name='stack_tags', request_method='POST', renderer='json')
+def set_stack_tags(request):
+    """
+    Set tags on a machine
+    Set tags for a machine, given the cloud and machine id.
+    READ permission required on cloud.
+    EDIT_TAGS permission required on machine.
+    ---
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    machine_id:
+      in: path
+      required: true
+      type: string
+    tags:
+      items:
+        type: object
+      type: array
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
-    script_id = request.matchdict["script_id"]
-    tag_key = params.get("tag_key")
+    stack_id = request.matchdict["stack_id"]
+    try:
+        stack = Stack.objects.get(owner=auth_context.owner, id=stack_id)
+    except Stack.DoesNotExist:
+        raise NotFoundError('Resource with that id does not exist')
 
-    # SEC require EDIT_TAGS permission on script
-    auth_context.check_perm('script', 'edit_tags', script_id)
-    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-        raise auth_context._raise('script', 'edit_security_tags')
+    # SEC require EDIT_TAGS permission on stack
+    auth_context.check_perm("stack", "edit_tags", stack_id)
 
-    return mist.core.methods.delete_script_tag(auth_context.owner, tag_key,
-                                               script_id)
+    tags = params.get("tags")
+    if type(tags) != dict:
+        raise BadRequestError('tags should be dictionary of tags')
+
+    if not mist.core.methods.modify_security_tags(auth_context, tags, stack):
+        raise auth_context._raise('stack', 'edit_security_tags')
+
+    return add_tags_to_resource(auth_context.owner, stack, tags.items())
 
 
 # SEC
 @view_config(route_name='cloud_tag', request_method='DELETE', renderer='json')
 def delete_cloud_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    EDIT_TAGS permission required on cloud.
+    ---
+    tag_key:
+      required: true
+      type: string
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    """
     auth_context = auth_context_from_request(request)
     params = params_from_request(request)
     cloud_id = request.matchdict["cloud_id"]
@@ -5799,112 +5856,13 @@ def delete_cloud_tag(request):
     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
         raise auth_context._raise('cloud', 'edit_security_tags')
 
-    return mist.core.methods.delete_cloud_tag(auth_context.owner, tag_key,
-                                              cloud_id)
-
-
-# # SEC
-# @view_config(route_name='template_tag', request_method='DELETE',
-#              renderer='json')
-# def delete_template_tag(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     template_id = request.matchdict["template_id"]
-#     tag_key = request.matchdict["tag_key"]
-#     tag_value = params.get("value")
-#
-#     # SEC require EDIT_TAGS permission on template
-#     auth_context.check_perm('template', 'edit_tags', template_id)
-#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise auth_context._raise('template', 'edit_security_tags')
-#
-#     return mist.core.methods.delete_template_tag(auth_context.owner, tag_key,
-#                                                  tag_value, template_id)
-#
-#
-# # SEC
-# @view_config(route_name='image_tag', request_method='DELETE', renderer='json')
-# def delete_image_tag(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     cloud_id = request.matchdict["cloud_id"]
-#     image_id = request.matchdict["image_id"]
-#     tag_key = request.matchdict["tag_key"]
-#     tag_value = params.get("value")
-#
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     # SEC require EDIT_TAGS permission on image
-#     auth_context.check_perm('image', 'edit_tags', image_id)
-#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise auth_context._raise('image', 'edit_security_tags')
-#
-#     return mist.core.methods.delete_image_tag(auth_context.owner, tag_key,
-#                                               tag_value, cloud_id, image_id)
-#
-#
-# # SEC
-# @view_config(route_name='network_tag', request_method='DELETE', renderer='json')
-# def delete_network_tag(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     cloud_id = request.matchdict["cloud_id"]
-#     network_id = request.matchdict["network_id"]
-#     tag_key = request.matchdict["tag_key"]
-#     tag_value = params.get("value")
-#
-#     auth_context.check_perm('cloud', 'read', cloud_id)
-#     # SEC require EDIT_TAGS permission on network
-#     auth_context.check_perm('network', 'edit_tags', network_id)
-#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise auth_context._raise('network', 'edit_security_tags')
-#
-#     return mist.core.methods.delete_network_tag(auth_context.owner, tag_key,
-#                                                 tag_value, cloud_id, network_id)
-
-
-# SEC
-@view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
-def delete_keypair_tag(request):
-    auth_context = auth_context_from_request(request)
-    params = params_from_request(request)
-    key_id = request.matchdict["key_id"]
-    tag_key = params.get("tag_key")
-
-    # SEC require EDIT_TAGS permission on key
-    auth_context.check_perm('key', 'edit_tags', key_id)
-    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-        raise auth_context._raise('keypair', 'edit_security_tags')
-
-    return mist.core.methods.delete_keypair_tag(auth_context.owner, tag_key,
-                                                key_id)
-
-
-# # SEC
-# @view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
-# def delete_stack_tag(request):
-#     auth_context = auth_context_from_request(request)
-#     params = params_from_request(request)
-#     stack_id = request.matchdict["stack_id"]
-#     tag_key = request.matchdict["tag_key"]
-#     tag_value = params.get("value")
-#
-#     # SEC require EDIT_TAGS permission on stack
-#     auth_context.check_perm('stack', 'edit_tags', stack_id)
-#     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
-#         raise auth_context._raise('stack', 'edit_security_tags')
-#
-#     return mist.core.methods.delete_stack_tag(auth_context.owner, tag_key,
-#                                               tag_value, stack_id)
-
-
-# SEC TODO: delete_location_tag()
+    return resolve_id_and_delete_tags(auth_context.owner, 'cloud', cloud_id,
+                                      tags=[tag_key])
 
 
 # SEC
 @view_config(route_name='api_v1_machine_tag', request_method='DELETE',
              renderer='json')
-#@view_config(route_name='machine_tag', request_method='DELETE',
-#             renderer='json')
 def delete_machine_tag(request):
     """
     Delete a tag
@@ -5912,15 +5870,14 @@ def delete_machine_tag(request):
     READ permission required on cloud.
     EDIT_TAGS permission required on machine.
     ---
-    tag:
+    tag_key:
+      required: true
+      type: string
+    cloud_id:
       in: path
       required: true
       type: string
-    cloud:
-      in: path
-      required: true
-      type: string
-    machine:
+    machine_id:
       in: path
       required: true
       type: string
@@ -5934,19 +5891,174 @@ def delete_machine_tag(request):
     # SEC require READ permission on cloud
     auth_context.check_perm("cloud", "read", cloud_id)
 
-    try:
-        machine = Machine.objects.get(cloud=cloud_id, machine_id=machine_id)
-        machine_uuid = machine.id
-    except me.DoesNotExist:
-        machine_uuid = ""
-
     # SEC require EDIT_TAGS permission on machine
-    auth_context.check_perm("machine", "edit_tags", machine_uuid)
+    auth_context.check_perm("machine", "edit_tags", machine_id)
     if not mist.core.methods.delete_security_tag(auth_context, tag_key):
         raise auth_context._raise('machine', 'edit_security_tags')
 
-    return mist.core.methods.delete_machine_tag(auth_context.owner, tag_key,
-                                                cloud_id, machine_id)
+    return resolve_id_and_delete_tags(auth_context.owner, 'machine', machine_id,
+                                      tags=[tag_key], cloud_id=cloud_id)
+
+
+# SEC
+@view_config(route_name='script_tag', request_method='DELETE', renderer='json')
+def delete_script_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    EDIT_TAGS permission required on script.
+    ---
+    tag_key:
+      required: true
+      type: string
+    script_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    script_id = request.matchdict["script_id"]
+    tag_key = params.get("tag_key")
+
+    # SEC require EDIT_TAGS permission on script
+    auth_context.check_perm('script', 'edit_tags', script_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise auth_context._raise('script', 'edit_security_tags')
+
+    return resolve_id_and_delete_tags(auth_context.owner, 'script', script_id,
+                                      tags=[tag_key])
+
+
+# SEC
+@view_config(route_name='keypair_tag', request_method='DELETE', renderer='json')
+def delete_keypair_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    EDIT_TAGS permission required on key.
+    ---
+    tag_key:
+      required: true
+      type: string
+    key_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    key_id = request.matchdict["key_id"]
+    tag_key = params.get("tag_key")
+
+    # SEC require EDIT_TAGS permission on key
+    auth_context.check_perm('key', 'edit_tags', key_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise auth_context._raise('keypair', 'edit_security_tags')
+
+    return resolve_id_and_delete_tags(auth_context.owner, 'key', key_id,
+                                      tags=[tag_key])
+
+
+# SEC
+@view_config(route_name='template_tag', request_method='DELETE',
+             renderer='json')
+def delete_template_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    EDIT_TAGS permission required on template.
+    ---
+    tag_key:
+      in: path
+      required: true
+      type: string
+    template_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    template_id = request.matchdict["template_id"]
+    tag_key = request.matchdict["tag_key"]
+
+    # SEC require EDIT_TAGS permission on template
+    auth_context.check_perm('template', 'edit_tags', template_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise auth_context._raise('template', 'edit_security_tags')
+
+    return resolve_id_and_delete_tags(auth_context.owner, 'template', template_id,
+                                      tags=[tag_key])
+
+
+# SEC
+@view_config(route_name='network_tag', request_method='DELETE', renderer='json')
+def delete_network_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    READ permission required on cloud.
+    EDIT_TAGS permission required on network.
+    ---
+    tag_key:
+      in: path
+      required: true
+      type: string
+    cloud_id:
+      in: path
+      required: true
+      type: string
+    network_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    cloud_id = request.matchdict["cloud_id"]
+    network_id = request.matchdict["network_id"]
+    tag_key = request.matchdict["tag_key"]
+
+    auth_context.check_perm('cloud', 'read', cloud_id)
+    # SEC require EDIT_TAGS permission on network
+    auth_context.check_perm('network', 'edit_tags', network_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise auth_context._raise('network', 'edit_security_tags')
+
+    return resolve_id_and_delete_tags(auth_context.owner, 'network', network_id,
+                                      tags=[tag_key], cloud_id=cloud_id)
+
+
+# SEC
+@view_config(route_name='stack_tag', request_method='DELETE', renderer='json')
+def delete_stack_tag(request):
+    """
+    Delete a tag
+    Delete tag in the db for specified resource_type.
+    EDIT_TAGS permission required on stack.
+    ---
+    tag_key:
+      in: path
+      required: true
+      type: string
+    stack_id:
+      in: path
+      required: true
+      type: string
+    """
+    auth_context = auth_context_from_request(request)
+    params = params_from_request(request)
+    stack_id = request.matchdict["stack_id"]
+    tag_key = request.matchdict["tag_key"]
+
+    # SEC require EDIT_TAGS permission on stack
+    auth_context.check_perm('stack', 'edit_tags', stack_id)
+    if not mist.core.methods.delete_security_tag(auth_context, tag_key):
+        raise auth_context._raise('stack', 'edit_security_tags')
+
+    return resolve_id_and_delete_tags(auth_context.owner, 'stack', stack_id,
+                                      tags=[tag_key])
 
 
 @view_config(route_name='api_v1_tunnels', request_method='GET', renderer='json')
