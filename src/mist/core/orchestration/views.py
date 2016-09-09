@@ -1,14 +1,14 @@
 from mist.io.helpers import trigger_session_update
 
 from mist.core.helpers import view_config, get_stories
-from mist.core import methods as core_methods
 from mist.core.orchestration import methods
 from mist.core.auth.methods import auth_context_from_request
-from mist.core.methods import set_tags
 from mist.core.helpers import params_from_request
 from mist.core.exceptions import NotFoundError, UnauthorizedError
 from mist.core.exceptions import RequiredParameterMissingError
 from mist.core.exceptions import TemplateParseError
+
+from mist.core.tag.methods import add_tags_to_resource
 
 from mist.core.orchestration.models import Template, Stack
 
@@ -84,8 +84,7 @@ def add_template(request):
         raise TemplateParseError(e.message.split('}')[-1].strip())
     template.save()
 
-    set_tags(auth_context.owner, required_tags, ['template', template.id]);
-    trigger_session_update(auth_context.owner, ['templates'])
+    add_tags_to_resource(auth_context.owner, template, required_tags.items())
 
     return {"template": template.as_dict()}
 

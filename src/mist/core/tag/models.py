@@ -12,7 +12,7 @@ class Tag(me.Document):
                          required=True)
     resource_type = me.StringField(choices=['cloud', 'keypair', 'script',
                                             'machine', 'template', 'stack',
-                                            'image', 'network'])
+                                            'image', 'network', 'tunnel'])
     value = me.StringField()
     resource = me.GenericReferenceField()
 

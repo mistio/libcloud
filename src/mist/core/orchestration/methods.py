@@ -15,9 +15,9 @@ from libcloud.compute.providers import get_driver
 from mist.io import helpers as io_helpers
 from mist.core import config
 from mist.core import helpers as core_helpers
-from mist.core.methods import set_tags
 from mist.core.auth.models import ApiToken
-from mist.core.tag.models import Tag
+
+from mist.core.tag.methods import add_tags_to_resource
 
 from mist.core.orchestration.helpers import download, unpack, find_path
 from mist.core.orchestration.models import Template, Stack
@@ -59,7 +59,7 @@ def create_stack(owner, template, name, description="", stack_tags=None):
                   name=name, description=description)
     stack.save()
     if stack_tags:
-        set_tags(owner, stack_tags, ['stack', stack.id])
+        add_tags_to_resource(owner, stack, stack_tags)
     return stack
 
 
