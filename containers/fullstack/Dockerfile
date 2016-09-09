@@ -20,7 +20,6 @@ RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&ac
         libpcre3 \
         libpcre3-dev \
         libffi-dev \
-        libssl-dev \
         libcairo2 \
         libcairo2-dev \
         python-cairo \
@@ -40,14 +39,13 @@ RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&ac
         multitail \
         zsh \
         openssh-server \
-        collectd \
-        openssl && \
+        collectd && \
     apt-get install -y gconf2 \
         zip \
         chromium \
         xvfb && \
-    apt-get upgrade -y openssl && \
-    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+    apt-get install --upgrade -y openssl && \
+    apt-get remove --purge -y libssl-dev
 
 # Get chromedriver and unzip it
 RUN wget http://chromedriver.storage.googleapis.com/2.21/chromedriver_linux64.zip &&  \
@@ -60,7 +58,7 @@ RUN npm install -g bower grunt-cli gulp
 
 # Install Python dev tools
 RUN pip install --upgrade --no-cache-dir \
-        pip \
+        setuptools==25.1.3 \
         ipython \
         ipdb \
         supervisor \
@@ -99,6 +97,9 @@ RUN cd /mist.core && \
     bower install --allow-root && \
     grunt
 
+RUN apt-get install -y libssl-dev  && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
 # Install monitor & bucky in virtualenv
 RUN virtualenv monitor.env && \
     /monitor.env/bin/pip install --no-cache-dir \
@@ -117,7 +118,7 @@ ADD containers/fullstack/core-requirements.txt /mist.core/requirements.txt
 
 # Install mist.core in virtualenv
 RUN virtualenv core.env && \
-    /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 behaving && \
+    /core.env/bin/pip install --no-cache-dir libvirt-python==1.2.20 && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/libcloud && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/src/mist.io && \
     /core.env/bin/pip install --no-cache-dir -e /mist.core/tests && \
