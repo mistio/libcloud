@@ -4,7 +4,8 @@ MAINTAINER mist.io <support@mist.io>
 ENV DEBIAN_FRONTEND noninteractive
 
 # Install all apt dependencies
-RUN curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&action=raw'| apt-key add - && \
+RUN sed --in-place 's/httpredir.debian.org/debian.noc.ntua.gr/' /etc/apt/sources.list && \
+    curl 'https://wikitech.wikimedia.org/w/index.php?title=APT_repository/Key&action=raw'| apt-key add - && \
     echo 'deb http://apt.wikimedia.org/wikimedia jessie-wikimedia main experimental backports' >> /etc/apt/sources.list && \
     curl -sL https://deb.nodesource.com/setup_5.x | bash && \
     apt-get update && \
