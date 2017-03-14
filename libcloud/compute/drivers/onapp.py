@@ -1,4 +1,5 @@
 import json
+import socket
 
 from libcloud.compute.base import Node, NodeDriver
 from libcloud.common.onapp import OnAppConnection
@@ -237,6 +238,47 @@ class OnAppNodeDriver(NodeDriver):
     name = 'OnApp'
     website = 'http://onapp.com/'
 
+
+    def __init__(self, key=None, secret=None,
+                 host='onapp.com', port=443,
+                ):
+        """
+        :param key: username
+        :param secret: password
+        :param host: onapp host
+        :param port: onapp host port
+        """
+
+        if not key or not secret:
+            raise Exception("Key and secret not specified")
+
+        secure = False if host.startswith('http://') else True
+        super(OnAppNodeDriver, self).__init__(key=key,
+                                              secret=secret,
+                                              host=host,
+                                              port=port,
+                                              secure=secure)
+
+        self.connection.secure = secure
+
+        # strip the prefix
+        prefixes = ['http://', 'https://']
+        for prefix in prefixes:
+            if host.startswith(prefix):
+                host = host.replace(prefix, '')
+
+        self.connection.host = host
+        self.connection.port = port
+
+        try:
+            socket.setdefaulttimeout(15)
+            so = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            so.connect((host, int(port)))
+            so.close()
+        except:
+            raise Exception("Make sure onapp host is accessible and port "
+                            "%s is open" % port)
+
     def create_node(self, name, ex_memory, ex_cpus, ex_cpu_shares,
                     ex_hostname, ex_template_id, ex_primary_disk_size,
                     ex_swap_disk_size, ex_required_virtual_machine_build=1,
@@ -309,7 +351,7 @@ class OnAppNodeDriver(NodeDriver):
 
         :rtype: ``list`` of :class:`OnAppNode`
         """
-        response = self.connection.request("/virtual_machines.json")
+        response = self.connection.request("/virtual_machines.json?short")
         nodes = []
         for vm in response.object:
             nodes.append(self._to_node(vm["virtual_machine"]))
@@ -324,7 +366,7 @@ class OnAppNodeDriver(NodeDriver):
         name = data["label"]
         private_ips = []
         public_ips = []
-        for ip in data["ip_addresses"]:
+        for ip in data.get("ip_addresses", []):
             address = ip["ip_address"]['address']
             if is_private_subnet(address):
                 private_ips.append(address)
