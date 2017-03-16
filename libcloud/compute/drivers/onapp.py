@@ -399,7 +399,7 @@ class OnAppNodeDriver(NodeDriver):
         state = NodeState.RUNNING if extra.get('booted') else NodeState.STOPPED
         if extra.get('suspended'):
             state = NodeState.SUSPENDED
-        if extra.get('state') == 'failed'
+        if extra.get('state') == 'failed':
             state = NodeState.ERROR
 
         return Node(identifier,
