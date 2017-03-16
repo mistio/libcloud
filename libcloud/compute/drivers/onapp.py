@@ -3,7 +3,7 @@ import socket
 
 from libcloud.compute.base import Node, NodeDriver, NodeState
 from libcloud.common.onapp import OnAppConnection
-from libcloud.utils.networking import is_private_subnet
+from libcloud.utils.networking import is_public_subnet
 from libcloud.compute.providers import Provider
 
 NODE_STATE_MAP = {
@@ -368,7 +368,6 @@ class OnAppNodeDriver(NodeDriver):
         public_ips = []
         for ip in data.get("ip_addresses", []):
             address = ip["ip_address"]['address']
-
             try:
                 if is_public_subnet(address):
                     public_ips.append(address)
