@@ -254,7 +254,6 @@ class OnAppNodeDriver(NodeDriver):
         :param host: onapp host
         :param port: onapp host port
         """
-
         if not key or not secret:
             raise Exception("Key and secret not specified")
 
@@ -323,6 +322,24 @@ class OnAppNodeDriver(NodeDriver):
 
         return self._to_node(response.object["virtual_machine"])
 
+    def ex_start_node(self, node):
+        """
+        Start a node
+        """
+        pass
+
+    def ex_stop_node(self, node):
+        """
+        Stop a node
+        """
+        pass
+
+    def reboot_node(self, node):
+        """
+        Reboot a node
+        """
+        pass
+
     def destroy_node(self,
                      node,
                      ex_convert_last_backup=0,
@@ -376,13 +393,14 @@ class OnAppNodeDriver(NodeDriver):
             except:
                 # IPV6 not supported
                 pass
-
         extra = OnAppNodeDriver._get_extra_dict(
             data, RESOURCE_EXTRA_ATTRIBUTES_MAP["node"]
         )
         state = NodeState.RUNNING if extra.get('booted') else NodeState.STOPPED
         if extra.get('suspended'):
             state = NodeState.SUSPENDED
+        if extra.get('state') == 'failed'
+            state = NodeState.ERROR
 
         return Node(identifier,
                     name,
