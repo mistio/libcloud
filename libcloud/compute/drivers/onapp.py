@@ -1,10 +1,16 @@
 import json
 import socket
 
-from libcloud.compute.base import Node, NodeDriver
+from libcloud.compute.base import Node, NodeDriver, NodeState
 from libcloud.common.onapp import OnAppConnection
 from libcloud.utils.networking import is_private_subnet
 from libcloud.compute.providers import Provider
+
+NODE_STATE_MAP = {
+    'delivered': NodeState.RUNNING,
+    'off': NodeState.STOPPED,
+    'unknown': NodeState.UNKNOWN,
+}
 
 
 __all__ = [
@@ -351,15 +357,9 @@ class OnAppNodeDriver(NodeDriver):
 
         :rtype: ``list`` of :class:`OnAppNode`
         """
-        response = self.connection.request("/virtual_machines.json?short")
-        nodes = []
-        for vm in response.object:
-            nodes.append(self._to_node(vm["virtual_machine"]))
+        response = self.connection.request("/virtual_machines.json")
+        nodes = [self._to_node(vm["virtual_machine"]) for vm in response.object]
         return nodes
-
-    #
-    # Helper methods
-    #
 
     def _to_node(self, data):
         identifier = data["identifier"]
@@ -368,17 +368,26 @@ class OnAppNodeDriver(NodeDriver):
         public_ips = []
         for ip in data.get("ip_addresses", []):
             address = ip["ip_address"]['address']
-            if is_private_subnet(address):
-                private_ips.append(address)
-            else:
-                public_ips.append(address)
+
+            try:
+                if is_public_subnet(address):
+                    public_ips.append(address)
+                else:
+                    private_ips.append(address)
+            except:
+                # IPV6 not supported
+                pass
 
         extra = OnAppNodeDriver._get_extra_dict(
             data, RESOURCE_EXTRA_ATTRIBUTES_MAP["node"]
         )
+        state = NodeState.RUNNING if extra.get('booted') else NodeState.STOPPED
+        if extra.get('suspended'):
+            state = NodeState.SUSPENDED
+
         return Node(identifier,
                     name,
-                    extra['state'],
+                    state,
                     public_ips,
                     private_ips,
                     self,

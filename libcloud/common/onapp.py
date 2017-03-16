@@ -3,7 +3,7 @@ from base64 import b64encode
 from libcloud.utils.py3 import b
 from libcloud.utils.py3 import httplib
 from libcloud.common.types import InvalidCredsError
-from libcloud.common.base_new import ConnectionUserAndKey, JsonResponse
+from libcloud.common.base import ConnectionUserAndKey, JsonResponse
 
 
 class OnAppResponse(JsonResponse):
