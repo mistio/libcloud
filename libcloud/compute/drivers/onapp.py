@@ -6,13 +6,6 @@ from libcloud.common.onapp import OnAppConnection
 from libcloud.utils.networking import is_public_subnet
 from libcloud.compute.providers import Provider
 
-NODE_STATE_MAP = {
-    'delivered': NodeState.RUNNING,
-    'off': NodeState.STOPPED,
-    'unknown': NodeState.UNKNOWN,
-}
-
-
 __all__ = [
     "OnAppNodeDriver"
 ]
@@ -326,19 +319,60 @@ class OnAppNodeDriver(NodeDriver):
         """
         Start a node
         """
-        pass
+        action = "/virtual_machines/{identifier}/startup.json".format(
+            identifier=node.id)
+
+        result = self.connection.request(action, method="POST")
+        if result.status == 201:
+            return True
+        else:
+            return False
 
     def ex_stop_node(self, node):
         """
         Stop a node
         """
-        pass
+        action = "/virtual_machines/{identifier}/shutdown.json".format(
+            identifier=node.id)
+
+        result = self.connection.request(action, method="POST")
+        if result.status == 201:
+            return True
+        else:
+            return False
+
+    def ex_suspend_node(self, node):
+        """
+        Suspend a node
+        """
+        action = "/virtual_machines/{identifier}/suspend.json".format(
+            identifier=node.id)
+
+        result = self.connection.request(action, method="POST")
+        if result.status == 201:
+            return True
+        else:
+            return False
+
+    def ex_resume_node(self, node):
+        """
+        Resume a node
+        To activate a VS again, use the same request as to suspend it
+        """
+        return self.ex_suspend_node(node)
 
     def reboot_node(self, node):
         """
         Reboot a node
         """
-        pass
+        action = "/virtual_machines/{identifier}/reboot.json".format(
+            identifier=node.id)
+
+        result = self.connection.request(action, method="POST")
+        if result.status == 201:
+            return True
+        else:
+            return False
 
     def destroy_node(self,
                      node,
@@ -397,10 +431,13 @@ class OnAppNodeDriver(NodeDriver):
             data, RESOURCE_EXTRA_ATTRIBUTES_MAP["node"]
         )
         state = NodeState.RUNNING if extra.get('booted') else NodeState.STOPPED
-        if extra.get('suspended'):
-            state = NodeState.SUSPENDED
         if extra.get('state') == 'failed':
             state = NodeState.ERROR
+        elif extra.get('state') == 'building':
+            state = NodeState.PENDING
+
+        if extra.get('suspended'):
+            state = NodeState.SUSPENDED
 
         return Node(identifier,
                     name,
