@@ -1,9 +1,10 @@
 import json
 import socket
 
-from libcloud.compute.base import Node, NodeDriver, NodeState
+from libcloud.compute.base import Node, NodeDriver, NodeState, KeyPair
 from libcloud.common.onapp import OnAppConnection
 from libcloud.utils.networking import is_public_subnet
+from libcloud.utils.publickey import get_pubkey_ssh2_fingerprint
 from libcloud.compute.providers import Provider
 
 __all__ = [
@@ -412,6 +413,11 @@ class OnAppNodeDriver(NodeDriver):
         nodes = [self._to_node(vm["virtual_machine"]) for vm in response.object]
         return nodes
 
+    def ex_list_key_pairs(self):
+        response = self.connection.request("/settings/ssh_keys.json")
+        keys = [self._to_key(key['ssh_key']) for key in response.object]
+        return keys
+
     def _to_node(self, data):
         identifier = data["identifier"]
         name = data["label"]
@@ -446,6 +452,14 @@ class OnAppNodeDriver(NodeDriver):
                     private_ips,
                     self,
                     extra=extra)
+
+    def _to_key(self, key):
+        pub = key.get('key')
+        return KeyPair(name=key.get('id'),
+                       public_key=pub,
+                       fingerprint=get_pubkey_ssh2_fingerprint(pub),
+                       driver=self
+                      )
 
     @staticmethod
     def _get_extra_dict(response, mapping):
