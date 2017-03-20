@@ -1,7 +1,8 @@
 import json
 import socket
 
-from libcloud.compute.base import Node, NodeDriver, NodeState, KeyPair
+from libcloud.compute.base import (Node, NodeDriver, NodeState,
+                                   KeyPair, NodeLocation)
 from libcloud.common.onapp import OnAppConnection
 from libcloud.utils.networking import is_public_subnet
 from libcloud.utils.publickey import get_pubkey_ssh2_fingerprint
@@ -238,7 +239,6 @@ class OnAppNodeDriver(NodeDriver):
     name = 'OnApp'
     website = 'http://onapp.com/'
 
-
     def __init__(self, key=None, secret=None,
                  host='onapp.com', port=443,
                 ):
@@ -417,6 +417,36 @@ class OnAppNodeDriver(NodeDriver):
         response = self.connection.request("/settings/ssh_keys.json")
         keys = [self._to_key(key['ssh_key']) for key in response.object]
         return keys
+
+    def list_locations(self):
+        response = self.connection.request("/settings/location_groups.json")
+        locations = []
+        for value in response.object:
+            l = value['location_group']
+            extra = {}
+            federated = True if l.get("federated") else False
+            extra["federated"] = federated
+            extra["created_at"] = l.get("created_at")
+            extra["updated_at"] = l.get("updated_at")
+
+            if federated:
+                name = "%s (federated) - %s" % (l["city"], l["country"])
+            else:
+                name = "%s - %s" % (l["city"], l["country"])
+            location = NodeLocation(id=l["id"],
+                                    name=name,
+                                    country=l["country"],
+                                    extra=extra,
+                                    driver=self)
+            locations.append(location)
+
+        return locations
+
+    def list_sizes(self):
+        return []
+
+    def list_images(self):
+        return []
 
     def _to_node(self, data):
         identifier = data["identifier"]
