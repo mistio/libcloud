@@ -403,6 +403,20 @@ class OnAppNodeDriver(NodeDriver):
         self.connection.request(action, params=server_params, method="DELETE")
         return True
 
+    def ex_set_ssh_keys(self, node):
+        """
+        Assign SSH keys of all administrators and a VS owner to a VM
+        This will reboot the VM
+        """
+        action = "/virtual_machines/{identifier}/set_ssh_keys.json".format(
+            identifier=node.id)
+
+        result = self.connection.request(action, method="POST")
+        if result.status == 201:
+            return True
+        else:
+            return False
+
     def list_nodes(self):
         """
         List all VS
