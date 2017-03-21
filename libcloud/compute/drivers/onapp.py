@@ -432,7 +432,7 @@ class OnAppNodeDriver(NodeDriver):
         keys = [self._to_key(key['ssh_key']) for key in response.object]
         return keys
 
-    def list_locations(self):
+    def list_locations(self, details=False):
         response = self.connection.request("/settings/location_groups.json")
         locations = []
         for value in response.object:
@@ -447,6 +447,14 @@ class OnAppNodeDriver(NodeDriver):
                 name = "%s (federated) - %s" % (l["city"], l["country"])
             else:
                 name = "%s - %s" % (l["city"], l["country"])
+
+            if details:
+                # get max_memory/max_cpu
+                response = self.connection.request("/settings/location_groups/%s/hypervisor_groups.json" % l["id"])
+                location_extra = response.object[0]["hypervisor_group"]
+                extra["max_memory"] = location_extra["max_host_free_memory"]
+                extra["max_cpu"] = location_extra["max_host_cpu"]
+
             location = NodeLocation(id=l["id"],
                                     name=name,
                                     country=l["country"],
