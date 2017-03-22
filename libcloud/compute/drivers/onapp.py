@@ -433,11 +433,13 @@ class OnAppNodeDriver(NodeDriver):
         keys = [self._to_key(key['ssh_key']) for key in response.object]
         return keys
 
-    def list_locations(self, details=False):
-        response = self.connection.request("/settings/location_groups.json")
-        locations = []
-        for value in response.object:
-            l = value['location_group']
+    def list_locations(self):
+        locations = self.connection.request("/settings/location_groups.json")
+        hypervisors = self.connection.request("/settings/hypervisor_zones.json")
+
+        node_locations = []
+        for location in locations.object:
+            l = location['location_group']
             extra = {}
             federated = True if l.get("federated") else False
             extra["federated"] = federated
@@ -448,28 +450,44 @@ class OnAppNodeDriver(NodeDriver):
                 name = "%s (federated) - %s" % (l["city"], l["country"])
             else:
                 name = "%s - %s" % (l["city"], l["country"])
+            for hypervisor in hypervisors.object:
+                h = hypervisor['hypervisor_group']
+                if h['location_group_id'] == l['id']:
+                    # get max_memory/max_cpu
+                    extra["max_memory"] = h["max_host_free_memory"]
+                    extra["max_cpu"] = h["max_host_cpu"]
+                    extra["hypervisor_group_id"] = h["id"]
+                    break
 
-            if details:
-                # get max_memory/max_cpu
-                response = self.connection.request("/settings/location_groups/%s/hypervisor_groups.json" % l["id"])
-                location_extra = response.object[0]["hypervisor_group"]
-                extra["max_memory"] = location_extra["max_host_free_memory"]
-                extra["max_cpu"] = location_extra["max_host_cpu"]
-
-            location = NodeLocation(id=l["id"],
+            node_location = NodeLocation(id=l["id"],
                                     name=name,
                                     country=l["country"],
                                     extra=extra,
                                     driver=self)
-            locations.append(location)
+            node_locations.append(node_location)
 
-        return locations
+        return node_locations
 
     def list_sizes(self):
         return []
 
     def list_images(self):
-        return []
+        """
+        List all images
+
+        :rtype: ``list`` of :class:`NodeImage`
+        """
+        response = self.connection.request("/template_store.json")
+        images = [self._to_image(image) for image in response.object]
+        return images
+
+    def ex_list_networks(self):
+        response = self.connection.request("/settings/network_zones.json")
+        networks = []
+        for network in response.object:
+            if network["network_group"]["location_group_id"]:
+                networks.append(self._to_network(network["network_group"]))
+        return networks
 
     def _to_node(self, data):
         identifier = data["identifier"]
@@ -512,6 +530,20 @@ class OnAppNodeDriver(NodeDriver):
                        public_key=pub,
                        fingerprint=get_pubkey_ssh2_fingerprint(pub),
                        driver=self
+                      )
+
+    def _to_image(self, template):
+        extra = {}
+        return NodeImage(id=template['id'], name=template['label'],
+                         driver=self, extra=extra)
+
+    def _to_network(self, network):
+        extra = {}
+        extra["location_group_id"] = network["location_group_id"]
+        return Network(id=network["id"],
+                       name=network["label"],
+                       cidr_block=None,
+                       extra=extra
                       )
 
     @staticmethod
@@ -576,3 +608,15 @@ class OnAppNodeDriver(NodeDriver):
             if value:
                 server_params[p[3:]] = value
         return server_params
+
+
+class Network(object):
+    def __init__(self, id, name, cidr_block, extra=None):
+        self.id = id
+        self.name = name
+        self.cidr_block = cidr_block
+        self.extra = extra or {}
+
+    def __repr__(self):
+        return (('<Network: id=%s, name=%s')
+                % (self.id, self.name))
