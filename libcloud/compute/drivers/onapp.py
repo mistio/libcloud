@@ -2,7 +2,7 @@ import json
 import socket
 
 from libcloud.compute.base import (Node, NodeDriver, NodeState,
-                                   KeyPair, NodeLocation)
+                                   KeyPair, NodeLocation, NodeImage)
 from libcloud.common.onapp import OnAppConnection
 from libcloud.utils.networking import is_public_subnet
 from libcloud.utils.publickey import get_pubkey_ssh2_fingerprint
@@ -265,6 +265,7 @@ class OnAppNodeDriver(NodeDriver):
         for prefix in prefixes:
             if host.startswith(prefix):
                 host = host.replace(prefix, '')
+        host = host.split('/')[0]
 
         self.connection.host = host
         self.connection.port = port
