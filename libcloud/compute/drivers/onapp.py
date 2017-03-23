@@ -473,13 +473,20 @@ class OnAppNodeDriver(NodeDriver):
 
     def list_images(self):
         """
-        List all images
+        List images
+        Contains hypervisor_group_id on extra
 
         :rtype: ``list`` of :class:`NodeImage`
         """
         response = self.connection.request("/template_store.json")
-        images = [self._to_image(image) for image in response.object]
-        return images
+        images = []
+        for template_list in response.object:
+            images.extend(self._to_images(template_list))
+        # remove duplicates
+        d = {}
+        for image in images:
+            d[image.id] = image
+        return d.values()
 
     def ex_list_networks(self):
         response = self.connection.request("/settings/network_zones.json")
@@ -532,10 +539,34 @@ class OnAppNodeDriver(NodeDriver):
                        driver=self
                       )
 
-    def _to_image(self, template):
+    def _to_images(self, template_list):
+        if template_list.get('hypervisor_group_id'):
+            h = template_list.get('hypervisor_group_id')
+            images = [self._to_image(image, hypervisor_group_id=h) for image in template_list['relations']]
+        else:
+            image_objects = template_list['relations']
+            # get images out of depth 0,1,2
+            for child in template_list['children']:
+                if child['relations']:
+                    image_objects.extend(child['relations'])
+                if child['children']:
+                    for c in child['children']:
+                        image_objects.extend(c['relations'])
+            images = [self._to_image(image) for image in image_objects]
+
+        return images
+
+    def _to_image(self, image, hypervisor_group_id=None):
         extra = {}
-        return NodeImage(id=template['id'], name=template['label'],
-                         driver=self, extra=extra)
+        if hypervisor_group_id:
+            extra['hypervisor_group_id'] = hypervisor_group_id
+        extra['min_disk_size'] = image['image_template'].get('min_disk_size')
+        extra['min_memory_size'] = image['image_template'].get('min_memory_size')
+        extra['virtualization'] = image['image_template'].get('virtualization')
+        image_name = image['image_template'].get('label')
+        image_id = image['image_template'].get('id')
+        return NodeImage(id=image_id, name=image_name, driver=self, extra=extra)
+
 
     def _to_network(self, network):
         extra = {}
