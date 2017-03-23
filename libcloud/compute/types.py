@@ -156,6 +156,7 @@ class Provider(Type):
     PACKET = 'packet'
     # OpenStack based providers
     KILI = 'kili'
+    ONAPP = 'onapp'
 
     # Deprecated constants which are still supported
     EC2_US_EAST = 'ec2_us_east'
