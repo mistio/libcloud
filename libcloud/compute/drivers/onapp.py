@@ -317,6 +317,20 @@ class OnAppNodeDriver(NodeDriver):
 
         return self._to_node(response.object["virtual_machine"])
 
+    def create_key_pair(self, user, key):
+        """
+        Creates an ssh key, given a user id and public key
+        """
+        action = "/users/{identifier}/ssh_keys.json".format(
+            identifier=user)
+        data = {"ssh_key":{"key": key}}
+        response = self.connection.request(action,
+            data=json.dumps(data),
+            headers={
+                "Content-type": "application/json"},
+            method="POST")
+        return self._to_key(response.object["ssh_key"])
+
     def ex_start_node(self, node):
         """
         Start a node
