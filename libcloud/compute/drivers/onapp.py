@@ -252,6 +252,7 @@ class OnAppNodeDriver(NodeDriver):
             raise Exception("Key and secret not specified")
 
         secure = False if host.startswith('http://') else True
+        port = 80 if host.startswith('http://') else 443
         super(OnAppNodeDriver, self).__init__(key=key,
                                               secret=secret,
                                               host=host,
