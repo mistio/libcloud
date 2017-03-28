@@ -241,7 +241,7 @@ class OnAppNodeDriver(NodeDriver):
 
     def __init__(self, key=None, secret=None,
                  host='onapp.com', port=443,
-                ):
+                 ):
         """
         :param key: username
         :param secret: password
@@ -324,7 +324,7 @@ class OnAppNodeDriver(NodeDriver):
         """
         action = "/users/{identifier}/ssh_keys.json".format(
             identifier=user)
-        data = {"ssh_key":{"key": key}}
+        data = {"ssh_key": {"key": key}}
         response = self.connection.request(action,
             data=json.dumps(data),
             headers={
@@ -449,6 +449,13 @@ class OnAppNodeDriver(NodeDriver):
         return keys
 
     def list_locations(self):
+        """
+        List locations
+        Contains on extra the following:
+            hypervisor_group_id, max_cpu, max_memory, max_disk_size
+
+        :rtype: ``list`` of :class:`NodeImage`
+        """
         locations = self.connection.request("/settings/location_groups.json")
         hypervisors = self.connection.request("/settings/hypervisor_zones.json")
 
@@ -480,6 +487,26 @@ class OnAppNodeDriver(NodeDriver):
                                     extra=extra,
                                     driver=self)
             node_locations.append(node_location)
+
+        try:
+            data_store_zones = self.connection.request("/settings/data_store_zones.json").object
+            data_stores = self.connection.request("/settings/data_stores.json").object
+        except:
+            pass
+
+        for location in node_locations:
+            # get data store zones, and match with locations (through location_group_id)
+            # then calculate max_disk_size per data store, by matching data store zones
+            # and data stores
+            try:
+                store_zones = [dsg for dsg in data_store_zones if location.id is
+                      str(dsg['data_store_group']['location_group_id'])]
+                for store_zone in store_zones:
+                    stores = [store for store in data_stores if store['data_store']['data_store_group_id'] is store_zone['data_store_group']['id']]
+                    for store in stores:
+                        location.extra['max_disk_size'] = store['data_store']['data_store_size'] - store['data_store']['usage']
+            except:
+                pass
 
         return node_locations
 
@@ -552,7 +579,7 @@ class OnAppNodeDriver(NodeDriver):
                        public_key=pub,
                        fingerprint=get_pubkey_ssh2_fingerprint(pub),
                        driver=self
-                      )
+                       )
 
     def _to_images(self, template_list):
         if template_list.get('hypervisor_group_id'):
@@ -582,7 +609,6 @@ class OnAppNodeDriver(NodeDriver):
         image_id = image['image_template'].get('id')
         return NodeImage(id=image_id, name=image_name, driver=self, extra=extra)
 
-
     def _to_network(self, network):
         extra = {}
         extra["location_group_id"] = network["location_group_id"]
@@ -590,7 +616,7 @@ class OnAppNodeDriver(NodeDriver):
                        name=network["label"],
                        cidr_block=None,
                        extra=extra
-                      )
+                       )
 
     @staticmethod
     def _get_extra_dict(response, mapping):
