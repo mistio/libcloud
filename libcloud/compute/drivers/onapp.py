@@ -304,7 +304,8 @@ class OnAppNodeDriver(NodeDriver):
             swap_disk_size=ex_swap_disk_size,
             required_virtual_machine_build=ex_required_virtual_machine_build,
             required_ip_address_assignment=ex_required_ip_address_assignment,
-            required_virtual_machine_startup=ex_required_virtual_machine_startup,
+            required_virtual_machine_startup=
+            ex_required_virtual_machine_startup,
             rate_limit=kwargs.get("rate_limit")
         )
 
@@ -327,7 +328,8 @@ class OnAppNodeDriver(NodeDriver):
         action = "/users/{identifier}/ssh_keys.json".format(
             identifier=user)
         data = {"ssh_key": {"key": key}}
-        response = self.connection.request(action,
+        response = self.connection.request(
+            action,
             data=json.dumps(data),
             headers={
                 "Content-type": "application/json"},
@@ -442,7 +444,8 @@ class OnAppNodeDriver(NodeDriver):
         :rtype: ``list`` of :class:`OnAppNode`
         """
         response = self.connection.request("/virtual_machines.json")
-        nodes = [self._to_node(vm["virtual_machine"]) for vm in response.object]
+        nodes = [self._to_node(vm["virtual_machine"])
+                 for vm in response.object]
         return nodes
 
     def ex_list_key_pairs(self):
@@ -453,13 +456,10 @@ class OnAppNodeDriver(NodeDriver):
     def list_locations(self):
         """
         List locations
-        Contains on extra the following:
-            hypervisor_group_id, max_cpu, max_memory, max_disk_size
 
         :rtype: ``list`` of :class:`NodeLocation`
         """
         locations = self.connection.request("/settings/location_groups.json")
-        hypervisors = self.connection.request("/settings/hypervisor_zones.json")
 
         node_locations = []
         for location in locations.object:
@@ -474,41 +474,13 @@ class OnAppNodeDriver(NodeDriver):
                 name = "%s (federated) - %s" % (l["city"], l["country"])
             else:
                 name = "%s - %s" % (l["city"], l["country"])
-            for hypervisor in hypervisors.object:
-                h = hypervisor['hypervisor_group']
-                if h['location_group_id'] == l['id']:
-                    # get max_memory/max_cpu
-                    extra["max_memory"] = h["max_host_free_memory"]
-                    extra["max_cpu"] = h["max_host_cpu"]
-                    extra["hypervisor_group_id"] = h["id"]
-                    break
 
             node_location = NodeLocation(id=l["id"],
-                                    name=name,
-                                    country=l["country"],
-                                    extra=extra,
-                                    driver=self)
+                                         name=name,
+                                         country=l["country"],
+                                         extra=extra,
+                                         driver=self)
             node_locations.append(node_location)
-
-        try:
-            data_store_zones = self.connection.request("/settings/data_store_zones.json").object
-            data_stores = self.connection.request("/settings/data_stores.json").object
-        except:
-            pass
-
-        for location in node_locations:
-            # get data store zones, and match with locations (through location_group_id)
-            # then calculate max_disk_size per data store, by matching data store zones
-            # and data stores
-            try:
-                store_zones = [dsg for dsg in data_store_zones if location.id is
-                      str(dsg['data_store_group']['location_group_id'])]
-                for store_zone in store_zones:
-                    stores = [store for store in data_stores if store['data_store']['data_store_group_id'] is store_zone['data_store_group']['id']]
-                    for store in stores:
-                        location.extra['max_disk_size'] = store['data_store']['data_store_size'] - store['data_store']['usage']
-            except:
-                pass
 
         return node_locations
 
@@ -592,7 +564,8 @@ class OnAppNodeDriver(NodeDriver):
     def _to_images(self, template_list):
         if template_list.get('hypervisor_group_id'):
             h = template_list.get('hypervisor_group_id')
-            images = [self._to_image(image, hypervisor_group_id=h) for image in template_list['relations']]
+            images = [self._to_image(image, hypervisor_group_id=h)
+                      for image in template_list['relations']]
         else:
             image_objects = template_list['relations']
             # get images out of depth 0,1,2
@@ -610,12 +583,18 @@ class OnAppNodeDriver(NodeDriver):
         extra = {}
         if hypervisor_group_id:
             extra['hypervisor_group_id'] = hypervisor_group_id
-        extra['min_disk_size'] = image['image_template'].get('min_disk_size')
-        extra['min_memory_size'] = image['image_template'].get('min_memory_size')
-        extra['virtualization'] = image['image_template'].get('virtualization')
+        extra['min_disk_size'] = \
+            image['image_template'].get('min_disk_size')
+        extra['min_memory_size'] = \
+            image['image_template'].get('min_memory_size')
+        extra['virtualization'] = \
+            image['image_template'].get('virtualization')
         image_name = image['image_template'].get('label')
         image_id = image['image_template'].get('id')
-        return NodeImage(id=image_id, name=image_name, driver=self, extra=extra)
+        return NodeImage(id=image_id,
+                         name=image_name,
+                         driver=self,
+                         extra=extra)
 
     def _to_network(self, network):
         extra = {}
