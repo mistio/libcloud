@@ -454,7 +454,7 @@ class OnAppNodeDriver(NodeDriver):
         Contains on extra the following:
             hypervisor_group_id, max_cpu, max_memory, max_disk_size
 
-        :rtype: ``list`` of :class:`NodeImage`
+        :rtype: ``list`` of :class:`NodeLocation`
         """
         locations = self.connection.request("/settings/location_groups.json")
         hypervisors = self.connection.request("/settings/hypervisor_zones.json")
