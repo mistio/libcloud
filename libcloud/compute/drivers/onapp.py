@@ -538,6 +538,12 @@ class OnAppNodeDriver(NodeDriver):
                 networks.append(self._to_network(network["network_group"]))
         return networks
 
+    def ex_list_profile_info(self):
+        # list profile info
+        response = self.connection.request("/profile.json")
+        ret = response.object['user']
+        return ret
+
     def _to_node(self, data):
         identifier = data["identifier"]
         name = data["label"]
