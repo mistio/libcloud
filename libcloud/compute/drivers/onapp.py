@@ -283,7 +283,8 @@ class OnAppNodeDriver(NodeDriver):
     def create_node(self, name, ex_memory, ex_cpus, ex_cpu_shares,
                     ex_hostname, ex_template_id, ex_primary_disk_size,
                     ex_swap_disk_size, ex_required_virtual_machine_build=1,
-                    ex_required_ip_address_assignment=1, **kwargs):
+                    ex_required_ip_address_assignment=1,
+                    ex_required_virtual_machine_startup=1, **kwargs):
         """
         Add a VS
 
@@ -303,6 +304,7 @@ class OnAppNodeDriver(NodeDriver):
             swap_disk_size=ex_swap_disk_size,
             required_virtual_machine_build=ex_required_virtual_machine_build,
             required_ip_address_assignment=ex_required_ip_address_assignment,
+            required_virtual_machine_startup=ex_required_virtual_machine_startup,
             rate_limit=kwargs.get("rate_limit")
         )
 
@@ -669,8 +671,6 @@ class OnAppNodeDriver(NodeDriver):
             "ex_primary_network_group_id",
             "ex_recipe_ids",
             "ex_required_automatic_backup",
-            "ex_required_virtual_machine_startup",
-            "ex_required_virtual_machine_startup",
             "ex_selected_ip_address_id",
             "ex_swap_disk_min_iops",
             "ex_type_of_format",
