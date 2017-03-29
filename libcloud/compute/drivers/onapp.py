@@ -241,7 +241,7 @@ class OnAppNodeDriver(NodeDriver):
 
     def __init__(self, key=None, secret=None,
                  host='onapp.com', port=443,
-                ):
+                 ):
         """
         :param key: username
         :param secret: password
@@ -252,6 +252,7 @@ class OnAppNodeDriver(NodeDriver):
             raise Exception("Key and secret not specified")
 
         secure = False if host.startswith('http://') else True
+        port = 80 if host.startswith('http://') else 443
         super(OnAppNodeDriver, self).__init__(key=key,
                                               secret=secret,
                                               host=host,
@@ -282,7 +283,8 @@ class OnAppNodeDriver(NodeDriver):
     def create_node(self, name, ex_memory, ex_cpus, ex_cpu_shares,
                     ex_hostname, ex_template_id, ex_primary_disk_size,
                     ex_swap_disk_size, ex_required_virtual_machine_build=1,
-                    ex_required_ip_address_assignment=1, **kwargs):
+                    ex_required_ip_address_assignment=1,
+                    ex_required_virtual_machine_startup=1, **kwargs):
         """
         Add a VS
 
@@ -302,6 +304,8 @@ class OnAppNodeDriver(NodeDriver):
             swap_disk_size=ex_swap_disk_size,
             required_virtual_machine_build=ex_required_virtual_machine_build,
             required_ip_address_assignment=ex_required_ip_address_assignment,
+            required_virtual_machine_startup=
+            ex_required_virtual_machine_startup,
             rate_limit=kwargs.get("rate_limit")
         )
 
@@ -323,8 +327,9 @@ class OnAppNodeDriver(NodeDriver):
         """
         action = "/users/{identifier}/ssh_keys.json".format(
             identifier=user)
-        data = {"ssh_key":{"key": key}}
-        response = self.connection.request(action,
+        data = {"ssh_key": {"key": key}}
+        response = self.connection.request(
+            action,
             data=json.dumps(data),
             headers={
                 "Content-type": "application/json"},
@@ -439,7 +444,8 @@ class OnAppNodeDriver(NodeDriver):
         :rtype: ``list`` of :class:`OnAppNode`
         """
         response = self.connection.request("/virtual_machines.json")
-        nodes = [self._to_node(vm["virtual_machine"]) for vm in response.object]
+        nodes = [self._to_node(vm["virtual_machine"])
+                 for vm in response.object]
         return nodes
 
     def ex_list_key_pairs(self):
@@ -448,8 +454,12 @@ class OnAppNodeDriver(NodeDriver):
         return keys
 
     def list_locations(self):
+        """
+        List locations
+
+        :rtype: ``list`` of :class:`NodeLocation`
+        """
         locations = self.connection.request("/settings/location_groups.json")
-        hypervisors = self.connection.request("/settings/hypervisor_zones.json")
 
         node_locations = []
         for location in locations.object:
@@ -464,20 +474,12 @@ class OnAppNodeDriver(NodeDriver):
                 name = "%s (federated) - %s" % (l["city"], l["country"])
             else:
                 name = "%s - %s" % (l["city"], l["country"])
-            for hypervisor in hypervisors.object:
-                h = hypervisor['hypervisor_group']
-                if h['location_group_id'] == l['id']:
-                    # get max_memory/max_cpu
-                    extra["max_memory"] = h["max_host_free_memory"]
-                    extra["max_cpu"] = h["max_host_cpu"]
-                    extra["hypervisor_group_id"] = h["id"]
-                    break
 
             node_location = NodeLocation(id=l["id"],
-                                    name=name,
-                                    country=l["country"],
-                                    extra=extra,
-                                    driver=self)
+                                         name=name,
+                                         country=l["country"],
+                                         extra=extra,
+                                         driver=self)
             node_locations.append(node_location)
 
         return node_locations
@@ -509,6 +511,12 @@ class OnAppNodeDriver(NodeDriver):
             if network["network_group"]["location_group_id"]:
                 networks.append(self._to_network(network["network_group"]))
         return networks
+
+    def ex_list_profile_info(self):
+        # list profile info
+        response = self.connection.request("/profile.json")
+        ret = response.object['user']
+        return ret
 
     def _to_node(self, data):
         identifier = data["identifier"]
@@ -551,12 +559,13 @@ class OnAppNodeDriver(NodeDriver):
                        public_key=pub,
                        fingerprint=get_pubkey_ssh2_fingerprint(pub),
                        driver=self
-                      )
+                       )
 
     def _to_images(self, template_list):
         if template_list.get('hypervisor_group_id'):
             h = template_list.get('hypervisor_group_id')
-            images = [self._to_image(image, hypervisor_group_id=h) for image in template_list['relations']]
+            images = [self._to_image(image, hypervisor_group_id=h)
+                      for image in template_list['relations']]
         else:
             image_objects = template_list['relations']
             # get images out of depth 0,1,2
@@ -574,13 +583,18 @@ class OnAppNodeDriver(NodeDriver):
         extra = {}
         if hypervisor_group_id:
             extra['hypervisor_group_id'] = hypervisor_group_id
-        extra['min_disk_size'] = image['image_template'].get('min_disk_size')
-        extra['min_memory_size'] = image['image_template'].get('min_memory_size')
-        extra['virtualization'] = image['image_template'].get('virtualization')
+        extra['min_disk_size'] = \
+            image['image_template'].get('min_disk_size')
+        extra['min_memory_size'] = \
+            image['image_template'].get('min_memory_size')
+        extra['virtualization'] = \
+            image['image_template'].get('virtualization')
         image_name = image['image_template'].get('label')
         image_id = image['image_template'].get('id')
-        return NodeImage(id=image_id, name=image_name, driver=self, extra=extra)
-
+        return NodeImage(id=image_id,
+                         name=image_name,
+                         driver=self,
+                         extra=extra)
 
     def _to_network(self, network):
         extra = {}
@@ -589,7 +603,7 @@ class OnAppNodeDriver(NodeDriver):
                        name=network["label"],
                        cidr_block=None,
                        extra=extra
-                      )
+                       )
 
     @staticmethod
     def _get_extra_dict(response, mapping):
@@ -636,8 +650,6 @@ class OnAppNodeDriver(NodeDriver):
             "ex_primary_network_group_id",
             "ex_recipe_ids",
             "ex_required_automatic_backup",
-            "ex_required_virtual_machine_startup",
-            "ex_required_virtual_machine_startup",
             "ex_selected_ip_address_id",
             "ex_swap_disk_min_iops",
             "ex_type_of_format",

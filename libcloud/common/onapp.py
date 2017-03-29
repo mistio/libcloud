@@ -27,7 +27,10 @@ class OnAppResponse(JsonResponse):
 
         if self.status == httplib.UNAUTHORIZED:
             body = self.parse_body()
-            raise InvalidCredsError(body.get('errors', {}).get('base'))
+            error = body.get('errors', {}).get('base')
+            if error and isinstance(error, list):
+                error = error[0]
+            raise InvalidCredsError(error)
         else:
             body = self.parse_body()
             if 'message' in body:
