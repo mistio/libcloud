@@ -124,11 +124,11 @@ class VSphereNodeDriver(NodeDriver):
         """
         Lists nodes
         """
-        nodes = []
         content = self.connection.RetrieveContent()
         children = content.rootFolder.childEntity
         # this will be needed for custom VM metadata
         self.custom_fields = content.customFieldsManager.field
+        self.nodes = []
 
         for child in children:
             if hasattr(child, 'vmFolder'):
@@ -140,8 +140,8 @@ class VSphereNodeDriver(NodeDriver):
                     node = self._to_node(virtual_machine)
                     if node:
                         node.extra['vSphere version'] = content.about.version
-                        nodes.append(node)
-        return nodes
+                        self.nodes.append(node)
+        return self.nodes
 
     def _to_node(self, virtual_machine, depth=1):
         maxdepth = 10
@@ -152,7 +152,7 @@ class VSphereNodeDriver(NodeDriver):
                 return
             vmList = virtual_machine.childEntity
             for c in vmList:
-                self._to_node(c, depth + 1)
+                self.nodes.append(self._to_node(c, depth + 1))
             return
 
         # if this is a vApp, it likely contains child VMs
